@@ -48,7 +48,7 @@ export function buildMemberRows(
       choreName: a.chore.name,
       choreEmoji: a.chore.emoji,
       timeOfDay: a.chore.timeOfDay,
-      points: a.chore.points,
+      points: a.paid ?? a.chore.points,
       assignees: [{ memberId: a.memberId, isCompleted: a.isCompleted, isSkipped: a.isSkipped }],
     })));
   }
@@ -227,4 +227,40 @@ export function splitInOrder<T>(sections: T[], weightOf: (s: T) => number, colum
   search(1, cols - 1);
   const bounds = [0, ...best, n];
   return Array.from({ length: cols }, (_, c) => sections.slice(bounds[c], bounds[c + 1]));
+}
+
+/** Average Inter glyph width at the footer's weights, as a fraction of the font size. */
+const FOOTER_GLYPH_EM = 0.54;
+/** The least room between the footer's words and the screen dots, at the reference width. */
+const FOOTER_DOT_GAP_REF = 16;
+
+export interface FooterFitInput {
+  /** The two sides as they read: the week's tickets, and the longest run of days. */
+  sides: readonly string[];
+  fontSize: number;
+  /** The module's width and the footer's side padding, in px. */
+  width: number;
+  pad: number;
+  /** Canvas scale: 1 on a 1080-wide panel. */
+  k: number;
+  /** Width of the screen dots drawn over the foot of the screen, 0 for none. */
+  dotsWidth: number;
+}
+
+/**
+ * Where the footer's two sides go around the screen dots, which are drawn over
+ * the middle of the same strip. They stay either side of the dots, `gap`
+ * apart and with half the rest each (`flex`, one value a side), while each fits
+ * its half on one line. A long name, a longer language or a long row of dots
+ * does not, and then the whole line goes above the dots.
+ */
+export function footerFit({ sides, fontSize, width, pad, k, dotsWidth }: FooterFitInput): { aboveDots: boolean; gap: number; flex: [string, string] } {
+  // With the strip to itself each side takes what its words need. Only the
+  // second, which has somebody's name in it, goes on to another line.
+  const alone = { gap: pad, flex: ['0 0 auto', '0 1 auto'] as [string, string] };
+  if (dotsWidth <= 0) return { aboveDots: false, ...alone };
+  const gap = dotsWidth + 2 * FOOTER_DOT_GAP_REF * k;
+  const room = (width - 2 * pad - gap) / 2;
+  const fits = sides.every((side) => side.length * FOOTER_GLYPH_EM * fontSize <= room);
+  return fits ? { aboveDots: false, gap, flex: ['1 1 0%', '1 1 0%'] } : { aboveDots: true, ...alone };
 }

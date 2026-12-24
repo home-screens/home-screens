@@ -55,7 +55,7 @@ describe('validateCompletionsData', () => {
     const { validateCompletionsData } = await import('../chore-completion-data');
     expect(validateCompletionsData({ completions: [completion('dishes')] })).toBeNull();
     expect(validateCompletionsData({
-      completions: [{ ...completion('dishes'), status: 'skipped', at: '2026-07-06T08:00:00.000Z' }],
+      completions: [{ ...completion('dishes'), status: 'skipped', at: '2026-07-06T08:00:00.000Z' }, { ...completion('bins'), paid: 0 }],
       grabs: [completion('bins')],
       bonusResets: { bins: '2026-07-01T08:00:00.000Z' },
     })).toBeNull();
@@ -64,6 +64,7 @@ describe('validateCompletionsData', () => {
   it.each([
     ['no completions list', { grabs: [] }, 'Chore history needs a list of what was done.'],
     ['a completion without a day', { completions: [{ choreId: 'dishes', memberId: 'kid-1' }] }, 'Each chore in the history needs the chore, the person and the day.'],
+    ['tickets below zero', { completions: [{ choreId: 'dishes', memberId: 'kid-1', date: '2026-07-06', paid: -1 }] }, 'The tickets a chore paid must be 0 or more.'],
     ['a grab without a person', { completions: [], grabs: [{ choreId: 'bins', date: '2026-07-06' }] }, 'Each grabbed chore needs the chore, the person and the day.'],
     ['a put-back without a time', { completions: [], bonusResets: { bins: 4 } }, 'Each put-back needs the chore and the time it was put back.'],
   ])('refuses %s', async (_name, raw, message) => {

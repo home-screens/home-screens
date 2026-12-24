@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getDifficultyColor } from '../meal-planner-utils';
+import { footPadding, getDifficultyColor } from '../meal-planner-utils';
 import type { SavedMeal, PlannedMeal, MealSlotType } from '@/types/config';
 import { toISODate, getNextPlannedMeal, minutesOfDay } from '@/lib/meal-constants';
 
@@ -168,5 +168,25 @@ describe('getNextPlannedMeal', () => {
       const result = getNextPlannedMeal(toISODate(now), minutesOfDay(now), plan, meals, allSlots);
       expect(result).toBeNull();
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// footPadding
+// ---------------------------------------------------------------------------
+describe('footPadding', () => {
+  it('keeps the view its own padding where no dots are drawn', () => {
+    expect(footPadding(22, 1080, 0)).toBe(22);
+  });
+
+  it('lifts a centred last line above the dots, and never takes padding away', () => {
+    // The dots stand 16 px up and are 44 px tall.
+    expect(footPadding(22, 1080, 420)).toBeGreaterThan(16 + 44);
+    expect(footPadding(90, 1080, 420)).toBe(90);
+  });
+
+  it('leaves corners alone until one of them reaches the dots', () => {
+    expect(footPadding(32, 1080, 420, { side: 36, widths: [250, 200] })).toBe(32);
+    expect(footPadding(32, 1080, 524, { side: 36, widths: [200, 290] })).toBeGreaterThan(60);
   });
 });

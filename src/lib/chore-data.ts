@@ -1,7 +1,9 @@
 import type { ChoreDefinition, ChoreSettings } from '@/types/config';
 import { createJsonStore } from './json-store';
 import { settleFamilyMigration } from './family-data';
-import { withDataTransaction } from './data-transaction';
+import { commitDataTransaction, withDataTransaction, type TransactionChange } from './data-transaction';
+import { planCompletionsUpdate } from './chore-completion-data';
+import { stampChoreHistory } from './chore-tickets';
 import { contentRevision } from './content-revision';
 import { isValidBonus, readChoreSettings } from './chore-bonus';
 import { householdToday } from './household-day';
@@ -78,9 +80,25 @@ export function readChoreData(): Promise<ChoreData & { settings: ChoreSettings }
   });
 }
 
-/** Replace the chore list, keeping the household settings saved beside it. */
+/**
+ * Replace the chore list, keeping the household settings saved beside it.
+ * Finished chores that do not say what they paid are given the old value of a
+ * chore that is changing or going, in the same commit: the history must not
+ * read differently because a price did.
+ */
 export function writeChoreList(chores: ChoreDefinition[]): Promise<ChoreData> {
-  return store.updateAtomic((data) => ({ ...data, chores }));
+  const replaced = (data: ChoreData): ChoreData => ({ ...data, chores });
+  return withDataTransaction(async () => {
+    const before = await store.read();
+    let history: TransactionChange | null = null;
+    try {
+      ({ change: history } = await planCompletionsUpdate((data) => stampChoreHistory(data, before, { chores })));
+    } catch { /* a history that cannot be read must not stop the chores from being saved */ }
+    if (!history) return store.updateAtomic(replaced);
+    const { change, result } = await store.planUpdate(replaced);
+    await commitDataTransaction({ kind: 'chore-list', changes: [...(change ? [change] : []), history] });
+    return result;
+  });
 }
 
 /** Replace the household chore settings, keeping the chores. */

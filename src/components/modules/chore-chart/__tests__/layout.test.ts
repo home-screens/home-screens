@@ -6,7 +6,7 @@ import type { MemberStats, ResolvedAssignment } from '../types';
 
 
 function stats(total: number, weekAssigned: number): MemberStats {
-  return { total, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned };
+  return { total, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned };
 }
 
 const member = (id: string): FamilyMember => ({ createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z', id, name: id, emoji: '', color: '#fff' });

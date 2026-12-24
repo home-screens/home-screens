@@ -19,7 +19,6 @@ import {
   isChoreComplete,
   isDayFullyComplete,
   resolveAssignmentsFor,
-  computeWeeklyPoints,
   countWeekAssignments,
   computeStreak,
   CHORE_HISTORY_DAYS,
@@ -663,43 +662,6 @@ describe('resolveAssignmentsFor', () => {
     const chore = makeChore({ id: 'c1', rotation: 'rotate-daily', assigneeIds: ['alice', 'bob'] });
     const rows = resolveAssignmentsFor([chore], [alice, bob], '2026-04-09', new Set(), NO_GROUPS);
     expect(rows).toHaveLength(1);
-  });
-});
-
-describe('computeWeeklyPoints', () => {
-  it('sums earned and total points across the week, weighted by chore points', () => {
-    const chore = makeChore({ id: 'c1', assigneeIds: ['alice'], points: 3 });
-    const weekDates = getWeekDatesFor('2026-04-09', 'sunday'); // 04-05 .. 04-11
-    const set = completionsFrom([
-      ['c1', 'alice', '2026-04-06'],
-      ['c1', 'alice', '2026-04-08'],
-    ]);
-    const { earned, total } = computeWeeklyPoints([chore], 'alice', weekDates, set, NO_GROUPS);
-    expect(total).toBe(3 * 7); // assigned every day of the week
-    expect(earned).toBe(3 * 2); // completed on two days
-  });
-
-  it('counts only days the chore applies toward the total', () => {
-    const chore = makeChore({ id: 'c1', assigneeIds: ['alice'], points: 5, daysOfWeek: [1] }); // Monday
-    const weekDates = getWeekDatesFor('2026-04-09', 'sunday');
-    const { earned, total } = computeWeeklyPoints([chore], 'alice', weekDates, new Set(), NO_GROUPS);
-    expect(total).toBe(5); // only the single Monday in the week
-    expect(earned).toBe(0);
-  });
-
-  it('returns zeros when the member has no assigned chores', () => {
-    const chore = makeChore({ id: 'c1', assigneeIds: ['bob'], points: 2 });
-    const weekDates = getWeekDatesFor('2026-04-09', 'sunday');
-    expect(computeWeeklyPoints([chore], 'alice', weekDates, new Set(), NO_GROUPS)).toEqual({ earned: 0, total: 0 });
-  });
-
-  it('handles a week that crosses the year boundary', () => {
-    const chore = makeChore({ id: 'c1', assigneeIds: ['alice'], points: 1 });
-    const weekDates = getWeekDatesFor('2026-01-02', 'sunday'); // 2025-12-28 .. 2026-01-03
-    const set = completionsFrom([['c1', 'alice', '2025-12-31']]);
-    const { earned, total } = computeWeeklyPoints([chore], 'alice', weekDates, set, NO_GROUPS);
-    expect(total).toBe(7);
-    expect(earned).toBe(1);
   });
 });
 

@@ -10,7 +10,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render as renderUI, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render as renderUI, screen } from '@testing-library/react';
 import { useState } from 'react';
 import core from '@/translations/en-US/core.json';
 import editor from '@/translations/en-US/editor.json';
@@ -468,6 +468,30 @@ describe('working out where the household is', () => {
 
     expect(state.asked.filter((url) => url.includes('country='))).toEqual(['/api/timetables/holidays?country=DE']);
     expect(screen.getByRole('combobox')).toBeTruthy();
+  });
+
+  it('stops waiting for a location that is slow to answer, and still takes the answer when it comes', () => {
+    vi.useFakeTimers();
+    try {
+      state.responses.set('/api/timetables/holidays?country=GB', { ...germanRegions(), country: 'GB' });
+      const { rerender } = render(school(), 'en-GB');
+      act(() => { vi.advanceTimersByTime(4_000); });
+      expect(holidayState()).toBe('resolving');
+
+      act(() => { vi.advanceTimersByTime(2_000); });
+      expect(holidayState()).toBe('list');
+      expect((control() as HTMLSelectElement).disabled).toBe(false);
+
+      state.responses.set('/api/geocode?q=51.2%2C6.7', { countryCode: 'DE', subdivisionCode: 'DE-NW' });
+      rerender(<Live initial={school()} locale="en-GB" />);
+      expect(state.asked.filter((url) => url.includes('country='))).toEqual([
+        '/api/timetables/holidays?country=GB',
+        '/api/timetables/holidays?country=DE',
+      ]);
+      expect(holidayState()).toBe('list');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('falls back to the display language once the location has answered nothing', () => {

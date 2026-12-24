@@ -98,6 +98,14 @@ function failureOf(err: unknown, action: MealieShoppingAction, items?: string[])
   };
 }
 
+/**
+ * What a tick or an add leaves of the notice: one with an Undo stays for its
+ * few seconds, since that is the only way back; a plain line has been read.
+ */
+function keepUndo(notice: MealieShoppingNotice | null): MealieShoppingNotice | null {
+  return notice && 'undo' in notice ? notice : null;
+}
+
 function labelOf(list: ShoppingList | null, itemId: string | undefined): string | null {
   return list?.groups.find((g) => g.items.some((i) => i.id === itemId))?.label ?? null;
 }
@@ -290,7 +298,7 @@ export function useMealieShoppingList(
     const tap = { id: item.id, at: Date.now() };
     if (isRepeatTap(lastTap.current, tap.id, tap.at)) return;
     lastTap.current = tap;
-    setNotice((current) => (current?.kind === 'picked' ? current : null));
+    setNotice(keepUndo);
     const checked = !(ticksRef.current.get(item.id)?.checked ?? item.checked);
     ticksRef.current.set(item.id, { checked, settledBefore: Infinity });
     syncOverrides();
@@ -340,7 +348,7 @@ export function useMealieShoppingList(
     const words = tidyShoppingText(text);
     const shown = shownRef.current;
     if (!words || !shown || choosingRef.current) return false;
-    setNotice((current) => (current?.kind === 'picked' ? current : null));
+    setNotice(keepUndo);
     const plan = shoppingAddPlan(shown, words);
     if (plan.kind !== 'new') {
       // Already there to get: nothing to add. Ticked: back on the list.

@@ -176,10 +176,9 @@ export const POST = async (request: NextRequest) => {
   const references = await validateMemberReferences([memberId]);
   if (references) return references;
 
-  // The chore decides the tickets and, for a bonus chore, whether this person
-  // may finish it at all, so it is read before the toggle is planned.
+  // The chore decides what a tick pays and, for a bonus chore, whether this
+  // person may finish it at all, so it is read before the toggle is planned.
   const [choreData, family] = await Promise.all([readChoreData(), readFamilyData()]);
-  const chore = choreData.chores.find((c) => c.id === choreId);
 
   const { toggle, change } = await planChoreToggleUpdate(body, {
     chores: choreData.chores,
@@ -224,12 +223,11 @@ export const POST = async (request: NextRequest) => {
   // A directional no-op moves nothing: a repeated "I finished the dishes"
   // from a voice caller must never flip the chore back off or pay twice.
   const changed = toggle.outcome === 'changed';
-  if (toggle.outcome === 'changed' && chore && chore.points > 0) {
-    const wasAdded = toggle.direction === 'complete';
-    const move = await planPointsMove(memberId, wasAdded ? chore.points : -chore.points);
+  if (toggle.outcome === 'changed' && toggle.tickets !== 0) {
+    const move = await planPointsMove(memberId, toggle.tickets);
     if (move.change) changes.push(move.change);
     rewards = move.data;
-    if (!wasAdded && move.wentNegative) overspent = { memberId, balance: move.balance };
+    if (toggle.tickets < 0 && move.wentNegative) overspent = { memberId, balance: move.balance };
   }
 
   // One journal commit: the completion and the points it moved both land, or
@@ -237,7 +235,7 @@ export const POST = async (request: NextRequest) => {
   if (changes.length) await commitDataTransaction({ kind: 'chore-toggle', changes });
   if (toggle.outcome === 'changed' && toggle.direction === 'complete' && date === today) news = { kind: 'allDone', date };
 
-  // When no credit/debit happened (0-point chore or chore-not-found) we omit
+  // When no credit/debit happened (the tick paid nothing) we omit
   // `rewards`: balances did not change, so the client has no reason to refresh
   // its rewards cache from this response.
   // `changed` lets a repeating caller (voice) distinguish "just done" from

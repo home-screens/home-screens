@@ -24,7 +24,7 @@ const RecipeCard = lazy(() => import('../shared/RecipeCard').then((m) => ({ defa
  * on a card.
  */
 export default function RecipeView({
-  config, settings, timeFormat, savedMeals, plan, now, slots, s, pad, showEmoji, headerFont, bodyFont, landscape, interactive,
+  config, settings, timeFormat, savedMeals, plan, now, slots, s, pad, showEmoji, headerFont, bodyFont, landscape, interactive, footPad,
 }: MealPlannerViewProps) {
   const t = useTranslate('modules');
   const ctx = useMealRecipeContext();
@@ -64,6 +64,7 @@ export default function RecipeView({
     );
   }
 
+  const ratesMeal = interactive && config.showFamilyRatings !== false;
   return (
     <div data-testid="fmp-recipe" style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: bodyFont }}>
       <RecipeSheet
@@ -74,12 +75,12 @@ export default function RecipeView({
         courses={next.courses}
         timeFormat={timeFormat}
         P={P}
-        padding={`${P(56)}px ${P(56)}px ${P(52)}px`}
+        padding={`${P(56)}px ${P(56)}px ${ratesMeal ? footPad(P(52)) : P(52)}px`}
         headerFont={headerFont}
         layout={landscape ? 'landscape' : 'portrait'}
         showPicture={showEmoji}
         interactive={interactive}
-        footer={interactive && config.showFamilyRatings !== false ? () => <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0, paddingTop: P(18) }}><WallRateMealButton meal={next.meal} size={P(28)} /></div> : undefined}
+        footer={ratesMeal ? () => <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0, paddingTop: P(18) }}><WallRateMealButton meal={next.meal} size={P(28)} /></div> : undefined}
         onCourse={setCourse}
         resetKey={`${next.date}|${next.slot}|${next.meal.id}`}
       />

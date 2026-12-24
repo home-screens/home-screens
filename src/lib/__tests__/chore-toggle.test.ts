@@ -75,11 +75,28 @@ describe('applyChoreToggle', () => {
   it('flips a plain toggle either way and says which way it went', () => {
     const first = applyChoreToggle({ completions: [] }, tap('dishes'), context([dishes]));
     expect(first).toMatchObject({ outcome: 'changed', direction: 'complete' });
-    expect(first.data.completions).toEqual([{ choreId: 'dishes', memberId: 'ada', date: TODAY, at: NOW }]);
+    expect(first.data.completions).toEqual([{ choreId: 'dishes', memberId: 'ada', date: TODAY, at: NOW, paid: 5 }]);
 
     const second = applyChoreToggle(first.data, tap('dishes'), context([dishes]));
     expect(second).toMatchObject({ outcome: 'changed', direction: 'uncomplete' });
     expect(second.data.completions).toEqual([]);
+  });
+
+  it('un-ticking takes back what the tick paid, whatever the chore is worth by then', () => {
+    const worth = (points: number) => context([chore('dishes', { points })]);
+    const ticked = applyChoreToggle({ completions: [] }, tap('dishes'), worth(2));
+    expect(ticked).toMatchObject({ direction: 'complete', tickets: 2 });
+    const unticked = applyChoreToggle(ticked.data, tap('dishes'), worth(10));
+    expect(unticked).toMatchObject({ direction: 'uncomplete', tickets: -2 });
+    // Done again, it pays what it is worth now.
+    expect(applyChoreToggle(unticked.data, tap('dishes'), worth(10))).toMatchObject({ direction: 'complete', tickets: 10 });
+    // Gone from the list since: still what it paid.
+    expect(applyChoreToggle(ticked.data, tap('dishes'), context([]))).toMatchObject({ direction: 'uncomplete', tickets: -2 });
+  });
+
+  it('un-ticking an entry from before the amount was kept takes back what the chore is worth', () => {
+    const data = { completions: [done('dishes', 'ada', TODAY)] };
+    expect(applyChoreToggle(data, tap('dishes'), context([dishes]))).toMatchObject({ direction: 'uncomplete', tickets: -5 });
   });
 
   it('is a no-op, handing back the same lists, when a direction asks for the state the chore is in', () => {
@@ -150,7 +167,7 @@ describe('applyChoreToggle', () => {
       const data: CompletionsData = { completions: [], grabs: [{ choreId: 'wash-car', memberId: 'ada', date: TODAY }] };
       const result = applyChoreToggle(data, tap('wash-car'), context([grabbable]));
       expect(result).toMatchObject({ outcome: 'changed', direction: 'complete' });
-      expect(result.data.completions).toEqual([{ choreId: 'wash-car', memberId: 'ada', date: TODAY, at: NOW, endedGrab: TODAY }]);
+      expect(result.data.completions).toEqual([{ choreId: 'wash-car', memberId: 'ada', date: TODAY, at: NOW, paid: 5, endedGrab: TODAY }]);
       expect(result.data.grabs).toEqual([]);
     });
 
@@ -194,6 +211,9 @@ describe('applyChoreToggle', () => {
   });
 });
 
+/** The marks only the hub puts on an entry: the grab it ended and the tickets it paid. */
+const withoutHubStamps = ({ endedGrab: _grab, paid: _paid, ...rest }: ChoreCompletion) => rest;
+
 /**
  * The phone and the wall draw a tap with `planChoreToggle` before the hub
  * answers, and tell the hub which way it went. What they draw must be what the
@@ -232,14 +252,14 @@ describe('the screen and the hub agree on what a tap leaves', () => {
     const screen = asTheWallPlans(data, choreId, chores);
     const hub = applyChoreToggle(data, { choreId, memberId: 'ada', date: TODAY, direction: screen.direction }, context(chores));
     expect(hub).toMatchObject({ outcome: 'changed', direction: screen.direction });
-    expect(hub.data.completions).toEqual(screen.completions);
+    expect(hub.data.completions.map(withoutHubStamps)).toEqual(screen.completions);
   });
 
-  it('differs only by the grab stamp the hub alone knows when the person was holding the chore', () => {
+  it('differs only by the stamps the hub alone knows when the person was holding the chore', () => {
     const data: CompletionsData = { completions: [], grabs: [{ choreId: 'wash-car', memberId: 'ada', date: TODAY }] };
     const screen = asTheWallPlans(data, 'wash-car', [grabbable]);
     const hub = applyChoreToggle(data, { choreId: 'wash-car', memberId: 'ada', date: TODAY, direction: screen.direction }, context([grabbable]));
-    expect(hub.data.completions.map(({ endedGrab: _stamp, ...rest }) => rest)).toEqual(screen.completions);
+    expect(hub.data.completions.map(withoutHubStamps)).toEqual(screen.completions);
   });
 });
 

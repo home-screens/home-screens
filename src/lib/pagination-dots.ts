@@ -1,4 +1,5 @@
 import type { DisplayNode, GlobalSettings } from '@/types/config';
+import { MAX_PAGINATION_DOTS, PAGINATION_COMPACT_W_PX, PAGINATION_GAP_PX, PAGINATION_HIT_PX, PAGINATION_PLATE_PAD_PX, PAGINATION_PROGRESS_W_PX } from './constants';
 
 /**
  * The screen dots decide more than whether a row of dots is drawn: the
@@ -10,6 +11,18 @@ import type { DisplayNode, GlobalSettings } from '@/types/config';
 /** Whether a settings object (global, or already merged for one display) draws the dots. Unset means yes. */
 export function showsPaginationDots(settings: Pick<GlobalSettings, 'showPaginationDots'>): boolean {
   return settings.showPaginationDots ?? true;
+}
+
+/**
+ * How wide the dots are at the foot of the screen, in display pixels, the
+ * progress line under them included. 0 for a single screen, which has none.
+ */
+export function paginationDotsWidth(screenCount: number): number {
+  if (screenCount <= 1) return 0;
+  const row = screenCount > MAX_PAGINATION_DOTS
+    ? PAGINATION_COMPACT_W_PX
+    : screenCount * PAGINATION_HIT_PX + (screenCount - 1) * PAGINATION_GAP_PX + 2 * PAGINATION_PLATE_PAD_PX;
+  return Math.max(row, PAGINATION_PROGRESS_W_PX);
 }
 
 /** One display's effective value: its own override, else the shared default. */

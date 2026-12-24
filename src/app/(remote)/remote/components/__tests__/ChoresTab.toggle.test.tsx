@@ -54,6 +54,9 @@ vi.mock('@/hooks/useFamilyData', () => ({
   useFamilyData: () => ({ members: [noah], groups: [], revision: 'r1', loading: false, loaded: true, error: null }),
 }));
 
+// Each test is a first finish.
+vi.mock('@/lib/celebrated-today', () => ({ wasCelebratedToday: () => false, rememberCelebrated: () => {}, forgetCelebrated: () => {} }));
+
 const { default: ChoresTab } = await import('../ChoresTab');
 
 const chore: ChoreDefinition = {
@@ -116,6 +119,32 @@ describe('the phone says which way the tap meant', () => {
 
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toMatchObject({ direction: 'uncomplete' });
+  });
+});
+
+describe.each([['the phone', true], ["the kids' page", false]])('the party on %s after a value changed elsewhere', (_page, isAdmin) => {
+  const paid = (tickets: number): ChoreCompletion => ({ choreId: 'chore-1', memberId: 'kid-1', date: today(), paid: tickets });
+
+  it("opens on the tap and takes the hub's number in the same card", async () => {
+    const row = await openTab(isAdmin);
+    seededCompletions = [paid(7)];
+
+    fireEvent.click(row, { detail: 1 });
+    const card = screen.getByTestId('day-complete-sheet');
+    expect(card.textContent).toContain('3 tickets today');
+
+    await waitFor(() => expect(card.textContent).toContain('7 tickets today'));
+    // The very same element: a new one would play its entrance again.
+    expect(screen.getByTestId('day-complete-sheet')).toBe(card);
+  });
+
+  it('keeps its number when the chore is un-ticked elsewhere while it is open', async () => {
+    const row = await openTab(isAdmin);
+    seededCompletions = [];
+
+    fireEvent.click(row, { detail: 1 });
+    await act(async () => {});
+    expect(screen.getByTestId('day-complete-sheet').textContent).toContain('3 tickets today');
   });
 });
 

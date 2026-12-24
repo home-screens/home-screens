@@ -1,4 +1,4 @@
-import { FamilyMealStars, WallRateDinnerButton } from '@/components/modules/shared/MealRatingWall';
+import { FamilyMealStars, WallRateDinnerButton, rateDinnerWidth } from '@/components/modules/shared/MealRatingWall';
 import { SLOT_META, SLOT_ORDER, getMealSlotLabelKey, resolveMealWithEntry, toISODate, fromISODate, formatMealTime, resolvePlannedMealTime, mealDayLead, minutesOfDay } from '@/lib/meal-constants';
 import { useFormattingLocale, useTranslate, fullDateHeading } from '@/i18n';
 import type { MealPlannerViewProps } from './meal-planner-utils';
@@ -12,6 +12,7 @@ import { MealMetaPills } from '../shared/MealMetaPills';
 import { useMealMinutes } from '../shared/useMealMinutes';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { TIGHT_NAME_ROOM, clampLines } from '../shared/clampLines';
 /**
  * Today's meals, sized for a wall. The hero (the meal that matters right now)
  * takes the larger share of the column and the other slots become full-width
@@ -22,9 +23,10 @@ import { mixSafe } from '@/lib/color-mix-safe';
  * its own height on a touch wall, and a finger scrolls down to the rest.
  */
 export default function TodayView({
-  settings, timeFormat, savedMeals, plan, now, slots, s, showEmoji, showPrepTime, showTags, showDifficulty, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive, fitFloored,
+  settings, timeFormat, savedMeals, plan, now, slots, s, showEmoji, showPrepTime, showTags, showDifficulty, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive, fitFloored, config, footPad,
 }: MealPlannerViewProps) {
   const t = useTranslate('modules');
+  const tCore = useTranslate('core');
   const mealMinutes = useMealMinutes();
   const locale = useFormattingLocale();
   const P = (n: number) => px(s, n);
@@ -61,6 +63,8 @@ export default function TodayView({
     background: 'var(--fmp-border-sub)', padding: `${P(8)}px ${P(20)}px`,
     borderRadius: P(12),
   };
+
+  const ratesDinner = interactive && config.showFamilyRatings !== false;
 
   const cards = (
     <div style={{
@@ -124,8 +128,7 @@ export default function TodayView({
               <span style={{
                 fontFamily: headerFont, fontSize: P(heroAlone ? 96 : 84), fontWeight: 400,
                 color: 'var(--fmp-text)', lineHeight: 1.05, letterSpacing: '-0.01em',
-                display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const,
-                overflow: 'hidden',
+                ...clampLines(2), ...TIGHT_NAME_ROOM,
               }}>
                 {heroName}
               </span>
@@ -273,7 +276,7 @@ export default function TodayView({
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', height: '100%',
-      fontFamily: bodyFont, padding: `${P(56)}px ${P(56)}px ${P(48)}px`,
+      fontFamily: bodyFont, padding: `${P(56)}px ${P(56)}px ${ratesDinner ? footPad(P(48), { side: P(56), widths: [rateDinnerWidth(P(24), tCore('mealRatings.dinner'))] }) : P(48)}px`,
     }}>
       {/* Header */}
       {showTitle && (
@@ -301,7 +304,7 @@ export default function TodayView({
       {/* At the view's bottom edge, apart from the meals, as in Week. Inside
           the hero it read as a button for the lunch shown above it, and it
           opens the last dinner the family sat down to. */}
-      {interactive && <WallRateDinnerButton size={P(24)} style={{ alignSelf: 'flex-end', marginTop: P(16) }} />}
+      {ratesDinner && <WallRateDinnerButton size={P(24)} style={{ alignSelf: 'flex-end', marginTop: P(16) }} />}
     </div>
   );
 }

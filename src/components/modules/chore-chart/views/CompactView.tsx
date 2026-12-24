@@ -6,6 +6,7 @@ import type { FamilyGroup, FamilyMember } from '@/types/family';
 import type { ChoreChartConfig, ChoreDefinition } from '@/types/config';
 import type { ResolvedAssignment, MemberStats } from '../types';
 import type { BonusItem } from '@/lib/chore-bonus';
+import { lineTickets } from '@/lib/chore-tickets';
 import { BonusRows } from '../BonusRows';
 import { completionKey, choreAppliesToday, isChoreSkipped, resolveAssignee } from '../types';
 import { choreIconSize, choreTapSize, partitionMembers } from '../layout';
@@ -154,6 +155,7 @@ export function CompactView({ config, data, width, fontSize }: CompactViewProps)
           if (assignees.length === 0) return null;
           // A checkbox column is too narrow for words, so the hint from a tap
           // on any of this chore's boxes lands where the name is.
+          const tickets = lineTickets(chore.points, data.todayAssignments.filter((a) => a.chore.id === chore.id && !a.isSkipped).map((a) => a.paid));
           const hinting = choreOfKey(hold.hintKey) === chore.id;
           return (
             <div
@@ -166,7 +168,7 @@ export function CompactView({ config, data, width, fontSize }: CompactViewProps)
               <span className="flex-1 truncate" style={{ opacity: TEXT_OPACITY.heading }}>
                 {hinting ? <HoldHint color={config.accentColor ?? '#f59e0b'} /> : chore.name}
               </span>
-              {showsTicketValue(config.showPoints, chore.points) && <TicketValue points={chore.points} />}
+              {showsTicketValue(config.showPoints, tickets) && <TicketValue points={tickets} />}
               {aggregate ? (
                 // One cell per chore. A chore with one person keeps its
                 // checkbox (still tappable); a shared chore reads "2/6".

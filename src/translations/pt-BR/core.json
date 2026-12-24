@@ -734,6 +734,7 @@
     "loadError": "Não foi possível atualizar as avaliações.",
     "loading": "Carregando avaliações…",
     "noMembers": "Adicione pessoas em {place} para começar a avaliar.",
+    "noMembersOnComputer": "Adicione pessoas em {place} num computador para começar a avaliar.",
     "rate": "Avaliar prato",
     "dinner": "Avaliar o jantar",
     "close": "Concluído",

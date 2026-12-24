@@ -1,10 +1,10 @@
-import { FamilyMealStars, WallRateDinnerButton } from '@/components/modules/shared/MealRatingWall';
+import { FamilyMealStars, WallRateDinnerButton, rateDinnerWidth } from '@/components/modules/shared/MealRatingWall';
 import { useCallback, useMemo, useRef } from 'react';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
 import { SLOT_META, getLocalizedDayNames, getMealSlotLabelKey, resolveMealWithEntry, toISODate, formatMealTime, resolvePlannedMealTime, formatShortDayMonth, fromISODate, weekPlannedSlots } from '@/lib/meal-constants';
 import { useFormattingLocale, useTranslate, formatDayRange } from '@/i18n';
 import type { MealPlannerViewProps } from './meal-planner-utils';
-import { px, wallScrollLook } from './meal-planner-utils';
+import { px, wallScrollLook, wordsWidth } from './meal-planner-utils';
 import { WallScroller } from '../shared/WallScroller';
 import { homeShowingRow } from '@/lib/wall-scroll-views';
 import { MealTapTarget } from '../shared/MealTapTarget';
@@ -44,7 +44,7 @@ interface WeekViewProps extends MealPlannerViewProps {
  * bottom; on a touch wall a finger scrolls it, and it rests where today shows.
  */
 export default function WeekView({
-  settings, timeFormat, savedMeals, plan, now, slots, activeSlot, s, showEmoji, showPrepTime, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive, fitFloored,
+  settings, timeFormat, savedMeals, plan, now, slots, activeSlot, s, showEmoji, showPrepTime, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive, fitFloored, config, footPad,
   weekDates, weekMeals, look,
 }: WeekViewProps) {
   const t = useTranslate('modules');
@@ -91,6 +91,7 @@ export default function WeekView({
   const drawnSlots = plannable ? slots : usedSlots.length > 0 ? usedSlots : bandSlots;
   const weekEmpty = drawnSlots.length === 0;
   const total = weekDates.length * drawnSlots.length;
+  const planned = t('fullscreen-meal-planner.mealsPlannedCount', { filled, total });
   const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
 
   const titleStyle: React.CSSProperties = { fontFamily: headerFont, fontSize: P(56), fontWeight: 400, lineHeight: 1, color: 'var(--fmp-text)', letterSpacing: '-0.01em' };
@@ -363,7 +364,13 @@ export default function WeekView({
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', height: '100%', fontFamily: bodyFont,
-      padding: `${P(44)}px ${P(36)}px ${P(32)}px`,
+      padding: `${P(44)}px ${P(36)}px ${weekEmpty ? P(32) : footPad(P(32), {
+        side: P(36),
+        widths: [
+          wordsWidth(planned, P(22)) + P(14) + P(90),
+          interactive && config.showFamilyRatings !== false ? rateDinnerWidth(P(24), tCore('mealRatings.dinner')) : 0,
+        ],
+      })}px`,
     }}>
       {/* Header */}
       {look.on ? (
@@ -453,7 +460,7 @@ export default function WeekView({
         display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: P(14),
       }}>
         <span style={{ fontSize: P(22), color: 'var(--fmp-text-3)', fontWeight: 500, whiteSpace: 'nowrap' as const }}>
-          {t('fullscreen-meal-planner.mealsPlannedCount', { filled, total })}
+          {planned}
         </span>
         <div style={{
           width: P(90), height: P(5), background: 'var(--fmp-border-sub)',

@@ -10,6 +10,7 @@ import {
   PAGINATION_HIT_PX,
   PAGINATION_GAP_PX,
   PAGINATION_BOTTOM_PX,
+  PAGINATION_PLATE_PAD_PX,
   PAGINATION_PROGRESS_W_PX,
   PAGINATION_PROGRESS_H_PX,
 } from '@/lib/constants';
@@ -308,7 +309,7 @@ export default function PaginationDots({
               // full-screen page as well as a dark one.
               background: 'rgba(0, 0, 0, 0.32)',
               borderRadius: 999,
-              padding: '0 6px',
+              padding: `0 ${PAGINATION_PLATE_PAD_PX}px`,
             }}
           >
             {screens.map((s, i) => {

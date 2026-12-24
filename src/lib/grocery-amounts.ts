@@ -141,8 +141,17 @@ function readAmount(text: string): ReadAmount | null {
   return null;
 }
 
+/**
+ * The unit's words, in lower case so "Cups" and "cups" are one. A lone T or t
+ * is the exception: recipes write a tablespoon and a teaspoon that way, and
+ * lower-casing the two would add three teaspoons' worth in as one.
+ */
 function unitWords(unit: string): string[] {
-  return unit ? unit.toLowerCase().split(' ').map((w) => w.replace(/\.$/, '')) : [];
+  if (!unit) return [];
+  return unit.split(' ').map((w) => {
+    const word = w.replace(/\.$/, '');
+    return word === 'T' ? word : word.toLowerCase();
+  });
 }
 
 /** The same unit word give or take a plural ending: "can" and "cans", "Dose" and "Dosen", "loaf" and "loaves". */

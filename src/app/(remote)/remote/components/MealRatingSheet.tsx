@@ -13,7 +13,7 @@ import BottomSheet from './BottomSheet';
 import { COMPACT_FIELD, REMOTE_ACCENT_INK, SHEET_LABEL } from './remote-styles';
 import PersonChip from './PersonChip';
 import { type MealsWeekDay } from './meals-shared';
-import { settingsPlaceText } from '@/lib/settings-route';
+import { usePhoneFamilyPlace } from '../phone-family-place';
 
 const STARS = [1, 2, 3, 4, 5] as const;
 const NOTE: CSSProperties = { fontSize: 14, lineHeight: 1.45, color: 'var(--hs-text-muted)', margin: 0 };
@@ -27,11 +27,12 @@ const NOTE: CSSProperties = { fontSize: 14, lineHeight: 1.45, color: 'var(--hs-t
 export function MealRatingBoard({ meals, named = false }: { meals: SavedMeal[]; named?: boolean }) {
   const t = useTranslate('core');
   const voting = useMealVoting(editorFetch);
+  const familyPlace = usePhoneFamilyPlace();
   const { members, memberId } = voting;
 
   if (voting.roster === 'loading') return <p role="status" style={NOTE}>{t('mealRatings.loading')}</p>;
   if (voting.roster === 'failed') return <p role="alert" style={NOTE}>{t('mealRatings.loadError')}</p>;
-  if (members.length === 0) return <p style={NOTE}>{t('mealRatings.noMembers', { place: settingsPlaceText(t, 'family') })}</p>;
+  if (members.length === 0) return <p style={NOTE}>{t('mealRatings.noMembers', { place: familyPlace })}</p>;
 
   return (
     <div data-testid="meal-rating-board">
@@ -157,9 +158,9 @@ export default function MealRateButton({ meal, variant = 'icon', style }: { meal
  * "Rate dinner", from the button in the Meals header: a day's dinner and its
  * board, in a sheet over whichever tab is open. It opens on the last dinner
  * the family sat down to, and the list holds the days of the week the tab is
- * showing, with last night in front on the week's first morning
+ * showing, with that dinner added when it is in another week
  * (`dinnerRatingChoices`). `plan` is the whole plan the tab holds, since that
- * night is in the week before. `waiting` stands in for the board while the
+ * night can be outside the week shown. `waiting` stands in for the board while the
  * shown week cannot be read.
  */
 export function DinnerRatingSheet({ weekDates, todayISO, nowMinutes, plan, meals, defaultSlotTimes, waiting, onClose }: {

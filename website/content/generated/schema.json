@@ -11540,6 +11540,15 @@
           "description": "When it was marked, as an ISO timestamp. Missing on entries saved before it was recorded."
         },
         {
+          "name": "paid",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "The tickets it paid when it was ticked. Un-ticking takes back exactly these, whatever the chore is worth by then. Missing on entries saved before it was recorded: those paid what the chore is worth."
+        },
+        {
           "name": "endedGrab",
           "optional": true,
           "type": {

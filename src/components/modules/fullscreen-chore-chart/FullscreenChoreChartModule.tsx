@@ -32,7 +32,7 @@ import StarChart from './StarChart';
 import WeekStrip from './WeekStrip';
 import { RewardsStoreView } from './RewardsStoreView';
 import DayCompleteOverlay, { type DayCompleteEvent } from './DayCompleteOverlay';
-import { detectDayComplete } from '@/lib/chore-celebration';
+import { detectDayComplete, ticketsOfFinished } from '@/lib/chore-celebration';
 import { rememberCelebrated, wasCelebratedToday } from '@/lib/celebrated-today';
 import { resolveSavingsGoal, storeMembers } from '@/lib/reward-rules';
 import { WallButton } from '@/components/modules/shared/WallButton';
@@ -59,9 +59,13 @@ import {
   groupPillPadY,
   shouldStack,
   splitInOrder,
+  footerFit,
 } from './helpers';
 
+import { PAGINATION_CLEAR_PX } from '@/lib/constants';
+import { useRotation } from '@/components/display/rotation-context';
 import { mixSafe } from '@/lib/color-mix-safe';
+
 interface FullscreenChoreChartModuleProps {
   config: FullscreenChoreChartConfig;
   style: ModuleStyle;
@@ -150,6 +154,7 @@ export default function FullscreenChoreChartModule({
   const { containerRef, dims } = useFullscreenDims();
   const t = useTranslate('modules');
   const locale = useFormattingLocale();
+  const rotation = useRotation();
 
   const themeId = resolveFullscreenTheme('fullscreen-chore-chart', config.theme, fullscreenTheme);
   const theme = getThemeTokens(themeId);
@@ -350,8 +355,6 @@ export default function FullscreenChoreChartModule({
   // Who has been celebrated today lives in `celebrated-today.ts`, in the
   // browser: an un-tick and a re-tick is a correction, not a second finish,
   // and a screen rotation or reload must not hand the party out again.
-  const todayAssignmentsRef = useRef(todayAssignments);
-  useEffect(() => { todayAssignmentsRef.current = todayAssignments; }, [todayAssignments]);
   useEffect(() => {
     // Not while the data is still arriving: an empty first map followed by
     // the real one would read as everyone finishing at once.
@@ -373,9 +376,7 @@ export default function FullscreenChoreChartModule({
       finishers.push(member);
       done += stats.completed;
       total += stats.total;
-      tickets += todayAssignmentsRef.current
-        .filter((a) => a.memberId === memberId && a.isCompleted && !a.isSkipped)
-        .reduce((sum, a) => sum + a.chore.points, 0);
+      tickets += stats.todayPoints;
       // A streak tile from two days: one day is not a streak yet. Only for a lone finisher.
       streak = config.showStreaks && stats.streak >= 2 ? stats.streak : null;
     }
@@ -386,7 +387,7 @@ export default function FullscreenChoreChartModule({
     if (finishers.length > 0) {
       setCelebrationQueue((queue) => {
         const showing = queue[0];
-        if (!showing) return [{ id: ++celebrationIdRef.current, members: finishers, done, total, tickets, streak: finishers.length === 1 ? streak : null, dayName }];
+        if (!showing) return [{ id: ++celebrationIdRef.current, members: finishers, done, total, tickets, streak: finishers.length === 1 ? streak : null, dayName, day: today }];
         const merged = { ...showing, members: [...showing.members, ...finishers], done: showing.done + done, total: showing.total + total, tickets: showing.tickets + tickets, streak: null };
         return [merged, ...queue.slice(1)];
       });
@@ -395,6 +396,19 @@ export default function FullscreenChoreChartModule({
     // change in the counts is a finish.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [memberStats, isLoading, celebrationKind]);
+  // The party opens on the tap, on this screen's own idea of what each chore
+  // is worth, which can be a minute old. The hub's answer says what was really
+  // paid, and the open card takes that number in place. Only while everyone on
+  // it is still finished that same day: an un-tick or midnight is not a
+  // correction, and must not count the card down.
+  useEffect(() => {
+    setCelebrationQueue((queue) => {
+      const showing = queue[0];
+      if (!showing || showing.day !== today) return queue;
+      const tickets = ticketsOfFinished(memberStats, showing.members.map((m) => m.id));
+      return tickets === null || tickets === showing.tickets ? queue : [{ ...showing, tickets }, ...queue.slice(1)];
+    });
+  }, [memberStats, today]);
   // A tap clears everything waiting; the timer takes one card at a time.
   const dismissCelebration = useCallback((all: boolean) => setCelebrationQueue((queue) => (all ? [] : queue.slice(1))), []);
   const celebration = celebrationKind !== 'off' ? celebrationQueue[0] ?? null : null;
@@ -748,43 +762,54 @@ export default function FullscreenChoreChartModule({
   // means a fresh install once the data is really in.
   const isPending = isLoading || !!error;
   const isUnset = !isPending && (members.length === 0 || chores.length === 0);
+  const weekTickets = config.showPoints
+    ? t('fullscreen-chore-chart.weeklyTicketsValue', {
+        count: Array.from(memberStats.values()).reduce((sum, ms) => sum + ms.weeklyPoints, 0),
+      })
+    : '';
+  const bestStreak = members.reduce(
+    (best, m) => {
+      const streak = memberStats.get(m.id)?.streak ?? 0;
+      return streak > best.streak ? { name: m.name, streak } : best;
+    },
+    { name: '', streak: 0 },
+  );
+  const bestStreakLabel = config.showStreaks ? t('fullscreen-chore-chart.bestStreakLabel') : '';
+  const bestStreakValue = !config.showStreaks
+    ? ''
+    : bestStreak.streak > 0
+      ? t('fullscreen-chore-chart.bestStreakValue', { name: bestStreak.name, count: bestStreak.streak })
+      : t('fullscreen-chore-chart.bestStreakNone');
+  const footerFontSize = 24 * tc;
+  const footerPlace = footerFit({
+    sides: [weekTickets, `${bestStreakLabel} ${bestStreakValue}`],
+    fontSize: footerFontSize,
+    width: dims.w,
+    pad,
+    k,
+    dotsWidth: rotation?.dotsWidth ?? 0,
+  });
+  // Neither side is ever cut off: what does not fit its line goes on to a
+  // second one, since the number at the end is the part worth reading.
   const footer = !isUnset && (config.showPoints || config.showStreaks) && (
-    <div style={{
-      flexShrink: 0,
-      padding: `${16 * k}px ${pad}px ${26 * k}px`,
-      borderTop: '1px solid var(--fcc-border-sub)',
-      display: 'flex',
-      gap: pad,
-      fontSize: 24 * tc,
-      color: 'var(--fcc-text-2)',
-      fontWeight: 500,
-    }}>
-      <div style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {config.showPoints && (
-          <span style={{ color: 'var(--fcc-text)', fontWeight: 600 }}>
-            {t('fullscreen-chore-chart.weeklyTicketsValue', {
-              count: Array.from(memberStats.values()).reduce((sum, ms) => sum + ms.weeklyPoints, 0),
-            })}
-          </span>
-        )}
-      </div>
-      <div style={{ flex: 1, minWidth: 0, textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {config.showStreaks && (
-          <>
-            {t('fullscreen-chore-chart.bestStreakLabel')} <span style={{ color: 'var(--fcc-text)', fontWeight: 600 }}>
-              {(() => {
-                let best = { name: '', streak: 0 };
-                for (const m of members) {
-                  const ms = memberStats.get(m.id);
-                  if (ms && ms.streak > best.streak) best = { name: m.name, streak: ms.streak };
-                }
-                return best.streak > 0
-                  ? t('fullscreen-chore-chart.bestStreakValue', { name: best.name, count: best.streak })
-                  : t('fullscreen-chore-chart.bestStreakNone');
-              })()}
-            </span>
-          </>
-        )}
+    <div
+      data-testid="fcc-footer"
+      style={{
+        flexShrink: 0,
+        padding: `${16 * k}px ${pad}px ${footerPlace.aboveDots ? PAGINATION_CLEAR_PX : 26 * k}px`,
+        borderTop: '1px solid var(--fcc-border-sub)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        gap: footerPlace.gap,
+        fontSize: footerFontSize,
+        color: 'var(--fcc-text-2)',
+        fontWeight: 500,
+        overflowWrap: 'anywhere',
+      }}
+    >
+      <div style={{ flex: footerPlace.flex[0], minWidth: 0, maxWidth: '60%', color: 'var(--fcc-text)', fontWeight: 600 }}>{weekTickets}</div>
+      <div style={{ flex: footerPlace.flex[1], minWidth: 0, textAlign: 'right' }}>
+        {bestStreakLabel} <span style={{ color: 'var(--fcc-text)', fontWeight: 600 }}>{bestStreakValue}</span>
       </div>
     </div>
   );

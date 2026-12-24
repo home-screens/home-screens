@@ -159,9 +159,11 @@ describe("the days the phone's Rate Dinner lists", () => {
     expect(dinnerRatingChoices(next, '2026-01-11', 20 * 60, plan, defaults)).toEqual({ days: ['2026-01-11', ...next], date: '2026-01-11' });
   });
 
-  it('opens a week far from the last dinner on its first day, and last week on nothing it does not hold', () => {
+  it('opens on the last dinner whatever week is up, with that day added at the end it falls', () => {
     const later = ['2026-02-02', '2026-02-03', '2026-02-04', '2026-02-05', '2026-02-06', '2026-02-07', '2026-02-08'];
-    expect(dinnerRatingChoices(later, '2026-01-07', 8 * 60, plan, defaults)).toEqual({ days: later, date: '2026-02-02' });
+    expect(dinnerRatingChoices(later, '2026-01-07', 8 * 60, plan, defaults)).toEqual({ days: ['2026-01-06', ...later], date: '2026-01-06' });
+    const earlier = ['2025-12-22', '2025-12-23', '2025-12-24', '2025-12-25', '2025-12-26', '2025-12-27', '2025-12-28'];
+    expect(dinnerRatingChoices(earlier, '2026-01-07', 8 * 60, plan, defaults)).toEqual({ days: [...earlier, '2026-01-06'], date: '2026-01-06' });
     // Paged back a week on a Monday morning: last night is that week's last day.
     const last = ['2025-12-29', '2025-12-30', '2025-12-31', '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04'];
     expect(dinnerRatingChoices(last, '2026-01-05', 8 * 60, plan, defaults)).toEqual({ days: last, date: '2026-01-04' });

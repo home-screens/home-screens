@@ -47,7 +47,7 @@ describe('BoardView row wrapping', () => {
       ...['b', 'c', 'd', 'e', 'f'].flatMap((id) => heavyAssignments(id, 2)),
     ];
     const memberStats = new Map<string, MemberStats>(
-      members.map((m) => [m.id, { total: 2, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 2 }]),
+      members.map((m) => [m.id, { total: 2, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 2 }]),
     );
 
     const { container } = render(wrap(
@@ -75,7 +75,7 @@ describe('BoardView row wrapping', () => {
     const members = ['a', 'b', 'c'].map(member);
     const todayAssignments = members.flatMap((m) => heavyAssignments(m.id, 1));
     const memberStats = new Map<string, MemberStats>(
-      members.map((m) => [m.id, { total: 1, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 1 }]),
+      members.map((m) => [m.id, { total: 1, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 1 }]),
     );
 
     const { container } = render(wrap(
@@ -102,7 +102,7 @@ describe('BoardView un-ticking', () => {
     const members = [member('solo')];
     const todayAssignments = [{ chore: chore('solo'), memberId: 'solo', isCompleted, isSkipped: false, groupIds: [] }];
     const memberStats = new Map<string, MemberStats>([
-      ['solo', { total: 1, completed: isCompleted ? 1 : 0, percentage: 0, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 1 }],
+      ['solo', { total: 1, completed: isCompleted ? 1 : 0, percentage: 0, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 1 }],
     ]);
     render(wrap(
       <BoardView
@@ -153,7 +153,7 @@ describe('BoardView on a day someone was let off a chore', () => {
     const members = [member('solo')];
     const todayAssignments = marks.map((mark, i) => ({ chore: chore(`solo-${i}`), memberId: 'solo', groupIds: [], ...mark }));
     const memberStats = new Map<string, MemberStats>([
-      ['solo', { total: 1, completed: 1, percentage: 100, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 2 }],
+      ['solo', { total: 1, completed: 1, percentage: 100, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 2 }],
     ]);
     render(wrap(
       <BoardView
@@ -184,7 +184,7 @@ describe('BoardView bonus chores', () => {
   function board(todayBonus: React.ComponentProps<typeof BoardView>['data']['todayBonus']) {
     const members = [member('solo')];
     const memberStats = new Map<string, MemberStats>([
-      ['solo', { total: 1, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 1 }],
+      ['solo', { total: 1, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 1 }],
     ]);
     render(wrap(
       <BoardView

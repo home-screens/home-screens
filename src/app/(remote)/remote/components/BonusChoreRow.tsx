@@ -34,6 +34,7 @@ export default function BonusChoreRow({
   item,
   memberId,
   members,
+  paid,
   date,
   today,
   canEdit,
@@ -53,6 +54,8 @@ export default function BonusChoreRow({
   onPutBack,
 }: {
   item: BonusItem;
+  /** The tickets it paid them on the day on screen. */
+  paid: number;
   /** The person picked at the top of the list. */
   memberId: string;
   members: FamilyMember[];
@@ -147,7 +150,7 @@ export default function BonusChoreRow({
   } else if (doneOtherDay && myDoneOn) {
     line = didOn(myDoneOn);
   } else if (mineDone) {
-    line = t('choresTab.bonus.youGotIt', { n: chore.points });
+    line = t('choresTab.bonus.youGotIt', { n: paid });
     lineColor = REMOTE_ACCENT_INK;
   } else if (mineHeld) {
     // "Tick it when you're done" only where it can be ticked.

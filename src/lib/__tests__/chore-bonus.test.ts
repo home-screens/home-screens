@@ -3,7 +3,6 @@ import type { ChoreCompletion, ChoreDefinition, ChoreGrab, ChoreSettings } from 
 import {
   applyToggleGrabEffects,
   atGrabLimit,
-  bonusTicketsEarned,
   canPutBack,
   bonusDisplayOrder,
   bonusDoneDay,
@@ -194,19 +193,6 @@ describe('putting a bonus chore back', () => {
     // A daily one comes back by itself; there is nothing to put back.
     const [daily] = resolveBonusFor([bonus('car')], kids, SAT, marks([{ choreId: 'car', memberId: 'ada', date: SAT }]), groups, settings(), SAT);
     expect(canPutBack(daily)).toBe(false);
-  });
-});
-
-describe('bonus tickets earned', () => {
-  it('adds up what bonus chores paid on the given days, and nothing for a not today or a regular chore', () => {
-    const regular = { ...bonus('bed'), bonus: undefined } as ChoreDefinition;
-    const earned = bonusTicketsEarned([bonus('car'), regular], 'ada', [SAT, SUN], [
-      { choreId: 'car', memberId: 'ada', date: SAT },
-      { choreId: 'car', memberId: 'ada', date: MON },
-      { choreId: 'bed', memberId: 'ada', date: SAT },
-      { choreId: 'car', memberId: 'bram', date: SAT },
-    ]);
-    expect(earned).toBe(5);
   });
 });
 

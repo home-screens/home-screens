@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} Ticket",
     "ticketCountPlural": "{n} Tickets",
     "redeem": {
-      "balanceLabel": "Tickets verfügbar",
+      "balanceLabel": {
+        "one": "Ticket verfügbar",
+        "other": "Tickets verfügbar"
+      },
       "availableHeading": "Das kannst du dir holen",
       "empty": "Noch keine Belohnungen eingerichtet",
       "memberFallback": "diese Person",

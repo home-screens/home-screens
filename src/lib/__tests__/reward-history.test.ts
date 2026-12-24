@@ -134,6 +134,25 @@ describe('the ticket ledger', () => {
     expect(rows.find((r) => r.id === 'earned:bed:2026-09-20')?.bonus).toBeUndefined();
   });
 
+  it('shows what a chore paid at the time, not what it is worth now, even once it is gone', () => {
+    const paidFor: ChoreCompletion[] = [
+      { choreId: 'bed', memberId: 'kid-1', date: day(0), at: at(0, 8), paid: 4 },
+      { choreId: 'gone', memberId: 'kid-1', date: day(1), at: at(1, 8), paid: 2 },
+    ];
+    const rows = buildTicketLedger({ memberId: 'kid-1', completions: paidFor, chores, redemptions: [], adjustments: [] });
+    expect(rows.map((r) => r.delta)).toEqual([4, 2]);
+    expect(summarizeTicketLedger(rows, now).earned).toBe(6);
+  });
+
+  it('gives a bonus chore done twice in one day two rows with an id each', () => {
+    const twice: ChoreCompletion[] = [
+      { choreId: 'car', memberId: 'kid-1', date: day(0), at: at(0, 7), paid: 3 },
+      { choreId: 'car', memberId: 'kid-1', date: day(0), at: at(0, 9), paid: 4 },
+    ];
+    const rows = buildTicketLedger({ memberId: 'kid-1', completions: twice, chores, redemptions: [], adjustments: [] });
+    expect(rows.map((r) => [r.id, r.delta])).toEqual([[`earned:car:${day(0)}:2`, 4], [`earned:car:${day(0)}`, 3]]);
+  });
+
   it('sums the last thirty days, with the removed chore counting nothing', () => {
     const rows = buildTicketLedger({ memberId: 'kid-1', completions, chores, redemptions, adjustments });
     expect(summarizeTicketLedger(rows, now)).toEqual({ earned: 4, spent: 10, adjusted: 4 });

@@ -94,6 +94,11 @@ function pillStyle(size: number | string): CSSProperties {
   };
 }
 
+/** About how wide a rating button is at `size` px, erring wide: its words, star, gap and padding (`pillStyle`). */
+export function rateDinnerWidth(size: number, label: string): number {
+  return (label.length * 0.58 + 1 + 0.36 + 1.8) * size + 2;
+}
+
 /**
  * "Rate dinner" on a meal view. It always means the last dinner the family
  * sat down to (`dinnerRatingDate`), whichever day the view is showing, so it
@@ -214,7 +219,7 @@ function WallRatingDialog({ title, subtitle, meals, note, named = false, onClose
   const people = meals.length === 0 ? null
     : voting.roster === 'loading' ? <p role="status" style={words}>{t('mealRatings.loading')}</p>
     : voting.roster === 'failed' ? <p role="alert" style={words}>{t('mealRatings.loadError')}</p>
-    : members.length === 0 ? <p style={words}>{t('mealRatings.noMembers', { place: settingsPlaceText(t, 'family') })}</p>
+    : members.length === 0 ? <p style={words}>{t('mealRatings.noMembersOnComputer', { place: settingsPlaceText(t, 'family') })}</p>
     : (
       <>
         <div style={label}>{t('mealRatings.who')}</div>

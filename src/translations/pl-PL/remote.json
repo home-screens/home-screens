@@ -645,7 +645,12 @@
     "ticketCountSingular": "{n} żeton",
     "ticketCountPlural": "Żetony: {n}",
     "redeem": {
-      "balanceLabel": "Żetony do wydania",
+      "balanceLabel": {
+        "one": "żeton do wydania",
+        "few": "żetony do wydania",
+        "many": "żetonów do wydania",
+        "other": "żetonu do wydania"
+      },
       "availableHeading": "Co możesz dostać",
       "empty": "Nie ma jeszcze nagród",
       "memberFallback": "ta osoba",
@@ -1742,11 +1747,11 @@
     "changed": "Zmieniono. Za kilka sekund będzie to widać na ścianie.",
     "removed": "Usunięto z kalendarza {calendar}.",
     "offTitle": "Dodawanie wydarzeń jest wyłączone",
-    "offBody": "Można je włączyć w sekcji {place}. Notatki na dni działają jak zawsze.",
+    "offBody": "Można je włączyć na komputerze w sekcji {place}. Notatki na dni działają jak zawsze.",
     "signInTitle": "Dodawanie wydarzeń wymaga jeszcze jednego kroku",
-    "signInBody": "Dodawanie wydarzeń wymaga jeszcze jednego logowania w Google. Znajdziesz je w sekcji {place}.",
+    "signInBody": "Dodawanie wydarzeń wymaga jeszcze jednego logowania w Google. Zrobisz to na komputerze w sekcji {place}.",
     "pickTitle": "Nie wybrano kalendarza dla nowych wydarzeń",
-    "pickBody": "Wybierz kalendarze, do których mogą trafiać nowe wydarzenia, w sekcji {place}. Notatki na dni działają jak zawsze.",
+    "pickBody": "Na komputerze, w sekcji {place}, wybierz kalendarze, do których mogą trafiać nowe wydarzenia. Notatki na dni działają jak zawsze.",
     "unreachableTitle": "Google Calendar nie odpowiada",
     "unreachableBody": "Dodawanie wydarzeń wróci, gdy tylko pojawi się odpowiedź. Notatki na dni działają jak zawsze.",
     "justThisDay": "Tylko ten dzień",
@@ -1796,7 +1801,7 @@
       "fromWall": "Zaczęto na ścianie {wall}. Dzień: {day}.",
       "changedElsewhere": "Ktoś przed chwilą zmienił to wydarzenie, więc widzisz najnowszą wersję. Wprowadź swoją zmianę jeszcze raz i zapisz.",
       "repeatsNote": "Wydarzenie „{title}” się powtarza. Przy zapisywaniu wybierzesz: tylko ten dzień albo wszystkie powtórzenia.",
-      "noCalendars": "Żaden kalendarz nie przyjmuje jeszcze nowych wydarzeń. Wybierz kalendarze w sekcji {place}."
+      "noCalendars": "Żaden kalendarz nie przyjmuje jeszcze nowych wydarzeń. Wybierz kalendarze na komputerze w sekcji {place}."
     },
     "troubleSignInTitle": "Google Calendar wymaga ponownego logowania",
     "troubleSignInBody": "Wydarzenia z Google Calendar przestały się aktualizować tutaj i na ścianie. Zaloguj się ponownie na komputerze w sekcji {place}. Notatki na dni działają jak zawsze.",

@@ -114,6 +114,37 @@ describe('writeChoreList', () => {
   });
 });
 
+describe('writeChoreList and what finished chores paid', () => {
+  const HISTORY = () => path.join(tmpDir, 'data', 'chore-completions.json');
+  const entry = (choreId: string, over: object = {}) => ({ choreId, memberId: 'kid', date: '2026-09-19', ...over });
+  const seedHistory = (completions: object[]) => fs.writeFile(HISTORY(), JSON.stringify({ completions }));
+  const readHistory = async () => JSON.parse(await fs.readFile(HISTORY(), 'utf-8')).completions;
+
+  it('writes the old value on the entries that do not say, when a chore changes value or goes', async () => {
+    await writeChoreList([{ ...chore('a', 'Dishes'), points: 2 }, { ...chore('b', 'Bins'), points: 3 }, chore('c', 'Bed')]);
+    await seedHistory([entry('a'), entry('a', { paid: 7 }), entry('a', { status: 'skipped' }), entry('b'), entry('c')]);
+    await writeChoreList([{ ...chore('a', 'Dishes'), points: 10 }, chore('c', 'Make the bed')]);
+    expect(await readHistory()).toEqual([entry('a', { paid: 2 }), entry('a', { paid: 7 }), entry('a', { status: 'skipped' }), entry('b', { paid: 3 }), entry('c')]);
+    expect((await readChoreData()).chores.map((c) => [c.id, c.points])).toEqual([['a', 10], ['c', 1]]);
+  });
+
+  it('leaves the history file alone when no value changed', async () => {
+    await writeChoreList([chore('a', 'Dishes')]);
+    await seedHistory([entry('a')]);
+    const before = await fs.readFile(HISTORY(), 'utf-8');
+    await writeChoreList([chore('a', 'Wash up')]);
+    expect(await fs.readFile(HISTORY(), 'utf-8')).toBe(before);
+  });
+
+  it('still saves the chores when the history cannot be read', async () => {
+    await writeChoreList([chore('a', 'Dishes')]);
+    await fs.writeFile(HISTORY(), '{broken');
+    await writeChoreList([{ ...chore('a', 'Dishes'), points: 4 }]);
+    expect((await readChoreData()).chores[0].points).toBe(4);
+    expect(await fs.readFile(HISTORY(), 'utf-8')).toBe('{broken');
+  });
+});
+
 describe('validateChoreList', () => {
   // Pure: the rule the chore save and a backup restore share, so a static
   // import is fine beside the per-test module reset above.

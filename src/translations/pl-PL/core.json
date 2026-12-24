@@ -764,6 +764,7 @@
     "loadError": "Nie udało się odświeżyć ocen.",
     "loading": "Wczytywanie ocen…",
     "noMembers": "Dodaj osoby z rodziny w sekcji {place}, żeby zacząć oceniać.",
+    "noMembersOnComputer": "Dodaj osoby z rodziny na komputerze w sekcji {place}, żeby zacząć oceniać.",
     "rate": "Oceń posiłek",
     "dinner": "Oceń kolację",
     "close": "Gotowe",

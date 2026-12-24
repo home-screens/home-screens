@@ -52,6 +52,15 @@ describe('sumGroceryAmounts', () => {
     expect(sumGroceryAmounts(['2', '2 cups'])).toBe('2, 2 cups');
   });
 
+  it('keeps a tablespoon written T apart from a teaspoon written t', () => {
+    expect(sumGroceryAmounts(['1 T', '3 t'])).toBe('1 T, 3 t');
+    expect(sumGroceryAmounts(['1 T', '3 t', '2 T', '1 t.'])).toBe('3 T, 4 t');
+    // Everything else is one unit however it is cased.
+    expect(sumGroceryAmounts(['1 Cup', '2 cups'])).toBe('3 cups');
+    expect(sumGroceryAmounts(['1 Tbsp', '2 tbsp'])).toMatch(/^3 tbsp$/i);
+    expect(sumGroceryAmounts(['100 G', '50 g'])).toMatch(/^150 g$/i);
+  });
+
   it('keeps text it cannot add as typed, joined in the order it came', () => {
     expect(sumGroceryAmounts(['a pinch', '1 tsp', 'to taste', '1 tsp'])).toBe('a pinch, 2 tsp, to taste');
     expect(sumGroceryAmounts(['2-3 cloves', '2 cloves'])).toBe('2-3 cloves, 2 cloves');

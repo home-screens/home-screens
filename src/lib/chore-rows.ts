@@ -1,6 +1,7 @@
 import type { FamilyGroup } from '@/types/family';
 import type { ChoreTimeOfDay } from '@/types/config';
 import type { ResolvedAssignment } from '@/lib/chore-assignments';
+import { lineTickets } from '@/lib/chore-tickets';
 
 /**
  * How a chore chart turns today's assignments into rows.
@@ -20,6 +21,7 @@ export interface ChoreRow {
   choreName: string;
   choreEmoji: string;
   timeOfDay: ChoreTimeOfDay;
+  /** What the row prints: what the chore paid once everyone on the row is done, else what it is worth now. */
   points: number;
   /** `viaGroup` marks the people who have the chore through a family group; they sit first, inside the group pill. */
   assignees: { memberId: string; isCompleted: boolean; isSkipped?: boolean; viaGroup?: boolean }[];
@@ -64,6 +66,10 @@ export function buildChoreRows(
         ...(named.length > 0 ? { groupLabel: named[0].name, groupExtra: named.length - 1 } : {}),
       });
     }
+  }
+
+  for (const row of choreMap.values()) {
+    row.points = lineTickets(row.points, assignments.filter((a) => a.chore.id === row.choreId && !a.isSkipped).map((a) => a.paid));
   }
 
   const groups = new Map<ChoreTimeOfDay, ChoreRow[]>();

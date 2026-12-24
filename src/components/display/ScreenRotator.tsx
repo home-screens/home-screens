@@ -68,7 +68,7 @@ import { BurnInProtectionProvider } from '@/components/display/burn-in-context';
 import { WallCalendarEntryProvider, WallHideEventsProvider } from '@/components/display/wall-calendar-entry-context';
 import { toDockScreen } from '@/lib/screen-dock';
 import { installConsoleBuffer } from '@/lib/console-buffer';
-import { showsPaginationDots } from '@/lib/pagination-dots';
+import { paginationDotsWidth, showsPaginationDots } from '@/lib/pagination-dots';
 import { DISPLAY_LAYERS } from '@/lib/display-layers';
 import { usePixelShift } from '@/hooks/usePixelShift';
 import { pixelShiftTransform } from '@/lib/pixel-shift';
@@ -558,8 +558,9 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       allScreens: dockAllScreens,
       activeScreenId: renderedScreenId,
       showScreen,
+      ...(showDots ? { dotsWidth: paginationDotsWidth(dockScreens.length) } : {}),
     }),
-    [dockScreens, dockAllScreens, renderedScreenId, showScreen],
+    [dockScreens, dockAllScreens, renderedScreenId, showScreen, showDots],
   );
 
   // Status reports name the takeover screen when one is pinned, so the

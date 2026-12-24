@@ -27,6 +27,8 @@ export interface DayCompleteEvent {
   streak: number | null;
   /** The weekday, for "Every chore for Saturday is finished". */
   dayName: string;
+  /** The hub's calendar day (`YYYY-MM-DD`) the card is about. */
+  day: string;
 }
 
 interface DayCompleteOverlayProps {
@@ -134,7 +136,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
           <div style={{ marginTop: 28 * k, fontSize: 84 * tc, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>
             {t('fullscreen-chore-chart.celebration.allDone', { name: names })}
           </div>
-          <div style={{ marginTop: 18 * k, fontSize: 40 * tc, fontWeight: 600, color: 'var(--fcc-text)' }}>
+          <div style={{ marginTop: 18 * k, fontSize: 40 * tc, fontWeight: 600, color: 'var(--fcc-text)', fontVariantNumeric: 'tabular-nums' }}>
             {t('fullscreen-chore-chart.celebration.summaryChores', { done: event.done, count: event.total })}
             {' · '}
             {t('fullscreen-chore-chart.celebration.summaryTickets', { count: event.tickets })}
@@ -146,7 +148,7 @@ export default function DayCompleteOverlay({ event, kind, k, tc, sound, onDone }
 
   const tile = (value: React.ReactNode, label: string) => (
     <div style={{ padding: `${34 * k}px ${54 * k}px`, borderRadius: 32 * k, backgroundColor: 'rgba(255,255,255,0.06)', border: '2px solid rgba(255,255,255,0.1)', textAlign: 'center' }}>
-      <div style={{ fontSize: 64 * tc, fontWeight: 800, color: lead.color, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 * k }}>{value}</div>
+      <div style={{ fontSize: 64 * tc, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: lead.color, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 * k }}>{value}</div>
       <div style={{ marginTop: 8 * k, fontSize: 28 * tc, fontWeight: 500, color: 'rgba(255,255,255,0.55)' }}>{label}</div>
     </div>
   );

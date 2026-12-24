@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} billett",
     "ticketCountPlural": "{n} billetter",
     "redeem": {
-      "balanceLabel": "billetter å bruke",
+      "balanceLabel": {
+        "one": "billett å bruke",
+        "other": "billetter å bruke"
+      },
       "availableHeading": "Ting du kan få",
       "empty": "Ingen belønninger er satt opp ennå",
       "memberFallback": "denne personen",
@@ -1640,11 +1643,11 @@
     "changed": "Endret. Veggen viser det om noen sekunder.",
     "removed": "Fjernet fra {calendar}.",
     "offTitle": "Muligheten til å legge til hendelser er slått av",
-    "offBody": "Det kan slås på under {place}. Dagsnotater virker som vanlig.",
+    "offBody": "Det kan slås på under {place} på en datamaskin. Dagsnotater virker som vanlig.",
     "signInTitle": "Det mangler ett steg for å legge til hendelser",
-    "signInBody": "For å legge til hendelser må du logge inn hos Google én gang til. Det gjør du under {place}.",
+    "signInBody": "For å legge til hendelser må du logge inn hos Google én gang til. Det gjør du under {place} på en datamaskin.",
     "pickTitle": "Ingen kalender er valgt for nye hendelser",
-    "pickBody": "Velg hvilke kalendere nye hendelser kan legges i, under {place}. Dagsnotater virker som vanlig.",
+    "pickBody": "Velg hvilke kalendere nye hendelser kan legges i, under {place} på en datamaskin. Dagsnotater virker som vanlig.",
     "unreachableTitle": "Google Calendar svarer ikke",
     "unreachableBody": "Du kan legge til hendelser igjen når den svarer. Dagsnotater virker som vanlig.",
     "justThisDay": "Bare denne dagen",
@@ -1692,7 +1695,7 @@
       "fromWall": "Startet på veggen {wall}, for {day}.",
       "changedElsewhere": "Noen endret denne hendelsen for et øyeblikk siden, så dette er den nyeste versjonen. Gjør endringen din på nytt, og lagre.",
       "repeatsNote": "{title} gjentas. Når du lagrer, velger du denne dagen eller alle gangene.",
-      "noCalendars": "Ingen kalender tar imot nye hendelser ennå. Velg noen under {place}."
+      "noCalendars": "Ingen kalender tar imot nye hendelser ennå. Velg noen under {place} på en datamaskin."
     },
     "troubleSignInTitle": "Google Calendar trenger en ny innlogging",
     "troubleSignInBody": "Hendelsene derfra oppdateres ikke lenger, verken her eller på veggen. Logg inn på nytt under {place} på en datamaskin. Dagsnotater virker som vanlig.",

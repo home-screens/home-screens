@@ -732,6 +732,7 @@
     "loadError": "Bedømmelserne kunne ikke opdateres.",
     "loading": "Henter bedømmelser…",
     "noMembers": "Tilføj personer under {place} for at bedømme.",
+    "noMembersOnComputer": "Tilføj personer på en computer under {place} for at bedømme.",
     "rate": "Bedøm retten",
     "dinner": "Bedøm aftensmaden",
     "close": "Færdig",

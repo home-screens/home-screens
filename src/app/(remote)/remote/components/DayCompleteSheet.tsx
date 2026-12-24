@@ -96,7 +96,7 @@ export default function DayCompleteSheet({
       <h3 style={{ margin: 0, fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--hs-text-primary)' }}>
         {t('choresTab.dayComplete.title', { name: member.name })}
       </h3>
-      <p style={{ margin: '6px 0 18px', fontSize: 14, color: 'var(--hs-text-muted)' }}>
+      <p style={{ margin: '6px 0 18px', fontSize: 14, color: 'var(--hs-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
         {summary}
         {streak !== null && (
           <span data-testid="day-complete-streak" style={{ whiteSpace: 'nowrap' }}>

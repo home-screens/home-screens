@@ -25,7 +25,7 @@ function chore(points: number): ChoreDefinition {
 }
 
 const stats = new Map<string, MemberStats>([
-  ['kid-1', { total: 1, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 1 }],
+  ['kid-1', { total: 1, completed: 0, percentage: 0, streak: 0, weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 1 }],
 ]);
 
 function renderCompact(opts: { done?: boolean; points?: number; showPoints?: boolean } = {}) {

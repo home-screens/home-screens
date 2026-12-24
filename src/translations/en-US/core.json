@@ -732,6 +732,7 @@
     "loadError": "Ratings could not be refreshed.",
     "loading": "Loading ratings…",
     "noMembers": "Add family members in {place} to start rating.",
+    "noMembersOnComputer": "Add family members in {place} on a computer to start rating.",
     "rate": "Rate meal",
     "dinner": "Rate dinner",
     "close": "Done",

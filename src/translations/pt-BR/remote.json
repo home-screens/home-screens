@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} ticket",
     "ticketCountPlural": "{n} tickets",
     "redeem": {
-      "balanceLabel": "tickets disponíveis",
+      "balanceLabel": {
+        "one": "ticket disponível",
+        "other": "tickets disponíveis"
+      },
       "availableHeading": "O que você pode pegar",
       "empty": "Nenhuma recompensa configurada ainda",
       "memberFallback": "esta pessoa",
@@ -1641,11 +1644,11 @@
     "changed": "Mudança salva. O painel mostra em alguns segundos.",
     "removed": "Removido do calendário {calendar}.",
     "offTitle": "Adicionar eventos está desligado",
-    "offBody": "Dá para ligar em {place}. Os recados do dia funcionam como sempre.",
+    "offBody": "Dá para ligar em {place} num computador. Os recados do dia funcionam como sempre.",
     "signInTitle": "Falta um passo para adicionar eventos",
-    "signInBody": "Para adicionar eventos, é preciso entrar no Google mais uma vez. Isso fica em {place}.",
+    "signInBody": "Para adicionar eventos, é preciso entrar no Google mais uma vez. Isso fica em {place} num computador.",
     "pickTitle": "Nenhum calendário foi escolhido para os eventos novos",
-    "pickBody": "Escolha em {place} os calendários que podem receber os eventos novos. Os recados do dia funcionam como sempre.",
+    "pickBody": "Num computador, escolha em {place} os calendários que podem receber os eventos novos. Os recados do dia funcionam como sempre.",
     "unreachableTitle": "O Google Agenda não está respondendo",
     "unreachableBody": "Dá para adicionar eventos de novo assim que ele responder. Os recados do dia funcionam como sempre.",
     "justThisDay": "Só este dia",
@@ -1693,7 +1696,7 @@
       "fromWall": "Veio do painel {wall}, para {day}.",
       "changedElsewhere": "Alguém mudou este evento agora há pouco, então esta é a versão mais nova. Faça sua mudança de novo e salve.",
       "repeatsNote": "{title} se repete. Ao salvar, você escolhe só este dia ou todas as vezes.",
-      "noCalendars": "Nenhum calendário recebe eventos novos ainda. Escolha alguns em {place}."
+      "noCalendars": "Nenhum calendário recebe eventos novos ainda. Escolha alguns em {place} num computador."
     },
     "troubleSignInTitle": "O Google Agenda precisa de um novo login",
     "troubleSignInBody": "Os eventos pararam de atualizar aqui e no painel. Entre de novo em {place} num computador. Os recados do dia funcionam como sempre.",

@@ -114,6 +114,7 @@ export function BonusRows({ config, items, members, today, fontSize, toggleCompl
 
   function renderRow(item: BonusItem, i: number) {
     const { chore, grab } = item;
+    const tickets = item.paid ?? chore.points;
     const holder = grab && grab.status !== 'open' ? memberMap.get(grab.memberId) : undefined;
     const done = grab ? grab.status === 'done' : item.eligibleIds.every((id) => item.doneIds.includes(id));
     return (
@@ -130,7 +131,7 @@ export function BonusRows({ config, items, members, today, fontSize, toggleCompl
           <span className="shrink-0"><ChoreIcon value={chore.emoji} size={plain ? choreIconSize(fontSize) : Math.round(fontSize * 0.9)} color="currentColor" /></span>
         )}
         <span className="flex-1 truncate" style={{ opacity: done ? 0.45 : 1 }}>{chore.name}</span>
-        {showsTicketValue(config.showPoints, chore.points) && <TicketValue points={chore.points} />}
+        {showsTicketValue(config.showPoints, tickets) && <TicketValue points={tickets} />}
         <span className="shrink-0 flex items-center" style={{ gap }}>
           {grab ? (
             holder ? (

@@ -1,5 +1,6 @@
 import type { RewardAdjustment, RewardRedemption } from './reward-data';
 import type { ChoreCompletion, ChoreDefinition } from '@/types/config';
+import { completionTickets } from './chore-tickets';
 import { sortRedemptionsNewestFirst } from './reward-rules';
 import { waitingRequests, type RewardRequest } from './reward-requests';
 import { isoDateInTZ } from './timezone';
@@ -106,8 +107,8 @@ export interface TicketLedgerRow {
   id: string;
   kind: 'earned' | 'spent' | 'adjusted' | 'asked';
   /**
-   * The change. Null on a chore that has since been removed: the completion
-   * says it was done, and nothing says what it paid.
+   * The change. Null on a chore that was removed before completions kept what
+   * they paid: the entry says it was done, and nothing says for how much.
    */
   delta: number | null;
   /**
@@ -148,25 +149,33 @@ function dayOf(at: string, timeZone?: string): string | null {
 
 /**
  * Every ticket move for one person, newest first. A completion that was
- * skipped ("not today") moved nothing and is left out, as is a chore worth
- * nothing: a row that says +0 is noise. A completion of a chore that no
- * longer exists is kept with no number, so the feed still shows the day was
- * done. A row whose instant cannot be read sorts last rather than
+ * skipped ("not today") moved nothing and is left out, as is one that paid
+ * nothing: a row that says +0 is noise. Every row says what was paid at the
+ * time, not what the chore is worth now. An old completion that does not say,
+ * of a chore that no longer exists, is kept with no number, so the feed still
+ * shows the day was done. A row whose instant cannot be read sorts last rather than
  * scrambling the rest, as `sortRedemptionsNewestFirst` does.
  */
 export function buildTicketLedger(sources: TicketLedgerSources): TicketLedgerRow[] {
   const { memberId, timeZone } = sources;
   const choresById = new Map(sources.chores.map((chore) => [chore.id, chore]));
   const rows: TicketLedgerRow[] = [];
+  // A bonus chore put back and done again the same day is two entries for one
+  // chore and one day. Later ones are numbered, so the first keeps its id.
+  const timesThatDay = new Map<string, number>();
 
   for (const completion of sources.completions) {
     if (completion.memberId !== memberId || completion.status === 'skipped') continue;
     const chore = choresById.get(completion.choreId);
-    if (chore && chore.points <= 0) continue;
+    const paid = completionTickets(completion, chore);
+    if (paid !== null && paid <= 0) continue;
+    const id = `earned:${completion.choreId}:${completion.date}`;
+    const times = (timesThatDay.get(id) ?? 0) + 1;
+    timesThatDay.set(id, times);
     rows.push({
-      id: `earned:${completion.choreId}:${completion.date}`,
+      id: times > 1 ? `${id}:${times}` : id,
       kind: 'earned',
-      delta: chore ? chore.points : null,
+      delta: paid,
       title: chore ? chore.name : null,
       ...(chore?.bonus ? { bonus: true } : {}),
       date: completion.date,

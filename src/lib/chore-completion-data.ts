@@ -44,6 +44,10 @@ export const planCompletionsUpdate = store.planUpdate;
 const isMark = (entry: unknown): boolean => isRecord(entry)
   && typeof entry.choreId === 'string' && typeof entry.memberId === 'string' && typeof entry.date === 'string';
 
+/** A completion says what it paid as a number of tickets, or not at all. */
+const hasValidPaid = (entry: unknown): boolean => isRecord(entry)
+  && (entry.paid === undefined || (typeof entry.paid === 'number' && Number.isFinite(entry.paid) && entry.paid >= 0));
+
 /**
  * Why a whole completions file cannot be written, or null. Only a backup
  * restore writes the file whole; the toggle route edits one entry at a time.
@@ -51,6 +55,7 @@ const isMark = (entry: unknown): boolean => isRecord(entry)
 export function validateCompletionsData(raw: unknown): string | null {
   if (!isRecord(raw) || !Array.isArray(raw.completions)) return 'Chore history needs a list of what was done.';
   if (raw.completions.some((entry) => !isMark(entry))) return 'Each chore in the history needs the chore, the person and the day.';
+  if (!raw.completions.every(hasValidPaid)) return 'The tickets a chore paid must be 0 or more.';
   if (raw.grabs !== undefined && (!Array.isArray(raw.grabs) || raw.grabs.some((entry) => !isMark(entry)))) {
     return 'Each grabbed chore needs the chore, the person and the day.';
   }

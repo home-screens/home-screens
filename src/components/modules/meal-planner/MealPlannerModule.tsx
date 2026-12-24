@@ -28,6 +28,7 @@ import { useWallRecipeBook } from '../shared/recipe-book/useWallRecipeBook';
 import { recipeBookSource } from '@/lib/meal-recipe-book';
 import { weekMealsFor } from '@/lib/meal-week-meals';
 import { WeekMealsLine } from '../shared/WeekMealsLine';
+import { useLineGivesWay } from './useLineGivesWay';
 
 interface MealPlannerModuleProps {
   config: MealPlannerConfig;
@@ -44,6 +45,7 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
   const view = config.view ?? 'week';
+  const { cardRef, viewRef, lineRef } = useLineGivesWay();
   const {
     data, error, todayISO, nowMinutes, settings, timeFormat, savedMeals, fullPlan,
     mealie, grocery, interactive, recipeTapMode, recipeContext, familyRatings, wallPlan, weekMeals,
@@ -197,8 +199,8 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
     <ModuleWrapper style={cardStyle}>
       <MealVotesScope votes={familyRatings}>
       <MealRecipeScope value={recipeContext}>
-      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div ref={cardRef} style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div ref={viewRef} style={{ flex: 1, minHeight: 0 }}>
       {view === 'week' && withArrows(withWeekLine(<WeekView config={config} settings={settings} timeFormat={timeFormat} plan={plan} savedMeals={savedMeals} weekDates={weekDates} todayISO={todayISO} recipeTapMode={recipeTapMode} fontSize={style.fontSize} interactive={interactive} />))}
       {/* The whole plan: late in the evening Today shows tomorrow, which can be in next week. */}
       {view === 'today' && <TodayView config={config} settings={settings} timeFormat={timeFormat} plan={fullPlan} savedMeals={savedMeals} todayISO={todayISO} nowMinutes={nowMinutes} recipeTapMode={recipeTapMode} />}
@@ -206,7 +208,7 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
       {view === 'compact' && <CompactView config={config} settings={settings} timeFormat={timeFormat} plan={fullPlan} savedMeals={savedMeals} todayISO={todayISO} recipeTapMode={recipeTapMode} />}
       {view === 'list' && withArrows(withWeekLine(<ListView config={config} settings={settings} timeFormat={timeFormat} plan={plan} savedMeals={savedMeals} weekDates={weekDates} todayISO={todayISO} recipeTapMode={recipeTapMode} interactive={interactive} fontSize={style.fontSize} />))}
       </div>
-      {!weekView && <WeekMealsLine meals={weekLine} thisWeek recipeTapMode={recipeTapMode} style={{ paddingTop: '0.5em' }} />}
+      {!weekView && <div ref={lineRef} style={{ flexShrink: 0 }}><WeekMealsLine meals={weekLine} thisWeek recipeTapMode={recipeTapMode} style={{ paddingTop: '0.5em' }} /></div>}
       {rateDinner}
       </div>
       </MealRecipeScope>

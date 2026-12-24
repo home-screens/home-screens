@@ -1,6 +1,7 @@
 import { themedWallScrollLook, type WallScrollLook } from '@/components/modules/shared/wallScrollLook';
 import type { FullscreenMealPlannerConfig, MealSettings, SavedMeal, PlannedMeal, MealSlotType, TimeFormat } from '@/types/config';
 import { DIFFICULTY_COLORS } from '@/lib/meal-constants';
+import { PAGINATION_CLEAR_PX } from '@/lib/constants';
 import type { RecipeTapMode } from '../shared/MealTapTarget';
 
 export interface MealPlannerViewProps {
@@ -43,6 +44,42 @@ export interface MealPlannerViewProps {
    * panel exactly as before.
    */
   fitFloored?: boolean;
+  /**
+   * The bottom padding for a view that ends in something to read or tap:
+   * `own`, or more where the screen dots would cover it (`footPadding`).
+   */
+  footPad: (own: number, corners?: FootCorners) => number;
+}
+
+/** What stands in the two bottom corners of a view, for one that has nothing in the middle. */
+export interface FootCorners {
+  /** The view's side padding, in px. */
+  side: number;
+  /** How wide each corner's words and buttons are, in px. */
+  widths: readonly number[];
+}
+
+/** The least room between a corner and the dots, in px. */
+const DOT_GAP_PX = 16;
+
+/**
+ * The screen dots are drawn over the middle of the foot of the screen. A view
+ * whose last line is centred always stands above them; one that only uses its
+ * corners keeps its own padding while both corners end before the dots do.
+ */
+export function footPadding(own: number, width: number, dotsWidth: number, corners?: FootCorners): number {
+  if (dotsWidth <= 0) return own;
+  const room = (width - dotsWidth) / 2 - DOT_GAP_PX;
+  if (corners?.widths.every((w) => corners.side + w <= room)) return own;
+  return Math.max(own, PAGINATION_CLEAR_PX);
+}
+
+/** Average glyph width of the views' body font, as a fraction of the font size, erring wide. */
+const GLYPH_EM = 0.58;
+
+/** About how wide a line of words is, in px. */
+export function wordsWidth(words: string, fontSize: number): number {
+  return words.length * GLYPH_EM * fontSize;
 }
 
 /**

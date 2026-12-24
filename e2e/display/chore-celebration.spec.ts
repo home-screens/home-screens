@@ -59,6 +59,19 @@ test.describe('day-complete celebration', () => {
     await expect(overlay).toHaveCount(0);
   });
 
+  test('a tick on the wall just after a grown-up changed the chore says what it really paid', async ({ page, request, sandboxDir }) => {
+    await setUp(request, sandboxDir, { celebration: 'simple', allowDisplayComplete: true });
+    await page.goto('/display');
+    const button = page.locator('[data-module-id="chart"]').getByRole('button', { name: 'Complete Make the bed for Ada' });
+    await expect(button).toBeVisible();
+    const { chores, revision } = await (await request.get('/api/chores/data')).json() as { chores: Array<{ id: string }>; revision: string };
+    expect((await request.put('/api/chores/data', { data: { chores: chores.map((c) => (c.id === BED ? { ...c, points: 7 } : c)), revision } })).ok()).toBe(true);
+
+    await button.click();
+    const overlay = page.locator('[data-testid="fcc-day-complete"]');
+    await expect(overlay).toContainText('7 tickets today');
+  });
+
   test('a chart that loads with the day already finished celebrates nothing', async ({ page, request, sandboxDir }) => {
     const today = await setUp(request, sandboxDir, { celebration: 'simple' });
     expect((await tick(request, today, 'complete')).ok()).toBe(true);

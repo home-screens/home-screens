@@ -13,13 +13,14 @@ import { MealMetaPills } from '../shared/MealMetaPills';
 import { EMPTY_STATE_PX } from './meal-planner-utils';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { TIGHT_NAME_ROOM, clampLines } from '../shared/clampLines';
 /**
  * The one-glance answer to "when's lunch?" from across the room: a badge,
  * the slot and time, a very large emoji and the dish name. Sizes are
  * authored canvas pixels at 1080 wide / `medium` (see `px`).
  */
 export default function NextMealView({
-  next, settings, timeFormat, s, pad, showEmoji, showPrepTime, showTags, showDifficulty, headerFont, bodyFont, recipeTapMode, photoBackdrop, interactive,
+  next, settings, timeFormat, s, pad, showEmoji, showPrepTime, showTags, showDifficulty, headerFont, bodyFont, recipeTapMode, photoBackdrop, interactive, config, footPad,
 }: MealPlannerViewProps & {
   /** The next meal (`getNextPlannedMeal`), worked out once by the module for its fit and its photo too. */
   next: NextPlannedMeal | null;
@@ -33,15 +34,16 @@ export default function NextMealView({
   // the lunch shown above it, and it opens the last dinner the family sat
   // down to. The meal's box is stamped for the fit loop, since a meal too
   // tall for it would run over the button without ever leaving the view.
+  const ratesDinner = interactive && config.showFamilyRatings !== false;
   const frame = (meal: ReactNode, look: CSSProperties) => (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: bodyFont, padding: pad }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: bodyFont, padding: `${pad}px ${pad}px ${ratesDinner ? footPad(pad) : pad}px` }}>
       <div {...{ [FIT_MEASURE_ATTR]: '' }} style={{
         flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center',
         justifyContent: 'center', textAlign: 'center' as const, ...look,
       }}>
         {meal}
       </div>
-      {interactive && <WallRateDinnerButton size={P(28)} style={{ alignSelf: 'center', marginTop: P(28) }} />}
+      {ratesDinner && <WallRateDinnerButton size={P(28)} style={{ alignSelf: 'center', marginTop: P(28) }} />}
     </div>
   );
 
@@ -132,7 +134,7 @@ export default function NextMealView({
         <span style={{
           fontFamily: headerFont, fontSize: P(112), fontWeight: 400,
           color: ink.text, lineHeight: 1.05, letterSpacing: '-0.01em',
-          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden',
+          ...clampLines(2), ...TIGHT_NAME_ROOM,
         }}>
           {name}
         </span>

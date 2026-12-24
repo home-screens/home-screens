@@ -229,6 +229,21 @@ describe('useMealieShoppingList', () => {
     expect(result.current.notice).toBeNull();
   });
 
+  it('ticking or adding something leaves the Undo of the recipes just put on the list', async () => {
+    const h = hub([GROCERIES([item('milk', 'Milk'), item('bread', 'Bread')])]);
+    // The recipes go on in one POST that names no list; the answer is the list itself.
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => (
+      init?.method === 'POST' && !JSON.parse(init.body as string).text ? h.fetcher(url) : h.fetcher(url, init)
+    ));
+    const { result } = await open({ ...h, fetcher } as typeof h);
+    await act(async () => { expect(await result.current.addRecipes([{ mealId: 'mealie:soup', times: 1 }])).toBe(true); });
+    expect(result.current.notice).toMatchObject({ kind: 'recipes', count: 1 });
+    act(() => result.current.toggle(result.current.view.groups[0].items[0]));
+    expect(result.current.notice).toMatchObject({ kind: 'recipes' });
+    await act(async () => { await result.current.add('Lemons'); });
+    expect(result.current.notice).toMatchObject({ kind: 'recipes' });
+  });
+
   it('adds something new with Undo, never twice, and puts back what was checked off', async () => {
     const h = hub([GROCERIES([item('milk', 'Milk'), item('bread', 'Bread', true)])]);
     const { result } = await open(h);

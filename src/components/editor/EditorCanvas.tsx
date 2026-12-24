@@ -37,7 +37,7 @@ import { useTranslate, type TranslateFn } from '@/i18n';
 import type { ModuleInstance, BackgroundEffects, BackgroundShade } from '@/types/config';
 import { stackOrder } from '@/lib/module-utils';
 import { isScreenEmpty, getDisplayProfiles, getActiveProfileId, displayDescriptors } from '@/lib/display-filter';
-import { displayShowsPaginationDots } from '@/lib/pagination-dots';
+import { displayShowsPaginationDots, paginationDotsWidth } from '@/lib/pagination-dots';
 import { evaluateVisibility, isModuleVisible, resolveProfileScreens } from '@/lib/schedule';
 import { usePreviewData } from './usePreviewData';
 import DraggableModule, { ModulePreview } from './DraggableModule';
@@ -474,7 +474,8 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
     }),
     activeScreenId: selectedScreenId ?? null,
     showScreen: () => {},
-  }), [rotatingScreens, activeScreens, selectedScreenId, now, verdictStates]);
+    ...(showDotsGuide ? { dotsWidth: paginationDotsWidth(rotatingScreenCount) } : {}),
+  }), [rotatingScreens, rotatingScreenCount, showDotsGuide, activeScreens, selectedScreenId, now, verdictStates]);
 
   if (!currentScreen) {
     // A display with no screens at all is a different problem from "nothing

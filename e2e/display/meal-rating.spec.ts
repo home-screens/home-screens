@@ -116,3 +116,36 @@ for (const view of ['today', 'next-meal'] as const) {
     });
   }
 }
+
+// The screen dots are drawn over the foot of the screen, where these views keep their button.
+for (const { view, button, locale, screens, notes = 'Bake it.' } of [
+  { view: 'next-meal', button: 'meal-rate-dinner', locale: 'en-US', screens: 8 },
+  // So much to say that the view shrinks its words: the room under them stays.
+  { view: 'next-meal', button: 'meal-rate-dinner', locale: 'en-US', screens: 8, notes: 'Stir the pot slowly and wait until it is quite ready. '.repeat(30) },
+  { view: 'recipe', button: 'meal-rate-recipe', locale: 'en-US', screens: 8, notes: 'Stir the pot slowly and wait until it is quite ready. '.repeat(60) },
+  { view: 'week', button: 'meal-rate-dinner', locale: 'de-DE', screens: 10 },
+  { view: 'today', button: 'meal-rate-dinner', locale: 'de-DE', screens: 10 },
+]) {
+  test(`the rating button on ${view} stands clear of ${screens} screen dots (${locale}${notes.length > 20 ? ', a long recipe' : ''})`, async ({ page, request, sandboxDir }) => {
+    seedFamily(sandboxDir, FAMILY);
+    const { savedMeals, plan } = dinners(DISHES.slice(0, 1));
+    await seedMeals(request, { savedMeals: savedMeals.map((dish) => ({ ...dish, ingredients: [{ name: 'Leeks', amount: '2' }], notes })), plan: [...plan, { ...plan[1], date: localDate(1) }] });
+    const planner = (id: string) => {
+      const mod = buildModuleInstance('fullscreen-meal-planner', { view });
+      mod.id = id;
+      mod.size = { w: 1080, h: 1920 };
+      return mod;
+    };
+    await putConfig(request, baseConfig({
+      settings: { locale },
+      screens: Array.from({ length: screens }, (_, i) => makeScreen(`s${i}`, `S${i}`, [planner(`m${i}`)])),
+    }));
+    await page.setViewportSize({ width: 1080, height: 1920 });
+    await page.goto('/display');
+    await expect(page.locator('[data-fit-settled="true"]').first()).toBeAttached();
+    const dots = (await page.getByTestId('pagination-dots').boundingBox())!;
+    const rate = (await page.getByTestId(button).first().boundingBox())!;
+    const beside = rate.x >= dots.x + dots.width;
+    expect(beside || rate.y + rate.height <= dots.y).toBe(true);
+  });
+}

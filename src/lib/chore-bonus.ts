@@ -327,6 +327,8 @@ export interface BonusItem {
   doneIds: string[];
   /** Everyone can: the day each of `doneIds` did it, so a screen can say "You did it Tuesday". */
   doneOn: Record<string, string>;
+  /** What the line says it paid, once nobody has it left to do. Filled in on the wall. */
+  paid?: number;
   /**
    * A day before today in today's time round, drawn as that round stands now.
    * What is done or held there is done or held today: it is changed from
@@ -591,27 +593,6 @@ export function bonusDoneDay(date: string, today: string, locale: string): Bonus
   return date <= today && date >= addIsoDays(today, -6)
     ? { form: 'weekday', day: d.toLocaleDateString(locale, { weekday: 'long' }) }
     : { form: 'date', day: d.toLocaleDateString(locale, { month: 'short', day: 'numeric' }) };
-}
-
-/**
- * Tickets `memberId` earned from bonus chores on `dates`. Bonus chores stay out
- * of every count, but what they pay is still tickets earned that week, so the
- * weekly ticket totals add this to what regular chores earned.
- */
-export function bonusTicketsEarned(
-  chores: readonly ChoreDefinition[],
-  memberId: string,
-  dates: readonly string[],
-  completions: readonly ChoreCompletion[],
-): number {
-  const points = new Map(chores.filter(isBonusChore).map((c) => [c.id, c.points]));
-  const days = new Set(dates);
-  let earned = 0;
-  for (const c of completions) {
-    if (c.memberId !== memberId || c.status || !days.has(c.date)) continue;
-    earned += points.get(c.choreId) ?? 0;
-  }
-  return earned;
 }
 
 /**

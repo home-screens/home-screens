@@ -250,6 +250,10 @@ export const PAGINATION_DOT_PX = 10;
 export const PAGINATION_HIT_PX = 44;
 export const PAGINATION_GAP_PX = 8;
 export const PAGINATION_BOTTOM_PX = 16;
+/** Bottom padding that lifts what a full-screen module draws last clear of the dots. */
+export const PAGINATION_CLEAR_PX = PAGINATION_BOTTOM_PX + PAGINATION_HIT_PX + 8;
+/** What the dark plate behind the dots adds at each end of the row. */
+export const PAGINATION_PLATE_PAD_PX = 6;
 export const PAGINATION_COMPACT_W_PX = 158;
 /** The thin progress line under the active dot: width and height in display
  *  pixels. Fills over the current screen's dwell (see PaginationDots). */

@@ -90,6 +90,8 @@ interface ChoresTodayViewProps {
   totalDone: number;
   totalCount: number;
   bonusItems: BonusItem[];
+  /** What finishing a bonus chore on the day on screen paid the person picked. */
+  bonusPaid: (chore: BonusItem['chore']) => number;
   selectedAtLimit: boolean;
   grabLimit: number;
   celebration: DayCelebration | null;
@@ -123,7 +125,7 @@ export default function ChoresTodayView({
   members, groups, chores, completionSet,
   viewingDate, realToday, onSelectDay, isViewingPast, canEdit, currentTimeOfDay,
   selectedMemberId, selectedMember, onSelectMember, memberTabStats,
-  assignments, totalDone, totalCount, bonusItems, selectedAtLimit, grabLimit,
+  assignments, totalDone, totalCount, bonusItems, bonusPaid, selectedAtLimit, grabLimit,
   celebration, onCloseCelebration, goal, goalState, onOpenRewards,
   busy, rowNotice, onToggle, onUndoNotToday, onGrab, onLetGo, onLimitTap, onPutBack, hasMenu, onOpenMenu,
 }: ChoresTodayViewProps) {
@@ -421,6 +423,7 @@ export default function ChoresTodayView({
                     <BonusChoreRow
                       key={id}
                       item={item}
+                      paid={bonusPaid(item.chore)}
                       memberId={selectedMemberId}
                       members={members}
                       date={viewingDate}

@@ -151,3 +151,15 @@ describe('mergeChoreRows', () => {
     expect(mergeChoreRows(new Map())).toEqual([]);
   });
 });
+
+describe('the tickets on a row', () => {
+  const car = makeChore({ id: 'car', name: 'Wash the car', points: 10 });
+  const points = (...assignments: ResolvedAssignment[]) => buildChoreRows(assignments).get('morning')![0].points;
+
+  it('are what it paid once everyone who owes it is done, not what it is worth since', () => {
+    expect(points({ ...makeAssignment(car, 'ann', true), paid: 3 })).toBe(3);
+    expect(points({ ...makeAssignment(car, 'ann', true), paid: 3 }, makeAssignment(car, 'ben'))).toBe(10);
+    // Someone let off today owes nothing, so the row is finished without them.
+    expect(points({ ...makeAssignment(car, 'ann', true), paid: 3 }, { ...makeAssignment(car, 'ben'), isSkipped: true })).toBe(3);
+  });
+});

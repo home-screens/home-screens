@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} billet",
     "ticketCountPlural": "{n} billetter",
     "redeem": {
-      "balanceLabel": "tilgængelige billetter",
+      "balanceLabel": {
+        "one": "tilgængelig billet",
+        "other": "tilgængelige billetter"
+      },
       "availableHeading": "Det kan du få",
       "empty": "Der er ikke tilføjet belønninger endnu",
       "memberFallback": "denne person",
@@ -1640,11 +1643,11 @@
     "changed": "Ændret. Væggen viser det om få sekunder.",
     "removed": "Fjernet fra {calendar}.",
     "offTitle": "Det er slået fra at tilføje begivenheder",
-    "offBody": "Det kan slås til under {place}. Dagsnoter virker som altid.",
+    "offBody": "Det kan slås til på en computer under {place}. Dagsnoter virker som altid.",
     "signInTitle": "Der mangler et trin, før du kan tilføje begivenheder",
-    "signInBody": "Du skal logge ind med Google én gang til for at tilføje begivenheder. Det gør du under {place}.",
+    "signInBody": "Du skal logge ind med Google én gang til for at tilføje begivenheder. Det gør du på en computer under {place}.",
     "pickTitle": "Der er ikke valgt nogen kalender til nye begivenheder",
-    "pickBody": "Vælg under {place} de kalendere, som nye begivenheder kan lægges i. Dagsnoter virker som altid.",
+    "pickBody": "Vælg på en computer under {place} de kalendere, som nye begivenheder kan lægges i. Dagsnoter virker som altid.",
     "unreachableTitle": "Google Kalender svarer ikke",
     "unreachableBody": "Du kan tilføje begivenheder igen, så snart den svarer. Dagsnoter virker som altid.",
     "justThisDay": "Kun denne dag",
@@ -1692,7 +1695,7 @@
       "fromWall": "Startet på væggen {wall} til {day}.",
       "changedElsewhere": "En anden har lige ændret denne begivenhed, så her er den nyeste udgave. Lav din ændring igen, og gem så.",
       "repeatsNote": "{title} gentages. Når du gemmer, vælger du, om det gælder denne dag eller alle gange.",
-      "noCalendars": "Ingen kalender kan få nye begivenheder endnu. Vælg nogle under {place}."
+      "noCalendars": "Ingen kalender kan få nye begivenheder endnu. Vælg nogle på en computer under {place}."
     },
     "troubleSignInTitle": "Google Kalender skal have et nyt login",
     "troubleSignInBody": "Begivenhederne bliver ikke længere opdateret her og på væggen. Log ind igen under {place} på en computer. Dagsnoter virker som altid.",

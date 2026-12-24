@@ -48,6 +48,33 @@ describe('family restore final state', () => {
     expect(await fs.readdir(path.join(root, 'data'))).not.toContain('family-transaction.json');
   });
 
+  it('writes down what older entries paid when the restore drops or reprices their chore and brings no history', async () => {
+    const old = (choreId: string) => ({ choreId, memberId: 'a', date: '2026-09-01' });
+    await put('chores.json', { chores: [{ ...chore('gone', ['a']), points: 5 }, { ...chore('dearer', ['a']), points: 2 }, chore('same', ['a'])] });
+    await put('chore-completions.json', { completions: [old('gone'), old('dearer'), old('same')] });
+    await restore({ chores: { chores: [{ ...chore('dearer', ['a']), points: 9 }, chore('same', ['a'])] } });
+    expect((await read('chore-completions.json')).completions).toEqual([{ ...old('gone'), paid: 5 }, { ...old('dearer'), paid: 2 }, old('same')]);
+  });
+
+  it('leaves the history a backup brings as it was saved, and repairs a chore file that cannot be read', async () => {
+    const completions = [{ choreId: 'job', memberId: 'a', date: '2026-09-01' }];
+    await put('chores.json', { chores: [{ ...chore('job', ['a']), points: 5 }] });
+    await restore({ chores: { chores: [{ ...chore('job', ['a']), points: 2 }] }, choreCompletions: { completions } });
+    expect((await read('chore-completions.json')).completions).toEqual(completions);
+    await fs.writeFile(path.join(root, 'data/chores.json'), '{broken');
+    await restore({ chores: { chores: [] } });
+    expect((await read('chore-completions.json')).completions).toEqual(completions);
+  });
+
+  it('is not stopped by a row in this hub\'s own chore file that is no chore', async () => {
+    const entry = { choreId: 'job', memberId: 'a', date: '2026-09-01' };
+    await put('chores.json', { chores: [null, { ...chore('job', ['a']), points: 5 }] });
+    await put('chore-completions.json', { completions: [entry] });
+    await restore({ chores: { chores: [{ ...chore('job', ['a']), points: 2 }] } });
+    expect((await read('chores.json')).chores[0].points).toBe(2);
+    expect((await read('chore-completions.json')).completions).toEqual([{ ...entry, paid: 5 }]);
+  });
+
   it('retains aliases and source ownership through a later legacy fold', async () => {
     await put('family.json', { members: [member('a', 'Alex renamed')], migrated: true, aliasIds: { old: 'a' } });
     const incoming = config();

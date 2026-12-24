@@ -11,6 +11,7 @@ import SegmentedTabs from '../SegmentedTabs';
 import TickRow, { TICK_DONE_OPACITY } from '../TickRow';
 import { LoadFailed } from '../RetryButton';
 import EmptyState from '../EmptyState';
+import PrimaryButton from '../PrimaryButton';
 import ChipButton from '../ChipButton';
 import IconButton from '../IconButton';
 import TabHeader, { GearButton } from '../TabHeader';
@@ -130,6 +131,12 @@ describe('EmptyState', () => {
     expect(empty.textContent).toContain('Nothing here yet');
     expect(empty.textContent).toContain('Add the first one below.');
     expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();
+  });
+
+  it('puts the action in the middle under the words, a flex button too', () => {
+    render(<EmptyState testId="empty" icon={ListTodo} title="Nothing here yet" action={<PrimaryButton compact onClick={() => {}}>Add</PrimaryButton>} />, { wrapper });
+    const row = screen.getByRole('button', { name: 'Add' }).parentElement!;
+    expect([row.style.display, row.style.justifyContent]).toEqual(['flex', 'center']);
   });
 });
 

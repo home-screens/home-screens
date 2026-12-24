@@ -42,3 +42,17 @@ export function detectDayComplete<T extends DayCounts>(
   }
   return finished;
 }
+
+/** What the finished day paid these people together, or null once one of them is not finished any more. */
+export function ticketsOfFinished(
+  stats: ReadonlyMap<string, DayCounts & { todayPoints: number }>,
+  memberIds: readonly string[],
+): number | null {
+  let tickets = 0;
+  for (const id of memberIds) {
+    const own = stats.get(id);
+    if (!own || !complete(own)) return null;
+    tickets += own.todayPoints;
+  }
+  return tickets;
+}

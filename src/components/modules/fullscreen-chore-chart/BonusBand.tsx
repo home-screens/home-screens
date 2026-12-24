@@ -67,6 +67,7 @@ function BonusTile({ item, memberMap, initialsMap, s, cols, allowTouch, today, l
     return t(form === 'weekday' ? 'chore-chart.bonus.didItOn' : 'chore-chart.bonus.didItOnDate', { name, day });
   };
   const { chore, grab } = item;
+  const tickets = item.paid ?? chore.points;
   const first = !!grab;
   const done = grab?.status === 'done';
   const holder = grab && grab.status !== 'open' ? memberMap.get(grab.memberId) : undefined;
@@ -109,7 +110,7 @@ function BonusTile({ item, memberMap, initialsMap, s, cols, allowTouch, today, l
         <span style={{ display: 'flex', alignItems: 'center', gap: 5 * s, flexShrink: 0, fontSize: 28 * s, fontWeight: 800, lineHeight: 1, color: done ? 'var(--fcc-text-3)' : 'var(--fcc-bonus)', fontVariantNumeric: 'tabular-nums' }}>
           <Ticket size={26 * s} strokeWidth={2.4} />
           {/* "2 each" needs a wide tile; three across, the kind label keeps the room. */}
-          {first || cols > 2 ? chore.points : t('chore-chart.bonus.eachTickets', { n: chore.points })}
+          {first || cols > 2 ? tickets : t('chore-chart.bonus.eachTickets', { n: tickets })}
         </span>
       </div>
       <div style={{

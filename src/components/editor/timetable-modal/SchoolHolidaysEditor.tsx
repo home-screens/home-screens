@@ -38,6 +38,14 @@ const HOLIDAY_MESSAGE_KEYS = ['schoolHolidaysStale', 'schoolHolidaysUnavailable'
  */
 const EXAMPLE_REGION = 'DE-NW';
 
+/**
+ * How long the row waits to hear where the household is. The hub asks a
+ * service on the internet and tries three times, so a slow one held the row
+ * shut for most of a minute with no word of why. After this the row goes by
+ * the display language, and an answer that comes later still puts it right.
+ */
+const PLACE_WAIT_MS = 5_000;
+
 /** What the household's coordinates resolve to. */
 interface ResolvedPlace {
   countryCode?: string;
@@ -174,7 +182,14 @@ export default function SchoolHolidaysEditor({ school, onChange }: SchoolHoliday
   // loading flag: that flag is false on the render which starts the request,
   // and reading it there made this row fall through to the display language
   // and look a German household's holidays up under US.
-  const placePending = placeKey !== null && !place && !placeError;
+  const [waitedFor, setWaitedFor] = useState<string | null>(null);
+  const asking = placeKey !== null && !place && !placeError;
+  useEffect(() => {
+    if (!asking) return;
+    const timer = setTimeout(() => setWaitedFor(placeKey), PLACE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [asking, placeKey]);
+  const placePending = asking && waitedFor !== placeKey;
 
   const country = placePending
     ? ''

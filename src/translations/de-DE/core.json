@@ -732,6 +732,7 @@
     "loadError": "Bewertungen konnten nicht aktualisiert werden.",
     "loading": "Bewertungen werden geladen…",
     "noMembers": "Füge unter {place} Personen hinzu, um zu bewerten.",
+    "noMembersOnComputer": "Füge am Computer unter {place} Personen hinzu, um zu bewerten.",
     "rate": "Gericht bewerten",
     "dinner": "Abendessen bewerten",
     "close": "Fertig",

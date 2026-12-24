@@ -12,7 +12,9 @@ import { planConfigMigrationBackup } from './config-migration-backup';
 import { FamilyError } from './family-errors';
 import { isFullHexColor } from './hex-color';
 import { MEMBER_REFERENCE_DOMAINS } from './member-references';
-import { removeChoreGroups } from './member-references/chores';
+import { choreCompletionReferences } from './member-references/chore-completions';
+import { choreReferences, removeChoreGroups } from './member-references/chores';
+import { stampChoreHistory } from './chore-tickets';
 import { pruneGroupMembers, sameGroupName } from './family-groups';
 export { FamilyError } from './family-errors';
 
@@ -299,4 +301,23 @@ async function planDeletion(removed: Set<string>, changes: TransactionChange[]) 
     // file, and a file it did not touch is not rewritten in its own style.
     if (next !== before && json(next) !== raw) changes.push({ path: domain.path, before: raw, after: json(next), mode: domain.mode });
   }
+  await planPaidTickets(changes);
+}
+
+/**
+ * Removing somebody can take a chore off the list that other people did when
+ * it was still theirs. Their entries keep what it paid, in the same commit.
+ */
+async function planPaidTickets(changes: TransactionChange[]) {
+  const chores = changes.find((change) => change.path === choreReferences.path);
+  if (!chores) return;
+  const { path: historyPath, mode } = choreCompletionReferences;
+  const planned = changes.findIndex((change) => change.path === historyPath);
+  const raw = planned >= 0 ? changes[planned].after : await readTransactionFile(historyPath);
+  if (raw === null) return;
+  const history = parseObject(raw, {}, 'chore-completions.json');
+  const stamped = stampChoreHistory(history, parseObject(chores.before, {}, 'chores.json'), parseObject(chores.after, {}, 'chores.json'));
+  if (stamped === history) return;
+  if (planned >= 0) changes[planned] = { ...changes[planned], after: json(stamped) };
+  else changes.push({ path: historyPath, before: raw, after: json(stamped), mode });
 }

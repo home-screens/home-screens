@@ -1,6 +1,7 @@
 import type { ChoreCompletion, ChoreDefinition, ChoreSettings, ChoreToggleRequest, ChoreToggleResponse } from '@/types/config';
 import type { FamilyMember } from '@/types/family';
 import type { ChoreGroup } from './chore-assignments';
+import { completionTickets } from './chore-tickets';
 import { applyToggleGrabEffects, checkBonusComplete, countsSinceReset, isBonusChore, resetViewDay, type BonusCheck, type BonusMarks } from './chore-bonus';
 // A type only: the store behind it opens files, and the phone and the wall load this module.
 import type { CompletionsData } from './chore-completion-data';
@@ -78,8 +79,8 @@ export interface ChoreToggleContext {
 export type ChoreToggleResult =
   /** The lists are as they were: the request asked for a state the chore was already in. */
   | { outcome: 'noop'; data: CompletionsData }
-  /** The lists changed, `direction` says which way. */
-  | { outcome: 'changed'; direction: 'complete' | 'uncomplete'; data: CompletionsData }
+  /** The lists changed, `direction` says which way. `tickets` is what that does to the person's balance: below zero for an un-tick. */
+  | { outcome: 'changed'; direction: 'complete' | 'uncomplete'; tickets: number; data: CompletionsData }
   /** A tick for a chore the household does not have. The lists are as they were. */
   | { outcome: 'unknown'; data: CompletionsData }
   /** A bonus chore someone else has, or that is not open to this person. The lists are as they were. */
@@ -138,12 +139,17 @@ export function applyChoreToggle(
         today,
       )
     : {};
-  const completions = effects.endedGrab !== undefined
-    ? plan.completions.map((c) => (c === plan.added ? { ...c, endedGrab: effects.endedGrab } : c))
-    : plan.completions;
+  // The entry keeps what it paid, so an un-tick takes back that and not what
+  // the chore has come to be worth since.
+  const paid = chore?.points ?? 0;
+  const completions = plan.completions.map((c) => (c === plan.added
+    ? { ...c, paid, ...(effects.endedGrab !== undefined ? { endedGrab: effects.endedGrab } : {}) }
+    : c));
+  const tickets = plan.undone ? -(completionTickets(plan.undone, chore) ?? 0) : paid;
   return {
     outcome: 'changed',
     direction: plan.direction,
+    tickets,
     data: { ...data, completions, ...(effects.grabs ? { grabs: effects.grabs } : {}) },
   };
 }

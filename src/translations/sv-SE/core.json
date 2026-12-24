@@ -732,6 +732,7 @@
     "loadError": "Det gick inte att uppdatera betygen.",
     "loading": "Läser in betyg…",
     "noMembers": "Lägg till familjemedlemmar i {place} för att börja sätta betyg.",
+    "noMembersOnComputer": "Lägg till familjemedlemmar i {place} på en dator för att börja sätta betyg.",
     "rate": "Betygsätt måltiden",
     "dinner": "Betygsätt middagen",
     "close": "Klar",

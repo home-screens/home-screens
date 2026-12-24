@@ -732,6 +732,7 @@
     "loadError": "Beoordelingen konden niet worden vernieuwd.",
     "loading": "Beoordelingen laden…",
     "noMembers": "Voeg personen toe bij {place} om te beoordelen.",
+    "noMembersOnComputer": "Voeg op een computer personen toe bij {place} om te beoordelen.",
     "rate": "Gerecht beoordelen",
     "dinner": "Avondeten beoordelen",
     "close": "Gereed",

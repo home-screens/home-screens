@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { FamilyMember } from '@/types/family';
 import {
   groupPillMetrics,
   groupPillMinRow,
@@ -7,6 +8,7 @@ import {
   fitRowHeight,
   fitDotSize,
   fitDotsInRoom,
+  footerFit,
   shouldStack,
   splitInOrder,
   TOD_ORDER,
@@ -182,5 +184,36 @@ describe('the group pill on a chore row', () => {
     expect(groupPillPadY(name, dot, undefined)).toBeCloseTo(name * 0.26);
     // Squeezed, but never to nothing: the rings must not touch the pill's edge.
     expect(groupPillPadY(name, dot, 10)).toBeCloseTo(name * 0.1);
+  });
+});
+
+describe('footerFit', () => {
+  const portrait = { fontSize: 26, width: 1080, pad: 56, k: 1 };
+
+  it('keeps short words either side of a short row of dots', () => {
+    expect(footerFit({ ...portrait, sides: ['29 of 184 this week', 'Best streak Mia 4d'], dotsWidth: 200 }).aboveDots).toBe(false);
+  });
+
+  it('goes above the dots when either side would run into them', () => {
+    expect(footerFit({ ...portrait, sides: ['29 of 184 this week', 'Best streak Mia 4d'], dotsWidth: 524 }).aboveDots).toBe(true);
+    expect(footerFit({ ...portrait, sides: ['29 of 184 this week', 'Best streak Maximiliana-Josephine 12d'], dotsWidth: 200 }).aboveDots).toBe(true);
+    expect(footerFit({ ...portrait, sides: ['29 of 184 this week', 'Best streak Mia 4d'], width: 1920, dotsWidth: 420 }).aboveDots).toBe(false);
+  });
+
+  it('has the line to itself where no dots are drawn', () => {
+    expect(footerFit({ ...portrait, sides: ['29 of 184 this week', 'Best streak Maximiliana-Josephine 12d'], dotsWidth: 0 }).aboveDots).toBe(false);
+  });
+});
+
+describe('buildMemberRows and a chore worth something else since', () => {
+  it('prints what each finished person was paid, and the value now for the rest', () => {
+    const car = makeChore({ id: 'car', name: 'Wash the car', points: 10 });
+    const rows = buildMemberRows(
+      [{ id: 'a' }, { id: 'b' }] as FamilyMember[],
+      [{ ...makeAssignment(car, 'a', true), paid: 3 }, makeAssignment(car, 'b')],
+      false,
+    );
+    expect(rows.get('a')![0].points).toBe(3);
+    expect(rows.get('b')![0].points).toBe(10);
   });
 });

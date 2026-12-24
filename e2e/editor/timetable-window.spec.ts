@@ -94,6 +94,13 @@ const SHEET_CHECK = {
  * a fixture that named a country of its own would leave it resolving forever.
  */
 async function stubHolidayLookup(page: Page, body: unknown = NO_REGIONS): Promise<void> {
+  // The row first asks which country the household is in, which the hub looks
+  // up on the internet. No place found: the row goes by the display language.
+  await page.route('**/api/geocode*', (route) => route.fulfill({
+    status: 404,
+    contentType: 'application/json',
+    body: JSON.stringify({ error: 'Location not found', code: 'location_not_found' }),
+  }));
   await page.route('**/api/timetables/holidays*', (route) => {
     const asked = new URL(route.request().url()).searchParams.get('country');
     route.fulfill({

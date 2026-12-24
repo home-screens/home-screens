@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { detectDayComplete } from '../chore-celebration';
+import { detectDayComplete, ticketsOfFinished } from '../chore-celebration';
 
 const counts = (entries: Record<string, [completed: number, total: number]>) =>
   new Map(Object.entries(entries).map(([id, [completed, total]]) => [id, { completed, total }]));
@@ -36,5 +36,22 @@ describe('detectDayComplete', () => {
     const undone = counts({ a: [2, 3] });
     expect(detectDayComplete(done, undone)).toEqual([]);
     expect(detectDayComplete(undone, done)).toEqual(['a']);
+  });
+});
+
+describe('ticketsOfFinished', () => {
+  const stats = new Map([
+    ['a', { total: 2, completed: 2, todayPoints: 5 }],
+    ['b', { total: 1, completed: 1, todayPoints: 7 }],
+    ['c', { total: 2, completed: 1, todayPoints: 1 }],
+  ]);
+
+  it('adds up what the finished people were paid today', () => {
+    expect(ticketsOfFinished(stats, ['a', 'b'])).toBe(12);
+  });
+
+  it('has no answer once one of them is not finished, or is gone', () => {
+    expect(ticketsOfFinished(stats, ['a', 'c'])).toBeNull();
+    expect(ticketsOfFinished(stats, ['a', 'nobody'])).toBeNull();
   });
 });

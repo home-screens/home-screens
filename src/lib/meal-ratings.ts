@@ -135,8 +135,9 @@ export function dinnerRatingDate(
  * family sat down to (`dinnerRatingDate`). On the week's first morning that
  * dinner was the day before the week began, so that day is added in front:
  * the sheet must not open on a dinner nobody has eaten yet while the wall
- * offers last night's. A week that holds neither opens on today, or on its
- * first day.
+ * offers last night's. The same goes for a week the tab was paged to: the
+ * last dinner is added at whichever end it falls, and the sheet opens on it
+ * whatever week is up.
  */
 export function dinnerRatingChoices(
   weekDates: readonly string[],
@@ -147,10 +148,7 @@ export function dinnerRatingChoices(
 ): { days: string[]; date: string } {
   const last = dinnerRatingDate(todayISO, nowMinutes, plan, defaults);
   if (weekDates.includes(last)) return { days: [...weekDates], date: last };
-  const before = fromISODate(weekDates[0]);
-  before.setDate(before.getDate() - 1);
-  if (toISODate(before) === last) return { days: [last, ...weekDates], date: last };
-  return { days: [...weekDates], date: weekDates.includes(todayISO) ? todayISO : weekDates[0] };
+  return { days: last < weekDates[0] ? [last, ...weekDates] : [...weekDates, last], date: last };
 }
 
 export function dinnerRatingMeals(plan: readonly PlannedMeal[], meals: readonly SavedMeal[], date: string): SavedMeal[] {

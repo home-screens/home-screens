@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} biljett",
     "ticketCountPlural": "{n} biljetter",
     "redeem": {
-      "balanceLabel": "biljetter att använda",
+      "balanceLabel": {
+        "one": "biljett att använda",
+        "other": "biljetter att använda"
+      },
       "availableHeading": "Det här kan du få",
       "empty": "Inga belöningar inlagda än",
       "memberFallback": "den här personen",
@@ -1640,11 +1643,11 @@
     "changed": "Ändrat. Väggen visar det om några sekunder.",
     "removed": "Borttaget från {calendar}.",
     "offTitle": "Att lägga till händelser är avstängt",
-    "offBody": "Det går att slå på i {place}. Daganteckningar fungerar som vanligt.",
+    "offBody": "Det går att slå på i {place} på en dator. Daganteckningar fungerar som vanligt.",
     "signInTitle": "Ett steg återstår för att lägga till händelser",
-    "signInBody": "För att lägga till händelser behövs en inloggning till hos Google. Den finns i {place}.",
+    "signInBody": "För att lägga till händelser behövs en inloggning till hos Google. Den finns i {place} på en dator.",
     "pickTitle": "Ingen kalender är vald för nya händelser",
-    "pickBody": "Välj i {place} vilka kalendrar nya händelser kan läggas i. Daganteckningar fungerar som vanligt.",
+    "pickBody": "Välj på en dator, i {place}, vilka kalendrar nya händelser kan läggas i. Daganteckningar fungerar som vanligt.",
     "unreachableTitle": "Google Calendar svarar inte",
     "unreachableBody": "Det går att lägga till händelser igen när det svarar. Daganteckningar fungerar som vanligt.",
     "justThisDay": "Bara den här dagen",
@@ -1692,7 +1695,7 @@
       "fromWall": "Påbörjad på väggen {wall} för {day}.",
       "changedElsewhere": "Någon ändrade den här händelsen alldeles nyss, så det här är den senaste versionen. Gör din ändring igen och spara sedan.",
       "repeatsNote": "{title} upprepas. När du sparar väljer du den här dagen eller alla gånger.",
-      "noCalendars": "Ingen kalender tar emot nya händelser än. Välj några i {place}."
+      "noCalendars": "Ingen kalender tar emot nya händelser än. Välj några i {place} på en dator."
     },
     "troubleSignInTitle": "Google Calendar behöver en ny inloggning",
     "troubleSignInBody": "Händelserna därifrån har slutat uppdateras här och på väggen. Logga in igen i {place} på en dator. Daganteckningar fungerar som vanligt.",

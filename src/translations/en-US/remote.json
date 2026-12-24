@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} ticket",
     "ticketCountPlural": "{n} tickets",
     "redeem": {
-      "balanceLabel": "tickets available",
+      "balanceLabel": {
+        "one": "ticket available",
+        "other": "tickets available"
+      },
       "availableHeading": "Things you can get",
       "empty": "No rewards set up yet",
       "memberFallback": "this person",
@@ -1640,11 +1643,11 @@
     "changed": "Changed. The wall shows it in a few seconds.",
     "removed": "Removed from {calendar}.",
     "offTitle": "Adding events is turned off",
-    "offBody": "It can be turned on in {place}. Day notes work as always.",
+    "offBody": "It can be turned on in {place} on a computer. Day notes work as always.",
     "signInTitle": "Adding events needs one more step",
-    "signInBody": "Adding events needs one more Google sign-in. It's in {place}.",
+    "signInBody": "Adding events needs one more Google sign-in. It's in {place} on a computer.",
     "pickTitle": "No calendar is picked for new events",
-    "pickBody": "Pick the calendars new events can go on in {place}. Day notes work as always.",
+    "pickBody": "On a computer, pick the calendars new events can go on in {place}. Day notes work as always.",
     "unreachableTitle": "Google Calendar isn't answering",
     "unreachableBody": "Adding events comes back once it does. Day notes work as always.",
     "justThisDay": "Just this day",
@@ -1692,7 +1695,7 @@
       "fromWall": "Started on the {wall} wall for {day}.",
       "changedElsewhere": "Someone changed this event a moment ago, so this is the newest version. Make your change again, then save.",
       "repeatsNote": "{title} repeats. When you save, you choose this day or every time.",
-      "noCalendars": "No calendar takes new events yet. Pick some in {place}."
+      "noCalendars": "No calendar takes new events yet. Pick some in {place} on a computer."
     },
     "troubleSignInTitle": "Google Calendar needs a new sign-in",
     "troubleSignInBody": "Its events have stopped updating here and on the wall. Sign in again in {place} on a computer. Day notes work as always.",

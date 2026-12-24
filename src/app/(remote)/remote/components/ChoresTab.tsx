@@ -16,6 +16,8 @@ import { useChoreAutosave } from '@/components/chores/useChoreAutosave';
 import { buildCompletionSet, choreDoersFirst, choresAssignedTo, choresOwedBy, isAssignedOn, isChoreComplete, isChoreSkipped } from '@/lib/chore-assignments';
 import { TIME_OF_DAY_META, computeStreak, countWeekAssignments, getCurrentTimeOfDay, getWeekDatesFor, isDayFullyComplete } from '@/components/modules/chore-chart/types';
 import { atGrabLimit, readChoreSettings, resolveBonusFor, type BonusRefusal } from '@/lib/chore-bonus';
+import { ticketsOfFinished } from '@/lib/chore-celebration';
+import { ticketsEarned, ticketsPaidOn } from '@/lib/chore-tickets';
 import { choreDayMenu, choreDayMenuKey, type ChoreDayMenuAction } from '@/lib/chore-day-menu';
 import { editorFetch } from '@/lib/editor-fetch';
 import { refusalSentence } from '@/lib/hub-request';
@@ -276,6 +278,8 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family, 
   // Authored order within each time-of-day section is kept as-is: the
   // strike-through already says what is done, and a row that jumps to the
   // bottom the moment it is tapped is the one thing a thumb cannot follow.
+  // A finished one shows what it paid, which on a past day can differ from
+  // what the chore is worth now.
   const myAssignments = useMemo<TodayAssignment[]>(() => {
     const day = viewingDate;
     return choresAssignedTo(chores, selectedMemberId, day, groups)
@@ -284,13 +288,13 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family, 
         choreName: chore.name,
         choreEmoji: chore.emoji,
         timeOfDay: chore.timeOfDay,
-        points: chore.points,
+        points: ticketsPaidOn(chore, selectedMemberId, day, completions),
         isCompleted: isChoreComplete(completionSet, chore.id, selectedMemberId, day),
         isSkipped: isChoreSkipped(completionSet, chore.id, selectedMemberId, day),
         steps: choreStepLines(chore.steps),
       }))
       .sort((a, b) => TIME_OF_DAY_META[a.timeOfDay].order - TIME_OF_DAY_META[b.timeOfDay].order);
-  }, [chores, groups, viewingDate, selectedMemberId, completionSet]);
+  }, [chores, groups, viewingDate, selectedMemberId, completions, completionSet]);
 
   // A chore marked "not today" is owed by nobody, so it is out of the count.
   const owed = myAssignments.filter((a) => !a.isSkipped);
@@ -341,6 +345,16 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family, 
   const goal = showBalances && rewardsData ? resolveSavingsGoal(rewardsData, selectedMemberId) : null;
   const goalState = goal ? goalProgress(balances?.[selectedMemberId] ?? 0, goal) : null;
   const closeCelebration = useCallback(() => setCelebration(null), []);
+  // The celebration opens on the tap, on what this page last read each chore
+  // is worth. The hub's answer says what was really paid, and the open card
+  // takes that number in place, as on the wall. An un-tick is not a
+  // correction: once the day is not finished any more, the number stays.
+  useEffect(() => {
+    const day = { total: totalCount, completed: totalDone, todayPoints: ticketsEarned(chores, selectedMemberId, [viewingDate], completions) };
+    const tickets = ticketsOfFinished(new Map([[selectedMemberId, day]]), [selectedMemberId]);
+    if (tickets === null) return;
+    setCelebration((showing) => (showing && showing.tickets !== tickets ? { ...showing, tickets } : showing));
+  }, [chores, completions, selectedMemberId, viewingDate, totalCount, totalDone]);
 
   /** The row a write from this page lands on: the person picked, on the day on screen. */
   const rowFor = (choreId: string) => ({ choreId, memberId: selectedMemberId, date: viewingDate });
@@ -361,7 +375,8 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family, 
     // re-tick is a correction, not a second finish, even after a reload.
     if (finishesEverything && selectedMember && celebrationStyle !== 'off' && !wasCelebratedToday(selectedMemberId, day)) {
       rememberCelebrated(selectedMemberId, day);
-      const tickets = owed.reduce((sum, a) => sum + ((a.isCompleted || a.choreId === choreId) ? a.points : 0), 0);
+      // Everything the day has paid, bonus chores too, plus the chore this tap finishes.
+      const tickets = ticketsEarned(chores, selectedMemberId, [day], completions) + target.points;
       // The run up to yesterday plus the day this tap finishes. Two days and up, as on the wall: one day is not a streak yet.
       const run = showStreaks ? computeStreak(chores, selectedMemberId, day, completionSet, groups) + 1 : 0;
       setCelebration({ memberId: selectedMember.id, done: owed.length, total: owed.length, tickets, streak: run >= 2 ? run : null, key: Date.now() });
@@ -633,6 +648,7 @@ export default function ChoresTab({ config, choreData, isAdmin = false, family, 
           totalDone={totalDone}
           totalCount={totalCount}
           bonusItems={bonusItems}
+          bonusPaid={(chore) => ticketsPaidOn(chore, selectedMemberId, viewingDate, completions)}
           selectedAtLimit={selectedAtLimit}
           grabLimit={choreSettings.grabLimit}
           celebration={celebration}

@@ -732,6 +732,7 @@
     "loadError": "No se pudieron actualizar las valoraciones.",
     "loading": "Cargando valoraciones…",
     "noMembers": "Añade personas en {place} para empezar a valorar.",
+    "noMembersOnComputer": "Añade personas en {place} desde un ordenador para empezar a valorar.",
     "rate": "Valorar plato",
     "dinner": "Valorar la cena",
     "close": "Listo",

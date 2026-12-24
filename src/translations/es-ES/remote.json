@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} ticket",
     "ticketCountPlural": "{n} tickets",
     "redeem": {
-      "balanceLabel": "tickets disponibles",
+      "balanceLabel": {
+        "one": "ticket disponible",
+        "other": "tickets disponibles"
+      },
       "availableHeading": "Lo que puedes conseguir",
       "empty": "Aún no hay premios configurados",
       "memberFallback": "esta persona",
@@ -1640,11 +1643,11 @@
     "changed": "Cambiado. El monitor lo mostrará en unos segundos.",
     "removed": "Quitado de {calendar}.",
     "offTitle": "Añadir eventos está desactivado",
-    "offBody": "Se puede activar en {place}. Las notas del día funcionan como siempre.",
+    "offBody": "Se puede activar en {place} desde un ordenador. Las notas del día funcionan como siempre.",
     "signInTitle": "Falta un paso para añadir eventos",
-    "signInBody": "Para añadir eventos hay que iniciar sesión en Google una vez más. Se hace en {place}.",
+    "signInBody": "Para añadir eventos hay que iniciar sesión en Google una vez más. Se hace en {place} desde un ordenador.",
     "pickTitle": "No hay ningún calendario elegido para los eventos nuevos",
-    "pickBody": "Elige en {place} los calendarios en los que se pueden poner los eventos nuevos. Las notas del día funcionan como siempre.",
+    "pickBody": "Desde un ordenador, elige en {place} los calendarios en los que se pueden poner los eventos nuevos. Las notas del día funcionan como siempre.",
     "unreachableTitle": "Google Calendar no responde",
     "unreachableBody": "Podrás añadir eventos en cuanto responda. Las notas del día funcionan como siempre.",
     "justThisDay": "Solo este día",
@@ -1692,7 +1695,7 @@
       "fromWall": "Lo empezaste en el monitor {wall}, para el {day}.",
       "changedElsewhere": "Alguien acaba de cambiar este evento, así que esta es la versión más reciente. Vuelve a hacer tu cambio y guarda.",
       "repeatsNote": "{title} se repite. Al guardar, eliges si cambia solo este día o todas las veces.",
-      "noCalendars": "Todavía ningún calendario acepta eventos nuevos. Elige algunos en {place}."
+      "noCalendars": "Todavía ningún calendario acepta eventos nuevos. Elige algunos en {place} desde un ordenador."
     },
     "troubleSignInTitle": "Hay que volver a iniciar sesión en Google Calendar",
     "troubleSignInBody": "Sus eventos han dejado de actualizarse aquí y en el monitor. Vuelve a iniciar sesión en {place} desde un ordenador. Las notas del día funcionan como siempre.",

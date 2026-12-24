@@ -7,6 +7,8 @@ import { readConfig } from './config';
 import { someConfigModule } from './config-modules';
 import { CONFIG_FILE_PATH, FAMILY_FILE_PATH } from './constants';
 import { CHORES_FILE } from './chore-data';
+import { CHORE_COMPLETIONS_FILE } from './chore-completion-data';
+import { stampChoreHistory } from './chore-tickets';
 import { foldConfigTodos, validateTodoData } from './todo-data';
 import { migrateUp } from './migrations';
 import { planConfigMigrationBackup } from './config-migration-backup';
@@ -65,6 +67,7 @@ export async function planFamilyRestore(body: BackupContent, extraFiles?: Readon
   if (configTransformed) files.set(CONFIG_FILE_PATH, nextConfig);
   const memberIds = new Set(merged.family.members.map((member) => member.id));
   const referenceEvidence = await validateRestoredReferences(files, memberIds, new Set((merged.family.groups ?? []).map((group) => group.id)));
+  await keepPaidTickets(files, choresBefore);
   const changes: TransactionChange[] = configTransformed && sourceConfigRaw !== null ? [planConfigMigrationBackup(sourceConfigRaw)] : [];
   for (const [path, value] of files) {
     const before = await readTransactionFile(path);
@@ -171,6 +174,28 @@ async function planRestoredFiles(
     files.set('data/todos.json', { ...todos, lists: [...todos.lists, ...folded.created], migratedFromConfig: true });
   }
   return { files, config: nextConfig };
+}
+
+/**
+ * A backup that carries chores but no history leaves this hub's own history
+ * in place, under a chore list that may have dropped or repriced what it
+ * names. Those entries keep what the replaced list says they paid. A backup
+ * with its own history needs nothing: that history belongs to its own chores.
+ */
+async function keepPaidTickets(files: Map<string, unknown>, choresBefore: string | null) {
+  if (!files.has(CHORES_FILE) || files.has(CHORE_COMPLETIONS_FILE) || choresBefore === null) return;
+  let replaced: unknown;
+  // The restore is allowed to repair a chore file that cannot be read.
+  try { replaced = JSON.parse(choresBefore); } catch { return; }
+  const raw = await readTransactionFile(CHORE_COMPLETIONS_FILE);
+  if (!isRecord(replaced) || raw === null) return;
+  // Whether an unreadable history stops the restore is its own domain's rule
+  // (`validateRestoredReferences`), never this step's.
+  let history: unknown;
+  try { history = JSON.parse(raw); } catch { return; }
+  if (!isRecord(history)) return;
+  const stamped = stampChoreHistory(history, replaced, files.get(CHORES_FILE) as Record<string, unknown>);
+  if (stamped !== history) files.set(CHORE_COMPLETIONS_FILE, stamped);
 }
 
 /** Imported calendar people and inline lists publish with their destination data. */

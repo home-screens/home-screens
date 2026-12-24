@@ -24,6 +24,11 @@ export interface RotationState {
   /** The screen in front of the viewer; null when nothing shows. */
   activeScreenId: string | null;
   showScreen: (screenId: string) => void;
+  /**
+   * How wide the screen dots are, in display pixels, for a module whose words
+   * share the foot of the screen with them. Absent where none are drawn.
+   */
+  dotsWidth?: number;
 }
 
 const RotationContext = createContext<RotationState | null>(null);

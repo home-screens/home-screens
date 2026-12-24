@@ -39,7 +39,7 @@ function chore(points: number): ChoreDefinition {
 function statsFor(ids: string[]) {
   return new Map<string, MemberStats>(ids.map((id) => [id, {
     total: 1, completed: 0, percentage: 0, streak: 0,
-    weeklyPoints: 0, weeklyPointsTotal: 0, rewardBalance: 0, weekAssigned: 1,
+    weeklyPoints: 0, todayPoints: 0, rewardBalance: 0, weekAssigned: 1,
   }]));
 }
 

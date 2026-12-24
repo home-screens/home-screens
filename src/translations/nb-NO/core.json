@@ -732,6 +732,7 @@
     "loadError": "Vurderingene kunne ikke oppdateres.",
     "loading": "Laster inn vurderinger…",
     "noMembers": "Legg til personer i familien under {place} for å begynne å vurdere.",
+    "noMembersOnComputer": "Legg til personer i familien under {place} på en datamaskin for å begynne å vurdere.",
     "rate": "Vurder måltid",
     "dinner": "Vurder middagen",
     "close": "Ferdig",

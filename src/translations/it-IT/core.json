@@ -732,6 +732,7 @@
     "loadError": "Impossibile aggiornare i voti.",
     "loading": "Caricamento dei voti…",
     "noMembers": "Aggiungi le persone della famiglia in {place} per iniziare a votare.",
+    "noMembersOnComputer": "Aggiungi le persone della famiglia in {place} da un computer per iniziare a votare.",
     "rate": "Vota il pasto",
     "dinner": "Vota la cena",
     "close": "Fatto",

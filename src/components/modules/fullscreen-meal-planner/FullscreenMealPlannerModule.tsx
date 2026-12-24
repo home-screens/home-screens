@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from 'react';
 import { useFullscreenDims } from '@/hooks/useFullscreenDims';
+import { useRotation } from '@/components/display/rotation-context';
 import { useFitScale, FIT_FACTOR_ATTR, FIT_MIN_FACTOR, FIT_SETTLED_ATTR } from '@/hooks/useFitScale';
 import { getThemeTokens, getTypoMultiplier, getDensityMultiplier, buildThemeCSSVars, resolveFullscreenAccent, resolveFullscreenOnAccent } from '@/lib/fullscreen-themes';
 import type { ResolvedCourse } from '@/lib/meal-courses';
@@ -16,7 +17,7 @@ import { ModuleLoadingState } from '../ModuleStates';
 import { fullscreenStateStyle } from '../shared/FullscreenStateShell';
 import { FullscreenStateContext } from '../shared/fullscreen-state-context';
 import { mealLookAhead } from '@/lib/look-ahead';
-import { EMPTY_STATE_PX, px, type MealPlannerViewProps } from './meal-planner-utils';
+import { EMPTY_STATE_PX, footPadding, px, type MealPlannerViewProps } from './meal-planner-utils';
 import WeekView from './WeekView';
 import TodayView from './TodayView';
 import MenuBoardView from './MenuBoardView';
@@ -76,6 +77,7 @@ export default function FullscreenMealPlannerModule({
 
   // ── Scale system ──
   const { containerRef, dims } = useFullscreenDims();
+  const dotsWidth = useRotation()?.dotsWidth ?? 0;
 
   // ── Theme ──
   const theme = getThemeTokens(config.theme ?? fullscreenTheme);
@@ -173,6 +175,8 @@ export default function FullscreenMealPlannerModule({
     shownWeek.weekDates[0],
     // The backdrop takes the big picture out of the stack, which frees room.
     !!backdropUrl,
+    // The dots take room from the foot of a view (`footPad`).
+    dotsWidth,
     // The stack is only drawn once the plan is in. A day with nothing planned
     // changes none of the counts above, so without this the fit never ran on it.
     data !== null,
@@ -212,6 +216,7 @@ export default function FullscreenMealPlannerModule({
     photoBackdrop: !!backdropUrl,
     interactive,
     fitFloored: fitSettled && fit <= FIT_MIN_FACTOR,
+    footPad: (own, corners) => footPadding(own, dims.w, dotsWidth, corners),
   };
 
   return (

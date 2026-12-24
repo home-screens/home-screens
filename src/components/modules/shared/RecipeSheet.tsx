@@ -20,6 +20,7 @@ import { RECIPE_TAP_HOLD_MS } from './recipe-book/recipe-cooking';
 import { useRecipeCooking } from './recipe-book/useRecipeCooking';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+import { TIGHT_NAME_ROOM, clampLines } from './clampLines';
 /** The smallest the ingredients step their type, rows and boxes down to (of the authored size) before they scroll or clip. */
 const INGREDIENTS_MIN_SCALE = 0.55;
 /** The smallest a step too long for any page steps its type down to on a wall nobody can touch. */
@@ -683,7 +684,8 @@ export function RecipeSheet(props: RecipeSheetProps) {
     fontFamily: headerFont, fontSize: P(size), lineHeight: 1.04, letterSpacing: '-0.01em', color: 'var(--fmp-text)',
     ...(lines === 1
       ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }
-      : { display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical', overflow: 'hidden' }),
+      : clampLines(lines)),
+    ...TIGHT_NAME_ROOM,
   });
 
   // ── Layouts ──

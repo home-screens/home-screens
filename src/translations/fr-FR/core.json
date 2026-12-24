@@ -732,6 +732,7 @@
     "loadError": "Impossible d’actualiser les notes.",
     "loading": "Chargement des notes…",
     "noMembers": "Ajoute des personnes dans {place} pour commencer à noter.",
+    "noMembersOnComputer": "Ajoute des personnes dans {place} sur un ordinateur pour commencer à noter.",
     "rate": "Noter le plat",
     "dinner": "Noter le dîner",
     "close": "Terminé",

@@ -148,6 +148,28 @@ describe('family migration and revisions', () => {
     expect((await read('todos.json')).lists[0].items[0].assigneeIds).toEqual(['b']);
     expect((await read('timetables.json')).timetables).toEqual([{ memberId: 'b' }]);
   });
+  it('writes down what a chore paid other people when it goes with the person removed', async () => {
+    await put('family.json', { members: [member('a'), member('b')], migrated: true });
+    await put('config.json', { version: currentSchemaVersion, settings: {}, screens: [] });
+    await put('chores.json', { chores: [{ id: 'bins', points: 5, assigneeIds: ['a'] }, { id: 'bed', points: 1, assigneeIds: ['a', 'b'] }] });
+    const old = (choreId: string, memberId: string) => ({ choreId, memberId, date: '2026-09-01' });
+    // Nobody removed in the history: only the chore going makes it change.
+    await put('chore-completions.json', { completions: [old('bins', 'b'), old('bed', 'b')] });
+    const data = await readFamilyData();
+    await replaceFamilyMembers({ members: [data.members[1]], revision: familyRevision(data), removedIds: ['a'] });
+    expect((await read('chores.json')).chores.map((c: { id: string }) => c.id)).toEqual(['bed']);
+    expect((await read('chore-completions.json')).completions).toEqual([{ ...old('bins', 'b'), paid: 5 }, old('bed', 'b')]);
+  });
+  it('does so for a removed person who has history of their own', async () => {
+    await put('family.json', { members: [member('a'), member('b')], migrated: true });
+    await put('config.json', { version: currentSchemaVersion, settings: {}, screens: [] });
+    await put('chores.json', { chores: [{ id: 'bins', points: 5, assigneeIds: ['a'] }] });
+    const old = (memberId: string) => ({ choreId: 'bins', memberId, date: '2026-09-01' });
+    await put('chore-completions.json', { completions: [old('a'), old('b')] });
+    const data = await readFamilyData();
+    await replaceFamilyMembers({ members: [data.members[1]], revision: familyRevision(data), removedIds: ['a'] });
+    expect((await read('chore-completions.json')).completions).toEqual([{ ...old('b'), paid: 5 }]);
+  });
   it('removes chores with no assignees and normalizes surviving schedules after a batch deletion', async () => {
     await put('family.json', { members: ['a', 'b', 'c', 'd'].map((id) => member(id)), migrated: true });
     await put('chores.json', { chores: [

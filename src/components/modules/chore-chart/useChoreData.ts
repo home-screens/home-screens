@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { FamilyGroup, FamilyMember } from '@/types/family';
 import type { ChoreDefinition, ChoreCompletion, ChoreGrab, ChoreSettings } from '@/types/config';
-import { bonusTicketsEarned, countsSinceReset, readChoreSettings, resetViewDay, resolveBonusFor, type BonusItem, type BonusMarks } from '@/lib/chore-bonus';
+import { countsSinceReset, readChoreSettings, resetViewDay, resolveBonusFor, type BonusItem, type BonusMarks } from '@/lib/chore-bonus';
 import { choreMarksOf, postChoreMarks, postChoreToggle, type ChoreMarks, type ChoreWriteOutcome } from '@/lib/chore-client';
 import { useFamilyData } from '@/hooks/useFamilyData';
 import { useFetchData } from '@/hooks/useFetchData';
@@ -20,7 +20,6 @@ import {
   buildCompletionSet,
   getWeekDatesFor,
   resolveAssignmentsFor,
-  computeWeeklyPoints,
   computeStreak,
   countWeekAssignments,
   isDayFullyComplete,
@@ -30,6 +29,7 @@ import { getLocalizedDayNames } from '@/lib/meal-constants';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { grownUpFetch } from '@/lib/grown-up-client';
 import { isoDateInTZ } from '@/lib/timezone';
+import { bonusTicketsPaid, ticketsEarned, ticketsPaidOn } from '@/lib/chore-tickets';
 import { planChoreToggle, readOverspentNotice, type OverspentNotice } from '@/lib/chore-toggle';
 import { localDateFromIso } from '@/lib/iso-date';
 
@@ -193,13 +193,16 @@ export function useChoreData(config: ChoreDataConfig, timezone: string | undefin
   const todayBonus = useMemo(
     // The wall and the card are kid-facing: a put-back chore done on an
     // earlier day waits for a grown-up out of sight.
-    () => resolveBonusFor(chores, members, today, bonusMarks, groups, choreSettings, today).filter((item) => !item.waiting),
-    [chores, members, bonusMarks, groups, choreSettings, today],
+    () => resolveBonusFor(chores, members, today, bonusMarks, groups, choreSettings, today)
+      .filter((item) => !item.waiting)
+      .map((item) => ({ ...item, paid: bonusTicketsPaid(item, completions) })),
+    [chores, members, bonusMarks, completions, groups, choreSettings, today],
   );
 
   const todayAssignments = useMemo(
-    () => resolveAssignmentsFor(chores, members, today, completionSet, groups),
-    [chores, members, completionSet, groups, today],
+    () => resolveAssignmentsFor(chores, members, today, completionSet, groups)
+      .map((a) => (a.isCompleted ? { ...a, paid: ticketsPaidOn(a.chore, a.memberId, today, completions) } : a)),
+    [chores, members, completions, completionSet, groups, today],
   );
 
   // Per-member stats (streaks computed client-side with config context)
@@ -212,13 +215,6 @@ export function useChoreData(config: ChoreDataConfig, timezone: string | undefin
       const completed = myAssignments.filter((a) => a.isCompleted).length;
       const total = myAssignments.length;
 
-      const { earned: weeklyPoints, total: weeklyPointsTotal } = computeWeeklyPoints(
-        chores,
-        member.id,
-        weekDates,
-        completionSet,
-        groups,
-      );
       const streak = computeStreak(chores, member.id, today, completionSet, groups);
 
       stats.set(member.id, {
@@ -226,8 +222,8 @@ export function useChoreData(config: ChoreDataConfig, timezone: string | undefin
         completed,
         percentage: total > 0 ? Math.round((completed / total) * 100) : 0,
         streak,
-        weeklyPoints: weeklyPoints + bonusTicketsEarned(chores, member.id, weekDates, completions),
-        weeklyPointsTotal,
+        weeklyPoints: ticketsEarned(chores, member.id, weekDates, completions),
+        todayPoints: ticketsEarned(chores, member.id, [today], completions),
         rewardBalance: rewards?.balances?.[member.id] ?? 0,
         weekAssigned: countWeekAssignments(chores, member.id, weekDates, groups),
       });

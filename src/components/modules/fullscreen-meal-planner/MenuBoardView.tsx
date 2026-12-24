@@ -10,6 +10,7 @@ import MealPicture, { mealHasPicture } from '@/components/meals/MealPicture';
 import { MealCourseLines } from '../shared/MealCourseLines';
 import { useMealMinutes } from '../shared/useMealMinutes';
 import { withAlpha } from '@/lib/hex-color';
+import { TIGHT_NAME_ROOM, clampLines } from '../shared/clampLines';
 
 /**
  * Today's menu as a restaurant board. The day's meals spread over the whole
@@ -20,7 +21,7 @@ import { withAlpha } from '@/lib/hex-color';
  * next. Sizes are authored canvas pixels at 1080 wide / `medium` (see `px`).
  */
 export default function MenuBoardView({
-  settings, timeFormat, savedMeals, plan, now, slots, s, showEmoji, showPrepTime, showDifficulty, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive,
+  settings, timeFormat, savedMeals, plan, now, slots, s, showEmoji, showPrepTime, showDifficulty, showTitle, headerFont, bodyFont, recipeTapMode, landscape, interactive, footPad,
 }: MealPlannerViewProps) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
@@ -63,7 +64,7 @@ export default function MenuBoardView({
     <div style={{
       display: 'flex', flexDirection: 'column', alignItems: 'center',
       justifyContent: 'space-between', height: '100%', fontFamily: bodyFont,
-      padding: `${P(64)}px ${P(72)}px`, textAlign: 'center' as const,
+      padding: `${P(64)}px ${P(72)}px ${footPad(P(64))}px`, textAlign: 'center' as const,
     }}>
       {/* Ornament, title, date */}
       <div style={{ flexShrink: 0 }}>
@@ -158,7 +159,7 @@ export default function MenuBoardView({
                 <div style={{
                   fontFamily: headerFont, fontSize: P(64), fontWeight: 400, lineHeight: 1.05,
                   color: 'var(--fmp-text)', letterSpacing: '-0.01em',
-                  display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden',
+                  ...clampLines(3), ...TIGHT_NAME_ROOM,
                 }}>
                   {course.name}
                 </div>

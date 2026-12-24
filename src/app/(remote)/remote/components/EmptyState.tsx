@@ -25,7 +25,8 @@ export default function EmptyState({ icon: Icon, title, body, action, testId, st
       <Icon size={44} strokeWidth={1.6} aria-hidden="true" style={{ display: 'block', margin: '0 auto 14px', color: 'var(--hs-border-strong)' }} />
       <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--hs-text-body)', overflowWrap: 'anywhere' }}>{title}</p>
       {body && <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--hs-text-faint)' }}>{body}</p>}
-      {action && <div style={{ marginTop: 16 }}>{action}</div>}
+      {/* A flex row, not text-align: the phone's buttons are flex boxes, which text-align does not move. */}
+      {action && <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>{action}</div>}
     </div>
   );
 }

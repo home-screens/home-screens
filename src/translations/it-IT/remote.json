@@ -625,7 +625,10 @@
     "ticketCountSingular": "{n} biglietto",
     "ticketCountPlural": "{n} biglietti",
     "redeem": {
-      "balanceLabel": "biglietti disponibili",
+      "balanceLabel": {
+        "one": "biglietto disponibile",
+        "other": "biglietti disponibili"
+      },
       "availableHeading": "Cose che puoi avere",
       "empty": "Ancora nessun premio",
       "memberFallback": "questa persona",
@@ -1640,11 +1643,11 @@
     "changed": "Evento modificato. Tra qualche secondo si vede sulla parete.",
     "removed": "Evento rimosso dal calendario {calendar}.",
     "offTitle": "L'aggiunta di eventi è disattivata",
-    "offBody": "Si può attivare in {place}. Le note del giorno funzionano come sempre.",
+    "offBody": "Si può attivare in {place} da un computer. Le note del giorno funzionano come sempre.",
     "signInTitle": "Per aggiungere eventi manca un passaggio",
-    "signInBody": "Per aggiungere eventi serve un altro accesso a Google. Si fa in {place}.",
+    "signInBody": "Per aggiungere eventi serve un altro accesso a Google. Si fa in {place} da un computer.",
     "pickTitle": "Nessun calendario scelto per i nuovi eventi",
-    "pickBody": "Scegli in {place} i calendari in cui possono andare i nuovi eventi. Le note del giorno funzionano come sempre.",
+    "pickBody": "Da un computer, scegli in {place} i calendari in cui possono andare i nuovi eventi. Le note del giorno funzionano come sempre.",
     "unreachableTitle": "Google Calendar non risponde",
     "unreachableBody": "L'aggiunta di eventi torna appena risponde. Le note del giorno funzionano come sempre.",
     "justThisDay": "Solo questo giorno",
@@ -1692,7 +1695,7 @@
       "fromWall": "Iniziato sulla parete {wall} per {day}.",
       "changedElsewhere": "Qualcuno ha modificato questo evento un momento fa, quindi questa è la versione più recente. Rifai la tua modifica, poi salva.",
       "repeatsNote": "{title} si ripete. Quando salvi, scegli tra questo giorno e tutte le volte.",
-      "noCalendars": "Nessun calendario accetta ancora nuovi eventi. Scegline qualcuno in {place}."
+      "noCalendars": "Nessun calendario accetta ancora nuovi eventi. Scegline qualcuno in {place} da un computer."
     },
     "troubleSignInTitle": "Google Calendar chiede un nuovo accesso",
     "troubleSignInBody": "I suoi eventi non si aggiornano più né qui né sulla parete. Accedi di nuovo in {place} da un computer. Le note del giorno funzionano come sempre.",

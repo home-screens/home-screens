@@ -25,8 +25,10 @@ export interface MemberStats {
   completed: number;
   percentage: number;
   streak: number;
+  /** Tickets earned from chores this week, bonus chores included. */
   weeklyPoints: number;
-  weeklyPointsTotal: number;
+  /** The same for today alone, which the "All done!" card says. */
+  todayPoints: number;
   rewardBalance: number;
   /** Chore assignments across the whole week. Zero means the member is not
    *  part of the chart this week at all (as opposed to a day off today). */
@@ -194,27 +196,6 @@ export function computeDayEntries(
 // Pure functions extracted from useChoreData so the streak / points math
 // is unit-testable and expressed once. Each takes only plain data (no
 // React, no clock): `date`/`today` are always YYYY-MM-DD strings.
-
-/** Sum a member's earned vs assigned points across a set of dates. */
-export function computeWeeklyPoints(
-  chores: ChoreDefinition[],
-  memberId: string,
-  weekDates: string[],
-  completionSet: Set<string>,
-  groups: readonly ChoreGroup[],
-): { earned: number; total: number } {
-  let earned = 0;
-  let total = 0;
-  for (const date of weekDates) {
-    for (const chore of choresOwedBy(chores, memberId, date, completionSet, groups)) {
-      total += chore.points;
-      if (isChoreComplete(completionSet, chore.id, memberId, date)) {
-        earned += chore.points;
-      }
-    }
-  }
-  return { earned, total };
-}
 
 /** How many chore assignments a member has across `weekDates`. A "not
  *  today" still counts here: it says whether the person is on the chart this

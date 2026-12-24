@@ -5355,6 +5355,11 @@ export interface ChoreCompletion {
   /** When it was marked, as an ISO timestamp. Missing on entries saved before it was recorded. */
   at?: string;
   /**
+   * The tickets it paid when it was ticked. Un-ticking takes back exactly these, whatever the chore
+   * is worth by then. Missing on entries saved before it was recorded: those paid what the chore is worth.
+   */
+  paid?: number;
+  /**
    * The day of the person's own grab this finished, as `YYYY-MM-DD`. Un-ticking hands that grab
    * back, with its own date, so a tick and an un-tick never restart how long it lasts; un-ticking
    * a tick nobody had grabbed for (a grown-up's slip) hands nothing back.

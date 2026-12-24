@@ -600,7 +600,7 @@ function RedeemSection({
           </div>
           <div style={{ fontSize: 12, color: 'var(--hs-text-faint)', fontWeight: 500, marginTop: 4 }}>
             {showMemberPicker || !selectedMember
-              ? t('rewardsView.redeem.balanceLabel')
+              ? t('rewardsView.redeem.balanceLabel', { count: balance })
               : t('rewardsView.redeem.balanceLabelNamed', { name: selectedMember.name, count: balance })}
           </div>
         </div>

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   displayShowsPaginationDots,
   paginationDotDefaultsInUse,
+  paginationDotsWidth,
   showsPaginationDots,
 } from '@/lib/pagination-dots';
 
@@ -10,6 +11,16 @@ describe('showsPaginationDots', () => {
     expect(showsPaginationDots({})).toBe(true);
     expect(showsPaginationDots({ showPaginationDots: true })).toBe(true);
     expect(showsPaginationDots({ showPaginationDots: false })).toBe(false);
+  });
+});
+
+describe('paginationDotsWidth', () => {
+  it('is nothing for one screen, never narrower than the progress line, and stops growing at the short form', () => {
+    expect(paginationDotsWidth(1)).toBe(0);
+    expect(paginationDotsWidth(2)).toBe(200);
+    expect(paginationDotsWidth(8)).toBe(420);
+    expect(paginationDotsWidth(10)).toBe(524);
+    expect(paginationDotsWidth(11)).toBe(200);
   });
 });
 

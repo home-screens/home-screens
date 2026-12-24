@@ -21,6 +21,8 @@ export interface ResolvedAssignment {
   isCompleted: boolean;
   /** A grown-up marked it "not today" for this person: it pays nothing and leaves every count. */
   isSkipped: boolean;
+  /** The tickets it paid, on a wall's finished ones: the chore can be worth something else by now. */
+  paid?: number;
   /** The groups the chore goes to on that date, which on a schedule is not every group it names. */
   groupIds: string[];
 }
