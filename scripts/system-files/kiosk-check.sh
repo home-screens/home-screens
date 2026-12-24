@@ -8,7 +8,9 @@
 # is black while the Home Screens service is healthy, so every other check
 # reads fine. This runs 90 seconds after start and every five minutes
 # (home-screens-kiosk-check.timer), writes what it found to
-# /run/home-screens-kiosk-check.txt for the diagnostics download, and says so
+# /run/home-screens-kiosk-check.txt for the diagnostics download and the
+# editor's Status page (which reads the "code:" line and says it in the
+# family's language; src/lib/own-screen-check.ts lists the codes), and says so
 # in the journal (tag home-screens-kiosk-check) whenever the answer changes.
 #
 # The file is under /run, so it never outlives a restart: an answer there is
@@ -58,21 +60,29 @@ fi
 RESULT="problem"
 if [ -z "${KIOSK_USER}" ]; then
   RESULT="not-set-up"
+  CODE="not-set-up"
   REASON="This computer is not set up to sign in to its own screen by itself, so it shows nothing there. (No automatic sign-in on tty1 was found.)"
 elif [ "${LABWC}" = "no" ] && [ "${GETTY}" = "no" ]; then
+  CODE="no-sign-in"
   REASON="The sign-in on the screen is not running (getty@tty1), so nothing after it started."
 elif [ "${LABWC}" = "no" ] && [ "${SIGNED_IN}" = "no" ]; then
+  CODE="not-signed-in"
   REASON="Nobody is signed in on the screen. The automatic sign-in as ${KIOSK_USER} did not happen."
 elif [ "${LABWC}" = "no" ]; then
+  CODE="no-desktop"
   REASON="${KIOSK_USER} is signed in on the screen, but the window system (labwc) is not running. It may be stopping as soon as it starts."
 elif [ "${BROWSER}" = "no" ]; then
+  CODE="no-browser"
   REASON="The window system is running but the browser (Chromium) is not. It may be stopping as soon as it starts."
 elif [ "${SERVICE}" = "no" ]; then
+  CODE="no-service"
   REASON="The browser is running, but the Home Screens service is not, so it has nothing to show."
 elif [ "${SCREEN_STATE}" = "none" ]; then
+  CODE="no-screen"
   REASON="Everything is running, but no screen is plugged in: the HDMI ports see nothing connected."
 else
   RESULT="ok"
+  CODE="ok"
   REASON="The screen's browser is running."
 fi
 
@@ -80,6 +90,7 @@ UPTIME_S="$(cut -d. -f1 /proc/uptime 2>/dev/null || echo "?")"
 REPORT="result: ${RESULT}
 ${REASON}
 
+code: ${CODE}
 checked: $(date -u +%Y-%m-%dT%H:%M:%SZ), ${UPTIME_S} seconds after this computer started
 screen plugged in: ${SCREEN_STATE}${SCREENS:+ (${SCREENS})}
 sign-in on the screen (getty@tty1): $(running "${GETTY}")

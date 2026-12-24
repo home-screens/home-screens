@@ -80,7 +80,7 @@ If neither name opens (a few routers do not support these names), open your rout
 
 1. **Is it asleep?** Home Screens dims and sleeps by drawing black over the picture, so the panel stays lit unless you turned on **Switch the screen's power off too**. Open **Settings > Screen > Sleep & dimming** and look at the timeline: if now is inside a sleep or dim window, that is what you are seeing. Wake it from the family remote to check.
 2. **Is it empty?** A display with nothing on it shows a faint "Nothing on this screen yet" with the address to open. That is not a fault; add a screen or turn one back on. (If you would rather an empty display stayed dark, turn off **Setup message on empty displays** under Settings > Screen > Rotation & appearance.)
-3. **Does the hub still see it?** **Settings > Status** shows when the display last checked in. A display that has not been seen for minutes is off, unplugged from the network, or crashed.
+3. **Does the hub still see it?** **Settings > Status** shows when the display last checked in. A display that has not been seen for minutes is off, unplugged from the network, or crashed. On a Raspberry Pi that shows the wall on its own screen, the same card says why when that screen is dark: the sign-in, the desktop or the browser is not running, or no screen is plugged in. It checks every five minutes.
 
 **Screen does not come back after sleep**
 

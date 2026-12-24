@@ -3620,7 +3620,21 @@
       "bundleDescription": "Se alguém que está ajudando você pedir um pacote de diagnóstico, aqui você salva os registros e as configurações em um arquivo para enviar. Senhas e chaves ficam de fora.",
       "notHeardYet": "Este display ainda não se comunicou. Confira se o painel está ligado e mostrando o Home Screens.",
       "lastSeenAwayNoScreen": "Visto por último há {age}. Confira se o painel está ligado e na rede Wi-Fi de casa.",
-      "noScreensYet": "Nenhuma ainda"
+      "noScreensYet": "Nenhuma ainda",
+      "ownScreen": {
+        "title": "A tela deste computador não está mostrando o Home Screens.",
+        "problems": {
+          "no-sign-in": "A parte que entra na tela não está funcionando, então nada do que vem depois foi iniciado.",
+          "not-signed-in": "Ninguém está conectado na tela. Ela deveria entrar sozinha quando o computador liga.",
+          "no-desktop": "A tela entrou, mas a área de trabalho não está funcionando. Talvez ela feche assim que inicia.",
+          "no-browser": "O navegador que mostra o painel não está funcionando. Talvez ele feche assim que inicia.",
+          "no-screen": "Tudo está funcionando, mas nenhuma tela está conectada. Confira o cabo HDMI e se a TV está ligada e na entrada certa."
+        },
+        "restart": "Reiniciar este computador costuma resolver.",
+        "keepsHappening": "Se continuar acontecendo, envie o diagnóstico com o seu relato:",
+        "diagnosticsLink": "Baixar o diagnóstico",
+        "checked": "Verificado há {age}"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displays",

@@ -9,6 +9,7 @@ import type { HardwareStats } from '@/lib/hardware-stats';
 import type { GoogleAppsStatus } from '@/lib/google-apps';
 import type { RestartNeeded } from '@/lib/restart-needed-state';
 import type { ServiceAttention } from '@/lib/service-attention';
+import type { OwnScreenAnswer } from '@/lib/own-screen-check';
 
 export interface DiskInfo {
   total: number;
@@ -25,6 +26,8 @@ export interface DiskInfo {
 export interface SystemStats {
   /** What this install can do to the computer it runs on. */
   capabilities: HostCapabilities;
+  /** What is wrong with this computer's own screen, when its check found something; null otherwise. */
+  ownScreen: OwnScreenAnswer | null;
   disk: DiskInfo;
   os: {
     hostname: string;

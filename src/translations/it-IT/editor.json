@@ -3620,7 +3620,21 @@
       "bundleDescription": "Se chi ti sta aiutando chiede un pacchetto di diagnostica, questo pulsante salva i registri e le impostazioni in un unico file da inviare. Password e chiavi restano fuori.",
       "notHeardYet": "Questo display non si è ancora fatto sentire. Controlla che la parete sia accesa e che mostri Home Screens.",
       "lastSeenAwayNoScreen": "Ultimo contatto {age} fa. Controlla che la parete sia accesa e collegata al Wi-Fi di casa.",
-      "noScreensYet": "Ancora nessuna"
+      "noScreensYet": "Ancora nessuna",
+      "ownScreen": {
+        "title": "Lo schermo di questo computer non mostra Home Screens.",
+        "problems": {
+          "no-sign-in": "La parte che accede sullo schermo non è in funzione, quindi niente di ciò che viene dopo è partito.",
+          "not-signed-in": "Nessuno ha fatto l'accesso sullo schermo. Dovrebbe accedere da solo all'avvio del computer.",
+          "no-desktop": "Lo schermo ha fatto l'accesso, ma il suo desktop non è in funzione. Forse si chiude appena parte.",
+          "no-browser": "Il browser che mostra la parete non è in funzione. Forse si chiude appena parte.",
+          "no-screen": "Tutto è in funzione, ma non è collegato nessuno schermo. Controlla il cavo HDMI e che la TV sia accesa e sull'ingresso giusto."
+        },
+        "restart": "Riavviare questo computer spesso risolve.",
+        "keepsHappening": "Se continua a succedere, invia la diagnostica con la tua segnalazione:",
+        "diagnosticsLink": "Scarica la diagnostica",
+        "checked": "Controllato {age} fa"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Display",

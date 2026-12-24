@@ -253,6 +253,19 @@ describe('GET /api/system/stats - app stats', () => {
     expect(data.app.profiles).toBe(0);
   });
 
+  it("says what the hub's own screen check found wrong, and nothing where there is no check", async () => {
+    mockFs.readFile.mockRejectedValue(new Error('ENOENT'));
+    expect((await (await GET(makeRequest())).json()).ownScreen).toBeNull();
+
+    const checked = new Date(Date.now() - 2 * 60_000).toISOString().replace(/\.\d+Z$/, 'Z');
+    mockFs.readFile.mockImplementation(async (file: string) => {
+      if (file !== '/run/home-screens-kiosk-check.txt') throw new Error('ENOENT');
+      return `result: problem\nThe browser is not running.\n\ncode: no-browser\nchecked: ${checked}, 300 seconds after this computer started\n`;
+    });
+    expect((await (await GET(makeRequest())).json()).ownScreen).toMatchObject({ problem: 'no-browser' });
+    mockFs.readFile.mockReset();
+  });
+
   it('reports configured secrets', async () => {
     vi.mocked(getSecretStatus).mockResolvedValue({
       openweathermap_key: false,

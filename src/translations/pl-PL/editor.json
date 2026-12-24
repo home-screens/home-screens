@@ -3700,7 +3700,21 @@
       "bundleDescription": "Jeśli ktoś, kto ci pomaga, poprosi o pakiet diagnostyczny, ta opcja zapisze dzienniki i ustawienia w jednym pliku, który możesz wysłać. Hasła i klucze są pomijane.",
       "notHeardYet": "Ten wyświetlacz jeszcze się nie zgłosił. Sprawdź, czy ściana jest włączona i pokazuje Home Screens.",
       "lastSeenAwayNoScreen": "Ostatni kontakt: {age} temu. Sprawdź, czy ściana jest włączona i połączona z domową siecią Wi-Fi.",
-      "noScreensYet": "Jeszcze żadnego"
+      "noScreensYet": "Jeszcze żadnego",
+      "ownScreen": {
+        "title": "Własny ekran tego komputera nie pokazuje Home Screens.",
+        "problems": {
+          "no-sign-in": "Część, która loguje się na ekranie, nie działa, więc nic po niej się nie uruchomiło.",
+          "not-signed-in": "Nikt nie jest zalogowany na ekranie. Powinien logować się sam po uruchomieniu komputera.",
+          "no-desktop": "Ekran się zalogował, ale jego pulpit nie działa. Możliwe, że wyłącza się zaraz po uruchomieniu.",
+          "no-browser": "Przeglądarka, która pokazuje ścianę, nie działa. Możliwe, że wyłącza się zaraz po uruchomieniu.",
+          "no-screen": "Wszystko działa, ale nie jest podłączony żaden ekran. Sprawdź kabel HDMI oraz to, czy telewizor jest włączony i ustawiony na właściwe wejście."
+        },
+        "restart": "Ponowne uruchomienie komputera często pomaga.",
+        "keepsHappening": "Jeśli to się powtarza, wyślij diagnostykę razem ze zgłoszeniem:",
+        "diagnosticsLink": "Pobierz diagnostykę",
+        "checked": "Sprawdzono {age} temu"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Wyświetlacze",

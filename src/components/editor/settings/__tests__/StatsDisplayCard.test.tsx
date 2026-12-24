@@ -13,6 +13,7 @@ import editor from '@/translations/en-US/editor.json';
 import { I18nProvider } from '@/i18n/provider';
 import type { DisplayStatus } from '@/lib/display-commands';
 import { DisplayCard } from '../StatsSection/DisplayCard';
+import type { OwnScreenAnswer } from '@/lib/own-screen-check';
 
 function Wrapper({ children }: { children: ReactNode }) {
   return <I18nProvider locale="en-US" blob={{ core, editor }}>{children}</I18nProvider>;
@@ -28,7 +29,7 @@ function status(displayState: DisplayStatus['displayState']): DisplayStatus {
   } as unknown as DisplayStatus;
 }
 
-function renderCard(displayStatus: DisplayStatus | null, connected = true) {
+function renderCard(displayStatus: DisplayStatus | null, connected = true, ownScreen: OwnScreenAnswer | null = null) {
   return render(
     <DisplayCard
       displayStatus={displayStatus}
@@ -40,6 +41,7 @@ function renderCard(displayStatus: DisplayStatus | null, connected = true) {
       selectedDisplayId={null}
       setSelectedDisplay={() => {}}
       activeDisplay={null}
+      ownScreen={ownScreen}
     />,
     { wrapper: Wrapper },
   );
@@ -84,5 +86,49 @@ describe('Stats Display card old browser note', () => {
   it.each([['85.0.4183.0'], ['153.0.0.0'], [null]])('stays quiet for %s', (version) => {
     renderCard(withBrowser(version));
     expect(screen.queryByTestId('display-old-browser')).toBeNull();
+  });
+});
+
+describe("Stats Display card when the hub's own screen is dark", () => {
+  const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+
+  it('says why, when it was checked, and where the diagnostics are', () => {
+    renderCard(status('active'), false, { problem: 'no-browser', checkedAt: minutesAgo(3) });
+    const notice = screen.getByTestId('display-own-screen');
+    expect(notice.textContent).toContain("This computer's own screen isn't showing Home Screens.");
+    expect(notice.textContent).toContain("The browser that shows the wall isn't running.");
+    expect(notice.textContent).toContain('Restarting this computer often brings it back.');
+    expect(screen.getByRole('button', { name: 'Download the diagnostics' })).toBeTruthy();
+    expect(screen.getByTestId('display-own-screen-checked').textContent).toBe('Checked 3 minutes ago');
+  });
+
+  it('drops the Wi-Fi advice, which the check has already ruled out', () => {
+    renderCard(status('active'), false, { problem: 'not-signed-in', checkedAt: minutesAgo(1) });
+    expect(screen.getByTestId('display-last-seen').textContent).not.toContain('Wi-Fi');
+    cleanup();
+    renderCard(status('active'), false);
+    expect(screen.getByTestId('display-last-seen').textContent).toContain('Wi-Fi');
+  });
+
+  it('answers an unplugged screen with the cable, not a restart, even while the wall reports in', () => {
+    renderCard(status('active'), true, { problem: 'no-screen', checkedAt: minutesAgo(1) });
+    const notice = screen.getByTestId('display-own-screen');
+    expect(notice.textContent).toContain('Check the HDMI cable');
+    expect(notice.textContent).not.toContain('Restarting');
+    expect(screen.queryByRole('button', { name: 'Download the diagnostics' })).toBeNull();
+  });
+
+  it('does not say to open /display when nothing has reported since the hub started', () => {
+    renderCard(null, false, { problem: 'no-browser', checkedAt: minutesAgo(2) });
+    expect(screen.getByTestId('display-own-screen')).toBeTruthy();
+    expect(screen.queryByText('/display')).toBeNull();
+    cleanup();
+    renderCard(null, false);
+    expect(screen.getByText('/display')).toBeTruthy();
+  });
+
+  it('adds nothing when the check found nothing', () => {
+    renderCard(status('active'));
+    expect(screen.queryByTestId('display-own-screen')).toBeNull();
   });
 });

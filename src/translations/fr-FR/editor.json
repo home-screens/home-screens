@@ -3620,7 +3620,21 @@
       "bundleDescription": "Si la personne qui vous aide vous demande un lot de diagnostic, ce bouton enregistre les journaux et les réglages dans un seul fichier à lui envoyer. Les mots de passe et les clés n'y figurent pas.",
       "notHeardYet": "Cet affichage ne s'est pas encore signalé. Vérifiez que le mur est allumé et affiche Home Screens.",
       "lastSeenAwayNoScreen": "Vu pour la dernière fois il y a {age}. Vérifiez que le mur est allumé et connecté au Wi-Fi de la maison.",
-      "noScreensYet": "Aucun pour l'instant"
+      "noScreensYet": "Aucun pour l'instant",
+      "ownScreen": {
+        "title": "L’écran de cet ordinateur n’affiche pas Home Screens.",
+        "problems": {
+          "no-sign-in": "La partie qui ouvre la session sur l’écran ne tourne pas, donc rien de ce qui suit n’a démarré.",
+          "not-signed-in": "Personne n’est connecté sur l’écran. Il devrait se connecter tout seul au démarrage de l’ordinateur.",
+          "no-desktop": "L’écran s’est connecté, mais son bureau ne tourne pas. Il s’arrête peut-être dès qu’il démarre.",
+          "no-browser": "Le navigateur qui affiche le mur ne tourne pas. Il s’arrête peut-être dès qu’il démarre.",
+          "no-screen": "Tout tourne, mais aucun écran n’est branché. Vérifie le câble HDMI, et que la télé est allumée et réglée sur la bonne entrée."
+        },
+        "restart": "Redémarrer cet ordinateur suffit souvent.",
+        "keepsHappening": "Si cela se reproduit, envoie le diagnostic avec ton signalement :",
+        "diagnosticsLink": "Télécharger le diagnostic",
+        "checked": "Vérifié il y a {age}"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Affichages",

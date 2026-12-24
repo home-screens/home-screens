@@ -3620,7 +3620,21 @@
       "bundleDescription": "If someone helping you asks for a diagnostics bundle, this saves the logs and settings in one file you can send them. Passwords and keys are left out.",
       "notHeardYet": "This display hasn't checked in yet. Check that the wall is switched on and showing Home Screens.",
       "lastSeenAwayNoScreen": "Last seen {age} ago. Check that the wall is switched on and on the home Wi-Fi.",
-      "noScreensYet": "None yet"
+      "noScreensYet": "None yet",
+      "ownScreen": {
+        "title": "This computer's own screen isn't showing Home Screens.",
+        "problems": {
+          "no-sign-in": "The part that signs in on the screen isn't running, so nothing after it started.",
+          "not-signed-in": "Nobody is signed in on the screen. It should sign in by itself when the computer starts.",
+          "no-desktop": "The screen signed in, but its desktop isn't running. It may be stopping as soon as it starts.",
+          "no-browser": "The browser that shows the wall isn't running. It may be stopping as soon as it starts.",
+          "no-screen": "Everything is running, but no screen is plugged in. Check the HDMI cable, and that the TV is on and set to the right input."
+        },
+        "restart": "Restarting this computer often brings it back.",
+        "keepsHappening": "If it keeps happening, send the diagnostics with your report:",
+        "diagnosticsLink": "Download the diagnostics",
+        "checked": "Checked {age} ago"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displays",

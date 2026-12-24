@@ -3632,7 +3632,21 @@
       "bundleDescription": "Si alguien que te ayuda te pide un paquete de diagnóstico, aquí guardas los registros y los ajustes en un archivo que puedes enviarle. Las contraseñas y las claves no se incluyen.",
       "notHeardYet": "Este display aún no se ha comunicado. Comprueba que el monitor esté encendido y mostrando Home Screens.",
       "lastSeenAwayNoScreen": "Visto por última vez hace {age}. Comprueba que el monitor esté encendido y conectado a la Wi-Fi de casa.",
-      "noScreensYet": "Ninguna todavía"
+      "noScreensYet": "Ninguna todavía",
+      "ownScreen": {
+        "title": "La pantalla de este ordenador no muestra Home Screens.",
+        "problems": {
+          "no-sign-in": "La parte que inicia sesión en la pantalla no está en marcha, así que nada de lo que viene después ha arrancado.",
+          "not-signed-in": "Nadie ha iniciado sesión en la pantalla. Debería iniciarla sola al encender el ordenador.",
+          "no-desktop": "La pantalla inició sesión, pero su escritorio no está en marcha. Puede que se cierre nada más arrancar.",
+          "no-browser": "El navegador que muestra la pared no está en marcha. Puede que se cierre nada más arrancar.",
+          "no-screen": "Todo está en marcha, pero no hay ninguna pantalla conectada. Revisa el cable HDMI y que la tele esté encendida y en la entrada correcta."
+        },
+        "restart": "Reiniciar este ordenador suele arreglarlo.",
+        "keepsHappening": "Si sigue pasando, envía el diagnóstico con tu informe:",
+        "diagnosticsLink": "Descargar el diagnóstico",
+        "checked": "Comprobado hace {age}"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displays",

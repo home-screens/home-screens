@@ -3620,7 +3620,21 @@
       "bundleDescription": "Hvis noen som hjelper deg, ber om en diagnosepakke, lagrer dette loggene og innstillingene i én fil du kan sende dem. Passord og nøkler er utelatt.",
       "notHeardYet": "Dette displayet har ikke meldt seg ennå. Sjekk at veggen er slått på og viser Home Screens.",
       "lastSeenAwayNoScreen": "Sist sett for {age} siden. Sjekk at veggen er slått på og er på Wi-Fi-nettverket hjemme.",
-      "noScreensYet": "Ingen ennå"
+      "noScreensYet": "Ingen ennå",
+      "ownScreen": {
+        "title": "Denne datamaskinens egen skjerm viser ikke Home Screens.",
+        "problems": {
+          "no-sign-in": "Delen som logger inn på skjermen, kjører ikke, så ingenting etter den har startet.",
+          "not-signed-in": "Ingen er logget inn på skjermen. Den skal logge inn av seg selv når datamaskinen starter.",
+          "no-desktop": "Skjermen er logget inn, men skrivebordet kjører ikke. Det stopper kanskje med en gang det starter.",
+          "no-browser": "Nettleseren som viser veggen, kjører ikke. Den stopper kanskje med en gang den starter.",
+          "no-screen": "Alt kjører, men ingen skjerm er koblet til. Sjekk HDMI-kabelen, og at TV-en er på og står på riktig inngang."
+        },
+        "restart": "En omstart av datamaskinen får den ofte i gang igjen.",
+        "keepsHappening": "Hvis det fortsetter, send diagnostikken med rapporten din:",
+        "diagnosticsLink": "Last ned diagnostikken",
+        "checked": "Sjekket for {age} siden"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displayer",

@@ -26,6 +26,7 @@ import { serverLogTail } from '@/lib/server-log-tail';
 import { toWebStream } from '@/lib/web-stream';
 import { readConfig } from '@/lib/config';
 import { MAIN_DISPLAY_ID } from '@/lib/display-filter';
+import { OWN_SCREEN_CHECK_FILE } from '@/lib/own-screen-check';
 import { getSecretStatus, readSecrets } from '@/lib/secrets';
 import { readTelemetryData } from '@/lib/telemetry';
 import { getInstalledPlugins } from '@/lib/plugins';
@@ -94,7 +95,7 @@ const KIOSK_JOURNAL_TAGS = [
   'home-screens-kiosk-update',
 ];
 const KIOSK_JOURNAL_LINES = 300;
-const KIOSK_CHECK_FILE = '/run/home-screens-kiosk-check.txt';
+const KIOSK_CHECK_FILE = OWN_SCREEN_CHECK_FILE;
 
 function runKioskJournal(): Promise<string> {
   if (getInstallType() === 'docker') {

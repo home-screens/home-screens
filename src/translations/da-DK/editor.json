@@ -3620,7 +3620,21 @@
       "bundleDescription": "Hvis en, der hjælper dig, beder om en fejlsøgningspakke, gemmer du her logfiler og indstillinger i én fil, du kan sende. Adgangskoder og nøgler er ikke med.",
       "notHeardYet": "Dette display har ikke meldt sig endnu. Tjek, at væggen er tændt og viser Home Screens.",
       "lastSeenAwayNoScreen": "Sidst set for {age} siden. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme.",
-      "noScreensYet": "Ingen endnu"
+      "noScreensYet": "Ingen endnu",
+      "ownScreen": {
+        "title": "Denne computers egen skærm viser ikke Home Screens.",
+        "problems": {
+          "no-sign-in": "Den del, der logger ind på skærmen, kører ikke, så intet efter den er startet.",
+          "not-signed-in": "Ingen er logget ind på skærmen. Den skal logge ind af sig selv, når computeren starter.",
+          "no-desktop": "Skærmen er logget ind, men dens skrivebord kører ikke. Det stopper måske, lige så snart det starter.",
+          "no-browser": "Browseren, der viser væggen, kører ikke. Den stopper måske, lige så snart den starter.",
+          "no-screen": "Alt kører, men der er ikke tilsluttet nogen skærm. Tjek HDMI-kablet, og at tv'et er tændt og står på den rigtige indgang."
+        },
+        "restart": "En genstart af computeren får den ofte i gang igen.",
+        "keepsHappening": "Hvis det bliver ved, så send diagnosticeringen med din rapport:",
+        "diagnosticsLink": "Hent diagnosticeringen",
+        "checked": "Tjekket for {age} siden"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displays",

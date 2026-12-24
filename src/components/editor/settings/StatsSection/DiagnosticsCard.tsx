@@ -6,6 +6,9 @@ import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import { SectionHeading } from './shared/SectionHeading';
 
+/** Where a notice elsewhere on the page sends someone for the diagnostics download. */
+export const DIAGNOSTICS_CARD_ID = 'stats-diagnostics';
+
 /**
  * The diagnostics download, for everyone: a parent asked for it by whoever is
  * helping them must find it without turning on the advanced options. The
@@ -22,7 +25,7 @@ export function DiagnosticsCard({
 }) {
   const t = useTranslate('editor');
   return (
-    <section data-testid="stats-diagnostics">
+    <section id={DIAGNOSTICS_CARD_ID} data-testid="stats-diagnostics">
       <SectionHeading
         icon={LifeBuoy}
         title={t('settings.statsSection.helpTitle')}

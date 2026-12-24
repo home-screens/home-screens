@@ -1,6 +1,6 @@
 'use client';
 
-import { Monitor } from 'lucide-react';
+import { AlertTriangle, Monitor } from 'lucide-react';
 import { formatNumber, useFormattingLocale, useTranslate } from '@/i18n';
 import { formatAgeWords } from '@/lib/time-format';
 import type { DisplayNode } from '@/types/config';
@@ -10,6 +10,8 @@ import StatusPill from '@/components/ui/StatusPill';
 import type { StatusTone } from '@/components/ui/StatusDot';
 import Notice from '@/components/ui/Notice';
 import { isWallBrowserTooOld } from '@/lib/wall-browser-floor';
+import type { OwnScreenAnswer } from '@/lib/own-screen-check';
+import { DIAGNOSTICS_CARD_ID } from './DiagnosticsCard';
 
 const OLD_BROWSER_DOCS = 'https://homescreens.dev/docs/troubleshooting#the-wall-looks-wrong-in-a-tvs-own-browser';
 
@@ -30,6 +32,8 @@ interface DisplayCardProps {
   selectedDisplayId: string | null;
   setSelectedDisplay: (id: string | null) => void;
   activeDisplay: DisplayNode | null;
+  /** What the hub's own screen check found wrong, when this card is that screen's; null otherwise. */
+  ownScreen: OwnScreenAnswer | null;
 }
 
 export function DisplayCard({
@@ -42,6 +46,7 @@ export function DisplayCard({
   selectedDisplayId,
   setSelectedDisplay,
   activeDisplay,
+  ownScreen,
 }: DisplayCardProps) {
   const t = useTranslate('editor');
   const locale = useFormattingLocale();
@@ -128,6 +133,13 @@ export function DisplayCard({
           <div className="text-hs-text-faint">{t('settings.statsSection.lastSeen')}</div>
           <div className="text-hs-text-secondary">{t('settings.statsSection.timeAgo', { age: formatAgeWords(statusAge!, locale) })}</div>
         </div>
+      ) : displayStatus && statusAge !== null && ownScreen ? (
+        // The check knows why the wall is quiet, so "is it switched on and on
+        // the Wi-Fi" would send someone the wrong way: only when it was last here.
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5 text-xs" data-testid="display-last-seen">
+          <div className="text-hs-text-faint">{t('settings.statsSection.lastSeen')}</div>
+          <div className="text-hs-text-secondary">{t('settings.statsSection.timeAgo', { age: formatAgeWords(statusAge, locale) })}</div>
+        </div>
       ) : displayStatus && statusAge !== null ? (
         // The hub has heard from this wall, just not lately: when it was last
         // here and what to check, rather than first-setup advice.
@@ -142,6 +154,10 @@ export function DisplayCard({
         <p className="text-xs text-hs-text-muted" data-testid="display-not-heard">
           {t('settings.statsSection.notHeardYet')}
         </p>
+      ) : ownScreen ? (
+        // Nothing has reported since the hub started, and the check says why:
+        // "open /display to start" would be the wrong advice.
+        null
       ) : (
         <p className="text-xs text-hs-text-faint">
           {activeDisplay
@@ -155,6 +171,39 @@ export function DisplayCard({
           {t('settings.statsSection.noDisplayOpenSuffix')}
         </p>
       )}
+      {ownScreen && <OwnScreenNotice answer={ownScreen} />}
     </div>
+  );
+}
+
+/**
+ * Why this computer's own screen is dark, from the check that runs on it.
+ * The service is healthy the whole time a sign-in or a browser is missing,
+ * so without this the page reads fine while the wall is black.
+ */
+function OwnScreenNotice({ answer }: { answer: OwnScreenAnswer }) {
+  const t = useTranslate('editor');
+  const locale = useFormattingLocale();
+  // A cable is the answer to an unplugged screen; everything else may clear with a restart.
+  const unplugged = answer.problem === 'no-screen';
+  return (
+    <Notice tone="warning" size="sm" icon={AlertTriangle} className="mt-3 first:mt-0" testId="display-own-screen" title={t('settings.statsSection.ownScreen.title')}>
+      {t(`settings.statsSection.ownScreen.problems.${answer.problem}`)}
+      {!unplugged && (
+        <>
+          {' '}{t('settings.statsSection.ownScreen.restart')}{' '}{t('settings.statsSection.ownScreen.keepsHappening')}{' '}
+          <button
+            type="button"
+            className="underline cursor-pointer"
+            onClick={() => document.getElementById(DIAGNOSTICS_CARD_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+          >
+            {t('settings.statsSection.ownScreen.diagnosticsLink')}
+          </button>
+        </>
+      )}
+      <span className="mt-1.5 block text-[11px] text-hs-text-faint" data-testid="display-own-screen-checked">
+        {t('settings.statsSection.ownScreen.checked', { age: formatAgeWords(Math.max(0, Date.now() - Date.parse(answer.checkedAt)), locale) })}
+      </span>
+    </Notice>
   );
 }

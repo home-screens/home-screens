@@ -3620,7 +3620,21 @@
       "bundleDescription": "Vraagt iemand die je helpt om een diagnostiekbundel? Hiermee bewaar je de logboeken en instellingen in één bestand dat je kunt doorsturen. Wachtwoorden en sleutels zitten er niet in.",
       "notHeardYet": "Dit display heeft zich nog niet gemeld. Controleer of de muur aanstaat en Home Screens laat zien.",
       "lastSeenAwayNoScreen": "Laatst gezien {age} geleden. Controleer of de muur aanstaat en op de wifi thuis zit.",
-      "noScreensYet": "Nog geen"
+      "noScreensYet": "Nog geen",
+      "ownScreen": {
+        "title": "Het eigen scherm van deze computer toont Home Screens niet.",
+        "problems": {
+          "no-sign-in": "Het deel dat op het scherm inlogt draait niet, dus alles daarna is niet gestart.",
+          "not-signed-in": "Er is niemand ingelogd op het scherm. Het hoort vanzelf in te loggen als de computer start.",
+          "no-desktop": "Het scherm is ingelogd, maar het bureaublad draait niet. Misschien stopt het meteen na het starten.",
+          "no-browser": "De browser die de wand toont draait niet. Misschien stopt hij meteen na het starten.",
+          "no-screen": "Alles draait, maar er is geen scherm aangesloten. Controleer de HDMI-kabel en of de tv aan staat en op de juiste ingang."
+        },
+        "restart": "De computer opnieuw opstarten helpt vaak.",
+        "keepsHappening": "Blijft het gebeuren, stuur dan de diagnose mee met je melding:",
+        "diagnosticsLink": "Diagnose downloaden",
+        "checked": "{age} geleden gecontroleerd"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displays",

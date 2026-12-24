@@ -8,6 +8,7 @@ import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseho
 import type { DisplayStatus } from '@/lib/display-commands';
 import { fetchStats, fetchDisplayStatus, generateBundle } from './fetchers';
 import type { SystemStats } from '@/lib/system-stats-types';
+import { isMainDisplay } from '@/lib/display-filter';
 import { DisplayCard } from './DisplayCard';
 import { StorageCard } from './StorageCard';
 import { MemoryCard } from './MemoryCard';
@@ -143,6 +144,8 @@ export default function StatsSection() {
           selectedDisplayId={selectedDisplayId}
           setSelectedDisplay={setSelectedDisplay}
           activeDisplay={activeDisplay}
+          // The hub's own screen is the only display, or the one named main.
+          ownScreen={!activeDisplay || isMainDisplay(activeDisplay.id) ? stats.ownScreen ?? null : null}
         />
         <StorageCard stats={stats} />
         <MemoryCard stats={stats} />

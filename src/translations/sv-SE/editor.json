@@ -3620,7 +3620,21 @@
       "bundleDescription": "Om någon som hjälper dig ber om ett felsökningspaket sparar det här loggarna och inställningarna i en fil som du kan skicka. Lösenord och nycklar kommer inte med.",
       "notHeardYet": "Den här displayen har inte hört av sig än. Kontrollera att väggen är påslagen och visar Home Screens.",
       "lastSeenAwayNoScreen": "Sågs senast för {age} sedan. Kontrollera att väggen är påslagen och ansluten till Wi-Fi hemma.",
-      "noScreensYet": "Inga än"
+      "noScreensYet": "Inga än",
+      "ownScreen": {
+        "title": "Den här datorns egen skärm visar inte Home Screens.",
+        "problems": {
+          "no-sign-in": "Delen som loggar in på skärmen körs inte, så inget efter den har startat.",
+          "not-signed-in": "Ingen är inloggad på skärmen. Den ska logga in av sig själv när datorn startar.",
+          "no-desktop": "Skärmen är inloggad, men skrivbordet körs inte. Det kanske stängs så fort det startar.",
+          "no-browser": "Webbläsaren som visar väggen körs inte. Den kanske stängs så fort den startar.",
+          "no-screen": "Allt körs, men ingen skärm är ansluten. Kontrollera HDMI-kabeln och att tv:n är på och står på rätt ingång."
+        },
+        "restart": "En omstart av datorn brukar hjälpa.",
+        "keepsHappening": "Om det fortsätter, skicka med diagnostiken i din rapport:",
+        "diagnosticsLink": "Ladda ner diagnostiken",
+        "checked": "Kontrollerades för {age} sedan"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displayer",

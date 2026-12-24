@@ -106,6 +106,18 @@ describe('kiosk-check.sh', () => {
     expect(r.reason).toMatch(/no screen is plugged in/);
   });
 
+  it('gives each answer a code the editor can say in any language', () => {
+    const code = (pi: Pi) => /^code: (\S+)$/m.exec(check(pi).report)?.[1];
+    expect(code({})).toBe('ok');
+    expect(code({ autologin: false })).toBe('not-set-up');
+    expect(code({ getty: false, signedIn: false, labwc: false, browser: false })).toBe('no-sign-in');
+    expect(code({ signedIn: false, labwc: false, browser: false })).toBe('not-signed-in');
+    expect(code({ labwc: false, browser: false })).toBe('no-desktop');
+    expect(code({ browser: false })).toBe('no-browser');
+    expect(code({ service: false })).toBe('no-service');
+    expect(code({ outputs: { 'HDMI-A-1': false } })).toBe('no-screen');
+  });
+
   it('does not blame the screen on a computer that lists no outputs', () => {
     expect(check({ outputs: {} }).result).toBe('ok');
   });

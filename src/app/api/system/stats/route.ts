@@ -14,6 +14,7 @@ import { readRestartNeeded } from '@/lib/restart-needed-state';
 import { servicesNeedingAttention } from '@/lib/service-attention';
 import { BACKGROUNDS_DIR } from '@/lib/constants';
 import type { SystemStats } from '@/lib/system-stats-types';
+import { OWN_SCREEN_CHECK_FILE, parseOwnScreenCheck } from '@/lib/own-screen-check';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +45,16 @@ async function fileSize(filePath: string): Promise<number> {
     return stat.size;
   } catch {
     return 0;
+  }
+}
+
+/** What the hub's own screen check found wrong, or null: nothing wrong, or no check on this computer. */
+async function readOwnScreen() {
+  try {
+    const text = await fs.readFile(OWN_SCREEN_CHECK_FILE, 'utf-8');
+    return typeof text === 'string' ? parseOwnScreenCheck(text, Date.now()) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -101,6 +112,8 @@ export const GET = withAuth(async () => {
 
   const payload: SystemStats = {
     capabilities: getHostCapabilities(),
+    // No file means no check: a laptop, a server or Docker, which have no screen of their own to answer for.
+    ownScreen: await readOwnScreen(),
     disk: {
       total: diskStats.total,
       used: diskStats.used,

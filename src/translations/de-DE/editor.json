@@ -3620,7 +3620,21 @@
       "bundleDescription": "Wenn jemand, der dir hilft, nach einem Diagnose-Bundle fragt, speicherst du hier Protokolle und Einstellungen in einer Datei, die du weitergeben kannst. Passwörter und Schlüssel sind nicht dabei.",
       "notHeardYet": "Dieses Display hat sich noch nicht gemeldet. Prüf, ob das Display eingeschaltet ist und Home Screens zeigt.",
       "lastSeenAwayNoScreen": "Zuletzt vor {age} gesehen. Prüf, ob das Display eingeschaltet und mit dem WLAN zu Hause verbunden ist.",
-      "noScreensYet": "Noch keine"
+      "noScreensYet": "Noch keine",
+      "ownScreen": {
+        "title": "Der eigene Bildschirm dieses Computers zeigt Home Screens nicht.",
+        "problems": {
+          "no-sign-in": "Der Teil, der sich am Bildschirm anmeldet, läuft nicht, deshalb ist danach nichts gestartet.",
+          "not-signed-in": "Am Bildschirm ist niemand angemeldet. Er sollte sich beim Start des Computers von selbst anmelden.",
+          "no-desktop": "Der Bildschirm ist angemeldet, aber seine Oberfläche läuft nicht. Vielleicht beendet sie sich gleich nach dem Start.",
+          "no-browser": "Der Browser, der die Wand zeigt, läuft nicht. Vielleicht beendet er sich gleich nach dem Start.",
+          "no-screen": "Alles läuft, aber es ist kein Bildschirm angeschlossen. Prüfe das HDMI-Kabel und ob der Fernseher an ist und auf dem richtigen Eingang steht."
+        },
+        "restart": "Ein Neustart des Computers bringt ihn oft zurück.",
+        "keepsHappening": "Wenn es immer wieder passiert, schick die Diagnose mit deinem Bericht:",
+        "diagnosticsLink": "Diagnose herunterladen",
+        "checked": "Vor {age} geprüft"
+      }
     },
     "displaysIndex": {
       "breadcrumb": "Displays",
