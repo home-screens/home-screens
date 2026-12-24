@@ -1,7 +1,7 @@
 /**
  * Handing locked notifications to the remote access service, which passes
- * them on to Apple (`POST /v1/hub/push`). Every answer is checked before it
- * is believed, and nothing here logs: a token or a sealed message never ends
+ * them on to Apple or Google (`POST /v1/hub/push`). Every answer is checked
+ * before it is believed, and nothing here logs: a token or a sealed message never ends
  * up in a file.
  *
  * No imports, and the fetch is handed in, as in `remote-service.ts`.
@@ -9,7 +9,7 @@
 
 export interface PushMessage {
   token: string;
-  environment: 'sandbox' | 'production';
+  environment: 'sandbox' | 'production' | 'android';
   sealed: string;
   /** A later message with the same one takes the earlier one's place on the phone. */
   collapseId: string;
@@ -18,7 +18,8 @@ export interface PushMessage {
   ttlSeconds?: number;
 }
 
-const STATUSES = ['sent', 'gone', 'failed', 'tooMany'] as const;
+/** `notReady`: the service cannot reach phones of this kind yet. The others in the batch are not held up by it. */
+const STATUSES = ['sent', 'gone', 'failed', 'tooMany', 'notReady'] as const;
 export type PushStatus = (typeof STATUSES)[number];
 
 export type PushAnswer =

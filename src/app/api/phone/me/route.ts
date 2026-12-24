@@ -13,7 +13,7 @@ import type { FamilyMember } from '@/types/family';
 
 export const dynamic = 'force-dynamic';
 
-/** A phone as it sees itself. Its keys and where Apple finds it are never in an answer. */
+/** A phone as it sees itself. Its keys and where notifications find it are never in an answer. */
 function describe(phone: PhoneEntry, members: readonly FamilyMember[]) {
   return {
     id: phone.id,

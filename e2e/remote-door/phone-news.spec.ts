@@ -5,7 +5,7 @@ import { baseConfig } from '../helpers/config-fixtures';
 import { startFakeRemoteService, type FakeRemoteService } from '../helpers/fake-remote-service';
 import { launchServer, type HsServer } from '../helpers/server';
 
-// Notifications on a running hub, up to the service that hands them to Apple.
+// Notifications on a running hub, up to the service that hands them to Apple and Google.
 // The boot hook, the page routes and the phone routes are bundled apart, so
 // only a built hub shows that a timer started in one is watched in another,
 // and that a restart picks the watch up again.
@@ -22,13 +22,13 @@ let sam: Phone;
 
 test.describe.configure({ mode: 'serial' });
 
-async function signPhoneIn(name: string): Promise<Phone> {
+async function signPhoneIn(name: string, platform: 'ios' | 'android'): Promise<Phone> {
   const cookieOf = (header: string | undefined) => (header ?? '').split(';')[0];
   const login = await api.post('/api/auth/login', { data: { password: PASSWORD } });
-  const made = await (await api.post('/api/phone/keys', { headers: { cookie: cookieOf(login.headers()['set-cookie']) }, data: { name, platform: 'ios' } })).json();
+  const made = await (await api.post('/api/phone/keys', { headers: { cookie: cookieOf(login.headers()['set-cookie']) }, data: { name, platform } })).json();
   const headers = { authorization: `Bearer ${made.key}` };
-  const token = Buffer.from(name.padEnd(32, '.')).toString('hex');
-  expect((await api.put('/api/phone/push', { headers, data: { token, environment: 'sandbox' } })).status()).toBe(200);
+  const token = platform === 'ios' ? Buffer.from(name.padEnd(32, '.')).toString('hex') : `${name}_x-Y:APA91b${'Zz9'.repeat(40)}`;
+  expect((await api.put('/api/phone/push', { headers, data: { token, environment: platform === 'ios' ? 'sandbox' : 'android' } })).status()).toBe(200);
   expect((await api.put('/api/phone/me', { headers, data: { choices: { rewards: true, allDone: true, notes: true, timers: true } } })).status()).toBe(200);
   const cookie = cookieOf((await api.post('/api/phone/session', { headers })).headers()['set-cookie']);
   return { id: made.id, key: made.key, sealKey: made.sealKey, token, cookie };
@@ -52,8 +52,8 @@ test.beforeAll(async ({ playwright }) => {
   }, { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: 'none' });
   api = await playwright.request.newContext({ baseURL: server.baseURL, extraHTTPHeaders: { origin: server.baseURL } });
   expect((await api.post('/api/auth/password', { data: { newPassword: PASSWORD } })).ok()).toBe(true);
-  dana = await signPhoneIn('Dana');
-  sam = await signPhoneIn('Sam');
+  dana = await signPhoneIn('Dana', 'ios');
+  sam = await signPhoneIn('Sam', 'android');
 });
 test.afterAll(async () => {
   await api?.dispose();

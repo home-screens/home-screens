@@ -7,7 +7,7 @@ import { pushAddressFrom } from '@/lib/phone-settings';
 
 export const dynamic = 'force-dynamic';
 
-/** PUT `{ token, environment }`: where Apple takes notifications for this phone. */
+/** PUT `{ token, environment }`: where Apple or Google takes notifications for this phone. */
 export const PUT = withPhoneAuth(async (request, phone) => {
   const body = await parseJsonBody<unknown>(request);
   if (body instanceof NextResponse) return body;

@@ -22,7 +22,7 @@ import { wallClockParts } from './timezone';
 
 const log = logger('phone-news');
 
-/** The service may take 20 seconds when Apple is slow. */
+/** The service may take 20 seconds when Apple or Google is slow. */
 const SEND_TIMEOUT_MS = 35_000;
 /** How long to stay quiet after "not now". Short enough that notifications work soon after somebody subscribes. */
 const NOT_NOW_MS = 15 * 60_000;
@@ -52,7 +52,7 @@ async function wordsFor(news: PhoneNews) {
   }
 }
 
-/** What a later message about the same thing replaces. An id and nothing more: the service and Apple can read this one. */
+/** What a later message about the same thing replaces. An id and nothing more: the service, Apple and Google can read this one. */
 function collapseId(news: PhoneNews, id: string): string {
   const about = news.kind === 'reward' ? news.request.id : news.kind === 'timer' ? news.session.id : id;
   return /^[\w-]{1,64}$/.test(about) ? about : id;
@@ -89,6 +89,9 @@ async function send(messages: readonly PushMessage[], { serviceUrl, hubKey }: { 
     if (gone.length > 0) await forgetPushToken(gone);
     const missed = answer.statuses.filter((status) => status === 'failed' || status === 'tooMany').length;
     if (missed > 0) log.warn(`${missed} of ${batch.length} notifications were not sent on.`);
+    // Not a fault, and it can change any day: the message is dropped and the phone's address stays.
+    const early = answer.statuses.filter((status) => status === 'notReady').length;
+    if (early > 0) log.info(`${early} of ${batch.length} notifications were for a kind of phone that cannot be reached yet.`);
   }
   return reached;
 }

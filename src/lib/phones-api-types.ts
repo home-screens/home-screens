@@ -8,7 +8,7 @@ export interface PhoneApiEntry {
   memberId: string | null;
   createdAt: number;
   lastSeenAt: number;
-  /** Something is switched on and Apple knows where to find the phone. */
+  /** Something is switched on and Apple or Google knows where to find the phone. */
   notifications: boolean;
   /** A grown-up's phone, or one in kid view and for whom. */
   view: PhoneView;

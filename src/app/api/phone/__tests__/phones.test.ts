@@ -33,7 +33,7 @@ import { withDataTransaction } from '@/lib/data-transaction';
 import { createWall } from '@/lib/display-walls';
 import { readFamilyData, replaceFamilyMembers } from '@/lib/family-data';
 import { checkPhoneKey } from '@/lib/phone-auth';
-import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
+import { __resetPhoneKeysForTests, phoneKeysFile } from '@/lib/phone-keys-file';
 import { createRemoteDoor } from '@/lib/remote-door';
 import { DOOR_SECRET_HEADER } from '@/lib/remote-request';
 import { seedDataFile } from '@/test-utils';
@@ -523,6 +523,21 @@ describe('what a phone says about itself', () => {
     expect(list.phones.map((phone) => phone.notifications)).toEqual([false, true]);
     expect(Object.keys(list.phones[0]).sort()).toEqual(['createdAt', 'id', 'lastSeenAt', 'memberId', 'name', 'notifications', 'view']);
     expect(await (await getMe(again.key)).text()).not.toContain(token.toLowerCase());
+  });
+
+  it('keeps where Google finds an Android phone exactly as it came, through a restart too', async () => {
+    const { key } = await addPhone('Pixel');
+    const token = `fGh_K-9:APA91b${'xY-Z_0'.repeat(20)}`;
+    const where = (body: unknown) => push.PUT(ask('/api/phone/push', { method: 'PUT', key, body }));
+    expect((await where({ token, environment: 'android' })).status).toBe(200);
+    __resetPhoneKeysForTests();
+    expect(phoneKeysFile().phones[0].push).toEqual({ token, environment: 'android' });
+    // Neither company's token goes with the other's name, and nothing that could be part of an address elsewhere.
+    for (const body of [
+      { token, environment: 'production' }, { token: 'x'.repeat(19), environment: 'android' }, { token: 'x'.repeat(4097), environment: 'android' },
+      { token: `${token}/..`, environment: 'android' }, { token: `${token}\n`, environment: 'android' },
+    ]) await isRefused(await where(body), 'phone.badRequest', 400);
+    expect((await where({ token: 'x'.repeat(4096), environment: 'android' })).status).toBe(200);
   });
 
   it('signs itself out', async () => {

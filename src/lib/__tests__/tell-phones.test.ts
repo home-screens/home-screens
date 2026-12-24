@@ -312,6 +312,28 @@ describe('the service', () => {
     expect(calls[1].messages).toHaveLength(1);
   });
 
+  it('gets an Android phone\'s address as it came, next to an iPhone\'s', async () => {
+    const token = `aB_c-D:${'Xy9'.repeat(40)}`;
+    await addPhone('Dana');
+    phones.set(token, await addPhone('Pixel', { push: { token, environment: 'android' } }));
+    await deliverNews(timerNews());
+    expect(calls[0].messages.map(({ environment }) => environment)).toEqual(['production', 'android']);
+    expect(whoHeard()).toEqual(['Dana', 'Pixel']);
+  });
+
+  it('may not reach one kind of phone yet: the address stays, and nobody waits a quarter of an hour', async () => {
+    const token = `aB_c-D:${'Xy9'.repeat(40)}`;
+    await addPhone('Dana');
+    phones.set(token, await addPhone('Pixel', { push: { token, environment: 'android' } }));
+    answers = [{ status: 200, body: { results: [{ status: 'gone' }, { status: 'notReady' }] } }];
+    await deliverNews(timerNews());
+    expect(calls).toHaveLength(1);
+    // Dana's answer in the same batch still counted.
+    expect(phoneKeysFile().phones.map(({ push }) => push)).toEqual([null, { token, environment: 'android' }]);
+    await deliverNews(timerNews());
+    expect(calls[1].messages).toMatchObject([{ token }]);
+  });
+
   it.each([[402, 'subscription.needed'], [404, 'request.notFound'], [503, 'push.notReady']])('is left alone for a quarter of an hour after %i', async (status, code) => {
     await addPhone('Dana');
     vi.useFakeTimers({ toFake: ['Date'] });

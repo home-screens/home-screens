@@ -9,6 +9,8 @@ export const MAX_PHONE_NAME = 60;
 const CLOCK_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 /** Apple says a token's length may change, so only that it is hex and not absurd is asked. */
 export const PUSH_TOKEN = /^(?:[0-9a-f]{2}){16,128}$/i;
+/** Firebase says nothing of how its tokens look, so only their letters and a sensible length are asked. */
+export const ANDROID_PUSH_TOKEN = /^[\w:-]{20,4096}$/;
 
 const bad = (message: string) => new RefusalError(400, 'phone.badRequest', message);
 
@@ -96,8 +98,11 @@ export function phoneChangeFrom(body: unknown, before: PhoneEntry, members: Read
 }
 
 export function pushAddressFrom(body: unknown): PushAddress {
-  if (!isRecord(body) || typeof body.token !== 'string' || !PUSH_TOKEN.test(body.token) || (body.environment !== 'sandbox' && body.environment !== 'production')) {
-    throw bad('That is not an address for notifications.');
+  if (isRecord(body) && typeof body.token === 'string') {
+    const { token, environment } = body;
+    // Capitals mean something in Google's, so it is kept as it came.
+    if (environment === 'android' && ANDROID_PUSH_TOKEN.test(token)) return { token, environment };
+    if ((environment === 'sandbox' || environment === 'production') && PUSH_TOKEN.test(token)) return { token: token.toLowerCase(), environment };
   }
-  return { token: body.token.toLowerCase(), environment: body.environment };
+  throw bad('That is not an address for notifications.');
 }

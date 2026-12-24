@@ -457,8 +457,9 @@ export async function changePhoneView(id: string, mark: string | null, view: Pho
 }
 
 /**
- * Apple says the app is gone from these phones. Only the address goes: the
- * phone stays signed in, and an address it sent meanwhile is another one.
+ * Apple or Google says the app is gone from these phones. Only the address
+ * goes: the phone stays signed in, and an address it sent meanwhile is
+ * another one.
  */
 export async function forgetPushToken(tokens: readonly string[]): Promise<void> {
   const holders = phoneKeysFile().phones.filter((phone) => phone.push && tokens.includes(phone.push.token));

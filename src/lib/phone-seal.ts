@@ -1,11 +1,12 @@
 /**
- * Locking a notification for one phone. The service and Apple carry it, and
- * only that phone holds the key that opens it. The app's side and the test
- * messages both are held to are in home-screens-app (`docs/seal-vectors.json`).
+ * Locking a notification for one phone. The service and Apple or Google
+ * carry it, and only that phone holds the key that opens it. The app's side and
+ * the test messages both are held to are in home-screens-app
+ * (`docs/seal-vectors.json`).
  */
 import crypto from 'node:crypto';
 
-/** What a phone finds inside. Kept small, because Apple takes 4 KB with everything around it. */
+/** What a phone finds inside. Kept small, because Apple and Google take 4 KB with everything around it. */
 export interface PhoneMessage {
   v: 1;
   id: string;
