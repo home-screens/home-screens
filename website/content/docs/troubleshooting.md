@@ -396,20 +396,20 @@ On a Raspberry Pi, update Home Screens from **Settings > System & updates**, or 
 
 A red note in the editor and on every tab of the family remote means the hub can't keep changes right now. The note says why:
 
-- **Home Screens can't save anything right now because its storage is full.** Free some space and it starts saving again by itself. The quickest way is to remove pictures or videos under **Settings > Pictures & videos**; old backups under **Backups on this hub** on **Settings > Backups & data** are the next place to look.
+- **Home Screens can't save anything right now because its storage is full.** Free some space and it starts saving again by itself. The quickest way is to remove pictures or videos under **Settings > Pictures & videos**; old backups under <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released --> on **Settings > Backups & data** are the next place to look.
 - **Home Screens can't save anything right now because it isn't allowed to write to its data folder.** Restart the device. If it keeps happening, the memory card may be wearing out. In Docker, see [Running in Docker](/docs/docker#when-something-is-wrong).
 
 ---
 
 ## The automatic backup did not work
 
-**Settings > Backups & data > Automatic backups** says what went wrong next to **Last backup**, and when it tries again (an hour later, up to three times a day). **Back up now** tries straight away once you have fixed it.
+<!-- unreleased: the new backups page -->The card at the top of **Settings > Backups & data** says<!-- /unreleased --><!-- until released: the new backups page -->**Settings > Backups & data > Automatic backups** says<!-- /until released --> what went wrong next to **Last backup**, and when it tries again (an hour later, up to three times a day). **Back up now** tries straight away once you have fixed it.
 
-- **There is not enough room on this hub.** The memory card is nearly full. Lower **Keep the last**, set **Pictures** to **Leave them out**, or remove old backups from the list. A backup that only lacked room for its pictures is still saved, without them, and says how much room they needed.
+- **There is not enough room on this hub.** The memory card is nearly full. Under **Schedule**, lower **Keep the last** or set **Pictures** to **Leave them out**, or delete old backups under <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released -->. A backup that only lacked room for its pictures is still saved, without them, and says how much room they needed.
 - **Something went wrong while saving it.** Try **Back up now**. If it keeps happening, attach a [diagnostics bundle](#getting-a-diagnostics-bundle) to an issue: it holds the backup record, never the passwords.
-- **Saved, but without your keys.** Choose a backup password under **Include my keys and connected accounts**, and set an editor password in **Settings > Security** if the page asks for one.
+- **Saved, but without your keys.** <!-- unreleased: the new backups page -->Under **Schedule**, choose a backup password below **Include<!-- /unreleased --><!-- until released: the new backups page -->Choose a backup password under **Include<!-- /until released --> my keys and connected accounts**, and set an editor password in **Settings > Security** if the page asks for one.
 
-When the backup was saved but **could not be sent** to your storage folder, the backup is safe on the hub and Home Screens sends it again every hour. The reason is on the storage folder card:
+When the backup was saved but **could not be sent** to your storage folder, the backup is safe on the hub and Home Screens sends it again every hour. The reason is shown on the same page, with your **Storage folder**:
 
 - **The name or password was not accepted.** Click **Change** and type them again. If your storage uses two-step sign-in, make an app password there and use that.
 - **That folder was not found.** Make the folder on your storage first, then check the address ends with it. A network share makes its own folder, so for a share this means the folder could not be made there.
@@ -421,19 +421,19 @@ When the backup was saved but **could not be sent** to your storage folder, the 
 - **The storage sent Home Screens to a different address.** Open the address in a browser, see where it ends up, and use that address instead.
 - **The security certificate could not be checked.** The storage uses its own certificate. Use its `http` address inside your home, or give it a proper certificate.
 
-**Check it works** on the storage folder card tries the folder without waiting for the next backup.
+**Check it works**, in the same place, tries the folder without waiting for the next backup.
 
 ## A backup won't restore
 
 A restore from **Settings > Backups & data**, or from **Restore a backup** in the family remote's gear, can stop with one of these:
 
-- **That file isn't a Home Screens backup.** Pick a file made with **Save a backup**, with **Back up everything** on the phone, or one from **Backups on this hub**. A file from **Share layout** is not a backup: bring it in with **Import layout** instead.
-- **There isn't enough room on Home Screens for this backup** (or for the pictures in it). The hub's memory card is nearly full. Free some space, for example by removing old backups from **Backups on this hub**, or restore a backup made without pictures.
+- **That file isn't a Home Screens backup.** Pick a file made with **Save a backup**, with **Back up everything** on the phone, or one you downloaded from <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released -->. A file from **Share layout** is not a backup: bring it in with **Import layout** instead.
+- **There isn't enough room on Home Screens for this backup** (or for the pictures in it). The hub's memory card is nearly full. Free some space, for example by deleting old backups under <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released -->, or restore a backup made without pictures.
 - **Couldn't reach Home Screens.** Check that the hub is switched on and connected, then try again.
 
 ## Someone or a list was removed by mistake {% #someone-was-removed-by-mistake %}
 
-Home Screens saves a backup just before a person or a group is removed from the family or a list is deleted, whether or not automatic backups are on. Open **Settings > Backups & data** in the editor, find the backup marked **Before a removal** under **Backups on this hub**, and restore it. Anything added or changed after that backup was saved goes back to how it was then, so do it soon. See [Automatic backups](/docs/configuration#automatic-backups).
+Home Screens saves a backup just before a person or a group is removed from the family or a list is deleted, whether or not automatic backups are on. Open **Settings > Backups & data** in the editor, find the backup marked **Before a removal** under <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released -->, and restore it. Anything added or changed after that backup was saved goes back to how it was then, so do it soon. See [Automatic backups](/docs/configuration#automatic-backups).
 
 ---
 

@@ -19,7 +19,7 @@ Home Screens has two phone pages. Nothing needs installing; both open in the pho
 | What it does | Today's chores and the rewards store. Nothing else can be changed. | Chores, lists, calendar, notes, meals, timers, photos, and control of the wall |
 | Password | Never asks for one, on purpose | Asks once you set one |
 
-Opening the plain address (`http://home-screens.local:3000` on the pre-built image) on a phone shows a menu with both, plus the display itself.
+Opening the plain address (`http://home-screens.local:3000` on the pre-built image) on a phone shows a menu with the family remote, the wall's own page and the editor's address. The kids' chores page joins it once a chore chart is on one of your screens, and that is also when its code on **Settings > On your phone** turns on.
 
 {% screenshot name="phone-launcher" phone=true caption="The plain address on a phone." /%}
 

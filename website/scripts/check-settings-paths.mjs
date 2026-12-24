@@ -28,11 +28,10 @@ for (const extra of ['displays', 'all displays', 'per display', 'defaults']) pag
 const TABS = {
   screen: ['rotation & appearance', 'sleep & dimming', 'alerts'],
   automation: ['profiles', 'rules', 'live values'],
-  calendar: ['ical / ics feeds', 'ical feeds', 'sign in with google', 'icloud calendar', 'people', 'public holidays', 'source status', 'adding events', 'calendar order', 'colors', 'whose calendars?'],
+  calendar: ['ical / ics feeds', 'ical feeds', 'sign in with google', 'icloud calendar', 'people', 'public holidays', 'source status', 'adding events', 'calendar order', 'colors', 'whose calendars?', 'hidden events'],
   security: ['display key', 'allowed networks', 'set a password', 'advanced network access'],
   'system & updates': ['check for updates', 'if an update caused trouble', 'if something seems stuck', 'restart the whole device', 'show advanced options', 'advanced'],
-  // "Save or restore a file" cannot be checked: the pattern ends a path at " or ".
-  'backups & data': ['automatic backups', 'undo an update', 'layouts and templates', 'share layout', 'templates', 'backup reminder'],
+  'backups & data': ['get something back', 'schedule', 'save a file to keep', 'earlier saves', 'undo an update', 'private download link', 'share layout', 'backup reminder'],
   status: ['diagnostics bundle', 'anonymous telemetry', 'last seen'],
   'on your phone': [],
   'api keys': [],
@@ -75,9 +74,18 @@ function shown(text) {
   return text.split(/[.,;:)*\]_`\n]| > | → /)[0].trim().slice(0, 40)
 }
 
+/**
+ * A page as it reads once everything in it is out, since the names come from
+ * this version of the app: the words kept only until then are blanked, line
+ * by line so the numbers in the report stay right.
+ */
+function comingWords(markdown) {
+  return markdown.replace(/<!-- until released: [\s\S]*?<!-- \/until released -->/g, (part) => part.replace(/[^\n]/g, ''))
+}
+
 let problems = 0
 for (const file of readdirSync(DOCS).filter((f) => f.endsWith('.md')).sort()) {
-  const lines = readFileSync(path.join(DOCS, file), 'utf8').split('\n')
+  const lines = comingWords(readFileSync(path.join(DOCS, file), 'utf8')).split('\n')
   lines.forEach((line, i) => {
     for (const match of line.matchAll(START)) {
       const rest = line.slice(match.index + match[0].length)

@@ -38,7 +38,9 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/icloud-accounts.json` | iCloud account credentials (app-specific passwords) for calendar sync | `/api/icloud/accounts` |
 | `data/todos.json` | Shared to-do lists (items, due days, people, repeats) | `/api/todo/lists` |
 | `data/notes.json` | The family notes board: each note's text or drawing, who made it, pinned, important and when it comes down | `/api/notes` |
+<!-- unreleased: hide an event -->
 | `data/hidden-events.json` | Events the family chose not to show on the wall or the phone | `/api/calendar/hidden` |
+<!-- /unreleased -->
 | `data/day-notes.json` | Day notes: short lines for a day, up to three per day, drawn on that day in every calendar | `/api/day-notes` |
 | `data/timetables.json` | School timetables: schools and bell times, the shared subject list, one week per person | `/api/timetables` |
 | `data/school-holidays.json` | Last-good copy of the school and public holiday dates looked up for a region | `/api/timetables/holidays` |
@@ -218,7 +220,7 @@ Shows or hides a module based on values published to the shared state bus. Most 
 - `weather.alert_severity`: `minor`, `moderate`, `severe` or `extreme` for the most serious active warning, blank when there is none
 - `weather.alert_title`: that warning's name, such as "Winter Storm Warning", blank when there is none
 
-A chance key is blank when the provider does not report one, which a numeric condition treats as not met. Only Pirate Weather and NOAA send warnings, so the three warning keys appear in the key picker only while the household's default weather provider is one of those; on every other provider they are still published, with `weather.alert_active` at `false`, so a condition saved earlier keeps evaluating. Conditions follow Home Assistant-style semantics.
+<!-- unreleased: the rest of 1.18 -->A chance key is `0` while the provider sends no chance of rain (Yr outside the Nordic countries, for one), although the weather cards leave the figure out there.<!-- /unreleased --><!-- until released: the rest of 1.18 -->A chance key is blank when the provider does not report one, which a numeric condition treats as not met.<!-- /until released --> Only Pirate Weather and NOAA send warnings, so the three warning keys appear in the key picker only while the household's default weather provider is one of those; on every other provider they are still published, with `weather.alert_active` at `false`, so a condition saved earlier keeps evaluating. Conditions follow Home Assistant-style semantics.
 
 `system.*` says how the computer the display runs on is doing: Home Screens itself on its own screen (and on every screen while no displays are set up), or a display's own Raspberry Pi when it sends its readings. Every key is a whole number or a plain word, the same figures a [System Health](/docs/module-reference#system-health) card shows:
 
@@ -388,10 +390,12 @@ The family notes board (see [Notes](/docs/notes)). Each note has its text, or th
 
 The calendar's day notes (see [Day notes](/docs/calendars#day-notes)): a list of notes, each with its own `id`, its day as `YYYY-MM-DD` and its words, up to three per day. Notes belong to the household, not to a calendar or a person, so every calendar on every screen draws the same ones unless its **Day notes** switch is off. A note is kept for six weeks after its day, then the next change clears it. The phone adds through `POST /api/day-notes` and changes or removes one note through `/api/day-notes/:id`; every calendar reads `/api/day-notes`.
 
+<!-- unreleased: hide an event -->
 ### data/hidden-events.json
 
 The events the family hid (see [Hide an event](/docs/calendars#hide-events)): a list, each entry saying whether it hides one day or every time, with the event's name, day and calendar so the list of hidden events can show them. Nothing is taken off the calendar the event is on. A hidden day is dropped six weeks after its day; one hidden every time stays until someone shows it again.
 
+<!-- /unreleased -->
 ## Display Resolution Presets
 
 In the editor you pick a resolution and an orientation separately: four presets, labelled **720p HD**, **1080p Full HD**, **1440p QHD**, and **4K UHD**, each with a Portrait/Landscape toggle that swaps the two dimensions. That gives eight combinations:
@@ -429,8 +433,8 @@ A clean config exits with status `0` and a "Config is valid" summary. Any errors
 
 ## Backup & Restore
 
-- **Save a backup** (under **Save or restore a file** in **Settings > Backups & data**) in the editor, or **Back up everything** in the remote's Settings sheet, downloads a backup (a zip when it carries pictures, otherwise JSON). The bundle contains your config, family, chores, chore completions, rewards, meals, routines, to-do lists, the notes board, day notes, school timetables and your installed plugins, plus your icons when **Include your icons** is on and your pictures and videos when **Pictures** is not set to **Leave them out**.
-- **Restore from a file** in the editor, or **Restore a backup** in the remote's Settings sheet, replaces everything the uploaded file carries; a section the file leaves out, such as the icons, is kept as it is
+- **Save a backup** (under <!-- unreleased: the new backups page -->**Save a file to keep**<!-- /unreleased --><!-- until released: the new backups page -->**Save or restore a file**<!-- /until released --> in **Settings > Backups & data**) in the editor, or **Back up everything** in the remote's Settings sheet, downloads a backup (a zip when it carries pictures, otherwise JSON). The bundle contains your config, family, chores, chore completions, rewards, meals, routines, to-do lists, the notes board, day notes, school timetables and your installed plugins, plus your icons when **Include your icons** is on and your pictures and videos when **Pictures** is not set to **Leave them out**.
+- **Restore from a file**<!-- unreleased: the new backups page --> (beside **Get something back** on the same page)<!-- /unreleased --> in the editor, or **Restore a backup** in the remote's Settings sheet, replaces everything the uploaded file carries; a section the file leaves out, such as the icons, is kept as it is
 - **Automatic backups** save a backup on the hub by themselves on a schedule, keep the newest ones, and can send each one somewhere else ([details](#automatic-backups))
 - A configurable **backup reminder** shows a toast in the editor and a banner on the remote when you haven't backed up recently (Settings > Backups & data)
 
@@ -438,17 +442,31 @@ Copying `data/config.json` on its own captures none of your chores, completions,
 
 ### Automatic backups
 
-Switch on **Back up by itself** under **Settings > Backups & data > Automatic backups** and Home Screens saves a backup on its own. Nothing to remember, and no browser needs to be open. A new install starts with it on (every day at 3:00 AM, keeping the last seven, without pictures or keys) and with the backup reminder on. A hub set up before version 1.17 keeps both the way they were.
+<!-- unreleased: the new backups page -->Click **Back up every night** at the top of **Settings > Backups & data** and Home Screens saves a backup on its own, with the pictures your screens use.<!-- /unreleased --><!-- until released: the new backups page -->Switch on **Back up by itself** under **Settings > Backups & data > Automatic backups** and Home Screens saves a backup on its own.<!-- /until released --> Nothing to remember, and no browser needs to be open. A new install starts with it on (every day at 3:00 AM, keeping the last seven, without pictures or keys) and with the backup reminder on. A hub set up before version 1.17 keeps both the way they were.
 
+<!-- unreleased: the new backups page -->
+Open **Schedule** on that page to change how it runs, or to switch **Back up by itself** off again:
+
+<!-- /unreleased -->
 - **How often**: every day, every week or every month, counted from the last backup that worked. A weekly backup lands on whichever day the first one was made.
 - **Time**: pick a time when nobody is using the screens (3:00 AM to start with). A hub that was switched off at that time backs up as soon as it is on again.
 - **Keep the last**: how many backups stay on the hub. Older ones are removed to make room. The backups saved before a removal (below) are counted on their own.
-- **Pictures**: leave them out (the default), only the ones your screens use, or everything in your picture library. Pictures make every backup much bigger, and a card writes a little slower every time it is filled, so a weekly backup is plenty for pictures in most homes. If a backup with pictures would not fit, it is saved without them and the page says how much room they needed.
+- **Pictures**: <!-- unreleased: the new backups page -->leave them out, only the ones your screens use, or everything in your picture library. A new install starts with them left out, and **Back up every night** puts in the ones your screens use. If you chose to leave them out before, and the hub still has backups, it keeps to that.<!-- /unreleased --><!-- until released: the new backups page -->leave them out (the default), only the ones your screens use, or everything in your picture library.<!-- /until released --> Pictures make every backup much bigger, and a card writes a little slower every time it is filled, so a weekly backup is plenty for pictures in most homes. If a backup with pictures would not fit, it is saved without them and the page says how much room they needed.
 - **Include my keys and connected accounts**: your keys, always locked with a backup password, because these backups can leave your home. It needs an editor password (Settings > Security) and a backup password, which you choose once and Home Screens keeps on the hub. Until both are set, backups are saved without your keys and the page says so. Write the backup password down somewhere safe: you need it to put the keys back on another hub.
 
-**Back up now** saves one straight away. Under **Backups on this hub** each backup has **Download**, **Restore** and **Delete**. Restore works like **Restore from a file**, and the backup stays in the list afterwards. A backup with keys offers **Use the saved backup password**, so you do not have to type it.
+**Back up now** saves one straight away. <!-- unreleased: the new backups page -->Under **Get something back** each backup on the hub has<!-- /unreleased --><!-- until released: the new backups page -->Under **Backups on this hub** each backup has<!-- /until released --> **Download**, **Delete** and **Restore**. Restore works like **Restore from a file**, and the backup stays in the list afterwards. A backup with keys offers **Use the saved backup password**, so you do not have to type it.
 
-Home Screens also saves one backup, without pictures, just before you remove a person or a group from the family or delete a list, whether or not automatic backups are on. It shows under **Backups on this hub** marked **Before a removal**. A removal within ten minutes of another backup, from a removal or not, shares that backup as long as nothing else changed in between; add or change something first, and the removal saves a fresh one, so there is always a backup that holds what you removed. These backups are counted apart from **Keep the last**, so an evening of tidying up never pushes your daily backups out: each one stays for at least a week, up to 30 of them, and after a week the oldest go once there are more than **Keep the last**. Restoring one puts everything back to that moment, so anything changed since then is lost.
+Home Screens also saves one backup, without pictures, just before you remove a person or a group from the family or delete a list, whether or not automatic backups are on. It shows under <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released --> marked **Before a removal**. A removal within ten minutes of another backup, from a removal or not, shares that backup as long as nothing else changed in between; add or change something first, and the removal saves a fresh one, so there is always a backup that holds what you removed. These backups are counted apart from **Keep the last**, so an evening of tidying up never pushes your daily backups out: each one stays for at least a week, up to 30 of them, and after a week the oldest go once there are more than **Keep the last**. Restoring one puts everything back to that moment, so anything changed since then is lost.
+
+<!-- unreleased: a copy before a restore -->
+
+A restore asks first: it shows when the backup was made and what is in it, and nothing changes until you say yes. Home Screens then saves a backup of how things are at that moment, without pictures, marked **Before a restore** in the same list and kept the same way. Your keys are in it only when **Include my keys and connected accounts** is on. If it cannot be saved, for example because the hub is out of room, nothing is changed and Home Screens asks whether to restore anyway, with no way back.
+
+A restore never deletes a picture. If the hub has a different picture with the same name as one in the backup, yours stays in **Pictures & videos** with a number added to its name (`beach.jpg` becomes `beach-2.jpg`), and the page says how many were kept that way.
+
+When the pictures on your screens are not in your automatic backups, the page says so, with an **Include my pictures** button.
+
+<!-- /unreleased -->
 
 If a backup does not work, the page says why and when it tries again: an hour later, up to three times a day. The editor shows a notice, and the family remote shows one too, saying to open Settings on a computer.
 
@@ -458,14 +476,14 @@ If a backup does not work, the page says why and when it tries again: an hour la
 
 The backup password is kept on the hub, next to the keys it locks. That is on purpose: it protects the copy that leaves your home, not the hub itself.
 
-#### Send a copy somewhere else: storage folder
+#### Storage folder
 
 A **storage folder** is a folder on your own storage that Home Screens sends each backup to. It can be either kind:
 
 - **Network share**: a shared folder on a NAS, a Windows PC or a Mac. This is also called SMB, and almost every storage box offers it without extra setup.
 - **WebDAV**: Nextcloud, ownCloud, or a Synology or QNAP with WebDAV turned on.
 
-Click **Set up**, pick one, then fill in the address, **Name** and **Password**. Pasting an address of the other kind switches the choice for you. It is worth making a user on your storage just for Home Screens, one that can change files in that one place and nowhere else.
+<!-- unreleased: the new backups page -->With automatic backups on, **Settings > Backups & data** has a **Storage folder** tile. Click **Set up** on it,<!-- /unreleased --><!-- until released: the new backups page -->Click **Set up**,<!-- /until released --> pick one, then fill in the address, **Name** and **Password**. Pasting an address of the other kind switches the choice for you. It is worth making a user on your storage just for Home Screens, one that can change files in that one place and nowhere else.
 
 **Check it works** saves a small test file to the folder and removes it again. The folder keeps the same number of backups as the hub: Home Screens removes the ones it sent before once there are more than **Keep the last**. A saved password is only ever sent to the server it was typed for, so moving the folder to another server asks for the password again.
 
@@ -501,9 +519,9 @@ Folder addresses for common storage:
 
 An address that starts with `http` sends your password without locking it on the way. That is fine inside your home; for storage outside it, use an address that starts with `https`. If your storage uses its own certificate (a Synology does until you give it one), Home Screens cannot check it and says so: use the storage's `http` address inside your home, or give it a proper certificate.
 
-#### Send a copy somewhere else: private download link
+#### Private download link
 
-**Make a link** creates a secret web address another computer can use to fetch the newest backup. It suits a home server or storage box that runs its own schedule. Anyone with the link can download your newest backup, so keep it private. **Make a new link** stops the old one at once; **Remove link** stops it for good.
+<!-- unreleased: the new backups page -->Open **Private download link** near the bottom of **Settings > Backups & data**. <!-- /unreleased -->**Make a link** creates a secret web address another computer can use to fetch the newest backup. It suits a home server or storage box that runs its own schedule. Anyone with the link can download your newest backup, so keep it private. **Make a new link** stops the old one at once; **Remove link** stops it for good.
 
 The link only ever hands out a backup that already exists, and any keys inside are locked with your backup password. It works from inside your home unless you have opened your hub to the outside, and your [network address rules](/docs/networking#restrict-access-by-ip) still apply to it.
 
@@ -529,7 +547,7 @@ The next backup of that container carries your Home Screens backups with it, to 
 
 By default a backup carries no keys at all. **This part needs an editor password** (Settings > Security): without one, anything on your network can ask the hub for your keys, and there is no way for it to tell you apart from anyone else. Until you set one, the checkbox below stays switched off.
 
-In the editor, under **Save or restore a file** in **Settings > Backups & data**, there are two checkboxes:
+In the editor, under <!-- unreleased: the new backups page -->**Save a file to keep**<!-- /unreleased --><!-- until released: the new backups page -->**Save or restore a file**<!-- /until released --> in **Settings > Backups & data**, there are two checkboxes:
 
 - **Include my keys and connected accounts** adds your weather and map keys, your Google, iCloud, Immich and OneDrive sign-ins, your plugin logins, and your editor password to the file. Both boxes start unticked every time you open the page, so an accidental tick never becomes your standing default.
 - **Protect them with a password** locks that part of the file. You choose the password, and you need it again to put the keys back.

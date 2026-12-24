@@ -341,7 +341,7 @@ The household's meal-planner settings: **Meal slots**, **Week starts on**, **Tim
 
 ### On your phone
 
-The two phone addresses (the kids' chores page and the family remote) with QR codes, a **Print** button, and the switch that puts a password on the family remote. See [On your phone](/docs/remote-control).
+The two phone addresses (the kids' chores page and the family remote) with QR codes, a **Print** button, and the switch that puts a password on the family remote. The kids' chores page turns on once a chore chart is on a screen. See [On your phone](/docs/remote-control).
 
 ### API keys
 
@@ -385,13 +385,33 @@ Two things to know: addresses with colons (IPv6) never match, so add the IPv4 ra
 
 ### Backups & data
 
-The page is in four parts:
+<!-- unreleased: the new backups page -->
+The card at the top says how your backups are doing: when the last one was made, when the next one is due, and a mark for each of the last 14 days. **Back up now** saves one straight away. While automatic backups are off, the card has **Back up every night** to turn them on, and **Just save one file now**.
+
+With automatic backups on, the tiles below the card show where your backups are kept. **On this hub** is always one of them. **Storage folder** sends a copy of each backup to your own storage: a network share on a NAS, Windows PC or Mac, or Nextcloud and other WebDAV storage. Click **Set up** to fill it in ([details](/docs/configuration#automatic-backups)).
+
+**Get something back** is where you restore. It lists the backups on the hub, each with **Download**, **Delete** and **Restore**. **Restore from a file** puts back a backup you saved yourself; a locked one asks for its password and offers **Restore without my keys**.
+
+The rest of the page is a list of rows. Click one to open it:
+
+- **Schedule**: **Back up by itself** saves a backup on the hub every day, week or month (**How often**) at the **Time** you pick, keeps the last few (**Keep the last**), and can carry **Pictures** and your keys (locked with a backup password the hub keeps).
+- **Save a file to keep**: **Save a backup** downloads everything, chores and meals included. Tick **Include my keys and connected accounts** to add them, and **Protect them with a password** to lock them inside the file ([details](/docs/configuration#backing-up-your-keys)). **Include your icons** adds the pictures your family added as icons; each computer and phone remembers the choice. **Pictures** picks **Leave them out**, **Only the ones your screens use** or **Everything in Pictures & videos**; a backup with pictures is saved as a zip file. **Backup reminder** is here too: **Remind me if I haven't backed up**, with **Remind after** a number of days.
+<!-- /unreleased -->
+<!-- until released: the new backups page -->
+The page has these parts:
 
 - **Save or restore a file**: **Save a backup** downloads everything, chores and meals included. Tick **Include my keys and connected accounts** to add them, and **Protect them with a password** to lock them inside the file ([details](/docs/configuration#backing-up-your-keys)). **Include your icons** adds the pictures your family added as icons; each computer and phone remembers the choice. **Pictures** picks **Leave them out**, **Only the ones your screens use** or **Everything in Pictures & videos**; a backup with pictures is saved as a zip file. **Restore from a file** puts a backup back; a locked backup asks for its password and offers **Restore without my keys**. **Backup reminder** is here too: **Remind me if I haven't backed up**, with **Remind after** a number of days.
 - **Automatic backups**: **Back up by itself** saves a backup on the hub every day, week or month at the **Time** you pick, keeps the last few (**Keep the last**), and can carry **Pictures** and your keys (locked with a backup password the hub keeps). **Back up now** saves one straight away. **Send a copy somewhere else** sends each one to a **Storage folder** (a network share on a NAS, Windows PC or Mac, or Nextcloud and other WebDAV storage) or offers a **Private download link** for a home server to fetch. **Backups on this hub** lists them with **Download**, **Restore** and **Delete** ([details](/docs/configuration#automatic-backups)).
+<!-- /until released -->
 - **Earlier saves** keeps your screens and settings as they were each time you start changing them in the editor. Changes less than ten minutes apart count as one, and the last 20 are kept, so a change can be undone days later. Press **Go back to this** beside one to return to it. Chores, lists, meals and pictures are not touched, and how things were is added to the list, so you can come back.
 - **Undo an update** lists the snapshots taken before every update, each with **Download** and **Restore**. Nothing to set up.
+<!-- unreleased: the new backups page -->
+- **Private download link** makes a secret address a home server can use to fetch the newest backup ([details](/docs/configuration#private-download-link)).
 - **Share layout**: **Export layout** writes only screens and modules, with no personal data, and is the safe one to hand to someone else. **Import layout** brings one in as new screens. To start a screen from a ready-made layout, use **From template…** on the **+** beside the screen tabs.
+<!-- /unreleased -->
+<!-- until released: the new backups page -->
+- **Layouts and templates**: **Export layout** writes only screens and modules, with no personal data, and is the safe one to hand to someone else. **Import layout** brings one in as new screens. **Browse templates** starts a screen from a ready-made layout while keeping your settings.
+<!-- /until released -->
 
 ### Status
 
@@ -495,7 +515,7 @@ There is no Save button. Every change is saved about a second after you stop edi
 
 ## Import & Export
 
-See [Backups & data](#backups-and-data) in Global Settings for export/import options including layout sharing, templates, and full backup/restore.
+See [Backups & data](#backups-and-data) for sharing a layout, saving a full backup and putting one back. To start a screen from a ready-made layout, use **From template…** on the **+** beside the screen tabs.
 
 ## Next steps
 

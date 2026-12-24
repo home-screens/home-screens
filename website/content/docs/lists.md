@@ -50,7 +50,7 @@ The gear next to the count opens the list: rename it, give it a colour, or tidy 
 
 **Start fresh** unchecks everything on a schedule: **Every day** at midnight, or **Every week** on the day you pick. Good for a before-school list or a packing list you reuse; leave it on **Never** for groceries. Nothing is ever deleted by the schedule, but anything ticked more than 30 days ago is cleared off the list for you, so a grocery list left on **Never** does not grow forever.
 
-**Delete list** removes the list and everything on it, after asking. Home Screens saves a backup on the hub first, so a list deleted by mistake can come back: open **Settings > Backups & data** on a computer and restore that backup from **Backups on this hub**. That puts everything back to that moment, not only the list.
+**Delete list** removes the list and everything on it, after asking. Home Screens saves a backup on the hub first, so a list deleted by mistake can come back: open **Settings > Backups & data** on a computer and restore that backup from <!-- unreleased: the new backups page -->**Get something back**<!-- /unreleased --><!-- until released: the new backups page -->**Backups on this hub**<!-- /until released -->, where it is marked **Before a removal**. That puts everything back to that moment, not only the list.
 
 ## 4. Ticking off on the wall
 

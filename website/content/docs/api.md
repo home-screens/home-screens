@@ -552,7 +552,7 @@ Returns chore completion records, the bonus chores someone has grabbed, and when
 ```json
 {
   "completions": [
-    { "choreId": "chore-1", "memberId": "member-1", "date": "2026-03-08", "at": "2026-03-08T07:42:10.000Z" },
+    { "choreId": "chore-1", "memberId": "member-1", "date": "2026-03-08", "at": "2026-03-08T07:42:10.000Z"<!-- unreleased: the rest of 1.18 -->, "paid": 3<!-- /unreleased --> },
     { "choreId": "chore-2", "memberId": "member-1", "date": "2026-03-08", "status": "skipped" }
   ],
   "grabs": [
@@ -566,7 +566,7 @@ Returns chore completion records, the bonus chores someone has grabbed, and when
 
 `today` is the household's calendar day: today in the time zone set in Settings (the hub's own clock when none is set). Every chore route uses it, and the family remote, the kids' page, the wall and the card take it as their today, so a screen with a wrong clock or in another time zone still shows the household's day.
 
-A completion with `"status": "skipped"` is a chore a grown-up marked "not today": it pays nothing and counts as neither done nor missed. `at` is when the entry was made; older entries do not have it.
+A completion with `"status": "skipped"` is a chore a grown-up marked "not today": it pays nothing and counts as neither done nor missed. `at` is when the entry was made; older entries do not have it.<!-- unreleased: the rest of 1.18 --> `paid` is how many tickets the chore paid when it was done, which stays the same when the chore's points change later. An older entry without it paid what the chore is worth now.<!-- /unreleased -->
 
 ### POST /api/chores
 
@@ -582,7 +582,7 @@ Toggles a chore completion. If the completion already exists for the given chore
 }
 ```
 
-The `date` field must be a real `YYYY-MM-DD` calendar date within the last 90 days. Future dates, invalid calendar dates (e.g. `2026-02-30`), and dates outside the retention window are rejected with `400`. Toggling a chore with a non-zero point value also credits or debits the member's reward balance; if removing a past completion would drive the balance negative, the response includes `overspent` with the `memberId` and the new negative `balance`, and the client words the message in its own language.
+The `date` field must be a real `YYYY-MM-DD` calendar date within the last 90 days. Future dates, invalid calendar dates (e.g. `2026-02-30`), and dates outside the retention window are rejected with `400`. <!-- unreleased: the rest of 1.18 -->Completing a chore credits the member's reward balance with what the chore is worth, and removing a completion takes back what that completion paid, even if the chore is worth something else by now. If<!-- /unreleased --><!-- until released: the rest of 1.18 -->Toggling a chore with a non-zero point value also credits or debits the member's reward balance; if<!-- /until released --> removing a past completion would drive the balance negative, the response includes `overspent` with the `memberId` and the new negative `balance`, and the client words the message in its own language.
 
 `direction` is optional. Omitted, the call is the flip described above. Set to `"complete"` or `"uncomplete"`, the call only ever moves the chore in that direction and is a no-op when it's already there, so a repeated "mark it done" (a voice assistant, a retried request) can never accidentally un-complete a chore and take the points back. Any other value is rejected with `400`.
 
@@ -604,7 +604,7 @@ Ticking a **bonus chore** follows its rules. The person must be someone it is op
 
 An un-tick that would go ahead can be guarded by the [grown-up code](#grown-up-code): without a session or a live unlock it answers `403` with `needsGrownUpCode: true` and `action: "untick"`, and nothing is written.
 
-`changed` reports whether this call actually flipped anything, `false` means the directional request found the chore already in the requested state (and no points moved). `rewards` is the full updated reward state and is included whenever the toggled chore is worth more than zero points, so the client doesn't have to re-fetch `/api/rewards`. It is omitted for zero-point chores. `overspent` is only present in the deficit case described above.
+`changed` reports whether this call actually flipped anything, `false` means the directional request found the chore already in the requested state (and no points moved). `rewards` is the full updated reward state and is included <!-- unreleased: the rest of 1.18 -->whenever the call moved any points, so the client doesn't have to re-fetch `/api/rewards`. It is omitted otherwise.<!-- /unreleased --><!-- until released: the rest of 1.18 -->whenever the toggled chore is worth more than zero points, so the client doesn't have to re-fetch `/api/rewards`. It is omitted for zero-point chores.<!-- /until released --> `overspent` is only present in the deficit case described above.
 
 ### GET /api/chores/today
 
@@ -732,7 +732,7 @@ A guarded job sent with no session and no live unlock answers `403`:
 { "error": "This needs the grown-up code.", "needsGrownUpCode": true, "action": "untick" }
 ```
 
-The guarded routes: `POST /api/chores` when it would untick (`untick`), `POST /api/rewards` (`redeem`, asked after the balance check, so a redeem that would fail anyway says why first), `POST /api/todoist/close` (`todoist-close`), `DELETE /api/calendar/events/:id` and `POST /api/calendar/hidden` (`calendar-remove`), `PATCH /api/calendar/events/:id` with `scope: "series"` (`calendar-change-series`) and `POST /api/meals/plan/wall` (`menu-change`). With no password set nobody counts as signed in, so the code is asked of every caller, the family remote included.
+The guarded routes: `POST /api/chores` when it would untick (`untick`), `POST /api/rewards` (`redeem`, asked after the balance check, so a redeem that would fail anyway says why first), `POST /api/todoist/close` (`todoist-close`), <!-- unreleased: hide an event -->`DELETE /api/calendar/events/:id` and `POST /api/calendar/hidden` (`calendar-remove`)<!-- /unreleased --><!-- until released: hide an event -->`DELETE /api/calendar/events/:id` (`calendar-remove`)<!-- /until released -->, `PATCH /api/calendar/events/:id` with `scope: "series"` (`calendar-change-series`) and `POST /api/meals/plan/wall` (`menu-change`). With no password set nobody counts as signed in, so the code is asked of every caller, the family remote included.
 
 ---
 
@@ -1260,9 +1260,10 @@ Changes an event. **Body:** `{ "draft", "etag", "scope", "seriesId", "dayWas", "
 
 Removes an event. **Body:** `{ "scope", "seriesId" }`, as for `PATCH`. An event that is already gone counts as removed. The [grown-up code](#grown-up-code) can guard removing: without a session or a live unlock it answers `403` with `needsGrownUpCode: true` and `action: "calendar-remove"`. **Response:** `{ "ok": true }`.
 
+<!-- unreleased: hide an event -->
 ### GET /api/calendar/hidden
 
-The events the family chose not to show (see [Hide an event](/docs/calendars#hide-events)). They live in `data/hidden-events.json`; the calendar each one is on is never touched, and `GET /api/calendar` simply leaves them out. **Response:** `{ "hidden": [...] }`, each `{ "id", "scope", "key", "title", "start", "allDay", "lastDay", "sourceId", "sourceName", "color", "hiddenAt" }`. `scope` is `"event"` for one day or `"series"` for every time; `lastDay` is the day an `"event"` entry ends on, and the entry is dropped six weeks after that day. Requires a valid session.
+The events the family chose not to show (see [Hide an event](/docs/calendars#hide-events)). They live in `data/hidden-events.json`; the calendar each one is on is never touched, and `GET /api/calendar` simply leaves them out. **Response:** `{ "hidden": [...] }`, each `{ "id", "scope", "key", "title", "start", "allDay", "lastDay", "sourceId", "sourceName", "color", "hiddenAt" }`. `scope` is `"event"` for one day or `"series"` for every time; `lastDay` is the day an `"event"` entry ends on, and the entry is dropped six weeks after that day. Events on a calendar that has since been removed or switched off are left out, and come back when it does. Requires a valid session.
 
 ### POST /api/calendar/hidden
 
@@ -1272,6 +1273,7 @@ Hides an event. **Body:** `{ "scope": "event" | "series", "event" }`, where `eve
 
 Shows a hidden event again. **Response:** `{ "ok": true }`, also when it was not hidden. A signed-in phone or editor can show any of them again; a wall can only take back a hide made in the last five minutes (its Undo) and gets `403` after that.
 
+<!-- /unreleased -->
 ### POST /api/calendar/appearance
 
 Changes a calendar's color from the wall. **Body:** `{ "sourceIds": ["..."], "color": "#rrggbb" }`. Every id must be a calendar that is set up (a Google calendar that is ticked, a calendar link, or an iCloud calendar); one that is not refuses the whole request with `400`. A calendar link's own color changes; a Google or iCloud calendar gets the same color override the pencil in Settings writes. **Response:** `{ "ok": true, "color", "sourceIds" }`. Display access (a session, a display that has been let in, or the display key). A config with no calendar settings at all answers `409` ("This hub has no calendars set up.").
@@ -1354,9 +1356,9 @@ Take and restore a full household backup, the same thing **Settings > Backups & 
 
 ### GET/POST /api/backup
 
-Full household backup bundle, exports `config`, `family`, `chores`, `choreCompletions`, `meals`, `rewards`, `routines`, `todos`, `notes`, `dayNotes`, `hiddenEvents` and `timetables` as a single JSON file with a `_type: "home-screens-backup"` envelope and a `_version` marker (currently `2`). POST accepts the same shape (plus a legacy config-only format) to restore everything at once. Session required.
+Full household backup bundle, exports `config`, `family`, `chores`, `choreCompletions`, `meals`, `rewards`, `routines`, `todos`, `notes`, `dayNotes`<!-- unreleased: hide an event -->, `hiddenEvents`<!-- /unreleased --> and `timetables` as a single JSON file with a `_type: "home-screens-backup"` envelope and a `_version` marker (currently `2`). POST accepts the same shape (plus a legacy config-only format) to restore everything at once. Session required.
 
-GET never returns credentials or icon pictures. A bundle can carry an optional `credentials` section, but only `POST /api/backup/credentials` produces one. It can also carry an optional `customIcons` section, the pictures the family added as icons: the editor and the phone fetch it from `GET /api/backup/custom-icons` (session required; `?summary=1` answers only `{ "count": ..., "bytes": ... }`) and add it when **Include your icons** is on. Restoring a bundle without it keeps the icons already on the hub, and anything pointing at an icon the hub does not have shows a standard icon. This is what **Save or restore a file** in **Settings > Backups & data** uses, and it is distinct from the upgrade-time config-only snapshots under `/api/system/backups`.
+GET never returns credentials or icon pictures. A bundle can carry an optional `credentials` section, but only `POST /api/backup/credentials` produces one. It can also carry an optional `customIcons` section, the pictures the family added as icons: the editor and the phone fetch it from `GET /api/backup/custom-icons` (session required; `?summary=1` answers only `{ "count": ..., "bytes": ... }`) and add it when **Include your icons** is on. Restoring a bundle without it keeps the icons already on the hub, and anything pointing at an icon the hub does not have shows a standard icon. This is what **Save a backup** and **Restore from a file** in **Settings > Backups & data** use, and it is distinct from the upgrade-time config-only snapshots under `/api/system/backups`.
 
 GET also adds a `plugins` section when any plugin is installed: `{ "plugins": [{ "id", "name", "version", "moduleType", "enabled", "source", "channel", "externalUrl", "settings", "archive" }] }`. `archive` is the plugin's folder as a gzipped tar in base64, the shape an install takes. Any plugin an install accepts (up to 50 MB packed) is carried. `archive` is left out only when adding it would take the bundle past the 100 MB a restore accepts; the smallest plugins go in first, and the editor, the phone and the automatic backup's status all name the ones left out. `GET /api/backup/plugins` (session required) answers `{ "count", "bytes" }`, how many plugins a backup carries and the size of their folders. `source` is present only as `"external"` (a link or a file) and `channel` only as `"beta"`. Plugin secrets and sign-ins are not here; they are in `credentials`. On restore each `archive` goes through the checks every plugin install runs, and the backup's version replaces the one installed. A plugin listed without usable files keeps the copy the hub has, with the backup's settings. Plugins the bundle does not mention are left installed.
 
@@ -1368,11 +1370,17 @@ A restore body is capped at 100 MB, room for a full icon library. The config ins
 
 To restore a backup the hub saved by itself, post `{ "_auto": "<name>" }` instead of a bundle, with a name from `GET /api/backup/auto`. A JSON copy and a zip copy (pictures included) restore exactly as an uploaded one does, and the copy is never removed afterwards. Add `"_useSavedPassword": true` to unlock its keys with the backup password saved on the hub, which never leaves it; `"_passphrase"` and `"_withoutKeys": true` work as they do for a bundle. A name that is not an automatic backup's returns `400` and touches nothing.
 
-A zip backup from a computer goes up first through [`POST /api/backup/upload`](#post-api-backup-upload), then restores with `{ "_archive": "<id>" }` in place of a bundle; `_passphrase` and `_withoutKeys` work the same way. An id that is no longer staged returns `400` ("That backup is no longer on the hub. Pick the file again."). The staged zip is removed once the restore is over, whatever the outcome, except a refusal about its saved keys (`passphrase_required`, `bad_passphrase`, `invalid_credentials`): the same id can then be posted again with the password or with `_withoutKeys`, and a zip nobody comes back for is removed after 15 minutes. A zip restore's answer also carries `pictures`: `{ "added", "replaced", "kept", "skipped", "failed" }`, where `skipped` counts zip entries that are not library pictures, and `failed` ones written but not moved into place. A picture already on the hub with the same name is kept when it is the same size and replaced when it is not; nothing is removed.
+A zip backup from a computer goes up first through [`POST /api/backup/upload`](#post-api-backup-upload), then restores with `{ "_archive": "<id>" }` in place of a bundle; `_passphrase` and `_withoutKeys` work the same way. An id that is no longer staged returns `400` ("That backup is no longer on the hub. Pick the file again."). The staged zip is removed once the restore is over, whatever the outcome, except a refusal about its saved keys (`passphrase_required`, `bad_passphrase`, `invalid_credentials`): the same id can then be posted again with the password or with `_withoutKeys`, and a zip nobody comes back for is removed after 15 minutes. A zip restore's answer also carries `pictures`: `{ "added", "replaced", "kept", "skipped", "failed" }`, where `skipped` counts zip entries that are not library pictures, and `failed` ones written but not moved into place. A picture that is not in the backup is left alone.<!-- unreleased: a copy before a restore --> A picture already on the hub that is the same file is left alone (`kept`). A different one of the same name stays in the library under the next free name (`beach.jpg` becomes `beach-2.jpg`) before the backup's takes its name; `keptBeside` counts those.<!-- /unreleased --><!-- until released: a copy before a restore --> A picture already on the hub with the same name is kept when it is the same size and replaced when it is not.<!-- /until released -->
+
+<!-- unreleased: a copy before a restore -->
+
+Once a restore has passed its checks, the hub saves a copy of what it is about to replace among its automatic backups (no pictures, not sent anywhere, `before-restore-` in its name). When that cannot be saved, nothing is replaced and the answer is `409` with `code: "backup.noCopyBefore"`: post the same backup again with `"_withoutCopy": true` to go on without a copy (a staged zip waits for it as it does for a password). The answer's `copySaved` says whether there is one.
+
+<!-- /unreleased -->
 
 ### POST /api/backup/upload
 
-Stages a zip backup on the hub, so a wrong password costs a re-post, not a re-upload. Session required. **Body:** the zip file itself, as the raw request body. **Response:** `{ "id", "hasCredentials", "credentialsEncrypted", "hasCustomIcons", "usesCustomIcons", "pictures": { "count", "bytes", "skipped" } }`, enough for the same prompts a JSON backup gets (the password, missing icons, plaintext keys); then post `{ "_archive": "<id>" }` to `/api/backup`. A staged zip that is not used is removed after 15 minutes. A file that is not a Home Screens backup returns `400` with `code: "backup.notABackup"`; a zip bigger than the room on the hub (less 200 MB kept free for the pictures to be copied out) returns `413` with `code: "backup.noRoom"`.
+Stages a zip backup on the hub, so a wrong password costs a re-post, not a re-upload. Session required. **Body:** the zip file itself, as the raw request body. **Response:** `{ "id", "hasCredentials", "credentialsEncrypted", "hasCustomIcons", "usesCustomIcons", "pictures": { "count", "bytes", "skipped" }<!-- unreleased: a copy before a restore -->, "holds": { "screens", "family", "lists" }, "savedAt"<!-- /unreleased --> }`, enough for the same prompts a JSON backup gets (the password, missing icons, plaintext keys); then post `{ "_archive": "<id>" }` to `/api/backup`. A staged zip that is not used is removed after 15 minutes. A file that is not a Home Screens backup returns `400` with `code: "backup.notABackup"`; a zip bigger than the room on the hub (less 200 MB kept free for the pictures to be copied out) returns `413` with `code: "backup.noRoom"`.
 
 ### POST /api/backup/archive
 
@@ -1420,11 +1428,11 @@ Updates that state. Requires a valid session, so a wall cannot put the reminder 
 
 Automatic backups (the `settings.autoBackup` setting decides when they run). Session required.
 
-GET answers the status: `lastOkAt`, `lastAttemptAt` and `lastError` (`"no-room"` or `"failed"`), `keysLeftOut` (`"no-backup-password"` or `"no-editor-password"`), `picturesLeftOut` (`{ "neededBytes": …, "freeBytes": … }`), `pluginsLeftOut` (names of plugins the last backup listed without their files because they did not fit or could not be read, or `null`), `offsite` (`lastOkAt`, `lastAttemptAt`, `lastError`, `pending`), `lastPulledAt`, `nextRun` (`{ "date": "2026-11-17", "time": "03:00" }` on the household's clock, `null` when off), `copies` (newest first: `name`, `bytes`, `savedAt`, `withKeys`, `withPictures`, `beforeRemoval`), and what is set up: `hasBackupPassword`, `destination` (`{ "kind": "webdav", "url": …, "username": … }` or `{ "kind": "smb", "host": …, "port"?: …, "share": …, "folder": …, "username": …, "domain"?: … }`), `hasLink`, `editorPasswordSet`. No password or link secret is ever in it.
+GET answers the status: `lastOkAt`, `lastAttemptAt` and `lastError` (`"no-room"` or `"failed"`), `keysLeftOut` (`"no-backup-password"` or `"no-editor-password"`), `picturesLeftOut` (`{ "neededBytes": …, "freeBytes": … }`), `pluginsLeftOut` (names of plugins the last backup listed without their files because they did not fit or could not be read, or `null`), `offsite` (`lastOkAt`, `lastAttemptAt`, `lastError`, `pending`), `lastPulledAt`, `nextRun` (`{ "date": "2026-11-17", "time": "03:00" }` on the household's clock, `null` when off), `copies` (newest first: `name`, `bytes`, `savedAt`, `withKeys`, `withPictures`, `beforeRemoval`<!-- unreleased: a copy before a restore -->, and `beforeRestore` when it was saved before a restore<!-- /unreleased -->), and what is set up: `hasBackupPassword`, `destination` (`{ "kind": "webdav", "url": …, "username": … }` or `{ "kind": "smb", "host": …, "port"?: …, "share": …, "folder": …, "username": …, "domain"?: … }`), `hasLink`, `editorPasswordSet`. No password or link secret is ever in it.
 
 POST saves one now and answers the same status once it has finished. A run already in flight, or an update being installed, returns `409` with `code` `"busy"` or `"updating"`. A run that fails is still a `200`; the status says why.
 
-Copies are named `home-screens-auto-backup-<date>-<time>.json` (`.zip` with pictures, `with-keys-` before the date when they carry keys, and `before-removal-` before that for the copy saved just before a removal) and kept in `data/auto-backups/`. **Keep the last** counts only the scheduled and **Back up now** copies; a copy saved before a removal is kept for at least seven days, at most 30 of them, and after that while it is among the newest **Keep the last** of its kind. Keys in a copy are always locked with the saved backup password.
+Copies are named `home-screens-auto-backup-<date>-<time>.json` (`.zip` with pictures, `with-keys-` before the date when they carry keys, and `before-removal-` before that for the copy saved just before a removal<!-- unreleased: a copy before a restore -->, or `before-restore-` for the one before a restore<!-- /unreleased -->) and kept in `data/auto-backups/`. **Keep the last** counts only the scheduled and **Back up now** copies; a copy saved before a removal is kept for at least seven days, at most 30 of them, and after that while it is among the newest **Keep the last** of its kind. Keys in a copy are always locked with the saved backup password.
 
 ### PUT /api/backup/auto/secrets
 
@@ -1444,7 +1452,7 @@ The private download link. Session required. GET answers `{ "token": "…" }` (`
 
 ### GET/DELETE /api/backup/auto/files/[name]
 
-One copy kept on the hub. Session required. GET downloads it; `?summary=1` answers what it holds instead (`hasCredentials`, `credentialsEncrypted`, `hasCustomIcons`, `usesCustomIcons`, `pictures: { count, bytes, skipped }`). DELETE removes it from the hub. Any name that is not an automatic backup's is a `404`.
+One copy kept on the hub. Session required. GET downloads it; `?summary=1` answers what it holds instead (`hasCredentials`, `credentialsEncrypted`, `hasCustomIcons`, `usesCustomIcons`, `pictures: { count, bytes, skipped }`<!-- unreleased: a copy before a restore -->, `holds: { screens, family, lists }`, `savedAt`<!-- /unreleased -->). DELETE removes it from the hub. Any name that is not an automatic backup's is a `404`.
 
 ### GET /api/backup/latest
 

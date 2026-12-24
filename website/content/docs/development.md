@@ -38,7 +38,9 @@ data/                        # All runtime state; never committed
   todos.json                 # Shared to-do lists
   notes.json                 # Family notes board
   day-notes.json             # Day notes drawn on the calendars
+<!-- unreleased: hide an event -->
   hidden-events.json         # Events the family chose not to show
+<!-- /unreleased -->
   family.json                # Shared household identities and aliases
   chores.json                # Chore definitions (member IDs refer to family.json)
   chore-completions.json     # Completion history
@@ -398,7 +400,7 @@ The registries it polices:
 | `ROUTE_DECISIONS` | `e2e/meta/coverage.spec.ts` | a new API route is neither E2E-exercised, nor unit-tested, nor given a written reason |
 | Field-edit case | `e2e/editor/config-editing.spec.ts` | a built-in module type has no `buildModuleInstance('<type>')` edit test |
 | `VIEW_MATRIX` / `SINGLE_VIEW_TESTED_MODULES` | `e2e/helpers/view-matrix.ts`, `e2e/meta/coverage.spec.ts` | a module with a `*View` union does not render every view |
-| `AUTOSIZED_MODULES` | `e2e/helpers/autosized-modules.ts` | a component reaches `useScaledFontSize` or `useFitFontSize` without `autoSizesText` on its registry entry |
+| `AUTOSIZED_MODULES` / `SHRINK_ONLY_MODULES` | `e2e/helpers/autosized-modules.ts` | a component reaches `useScaledFontSize` or `useFitFontSize` without `autoSizesText` on its registry entry, or, when it follows Text size and only shrinks what does not fit, without a reasoned `SHRINK_ONLY_MODULES` entry |
 | `STYLE_EXEMPTIONS` | `e2e/helpers/style-matrix.ts` | an exemption from the style matrix (`e2e/display/module-style.spec.ts`) names a module or control the matrix does not probe, or gives no reason |
 | `DEFAULT_FALLBACK_EXEMPTIONS` | `e2e/meta/coverage.spec.ts` | a registry `defaultConfig` differs from the value the component falls back to |
 | `PUBLIC_ROUTES` | `e2e/meta/coverage.spec.ts` | a new route has no guard, no `cachedProxyRoute` auth, and no written reason to be public |
@@ -431,7 +433,7 @@ A new route needs test coverage of its own, or the `ROUTE_DECISIONS` ratchet fro
 | `useModuleConfig(mod, screenId)` | Returns `{ config, set }` for one module instance; reads *and* writes config through the editor store |
 | `useRotatingIndex(length, interval)` | Cycles through an array index on a timer |
 | `useScaledFontSize(style, scaleFactor)` | Fits a module's text to its box, with `style.fontSize` as the floor and `style.textScale` as the Text size multiplier. Set `autoSizesText` on the registry entry when you use it |
-| `useFitFontSize(desired, resetKey, minFontSize?)` | Shrinks text from `desired` until the content fits its box, never below `minFontSize` (6 px by default). Same `autoSizesText` rule |
+| `useFitFontSize(desired, resetKey, minFontSize?)` | Shrinks text from `desired` until the content fits its box, never below `minFontSize` (6 px by default). Set `autoSizesText` too, unless `desired` is the module's own text size: then list the module in `SHRINK_ONLY_MODULES` instead |
 | `usePagedFit(rowSelector, measureKey, columns?)` | Measures rendered rows and splits them into pages of whole rows that fit the box (news, Sports Cards and List, Standings, and the meal planner's grocery list). Lives in `src/components/modules/shared/` |
 | `useSleepManager(sleep, timezone)` | Manages display sleep/dim state. The second argument is the display timezone, used to evaluate sleep schedule windows against the same zone as screen and module schedules |
 | `useDisplayCommands(handlers, displayId?, drain?)` | Runs the 3-second heartbeat: drains remote commands (or, with `drain` false, as in the editor's preview, only reads the revisions) and hands the `revisions` to their readers. Passing `displayId` targets that display's queue and registers it with the hub |

@@ -28,7 +28,7 @@ A plugin marked **Community** was made by someone in the community, and the Home
 
 Click one of the plugin's modules on a screen and its settings open on the right, the same as any module. Two extra blocks can appear there:
 
-- **Connection** is where you sign in to a service, such as Garmin or Strava. It shows whether you are connected and has the sign-in button.
+- **Connection** is where you sign in to a service, such as Garmin or Strava. It shows whether you are connected, and has the sign-in and any ID or key the sign-in needs.
 - **Secrets** is where a plugin keeps a token or key it needs, such as a Home Assistant token. Secrets are stored on your Pi and never sent to the display.
 
 Settings that apply to the whole plugin rather than one module are under the **Installed** tab of the Plugins panel, on the plugin's row.
@@ -51,13 +51,22 @@ If you want it the other way round, with Home Assistant driving the wall (wake i
 
 Both show your activity on the wall: steps, sleep, Body Battery and your latest workout from Garmin; recent activities, goal progress, a route map and a year poster from Strava.
 
-1. Install the plugin from the **Plugins** panel and drag one of its modules onto a screen.
-2. Click the module. Under **Connection**, click **Sign in**. A browser tab opens on Garmin or Strava; sign in there and approve.
-3. Back in the editor, the Connection block says **Connected**, and the module fills in. Pick a view in the module's settings.
+Install the plugin from the **Plugins** panel, drag its module onto a screen and click it. The sign-in is under **Connection** in the settings on the right, and it is different for each.
 
-The sign-in is remembered on your Pi. If it ever lapses, the Connection block says so and offers the sign-in again.
+**Garmin:**
 
-Strava only lets subscribers create the developer app the plugin connects through, so it needs an active Strava subscription.
+1. Type the **Email** and **Password** you use for Garmin Connect, and click **Sign in**.
+2. If Garmin sends you a code, type it in and click **Verify**.
+
+**Strava** connects through a small app you make on Strava's website. Making one is free, but Strava only lets subscribers do it, so you need an active Strava subscription.
+
+1. Go to [strava.com/settings/api](https://www.strava.com/settings/api) and fill in the form. For **Authorization Callback Domain**, type the address you open the editor at, without `http://` and without the `:3000`, such as `home-screens.local`. The full address is shown above the **Connect** button.
+2. Strava then shows a **Client ID** and a **Client Secret**. Paste each one into its box under **Connection**, and click **Save** beside it.
+3. Click **Connect**. A Strava window opens; sign in there and approve.
+
+Always connect from that same address: Strava turns down any other.
+
+Once you are signed in, the Connection block says **Connected** and the module fills in. Pick a view in the module's settings. The sign-in is remembered on your Pi. If it ever stops working, sign in again in the same place.
 
 {% screenshot name="plugin-garmin-summary" caption="Garmin's daily summary." /%}
 

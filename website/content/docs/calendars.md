@@ -106,6 +106,7 @@ Where the notes go depends on the view: under the date in the daily columns, the
 
 The Calendar and Full-Screen Calendar modules have a **Day notes** switch under **Calendars**, on unless you turn it off. On the Multi-Month Calendar it sits under **Events**, appears once **Mark days with events** or **Tap a day to see its events** is on, and starts off. Notes from days that have passed stay on their day for six weeks, then are tidied away. Day notes are included in backups.
 
+<!-- unreleased: hide an event -->
 ## Hide an event {% #hide-events %}
 
 A shared calendar often carries things your family does not need on the wall: a meeting that is only for one person, a class nobody goes to any more. You can hide one without touching the calendar it is on. It stays in Google, iCloud or wherever it lives; Home Screens just stops showing it, on every screen and on the phone.
@@ -115,10 +116,11 @@ A shared calendar often carries things your family does not need on the wall: a 
 
 For an event that repeats you are asked **Just this day** or **Every time**.
 
-To bring one back, open the Calendar tab on the phone and tap **See them** on the line that says how many events are hidden, or open **Settings > Calendar > Hidden events** on a computer, and tap **Show again**. A hidden day leaves the list by itself a few weeks after the day has passed.
+To bring one back, open the Calendar tab on the phone and tap **See them** on the line that says how many events are hidden, or open **Settings > Calendar > Hidden events** on a computer, and tap **Show again**. A hidden day leaves the list by itself a few weeks after the day has passed. If you remove a calendar, its hidden events leave the list too. Add the same calendar again and they are still hidden.
 
 If your home asks for the grown-up code before an event is removed, it asks before one is hidden too.
 
+<!-- /unreleased -->
 ## Public holidays
 
 **Public holidays** adds a country's holidays to every calendar module. Pick the country and they appear alongside your own events, styled a little differently so they are easy to tell apart.
@@ -169,7 +171,7 @@ Your family can add, change and remove events from a phone and from the wall, on
 3. Tick the calendars events can go on. Only calendars the screens show are listed, and one you can only read, such as a shared calendar or Birthdays, can't be ticked.
 4. Pick which calendar new events go on and how long they usually last.
 
-On a phone, the family remote's **Calendar** tab lists the coming week with each day's events and day notes. Tap **Add event** under a day, or tap an event to change or remove it. An event from a calendar that can't be changed has no arrow.
+On a phone, the family remote's **Calendar** tab lists the coming week with each day's events and day notes. Tap **Add event** under a day, or tap an event to change or remove it. <!-- unreleased: hide an event -->An event that can't be changed here looks a little fainter; tapping it shows its details and **Hide this event**.<!-- /unreleased --><!-- until released: hide an event -->An event from a calendar that can't be changed has no arrow.<!-- /until released -->
 
 On the wall, with **Tap an event to see details** on (**Tap a day to see its events** on a Multi-Month Calendar), tapping a day opens it with **Add event**, even a day with nothing on it yet, and an event's details offer **Change** and **Remove**. The name is typed on the wall's own keyboard, or tap **Type on your phone** for a code that opens the phone's form for that day. Removing always asks first.
 

@@ -19,16 +19,28 @@ describe('parts of the docs that are not out yet', () => {
     expect(releasedMarkdown('a<!-- unreleased: later -->, b<!-- /unreleased -->\nc\n', out)).toBe('a, b\nc\n')
   })
 
+  it('shows the words a part replaces only until it is out', () => {
+    const line = 'Click <!-- unreleased: later -->**New**<!-- /unreleased --><!-- until released: later -->**Old**<!-- /until released -->.\n'
+    expect(releasedMarkdown(line, waiting)).toBe('Click **Old**.\n')
+    expect(releasedMarkdown(line, out)).toBe('Click **New**.\n')
+    const list = '- a\n<!-- unreleased: later -->\n- new\n<!-- /unreleased -->\n<!-- until released: later -->\n- old\n<!-- /until released -->\n- c\n'
+    expect(releasedMarkdown(list, waiting)).toBe('- a\n- old\n- c\n')
+    expect(releasedMarkdown(list, out)).toBe('- a\n- new\n- c\n')
+  })
+
   it('stops the build when a marker is missing or its name is not on the list', () => {
     expect(() => releasedMarkdown('<!-- unreleased: later -->\nb\n', waiting)).toThrow(/only one of its two/)
     expect(() => releasedMarkdown('<!-- unreleased: latter -->\nb\n<!-- /unreleased -->\n', waiting)).toThrow(/no unreleased part called "latter"/)
     expect(() => releasedMarkdown('b\n<!-- /unreleased -->\n', waiting)).toThrow(/only one of its two/)
     expect(() => releasedMarkdown('<!-- unreleased: later -->\n<!-- unreleased: later -->\n<!-- /unreleased -->\n', waiting)).toThrow(/not closed/)
+    expect(() => releasedMarkdown('<!-- until released: later -->\nb\n<!-- /unreleased -->\n', waiting)).toThrow(/only one of its two/)
+    expect(() => releasedMarkdown('<!-- until released: latter -->\nb\n<!-- /until released -->\n', waiting)).toThrow(/no unreleased part called "latter"/)
+    expect(() => releasedMarkdown('<!-- unreleased: later -->\n<!-- until released: later -->\n<!-- /unreleased -->\n', waiting)).toThrow(/not closed/)
   })
 
   it('keeps its routes out of the list of endpoints, and no others', () => {
-    expect(['/api/phone/me', '/api/phones', '/api/phones/{id}', '/api/rewards/ask-first', '/api/rewards/requests/{id}'].filter((route) => isReleasedRoute(route))).toEqual([])
-    expect(['/api/rewards', '/api/rewards/ledger', '/api/phonebook'].every((route) => isReleasedRoute(route))).toBe(true)
+    expect(['/api/phone/me', '/api/phones', '/api/phones/{id}', '/api/rewards/ask-first', '/api/rewards/requests/{id}', '/api/calendar/hidden', '/api/calendar/hidden/{id}'].filter((route) => isReleasedRoute(route))).toEqual([])
+    expect(['/api/rewards', '/api/rewards/ledger', '/api/phonebook', '/api/calendar'].every((route) => isReleasedRoute(route))).toBe(true)
   })
 
   it('reads every page, and has no name on the list that nothing uses', () => {

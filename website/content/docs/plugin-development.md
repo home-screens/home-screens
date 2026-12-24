@@ -59,6 +59,8 @@ Every plugin must include a `manifest.json` at its root. This file defines metad
     "refreshInterval": 60
   },
   "defaultSize": { "w": 400, "h": 300 },
+  "permissions": ["network"],
+  "allowedDomains": ["api.example.com"],
   "exports": {
     "component": "default",
     "configSection": "ConfigSection"
@@ -211,7 +213,9 @@ To install a plugin:
 
 1. Open the editor and navigate to the plugin browser
 2. Browse or search for the plugin you want
-3. Click **Install** and select a version
+3. Click **Install**, check what the plugin can do, and click **Install** again
+
+You get the newest version your Home Screens can run. There is no list of versions to choose from.
 
 Behind the scenes, the install process:
 
@@ -278,7 +282,7 @@ cd my-plugin
 npm install
 ```
 
-The template includes a working manifest, a minimal React component, an esbuild config, and dev mode scripts. See the [plugin template repository](https://github.com/home-screens/home-screens-plugin-template) for full setup instructions.
+The template includes a working manifest, a minimal React component, a Vite config that builds the bundle, and a `npm run dev` script for [dev mode](#dev-mode). See the [plugin template repository](https://github.com/home-screens/home-screens-plugin-template) for full setup instructions.
 
 For a real-world example of a fully functional plugin built from an existing built-in module, see the [Standings plugin](https://github.com/home-screens/home-screens-plugin-standings). It demonstrates API proxy usage, custom config sections, multiple view modes, and the complete plugin lifecycle, a good reference for building anything non-trivial.
 
@@ -300,6 +304,8 @@ my-plugin/
 Your plugin's main component receives its config as props. Use the host SDK (`window.__HS_SDK__`) for shared utilities. External data goes through `pluginFetch`, which posts to the proxy on your behalf:
 
 ```tsx
+import { useEffect, useState } from 'react';
+
 const { ModuleLoadingState, getHostSettings, pluginFetch } = window.__HS_SDK__;
 
 export default function MyWidget({ config }: { config: { message: string; refreshInterval: number } }) {
@@ -338,6 +344,8 @@ export default function MyWidget({ config }: { config: { message: string; refres
   );
 }
 ```
+
+`api.example.com` stands in for the service your plugin reads. Put the real one in the code and in the manifest's `allowedDomains`; the proxy refuses any address that is not listed there.
 
 {% callout type="warning" title="useFetchData cannot call the plugin proxy" %}
 `useFetchData` issues a GET. The plugin proxy at `/api/plugins/proxy/<pluginId>` only exports a `POST` handler and requires a JSON body naming the upstream `url`, so a GET returns 405 and the module renders an error forever. Use `useFetchData` only for host GET routes such as `/api/weather`; use `pluginFetch` for everything outside the host.
@@ -421,19 +429,44 @@ If `translations` is omitted, `translate('plugin:<pluginId>.foo')` returns the r
 
 ### Building the Bundle
 
-Your build tool must produce a single IIFE that assigns exports to `window.__HS_PLUGIN__`. React and ReactDOM should be treated as externals (they're provided by the host).
+Your build tool must produce a single IIFE that assigns exports to `window.__HS_PLUGIN__`. React and ReactDOM must not be in the bundle: the host provides them as `window.React` and `window.ReactDOM`, and an import of either has to end up there. JSX must compile to `React.createElement`. The plugin template's `vite.config.ts` does all of this, and `npm run build` is the whole step.
 
-Example with esbuild:
+To build with esbuild instead, add two one-line files that hand over the host's copies:
+
+```js
+// src/host-react.js
+module.exports = window.React;
+```
+
+```js
+// src/host-react-dom.js
+module.exports = window.ReactDOM;
+```
+
+Then install esbuild and build from the plugin's folder:
 
 ```bash
-esbuild src/index.tsx \
+npm install --save-dev esbuild
+
+npx esbuild src/index.tsx \
   --bundle \
   --format=iife \
   --global-name=__HS_PLUGIN__ \
-  --external:react \
-  --external:react-dom \
+  --jsx=transform \
+  --alias:react=./src/host-react.js \
+  --alias:react-dom=./src/host-react-dom.js \
   --outfile=dist/bundle.js
 ```
+
+Do not use `--external` for React here. It leaves a `require("react")` in the bundle, which no browser has, and the plugin fails to load with `Dynamic require of "react" is not supported`.
+
+To try the result on a wall, pack the manifest and the bundle into one folder's tarball and pick it with [**Install from file…**](#from-a-file). From the folder above the plugin's:
+
+```bash
+tar -czf my-plugin.tgz my-plugin/manifest.json my-plugin/dist
+```
+
+Add `my-plugin/translations` to the end if your plugin ships [translations](#translations).
 
 The host reads `window.__HS_PLUGIN__[manifest.exports.component]` (typically `"default"`) to find the display component, and optionally `window.__HS_PLUGIN__[manifest.exports.configSection]` for a custom editor panel and `[manifest.exports.stateProvider]` for a headless state publisher. It also looks for two conventionally named exports that cannot live in a JSON manifest because they are functions: `deriveProvidedKeys` and `searchStateKeys`, both described under [Shared State and Visibility Conditions](#shared-state-and-visibility-conditions).
 
@@ -591,7 +624,7 @@ During development, you can load a plugin directly from a local dev server witho
 
 1. **Start a local server** that serves `manifest.json` and `dist/bundle.js` from the root (e.g., `http://localhost:5555/manifest.json`)
 
-2. **Register the dev plugin** in the editor's **Developer** tab by pasting that URL. (There is no browser-console equivalent: `loadDevPlugin` lives in host source behind the build-time `@/` alias and is not exposed on `window`.)
+2. **Register the dev plugin**: turn on **Show advanced options** under **Settings > System & updates**, then click **Plugins** and paste that URL in the **Developer** tab, which only shows with that switch on. (There is no browser-console equivalent: `loadDevPlugin` lives in host source behind the build-time `@/` alias and is not exposed on `window`.)
 
 When a dev plugin is loaded:
 
@@ -727,7 +760,7 @@ if (!result.ok) console.warn(result.code, result.message);
 - **Reads reject, saves do not.** A read that could not reach the hub rejects, so you never mistake a lost connection for "nothing saved" and write an empty list over a full one. A save or a removal always resolves, with `ok: false` when it did not happen.
 - **Keys** are 1 to 128 letters, digits, dots, colons, dashes or underscores. Give each thing its own key (`msg:123`) instead of one growing list, and find them with a prefix: `listData('my-plugin', 'msg:')`.
 - **Several displays run your plugin at once.** The last save wins unless you pass `ifRevision` with the `revision` you read. If somebody else saved in between, you get `conflict` with what is there now in `current`. `ifRevision: null` means "only if nothing is saved yet".
-- **Save when something changes, not on a timer.** Each change is a write to the SD card. Saving a value that is already there writes nothing.
+- **Save when something changes, not on a timer.** Each change is a write to the SD card. Saving a value that is already there writes nothing and does not count toward the limit.
 - **Do not keep passwords or keys here.** Any display can read this data, and it is in every backup. Use [Plugin Secrets](#plugin-secrets).
 - **People can leave.** If you save something under a family member's id, handle a person who no longer exists: removing somebody does not remove what your plugin saved about them.
 
@@ -1282,7 +1315,7 @@ Open [homescreens.dev/plugins/submit](https://homescreens.dev/plugins/submit) an
 
 ## File Layout
 
-Installed plugins live under `data/plugins/`. Plugin secrets are stored separately under `data/plugin-secrets/` so they survive plugin upgrades and uninstalls without ever sitting in the bundle directory:
+Installed plugins live under `data/plugins/`. Plugin secrets are stored separately under `data/plugin-secrets/` so they survive a plugin update, which replaces the plugin's folder, and never sit beside the bundle. Uninstalling the plugin deletes them:
 
 ```
 data/plugins/

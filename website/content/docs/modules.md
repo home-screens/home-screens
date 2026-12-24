@@ -37,7 +37,7 @@ Most modules show something useful the moment you drop them on the canvas. A han
 
 **Set your location once.** Weather, Full-Screen Weather, Moon Phase, Sunrise / Sunset, Air Quality, and Rain Map can't show anything until they know where you are. Set it once in **Settings > Location & language**, and every one of them picks it up. Greeting and Affirmations work without it but use it, when it's there, to match what they say to the weather outside.
 
-**A few modules need a free account key.** Air Quality needs an OpenWeatherMap key even though it isn't the weather module, Traffic needs Google Maps or TomTom (without one it shows made-up travel times), and Todoist needs your API token. Photo modules only need a key if you point them at Immich, OneDrive or Unsplash. Weather needs one only for certain providers, and calendars are set up under **Settings > Calendar** rather than API keys.
+**A few modules need a free account key.** Air Quality needs an OpenWeatherMap key even though it isn't the weather module, Traffic needs Google Maps or TomTom (without one the wall says it needs a key), and Todoist needs your API token. Photo modules only need a key if you point them at Immich, OneDrive or Unsplash. Weather needs one only for certain providers, and calendars are set up under **Settings > Calendar** rather than API keys.
 
 ### OneDrive photos
 
@@ -134,7 +134,7 @@ All of these use the location under **Settings > Location & language**; see [Wea
 
 ### Travel
 
-- **Traffic / Commute** ([reference](/docs/module-reference#traffic-commute)): live drive times for the trips you set up. Needs a Google or TomTom key on the API keys page; without one it shows made-up times so you can see the layout.
+- **Traffic / Commute** ([reference](/docs/module-reference#traffic-commute)): live drive times for the trips you set up. Needs a Google or TomTom key on the API keys page; without one the editor shows sample times so you can see the layout, and the wall says it needs a key.
 
 ---
 

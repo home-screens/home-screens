@@ -95,7 +95,7 @@ The address is on the wall. On the pre-built image it is:
 http://home-screens.local:3000
 ```
 
-Open it from any phone or laptop on the same Wi-Fi. A laptop lands in the editor. A phone gets a short menu instead: the family remote, the kids' chores page, and the editor address to send to a laptop, because the editor needs a wide screen.
+Open it from any phone or laptop on the same Wi-Fi. A laptop lands in the editor. A phone gets a short menu instead: the family remote, the wall's own page, and the editor address to send to a laptop, because the editor needs a wide screen. The kids' chores page joins the menu once a chore chart is on one of your screens.
 
 If `home-screens.local` does not open (a few routers do not support these names), look at the address printed on the wall, or find a device called `home-screens` in your router's admin page and use its IP address instead, like `http://192.168.1.50:3000`.
 

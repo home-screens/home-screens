@@ -632,7 +632,9 @@ data/rewards.json                # Chore rewards data (definitions, balances, re
 data/todos.json                  # Shared to-do lists
 data/notes.json                  # Family notes board
 data/day-notes.json              # Day notes drawn on the calendars
+<!-- unreleased: hide an event -->
 data/hidden-events.json          # Events the family chose not to show
+<!-- /unreleased -->
 data/timetables.json             # School timetables
 data/routines.json               # Saved timer routines
 data/custom-icons/               # The family's own icons
