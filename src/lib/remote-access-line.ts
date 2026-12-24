@@ -28,7 +28,10 @@
  * it tells the service, which takes the line down. A service that could not
  * be told then is told later: the hub notes that it still owes the word
  * (`cutOffOwed`) and goes on trying, after a restart too, or the service
- * would keep the line and call this Home Screens offline.
+ * would keep the line and call this Home Screens offline. How long it goes
+ * on, and how often, is `remote-cut-off.ts`: a service that says there is
+ * nobody left to tell ends it, one that says no is asked once a day, and one
+ * that was not reached is asked again soon.
  *
  * Everything outside is handed in (`RemoteLineDeps`), so the tests run the
  * whole thing against made-up parts and a clock they turn by hand.
@@ -39,6 +42,7 @@ import {
   type AccessState, type AccessStop, type TurnOnProblem, type TurnOnStep,
 } from './remote-access-data';
 import type { RemoteAccessBlock } from './remote-access-view';
+import { cutOffEndsSecret, cutOffHeard, cutOffIsOver, cutOffRetryMs } from './remote-cut-off';
 import type { HelperFileResult } from './remote-helper-file';
 import type { HelperLink, HelperSupervisor } from './remote-helper-process';
 import type { RemoteHelper } from './remote-helper-release';
@@ -145,10 +149,6 @@ const ASK_SERVICE_EVERY = 4;
 const RENEWAL_ASK_MS = 60_000;
 const RENEWAL_ASKS_SOON = 60;
 const RENEWAL_ASK_LATER_MS = 15 * 60_000;
-/** How often a hub that closed its address goes on telling a service that has not heard: every minute for the first hour, then four times an hour. */
-const CUT_OFF_RETRY_MS = 60_000;
-const CUT_OFF_TRIES_SOON = 60;
-const CUT_OFF_RETRY_LATER_MS = 15 * 60_000;
 const LOOK_MS = 500;
 /** A helper that has stopped this many times in a row without connecting will not run here. */
 const STARTS_BEFORE_GIVING_UP = 3;
@@ -331,16 +331,16 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
 
     return inTurn(async () => {
       if (!stillMine()) return 'done';
-      // A service that does not know this hub holds no line for it either.
-      if (answer.ok || (answer.reason === 'refused' && answer.code === 'hub.notRecognised')) {
-        // The line is gone, and its secret is no use any more.
-        if (answer.ok) await deps.files.removeSecret();
+      const heard = cutOffHeard(answer);
+      // Nobody left to tell: the line was taken down, or the service holds none, or does not know this hub.
+      if (cutOffIsOver(heard)) {
+        if (cutOffEndsSecret(heard)) await deps.files.removeSecret();
         await noteOwed(false);
         return 'done';
       }
       // A service that could not be told keeps the line, and the secret still opens it. Kept in the file, so a restart goes on trying.
       await noteOwed(true).catch(() => {});
-      return answer.reason === 'refused' ? 'refused' : 'notHeard';
+      return heard;
     });
   }
 
@@ -355,9 +355,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         owed = null;
         return;
       }
-      // A service that answers no is not asked every minute: it counts these asks.
-      const soon = told === 'notHeard' && tries < CUT_OFF_TRIES_SOON;
-      mine.stop = deps.later(soon ? CUT_OFF_RETRY_MS : CUT_OFF_RETRY_LATER_MS, async () => {
+      // A service that answers no gives the same answer in a minute, and counts these asks: once a day for that one.
+      mine.stop = deps.later(cutOffRetryMs(told, tries), async () => {
         if (owed === mine) letGo(hubKey, tries + 1);
       });
     })();

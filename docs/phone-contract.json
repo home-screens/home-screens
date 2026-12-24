@@ -127,6 +127,7 @@
     "phone.noPassword": 409,
     "phone.noPhoto": 404,
     "phone.noShoppingList": 409,
+    "phone.notAnswering": 502,
     "phone.onlyFromOutside": 403,
     "phone.passRefused": 403,
     "phone.personUnknown": 400,

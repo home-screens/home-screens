@@ -45,3 +45,43 @@ describe('a route of the phone app', () => {
     expect(begins('export async function GET(request: NextRequest): Promise<Response> {\n  return answerPhoneApp(request, async () => NextResponse.json({ app: 1 }));\n}')).toEqual([true]);
   });
 });
+
+/**
+ * The remote door stands in front of those routes and answers some requests
+ * itself: nobody signed in, a key nobody has, too much sent, the hub not
+ * answering. To the app those are answers of its routes like any other, so
+ * each carries a code. `answerJson` in `src/lib/remote-door.ts` is what gives
+ * it one, and the only place the door writes a JSON answer of its own.
+ *
+ * `src/lib/__tests__/remote-door.test.ts` asks a real door for each of those
+ * answers; this holds a new one to the same way out.
+ */
+describe('an answer the remote door words itself', () => {
+  const door = readSource('src/lib/remote-door.ts');
+  const start = door.indexOf('async function answerJson(');
+  const end = door.indexOf('\n}\n', start);
+  const answerJson = door.slice(start, end);
+  const rest = door.slice(0, start) + door.slice(end);
+
+  it('leaves through answerJson, which gives the phone app a code', () => {
+    expect(start).toBeGreaterThan(0);
+    expect(answerJson).toContain('codeForBareAnswer(status)');
+    expect(answerJson).toContain('JSON.stringify(body)');
+    const strays = [...rest.matchAll(/JSON\.stringify\(|application\/json/g)].map((match) => `line ${rest.slice(0, match.index).split('\n').length}: ${match[0]}`);
+    expect(strays, `src/lib/remote-door.ts writes a JSON answer outside answerJson, so on /api/phone/* it would reach the app with no code and in English. Send it through answerJson:\n${strays.join('\n')}`).toEqual([]);
+  });
+
+  it('has a code for every status the door answers with by itself', async () => {
+    const { codeForBareAnswer, PHONE_REFUSALS } = await import('@/lib/phone-refusals');
+    // Every `answerJson(res, <status>, ...)` with a status written out. The coded refusals carry their own code.
+    const statuses = [...new Set([...rest.matchAll(/answerJson\(res,\s*(\d{3}),/g)].map((match) => Number(match[1])))];
+    expect(statuses.sort()).toEqual([413, 502]);
+    // The one with a status that varies.
+    expect(rest).toContain("answerJson(res, decision.status, decision.status === 401 ? { error: 'Authentication required' } : { error: 'Bad request' }, to)");
+    for (const status of [...statuses, 400, 401]) {
+      const code = codeForBareAnswer(status);
+      expect(code, String(status)).not.toBeNull();
+      expect(PHONE_REFUSALS[code!]?.status, String(status)).toBe(status);
+    }
+  });
+});

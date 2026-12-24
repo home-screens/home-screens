@@ -664,8 +664,11 @@ describe('through the remote door', () => {
     ]) {
       const answer = await knock(method, url, { key });
       expect(answer.status, `${method} ${url}`).toBe(401);
-      // Not told apart from any other stranger: the key is not even looked at there.
-      expect(answer.body, `${method} ${url}`).toBe('{"error":"Authentication required"}');
+      // Not told apart from any other stranger: the key is not even looked at there. Under the app's
+      // own routes the answer carries a code, as every answer to the app does, and it is the stranger's too.
+      const stranger = await knock(method, url);
+      expect(answer.body, `${method} ${url}`).toBe(stranger.body);
+      expect(answer.body, `${method} ${url}`).toBe(new URL(url, 'http://hub').pathname.startsWith('/api/phone/') ? '{"error":"Authentication required","code":"auth.signInNeeded"}' : '{"error":"Authentication required"}');
     }
     expect((await knock('GET', `/api/phone/me?token=${key}`)).status).toBe(401);
     expect(reached).toEqual([]);

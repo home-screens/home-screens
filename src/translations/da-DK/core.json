@@ -199,6 +199,7 @@
       "shoppingUnreachable": "Indkøbslisten kan ikke nås lige nu. Prøv igen om lidt.",
       "unreadable": "Home Screens kan lige nu ikke læse sin liste over telefoner, der er logget ind. Bed en voksen om at se på Home Screens derhjemme.",
       "tooLarge": "Det er for meget at sende på én gang. Prøv noget mindre.",
+      "notAnswering": "Home Screens svarer ikke lige nu. Prøv igen om lidt.",
       "tooManyTries": "For mange forsøg. Prøv igen senere."
     },
     "auth": {

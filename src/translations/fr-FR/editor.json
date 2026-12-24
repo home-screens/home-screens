@@ -3023,9 +3023,9 @@
         "keyRefused": {
           "title": "Le service d’accès à distance ne reconnaît pas ce Home Screens pour le moment",
           "body": "Votre adresse est fermée pour l’instant, et Home Screens continue de demander tout seul. Si le service a seulement perdu le fil un instant, tout revient sans que vous ayez rien à faire. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau.",
-          "bodyClosed": "Votre adresse est fermée et le reste. Home Screens continue de demander tout seul, et dès que le service reconnaît de nouveau ce Home Screens, vous pourrez réactiver l’accès à distance ici. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau.",
+          "bodyClosed": "Votre adresse est fermée et le reste. Home Screens continue de demander tout seul, et dès que le service reconnaîtra de nouveau ce Home Screens, vous pourrez réactiver l’accès à distance ici. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau.",
           "keepClosed": "Garder mon adresse fermée",
-          "keepClosedHint": "Votre adresse est fermée pour l’instant. Elle se rouvre toute seule dès que le service reconnaît de nouveau ce Home Screens, sauf si vous choisissez de la garder fermée."
+          "keepClosedHint": "Votre adresse est maintenant fermée. Elle se rouvre toute seule dès que le service reconnaît de nouveau ce Home Screens, sauf si vous choisissez de la garder fermée."
         }
       },
       "notices": {

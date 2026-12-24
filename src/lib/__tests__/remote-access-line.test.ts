@@ -32,6 +32,8 @@ const ADDRESS = 'https://smith.example';
 const UNREACHABLE: ServiceFailure = { ok: false, reason: 'unreachable' };
 const refused = (status: number, code: string): ServiceFailure => ({ ok: false, reason: 'refused', status, code });
 const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, nextUrl: null, helper: null } as const;
+/** In seconds, as the hand clock passes them. */
+const DAY = 24 * 3600;
 const PROVIDED: RemoteHelper = { kind: 'provided', path: '/usr/local/bin/helper' };
 
 type World = ReturnType<typeof madeUpLine>['world'];
@@ -326,7 +328,7 @@ describe('a service that never heard the address was closed', () => {
     expect(service.asked).toEqual([]);
   });
 
-  it('is asked less often after an hour, and at once less often when it answers no', async () => {
+  it('is asked less often after an hour when it cannot be reached, and goes on being asked', async () => {
     const quiet = await closed();
     quiet.service.cutOff = UNREACHABLE;
     quiet.line.letGo(HUB_KEY);
@@ -334,12 +336,77 @@ describe('a service that never heard the address was closed', () => {
     quiet.service.asked.length = 0;
     await quiet.clock.pass(3600);
     expect(quiet.service.asked).toEqual(['cutOff', 'cutOff', 'cutOff', 'cutOff']);
+    // Days later it is still four times an hour: not reachable passes by itself, so the hub never gives up.
+    await quiet.clock.pass(3 * DAY);
+    quiet.service.asked.length = 0;
+    await quiet.clock.pass(3600);
+    expect(quiet.service.asked).toEqual(['cutOff', 'cutOff', 'cutOff', 'cutOff']);
+    expect(await quiet.access()).toMatchObject({ cutOffOwed: true });
+  });
 
-    const turnedAway = await closed();
-    turnedAway.service.cutOff = refused(429, 'request.tooMany');
-    turnedAway.line.letGo(HUB_KEY);
-    await turnedAway.clock.pass(3600 + 1);
-    expect(turnedAway.service.asked).toEqual(['cutOff', 'cutOff', 'cutOff', 'cutOff', 'cutOff']);
+  it.each([
+    ['is turning this hub away for asking too often', refused(429, 'request.tooMany')],
+    ['has no such thing to ask for', refused(404, 'request.notFound')],
+    ['says no for a reason this release has no name for', refused(403, 'hub.somethingNew')],
+  ])('is asked once a day, and still owed the word, when it answers that it %s', async (_why, answer) => {
+    const { line, world, service, clock, access } = await closed();
+    service.cutOff = answer;
+    line.letGo(HUB_KEY);
+    await clock.pass(DAY - 60);
+    // One ask, and not another for the rest of the day.
+    expect(service.asked).toEqual(['cutOff']);
+    expect(await access()).toMatchObject({ cutOffOwed: true });
+    expect(world.disk.secret).toBe(SECRET);
+    await clock.pass(120);
+    expect(service.asked).toEqual(['cutOff', 'cutOff']);
+    await clock.pass(5 * DAY);
+    expect(service.asked).toHaveLength(7);
+    // A service that is put right hears it at the next ask, and that is the end of it.
+    service.cutOff = { ok: true };
+    await clock.pass(DAY);
+    expect(await access()).toMatchObject({ cutOffOwed: false });
+    expect(world.disk.secret).toBeNull();
+    service.asked.length = 0;
+    await clock.pass(3 * DAY);
+    expect(service.asked).toEqual([]);
+  });
+
+  it('goes back to asking soon when a service that said no stops answering at all', async () => {
+    const { line, service, clock } = await closed();
+    service.cutOff = refused(403, 'hub.somethingNew');
+    line.letGo(HUB_KEY);
+    await clock.pass(1);
+    service.cutOff = UNREACHABLE;
+    await clock.pass(DAY);
+    service.asked.length = 0;
+    await clock.pass(180);
+    expect(service.asked).toEqual(['cutOff', 'cutOff', 'cutOff']);
+  });
+
+  it('asks a service that says no once after a restart, then once a day again', async () => {
+    const before = await closed();
+    before.service.cutOff = refused(403, 'hub.somethingNew');
+    before.line.letGo(HUB_KEY);
+    await before.clock.pass(1);
+    const { line, service, clock, access } = rig({ world: before.world });
+    service.cutOff = refused(403, 'hub.somethingNew');
+    for (let read = 0; read < 5; read++) await line.resume(HUB_KEY, await access());
+    await clock.pass(DAY - 60);
+    expect(service.asked).toEqual(['cutOff']);
+    for (let read = 0; read < 5; read++) await line.resume(HUB_KEY, await access());
+    await clock.pass(120);
+    expect(service.asked).toEqual(['cutOff', 'cutOff']);
+  });
+
+  it('owes nothing to a service that says the address is closed already, and the secret goes with the line', async () => {
+    const { line, world, service, clock, access } = await closed();
+    service.cutOff = refused(409, 'hub.notSetUp');
+    line.letGo(HUB_KEY);
+    await clock.pass(3 * DAY);
+    expect(service.asked).toEqual(['cutOff']);
+    expect(await access()).toMatchObject({ cutOffOwed: false });
+    expect(world.disk.secret).toBeNull();
+    expect(clock.waiting()).toBe(0);
   });
 
   it('is told after a restart, from the file alone, however often the page is read', async () => {
@@ -410,9 +477,10 @@ describe('a service that never heard the address was closed', () => {
     const { line, service, clock, access } = await closed();
     service.cutOff = refused(401, 'hub.notRecognised');
     line.letGo(HUB_KEY);
-    await clock.pass(3600);
+    await clock.pass(3 * DAY);
     expect(service.asked).toEqual(['cutOff']);
     expect(await access()).toMatchObject({ cutOffOwed: false });
+    expect(clock.waiting()).toBe(0);
   });
 });
 

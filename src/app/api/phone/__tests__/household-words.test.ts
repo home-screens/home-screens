@@ -96,7 +96,9 @@ describe('a refusal on the phone app\'s routes', () => {
 describe('an answer that left a phone route with no code', () => {
   it('is given the code its status stands for, and nothing when the status stands for none', () => {
     expect([400, 413, 500].map(codeForBareAnswer)).toEqual(['phone.badRequest', 'phone.tooLarge', 'phone.failed']);
-    expect([401, 403, 404, 409, 429, 502, 503].map(codeForBareAnswer)).toEqual(Array(7).fill(null));
+    // The two the remote door says itself. A bare 401 is never `phone.unknown`, which makes the app forget its key.
+    expect([401, 502].map(codeForBareAnswer)).toEqual(['auth.signInNeeded', 'phone.notAnswering']);
+    expect([403, 404, 409, 429, 503].map(codeForBareAnswer)).toEqual(Array(5).fill(null));
     expect(bodyWithCode({ error: 'Invalid JSON body' }, 400)).toEqual({ error: 'Invalid JSON body', code: 'phone.badRequest' });
     // One that has a code keeps it, whatever its status.
     expect(bodyWithCode({ error: 'Full.', code: 'storage.full' }, 500)).toEqual({ error: 'Full.', code: 'storage.full' });

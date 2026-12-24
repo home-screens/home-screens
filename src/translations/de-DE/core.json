@@ -199,6 +199,7 @@
       "shoppingUnreachable": "Die Einkaufsliste ist gerade nicht erreichbar. Versuch es gleich noch einmal.",
       "unreadable": "Home Screens kann seine Liste der angemeldeten Handys gerade nicht lesen. Bitte einen Erwachsenen, zu Hause nach Home Screens zu sehen.",
       "tooLarge": "Das ist zu viel auf einmal. Versuch es mit etwas Kleinerem.",
+      "notAnswering": "Home Screens antwortet gerade nicht. Versuch es gleich noch einmal.",
       "tooManyTries": "Zu viele Versuche. Versuch es später noch einmal."
     },
     "auth": {

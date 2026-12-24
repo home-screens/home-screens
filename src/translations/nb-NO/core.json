@@ -199,6 +199,7 @@
       "shoppingUnreachable": "Får ikke kontakt med handlelisten akkurat nå. Prøv igjen om litt.",
       "unreadable": "Home Screens kan ikke lese listen over innloggede telefoner akkurat nå. Be en voksen se på Home Screens hjemme.",
       "tooLarge": "Det er for mye å sende på én gang. Prøv noe mindre.",
+      "notAnswering": "Home Screens svarer ikke akkurat nå. Prøv igjen om litt.",
       "tooManyTries": "For mange forsøk. Prøv igjen senere."
     },
     "auth": {

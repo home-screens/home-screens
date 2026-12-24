@@ -1389,7 +1389,7 @@
           "errors": {
             "unreachable": "Den siste sikkerhetskopien kunne ikke sendes. Fikk ikke kontakt med Home Screens Plus. Home Screens prøver igjen.",
             "no-room": "Det er ikke plass til en ny sikkerhetskopi. Slett noen på nettstedet.",
-            "wait-for-room": "Det er ikke plass til en ny sikkerhetskopi ennå. Det blir ryddet plass, og neste sikkerhetskopi blir prøvd når den står for tur. Du trenger ikke å slette noe.",
+            "wait-for-room": "Det er ikke plass til en ny sikkerhetskopi ennå. Det blir ryddet plass, og Home Screens prøver igjen når neste sikkerhetskopi står for tur. Du trenger ikke å slette noe.",
             "too-big": "Den siste sikkerhetskopien er for stor til å lagres i Home Screens Plus.",
             "plus-needed": "Den siste sikkerhetskopien ble ikke sendt. Abonnementet ditt er avsluttet.",
             "not-linked": "Den siste sikkerhetskopien ble ikke sendt. Denne huben er ikke lenger knyttet til kontoen din.",
@@ -3023,9 +3023,9 @@
         "keyRefused": {
           "title": "Fjerntilgangstjenesten kjenner ikke igjen denne Home Screens akkurat nå",
           "body": "Adressen din er stengt inntil videre, og Home Screens fortsetter å spørre av seg selv. Hvis tjenesten bare mistet oversikten et øyeblikk, kommer alt tilbake uten at du trenger å gjøre noe. Hvis den fortsatt ikke kjenner igjen denne Home Screens etter et døgn, blir tilknytningen fjernet her, og du kan knytte den til på nytt.",
-          "bodyClosed": "Adressen din er stengt og blir værende stengt. Home Screens fortsetter å spørre av seg selv, og når tjenesten kjenner igjen denne Home Screens igjen, kan du slå på fjerntilgang her igjen. Hvis den fortsatt ikke kjenner igjen denne Home Screens etter et døgn, blir tilknytningen fjernet her, og du kan knytte den til på nytt.",
+          "bodyClosed": "Adressen din er stengt og blir værende stengt. Home Screens fortsetter å spørre av seg selv, og når tjenesten kjenner igjen denne Home Screens på nytt, kan du slå på fjerntilgang her igjen. Hvis den fortsatt ikke kjenner igjen denne Home Screens etter et døgn, blir tilknytningen fjernet her, og du kan knytte den til på nytt.",
           "keepClosed": "Hold adressen min stengt",
-          "keepClosedHint": "Adressen din er stengt nå. Den åpnes av seg selv igjen når tjenesten kjenner igjen denne Home Screens igjen, med mindre du velger å holde den stengt."
+          "keepClosedHint": "Adressen din er stengt nå. Den åpnes av seg selv når tjenesten kjenner igjen denne Home Screens på nytt, med mindre du velger å holde den stengt."
         }
       },
       "notices": {

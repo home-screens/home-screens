@@ -199,6 +199,7 @@
       "shoppingUnreachable": "La liste de courses est injoignable pour le moment. Réessaie dans un instant.",
       "unreadable": "Home Screens n'arrive pas à lire sa liste des téléphones connectés pour le moment. Demande à un adulte de regarder Home Screens à la maison.",
       "tooLarge": "C'est trop à envoyer d'un coup. Essaie avec quelque chose de plus petit.",
+      "notAnswering": "Home Screens ne répond pas pour le moment. Réessaie dans un instant.",
       "tooManyTries": "Trop d'essais. Réessaie plus tard."
     },
     "auth": {

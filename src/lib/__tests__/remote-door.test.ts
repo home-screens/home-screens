@@ -9,6 +9,7 @@ import {
 import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret, isRemoteRequest, setDoorSecret } from '../remote-request';
 import { CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER, remoteVisitorIp } from '../client-ip';
 import { stampClientIp } from '../server-ip-patch';
+import { PHONE_REFUSALS } from '../phone-refusals';
 
 const SECRET = 'door-secret-for-tests';
 
@@ -95,9 +96,15 @@ describe('what the door says itself to the phone app', () => {
   let port = 0;
   let wait = 0;
   let good = false;
-  const askGerman = (path: string, init: { method?: string; agent?: string; body?: Buffer } = {}) => new Promise<Answer>((resolve, reject) => {
-    const headers = { authorization: 'Bearer not-a-good-key', ...(init.agent ? { 'user-agent': init.agent } : {}) };
-    const req = http.request({ host: '127.0.0.1', port, path, method: init.method ?? 'GET', headers, agent: false }, (res) => {
+  /** The list of phones cannot be read: the door cannot make its check. */
+  let broken = false;
+  /** Set to ask a door that was given no words to say. */
+  let askPort = 0;
+  let plain: http.Server;
+  let plainPort = 0;
+  const askGerman = (path: string, init: { method?: string; agent?: string; body?: Buffer; noKey?: boolean } = {}) => new Promise<Answer>((resolve, reject) => {
+    const headers = { ...(init.noKey ? {} : { authorization: 'Bearer not-a-good-key' }), ...(init.agent ? { 'user-agent': init.agent } : {}) };
+    const req = http.request({ host: '127.0.0.1', port: askPort || port, path, method: init.method ?? 'GET', headers, agent: false }, (res) => {
       const chunks: Buffer[] = [];
       res.on('data', (chunk: Buffer) => chunks.push(chunk));
       res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
@@ -111,16 +118,73 @@ describe('what the door says itself to the phone app', () => {
       secret: SECRET,
       password: async () => 'ok',
       signedIn: async () => null,
-      phoneKey: async () => (good ? { ok: true } : { ok: false, waitMs: wait }),
+      phoneKey: async () => {
+        if (broken) throw new Error('EACCES: phone-keys.json');
+        return good ? { ok: true } : { ok: false, waitMs: wait };
+      },
       phoneWords: async (body) => (body.code === 'broken' ? Promise.reject(new Error('no words')) : { ...body, error: `auf Deutsch: ${String(body.code)}` }),
     });
     port = await listen(german);
+    plain = createRemoteDoor({
+      appPort: 1,
+      secret: SECRET,
+      password: async () => 'ok',
+      signedIn: async () => null,
+      phoneKey: async () => {
+        if (broken) throw new Error('EACCES: phone-keys.json');
+        return good ? { ok: true } : { ok: false, waitMs: wait };
+      },
+    });
+    plainPort = await listen(plain);
   });
   afterAll(async () => {
     german.closeAllConnections();
-    await new Promise((r) => german.close(r));
+    plain.closeAllConnections();
+    await Promise.all([new Promise((r) => german.close(r)), new Promise((r) => plain.close(r))]);
   });
-  afterEach(() => { wait = 0; good = false; });
+  afterEach(() => { wait = 0; good = false; broken = false; askPort = 0; });
+
+  /** Every answer the door words itself on the app's routes: what sets it up, what is asked, and the status it comes with. */
+  const OWN_ANSWERS: { name: string; setUp?: () => void; path?: string; init?: Parameters<typeof askGerman>[1]; status: number; code: string }[] = [
+    { name: 'no key sent', init: { noKey: true }, status: 401, code: 'auth.signInNeeded' },
+    { name: 'no key sent to a route no key opens', path: '/api/phone/keys', init: { noKey: true, method: 'POST' }, status: 401, code: 'auth.signInNeeded' },
+    { name: 'a key nobody has', status: 401, code: 'phone.unknown' },
+    { name: 'too many wrong keys', setUp: () => { wait = 90_000; }, status: 429, code: 'rate_limited' },
+    { name: 'an app too old', init: { agent: 'HomeScreensApp/0' }, status: 426, code: 'app.tooOld' },
+    { name: 'too much sent', setUp: () => { good = true; }, init: { method: 'PUT', body: Buffer.alloc(9 * 1024, 'a') }, status: 413, code: 'phone.tooLarge' },
+    { name: 'the hub not answering', setUp: () => { good = true; }, status: 502, code: 'phone.notAnswering' },
+    { name: 'a check that could not be made', setUp: () => { broken = true; }, status: 502, code: 'phone.notAnswering' },
+  ];
+
+  it.each(OWN_ANSWERS)('never answers the app without a code it knows, in the household\'s language: $name', async ({ setUp, path, init, status, code }) => {
+    setUp?.();
+    const answer = await askGerman(path ?? '/api/phone/me', init);
+    const body = JSON.parse(answer.body) as { error?: string; code?: string };
+    expect([answer.status, body.code, body.error]).toEqual([status, code, `auf Deutsch: ${code}`]);
+    // The code is one the contract lists, with this status, so the app has it to decide by.
+    expect(PHONE_REFUSALS[code]?.status).toBe(status);
+    expect(answer.headers['cache-control']).toBe('private, no-store');
+  });
+
+  it.each(OWN_ANSWERS)('carries the code even when it has no words but English: $name', async ({ setUp, path, init, status, code }) => {
+    setUp?.();
+    askPort = plainPort;
+    const answer = await askGerman(path ?? '/api/phone/me', init);
+    const body = JSON.parse(answer.body) as { error?: string; code?: string };
+    expect([answer.status, body.code]).toEqual([status, code]);
+    expect(body.error).toEqual(expect.any(String));
+  });
+
+  it('does not tell a phone whose key it could not check that it is not signed in', async () => {
+    broken = true;
+    const answer = await askGerman('/api/phone/me');
+    // `phone.unknown` and a plain 401 both make the app give its key up. The key may be perfectly good.
+    expect(answer.status).not.toBe(401);
+    expect(JSON.parse(answer.body).code).toBe('phone.notAnswering');
+    // Anywhere else a check that could not be made is the same no as before.
+    const elsewhere = await askGerman('/api/config');
+    expect([elsewhere.status, JSON.parse(elsewhere.body)]).toEqual([401, { error: 'Authentication required' }]);
+  });
 
   it('is in the household\'s language on the app\'s own routes, with the code and the rest unchanged', async () => {
     const unknown = await askGerman('/api/phone/me');
@@ -133,6 +197,7 @@ describe('what the door says itself to the phone app', () => {
   it('stays as it was anywhere else', async () => {
     expect(JSON.parse((await askGerman('/api/config')).body)).toEqual({ error: 'Authentication required' });
     expect(JSON.parse((await askGerman('/api/config', { agent: 'HomeScreensApp/0' })).body)).toEqual({ error: 'Authentication required' });
+    expect(JSON.parse((await askGerman('/api/config', { noKey: true })).body)).toEqual({ error: 'Authentication required' });
   });
 
   it('tells an app too old for this hub to update, and not that its key is unknown or that it has to wait', async () => {
@@ -269,6 +334,21 @@ describe('the remote door', () => {
     lonely.closeAllConnections();
     await new Promise((r) => lonely.close(r));
     expect(answer).toBe(502);
+  });
+
+  it('says so in plain words, with no code, when the hub is not there for anything but the phone app', async () => {
+    const lonely = createRemoteDoor({ appPort: 1, secret: SECRET, password: async () => 'ok' as const, signedIn: async () => 'password' });
+    const port = await listen(lonely);
+    const body = await new Promise<string>((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port, path: '/api/config', agent: false, headers: { cookie: 'hs-session=good' } }, (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      }).on('error', reject);
+    });
+    lonely.closeAllConnections();
+    await new Promise((r) => lonely.close(r));
+    expect(JSON.parse(body)).toEqual({ error: 'Home Screens is not answering right now.' });
   });
 });
 

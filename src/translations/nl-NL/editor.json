@@ -3022,8 +3022,8 @@
         },
         "keyRefused": {
           "title": "De dienst voor toegang op afstand kent deze Home Screens nu niet",
-          "body": "Je adres is voorlopig dicht, en Home Screens blijft het vanzelf vragen. Als de dienst alleen even de draad kwijt was, komt alles terug zonder dat je iets hoeft te doen. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
-          "bodyClosed": "Je adres is dicht en blijft dicht. Home Screens blijft het vanzelf vragen, en zodra de dienst deze Home Screens weer kent, kun je toegang op afstand hier weer aanzetten. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
+          "body": "Je adres is voorlopig dicht, en Home Screens blijft het vanzelf navragen. Als de dienst alleen even de draad kwijt was, komt alles terug zonder dat je iets hoeft te doen. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
+          "bodyClosed": "Je adres is dicht en blijft dicht. Home Screens blijft het vanzelf navragen, en zodra de dienst deze Home Screens weer kent, kun je toegang op afstand hier weer aanzetten. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
           "keepClosed": "Mijn adres dicht houden",
           "keepClosedHint": "Je adres is nu dicht. Het gaat vanzelf weer open zodra de dienst deze Home Screens weer kent, tenzij je ervoor kiest het dicht te houden."
         }

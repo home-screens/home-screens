@@ -199,6 +199,7 @@
       "shoppingUnreachable": "The shopping list can't be reached right now. Try again in a moment.",
       "unreadable": "Home Screens can't read its list of signed-in phones right now. Ask a grown-up to look at Home Screens at home.",
       "tooLarge": "That is too much to send at once. Try something smaller.",
+      "notAnswering": "Home Screens is not answering right now. Try again in a moment.",
       "tooManyTries": "Too many tries. Try again later."
     },
     "auth": {

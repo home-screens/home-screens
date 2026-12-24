@@ -1389,7 +1389,7 @@
           "errors": {
             "unreachable": "Non è stato possibile inviare l'ultimo backup, perché Home Screens Plus non era raggiungibile. Home Screens riproverà.",
             "no-room": "Non c'è più spazio per un nuovo backup. Eliminane qualcuno sul sito.",
-            "wait-for-room": "Non c'è ancora spazio per un nuovo backup. Lo spazio si sta liberando, e il prossimo backup verrà provato quando sarà il suo turno. Non devi eliminare nulla.",
+            "wait-for-room": "Non c'è ancora spazio per un nuovo backup. Lo spazio si sta liberando, e Home Screens riproverà quando sarà il turno del prossimo backup. Non devi eliminare nulla.",
             "too-big": "L'ultimo backup è troppo grande per Home Screens Plus.",
             "plus-needed": "L'ultimo backup non è stato inviato. Il tuo abbonamento è terminato.",
             "not-linked": "L'ultimo backup non è stato inviato. Questo hub non è più collegato al tuo account.",

@@ -53,8 +53,10 @@ export const PHONE_REFUSALS: Readonly<Record<string, PhoneRefusal>> = Object.fro
   phone('accountUnreachable', 503),
   phone('shoppingUnreachable', 503),
   phone('unreadable', 503),
-  // The three an answer with no code of its own is given (`codeForBareAnswer`).
+  // The ones an answer with no code of its own is given (`codeForBareAnswer`).
   phone('tooLarge', 413),
+  // Said by the remote door, when the hub behind it does not answer.
+  phone('notAnswering', 502),
   // Every surface says this one already, in the same words.
   ['phone.failed', { status: 500, words: 'refusals.failed' }],
   ['app.tooOld', { status: 426, words: 'refusals.app.tooOld' }],
@@ -65,14 +67,20 @@ export const PHONE_REFUSALS: Readonly<Record<string, PhoneRefusal>> = Object.fro
 ]);
 
 /**
- * The code for an answer that left a phone route with none: a body that could
- * not be read, one that was too large, or something going wrong inside. The
- * app decides by the code and shows the sentence, so an answer with neither
- * was English it could only call "something went wrong". Null for any other
- * status, which is passed on as it is.
+ * The code for an answer that left a phone route, or the remote door in
+ * front of one, with none: a body that could not be read, nobody signed in,
+ * one that was too large, something going wrong inside, or the hub not
+ * answering the door. The app decides by the code and shows the sentence, so
+ * an answer with neither was English it could only call "something went
+ * wrong". Null for any other status, which is passed on as it is.
+ *
+ * A bare 401 is "sign in first" and never `phone.unknown`: that one makes
+ * the app forget its key, and is only said about a key that was looked at.
  */
 export function codeForBareAnswer(status: number): string | null {
   if (status === 400) return 'phone.badRequest';
+  if (status === 401) return 'auth.signInNeeded';
+  if (status === 502) return 'phone.notAnswering';
   if (status === 413) return 'phone.tooLarge';
   if (status === 500) return 'phone.failed';
   return null;

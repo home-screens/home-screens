@@ -1389,7 +1389,7 @@
           "errors": {
             "unreachable": "Den senaste säkerhetskopian gick inte att skicka. Det gick inte att nå Home Screens Plus. Ett nytt försök görs senare.",
             "no-room": "Det finns inget utrymme kvar för en ny säkerhetskopia. Radera några på webbplatsen.",
-            "wait-for-room": "Det finns inget utrymme för en ny säkerhetskopia än. Utrymme håller på att frigöras, och nästa säkerhetskopia skickas när det är dags för den. Du behöver inte radera något.",
+            "wait-for-room": "Det finns inget utrymme för en ny säkerhetskopia än. Utrymme håller på att frigöras, och ett nytt försök görs när det är dags för nästa säkerhetskopia. Du behöver inte radera något.",
             "too-big": "Den senaste säkerhetskopian är för stor för Home Screens Plus.",
             "plus-needed": "Den senaste säkerhetskopian skickades inte. Ditt abonnemang har gått ut.",
             "not-linked": "Den senaste säkerhetskopian skickades inte. Den här hubben är inte längre kopplad till ditt konto.",
@@ -3023,9 +3023,9 @@
         "keyRefused": {
           "title": "Fjärråtkomsttjänsten känner inte igen det här Home Screens just nu",
           "body": "Din adress är stängd tills vidare, och Home Screens fortsätter att fråga av sig självt. Om tjänsten bara tappade bort sig en stund kommer allt tillbaka utan att du behöver göra något. Om den fortfarande inte känner igen det här Home Screens efter ett dygn tas kopplingen bort här, och du kan koppla det igen.",
-          "bodyClosed": "Din adress är stängd och förblir stängd. Home Screens fortsätter att fråga av sig självt, och när tjänsten känner igen det här Home Screens igen kan du slå på fjärråtkomsten här igen. Om den fortfarande inte känner igen det här Home Screens efter ett dygn tas kopplingen bort här, och du kan koppla det igen.",
+          "bodyClosed": "Din adress är stängd och förblir stängd. Home Screens fortsätter att fråga av sig självt, och när tjänsten känner igen det här Home Screens på nytt kan du slå på fjärråtkomsten här igen. Om den fortfarande inte känner igen det här Home Screens efter ett dygn tas kopplingen bort här, och du kan koppla det igen.",
           "keepClosed": "Håll min adress stängd",
-          "keepClosedHint": "Din adress är stängd nu. Den öppnas av sig själv igen när tjänsten känner igen det här Home Screens igen, om du inte väljer att hålla den stängd."
+          "keepClosedHint": "Din adress är stängd nu. Den öppnas av sig själv när tjänsten känner igen det här Home Screens på nytt, om du inte väljer att hålla den stängd."
         }
       },
       "notices": {

@@ -1427,7 +1427,7 @@
           "errors": {
             "unreachable": "Ostatniej kopii zapasowej nie udało się wysłać, bo nie było połączenia z Home Screens Plus. Hub spróbuje ponownie.",
             "no-room": "Nie ma już miejsca na nową kopię zapasową. Skasuj kilka na stronie internetowej.",
-            "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Miejsce właśnie się zwalnia, a następna kopia zostanie wysłana, gdy przyjdzie na nią pora. Nie trzeba niczego kasować.",
+            "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Miejsce właśnie się zwalnia, a następna próba będzie wtedy, gdy przyjdzie pora na kolejną kopię. Nie trzeba niczego kasować.",
             "too-big": "Ostatnia kopia zapasowa jest za duża, żeby trzymać ją w Home Screens Plus.",
             "plus-needed": "Ostatnia kopia zapasowa nie została wysłana. Twoja subskrypcja się skończyła.",
             "not-linked": "Ostatnia kopia zapasowa nie została wysłana. Ten hub nie jest już powiązany z twoim kontem.",
@@ -3095,7 +3095,7 @@
         "keyRefused": {
           "title": "Usługa dostępu zdalnego nie rozpoznaje teraz tej kopii Home Screens",
           "body": "Twój adres jest na razie zamknięty, a Home Screens sam pyta dalej. Jeśli usługa tylko na chwilę się pogubiła, wszystko wróci bez twojej pomocy. Jeśli po dobie nadal nie będzie rozpoznawać tej kopii Home Screens, powiązanie zostanie tu usunięte i będzie można powiązać ją od nowa.",
-          "bodyClosed": "Twój adres jest zamknięty i taki pozostanie. Home Screens sam pyta dalej, a gdy usługa znów rozpozna tę kopię Home Screens, możesz tutaj ponownie włączyć dostęp zdalny. Jeśli po dobie nadal nie będzie rozpoznawać tej kopii Home Screens, powiązanie zostanie tu usunięte i będzie można powiązać ją od nowa.",
+          "bodyClosed": "Twój adres jest zamknięty i taki pozostanie. Home Screens sam pyta dalej, a gdy usługa znów rozpozna tę kopię Home Screens, będzie można tutaj ponownie włączyć dostęp zdalny. Jeśli po dobie nadal nie będzie rozpoznawać tej kopii Home Screens, powiązanie zostanie tu usunięte i będzie można powiązać ją od nowa.",
           "keepClosed": "Zostaw mój adres zamknięty",
           "keepClosedHint": "Twój adres jest teraz zamknięty. Otworzy się sam, gdy usługa znów rozpozna tę kopię Home Screens, chyba że zdecydujesz się zostawić go zamknięty."
         }

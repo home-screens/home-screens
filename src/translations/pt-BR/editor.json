@@ -3023,7 +3023,7 @@
         "keyRefused": {
           "title": "O serviço de acesso remoto não está reconhecendo este Home Screens agora",
           "body": "Seu endereço está fechado por enquanto, e o Home Screens continua perguntando sozinho. Se o serviço só se perdeu por um momento, tudo volta sem você precisar fazer nada. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo.",
-          "bodyClosed": "Seu endereço está fechado e continua fechado. O Home Screens continua perguntando sozinho e, quando o serviço voltar a reconhecer este Home Screens, você pode ativar o acesso remoto de novo aqui. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo.",
+          "bodyClosed": "Seu endereço está fechado e continua fechado. O Home Screens continua perguntando sozinho e, quando o serviço voltar a reconhecer este Home Screens, você vai poder ligar o acesso remoto de novo aqui. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo.",
           "keepClosed": "Manter meu endereço fechado",
           "keepClosedHint": "Seu endereço está fechado agora. Ele abre de novo sozinho quando o serviço voltar a reconhecer este Home Screens, a não ser que você escolha manter fechado."
         }

@@ -100,7 +100,10 @@ test("a saved meal's recipe opens from the family's library, and ids that are no
   // The default theme (Linen) when the display names none.
   await expect(card.locator('.fmp-root')).toHaveCSS('background-color', 'rgb(245, 241, 234)');
 
-  // A tap on the dimmed screen around the card closes it too.
+  // A tap on the dimmed screen around the card closes it too, once the card has been up for a double tap's
+  // length: until then the tap is taken for the second tap on whatever opened it, and the card's own buttons
+  // are held for the same moment, which is what this waits out.
+  await expect(card.getByTestId('recipe-card-close')).toBeEnabled();
   await card.click({ position: { x: 5, y: 5 } });
   await expect(card).toHaveCount(0);
 });

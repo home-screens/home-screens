@@ -23,6 +23,7 @@ import net, { type Socket } from 'node:net';
 import { promises as dns } from 'node:dns';
 import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, phoneRouteFor, type DoorDecision, type PhoneKeyFound } from './remote-door-policy';
 import { APP_TOO_OLD_STATUS, appTooOldBody } from './phone-app';
+import { codeForBareAnswer } from './phone-refusals';
 import { PHONE_UNKNOWN, type SessionKind } from './phone-session-policy';
 import { setDoorSecret } from './remote-request';
 import { normalizeIp } from './ip-allowlist';
@@ -131,22 +132,48 @@ function codedRefusal(decision: Refused): { status: number; body: Record<string,
   return null;
 }
 
+/** Who a JSON answer the door words itself is for. */
+interface DoorSpeaksTo {
+  /** The request was for one of the phone app's own routes (`/api/phone/*`). */
+  forApp: boolean;
+  /** Puts a coded refusal's sentence into the household's language. */
+  say?: RemoteDoorOptions['phoneWords'];
+}
+
+const NOBODY: DoorSpeaksTo = { forApp: false };
+
+/** Whether a request is for one of the phone app's own routes, and so whom the door's own answer to it is for. */
+function speaksTo(rawUrl: string | undefined, options: RemoteDoorOptions): DoorSpeaksTo {
+  const forApp = (parseTarget(rawUrl)?.pathname ?? '').startsWith('/api/phone/');
+  return forApp ? { forApp, say: options.phoneWords } : NOBODY;
+}
+
 /**
- * Answers that never reach the hub. Each forbids any copy being kept. `say`
- * puts a coded refusal's sentence into the household's language, for the
- * phone app's own routes.
+ * Every JSON answer the door gives for itself leaves here, and forbids any
+ * copy being kept. On the phone app's own routes it always carries a code,
+ * as the routes' own answers do (`phone-answer.ts`): the app decides by the
+ * code and shows the sentence, which `say` puts into the household's
+ * language. One that came with no code is given the one its status stands
+ * for (`codeForBareAnswer`). Anywhere else the answer is as it was written.
  */
-async function answerAtDoor(res: http.ServerResponse, decision: Refused, say?: RemoteDoorOptions['phoneWords']): Promise<void> {
+async function answerJson(res: http.ServerResponse, status: number, plain: Record<string, unknown>, to: DoorSpeaksTo, headers: Record<string, string> = {}): Promise<void> {
+  let body = plain;
+  if (to.forApp) {
+    const code = typeof plain.code === 'string' ? plain.code : codeForBareAnswer(status);
+    const coded = code ? { ...plain, code } : plain;
+    // Words that could not be found are no reason to give no answer.
+    body = to.say ? await to.say(coded).catch(() => coded) : coded;
+  }
+  if (res.headersSent) return;
+  res.writeHead(status, { 'cache-control': 'private, no-store', connection: 'close', 'content-type': 'application/json', ...headers });
+  res.end(JSON.stringify(body));
+}
+
+/** Answers that never reach the hub. Each forbids any copy being kept. */
+async function answerAtDoor(res: http.ServerResponse, decision: Refused, to: DoorSpeaksTo): Promise<void> {
   const common = { 'cache-control': 'private, no-store', connection: 'close' };
   const coded = codedRefusal(decision);
-  if (coded) {
-    // Words that could not be found are no reason to give no answer.
-    const body = say ? await say(coded.body).catch(() => coded.body) : coded.body;
-    if (res.headersSent) return;
-    res.writeHead(coded.status, { ...common, 'content-type': 'application/json', ...coded.headers });
-    res.end(JSON.stringify(body));
-    return;
-  }
+  if (coded) return answerJson(res, coded.status, coded.body, to, coded.headers);
   if (decision.action === 'sign-in' || decision.action === 'limited-page') {
     res.writeHead(307, { ...common, location: decision.location });
     res.end();
@@ -158,23 +185,27 @@ async function answerAtDoor(res: http.ServerResponse, decision: Refused, say?: R
     return;
   }
   if (decision.action !== 'refuse') return;
-  const body = decision.status === 401 ? { error: 'Authentication required' } : { error: 'Bad request' };
-  res.writeHead(decision.status, { ...common, 'content-type': 'application/json' });
-  res.end(JSON.stringify(body));
+  await answerJson(res, decision.status, decision.status === 401 ? { error: 'Authentication required' } : { error: 'Bad request' }, to);
 }
 
 /**
- * More was sent than the route takes. On the phone app's own routes the
- * answer carries the code the route itself would give and `say` puts its
- * sentence into the household's language.
+ * A check the door could not make (the password file unreadable, the list of
+ * phones unreadable) is a no. To the phone app it is said as the hub not
+ * answering: its key may be perfectly good, and "sign in first" would be
+ * wrong about a phone that is signed in.
  */
-async function tooMuch(res: http.ServerResponse, say?: RemoteDoorOptions['phoneWords']): Promise<void> {
-  const plain = { error: 'That is too much to send.' };
-  const coded = { ...plain, code: 'phone.tooLarge' };
-  const body = say ? await say(coded).catch(() => coded) : plain;
-  if (res.headersSent) return;
-  res.writeHead(413, { 'cache-control': 'private, no-store', 'content-type': 'application/json', connection: 'close' });
-  res.end(JSON.stringify(body));
+function couldNotCheck(res: http.ServerResponse, to: DoorSpeaksTo): Promise<void> {
+  return to.forApp ? notAnswering(res, to) : answerAtDoor(res, { action: 'refuse', status: 401 }, to);
+}
+
+/** The hub behind the door did not answer. */
+function notAnswering(res: http.ServerResponse, to: DoorSpeaksTo): Promise<void> {
+  return answerJson(res, 502, { error: 'Home Screens is not answering right now.' }, to);
+}
+
+/** More was sent than the route takes. */
+function tooMuch(res: http.ServerResponse, to: DoorSpeaksTo): Promise<void> {
+  return answerJson(res, 413, { error: 'That is too much to send.' }, to);
 }
 
 interface Passing {
@@ -186,10 +217,10 @@ interface Passing {
 
 function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options: RemoteDoorOptions, passing: Passing): void {
   const { maxBodyBytes } = passing;
-  const say = passing.pathname.startsWith('/api/phone/') ? options.phoneWords : undefined;
+  const to = speaksTo(req.url, options);
   // A body that says up front it is too big is never sent anywhere.
   if (maxBodyBytes !== undefined && Number(req.headers['content-length'] ?? 0) > maxBodyBytes) {
-    void tooMuch(res, say);
+    void tooMuch(res, to);
     req.resume();
     return;
   }
@@ -217,7 +248,7 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
       if (sent <= maxBodyBytes || answered) return;
       answered = true;
       upstream.destroy();
-      if (!res.headersSent) void tooMuch(res, say);
+      if (!res.headersSent) void tooMuch(res, to);
     });
   }
 
@@ -232,8 +263,7 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
       res.destroy();
       return;
     }
-    res.writeHead(502, { 'cache-control': 'private, no-store', 'content-type': 'application/json', connection: 'close' });
-    res.end(JSON.stringify({ error: 'Home Screens is not answering right now.' }));
+    void notAnswering(res, to);
   });
   // The visitor went away: stop the hub working on an answer nobody will read.
   res.on('close', () => {
@@ -279,8 +309,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       if (decision.action !== 'pass') {
         // Whatever body came with a refused request is not read.
         req.resume();
-        const forApp = (parseTarget(req.url)?.pathname ?? '').startsWith('/api/phone/');
-        await answerAtDoor(res, decision, forApp ? options.phoneWords : undefined);
+        await answerAtDoor(res, decision, speaksTo(req.url, options));
         return;
       }
       if (signedIn) options.passedSignedIn?.();
@@ -291,7 +320,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       });
     })().catch(() => {
       // A check that could not be made (the password file unreadable) is a no.
-      if (!res.headersSent) void answerAtDoor(res, { action: 'refuse', status: 401 });
+      if (!res.headersSent) void couldNotCheck(res, speaksTo(req.url, options));
       else res.destroy();
     });
   });

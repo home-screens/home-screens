@@ -1389,7 +1389,7 @@
           "errors": {
             "unreachable": "Den seneste sikkerhedskopi kunne ikke sendes. Home Screens Plus kunne ikke nås. Det prøves igen.",
             "no-room": "Der er ikke plads til en ny sikkerhedskopi. Slet nogle på hjemmesiden.",
-            "wait-for-room": "Der er ikke plads til en ny sikkerhedskopi endnu. Der bliver gjort plads, og den næste sikkerhedskopi bliver prøvet, når det er dens tur. Du behøver ikke slette noget.",
+            "wait-for-room": "Der er ikke plads til en ny sikkerhedskopi endnu. Der bliver gjort plads, og der prøves igen, når det bliver den næste sikkerhedskopis tur. Du behøver ikke slette noget.",
             "too-big": "Den seneste sikkerhedskopi er for stor til Home Screens Plus.",
             "plus-needed": "Den seneste sikkerhedskopi blev ikke sendt. Dit abonnement er udløbet.",
             "not-linked": "Den seneste sikkerhedskopi blev ikke sendt. Denne hub er ikke længere knyttet til din konto.",
@@ -3022,10 +3022,10 @@
         },
         "keyRefused": {
           "title": "Fjernadgangstjenesten kender ikke denne Home Screens lige nu",
-          "body": "Jeres adresse er lukket indtil videre, og Home Screens bliver selv ved med at spørge. Hvis tjenesten kun mistede overblikket et øjeblik, kommer det hele tilbage, uden at du skal gøre noget. Hvis den stadig ikke kender denne Home Screens efter et døgn, bliver tilknytningen fjernet her, og du kan knytte den til igen.",
-          "bodyClosed": "Jeres adresse er lukket og bliver ved med at være lukket. Home Screens bliver selv ved med at spørge, og når tjenesten kender denne Home Screens igen, kan du slå fjernadgang til her igen. Hvis den stadig ikke kender denne Home Screens efter et døgn, bliver tilknytningen fjernet her, og du kan knytte den til igen.",
+          "body": "Jeres adresse er lukket indtil videre, og Home Screens bliver selv ved med at spørge. Hvis tjenesten kun mistede overblikket et øjeblik, kommer det hele tilbage, uden at I skal gøre noget. Hvis den stadig ikke kender denne Home Screens efter et døgn, bliver tilknytningen fjernet her, og I kan knytte den til igen.",
+          "bodyClosed": "Jeres adresse er lukket og forbliver lukket. Home Screens bliver selv ved med at spørge, og når tjenesten kender denne Home Screens igen, kan I slå fjernadgang til her igen. Hvis den stadig ikke kender denne Home Screens efter et døgn, bliver tilknytningen fjernet her, og I kan knytte den til igen.",
           "keepClosed": "Hold vores adresse lukket",
-          "keepClosedHint": "Jeres adresse er lukket nu. Den åbner af sig selv igen, når tjenesten kender denne Home Screens igen, medmindre du vælger at holde den lukket."
+          "keepClosedHint": "Jeres adresse er lukket nu. Den åbner af sig selv igen, når tjenesten kender denne Home Screens igen, medmindre I vælger at holde den lukket."
         }
       },
       "notices": {
