@@ -204,16 +204,34 @@ describe('CalendarModule agenda view: agendaShowFinishedToday', () => {
     expect(queryByText('Today')).not.toBeNull();
   });
 
-  it('flag on: maxEvents keeps upcoming rows ahead of finished ones', () => {
-    // Ascending slice would spend the budget on the 09:00 standup first;
-    // the budget is upcoming-first, so the finished row is what gets cut.
+  it('flag on: keeps room inside maxEvents for the last few finished rows, at the default', () => {
+    // What a family's calendar holds: far more to come than the card lists.
+    const at = (day: number, h: number) => format(new Date(2026, 6, day, h, 0), LOCAL);
+    const finished = Array.from({ length: 5 }, (_, i) => ({ id: `done${i}`, title: `Done ${i}`, start: at(15, 4 + i), end: at(15, 5 + i), allDay: false }));
+    const coming = Array.from({ length: 60 }, (_, i) => ({ id: `next${i}`, title: `Next ${i}`, start: at(16 + i, 9), end: at(16 + i, 10), allDay: false }));
+    const listed = (over: Partial<CalendarConfig>) => {
+      cleanup();
+      const { container } = render(<Wrapper><CalendarModule config={makeConfig({ viewMode: 'agenda', ...over })} style={style} events={[...finished, ...coming]} /></Wrapper>);
+      return Array.from(container.querySelectorAll<HTMLElement>('[data-event-id]')).map((el) => el.dataset.eventId!);
+    };
+    const on = listed({ agendaShowFinishedToday: true });
+    expect(on).toHaveLength(20);
+    expect(on.slice(0, 4)).toEqual(['done2', 'done3', 'done4', 'next0']);
+    // Off, the list is what it always was; and finished rows never take more than half.
+    expect(listed({ agendaShowFinishedToday: false })).toEqual(coming.slice(0, 20).map((e) => e.id));
+    expect(listed({ agendaShowFinishedToday: true, maxEvents: 4 })).toEqual(['done3', 'done4', 'next0', 'next1']);
+    expect(listed({ agendaShowFinishedToday: true, maxEvents: 1 })).toEqual(['next0']);
+  });
+
+  it('flag on: a small maxEvents keeps upcoming rows ahead of finished ones', () => {
+    // Ascending slice would spend the budget on the 09:00 standup first.
     const { queryByText } = render(
       <Wrapper><CalendarModule config={makeConfig({ viewMode: 'agenda', agendaShowFinishedToday: true, maxEvents: 3 })} style={style} events={agendaEvents} /></Wrapper>,
     );
     expect(queryByText('Race Weekend')).not.toBeNull();
     expect(queryByText('Festival Today')).not.toBeNull();
-    expect(queryByText('Thursday Race')).not.toBeNull();
-    expect(queryByText('Morning Standup')).toBeNull();
+    expect(queryByText('Morning Standup')).not.toBeNull();
+    expect(queryByText('Thursday Race')).toBeNull();
   });
 
   it('flag on: a re-homed multi-day event reads day-relative, not as its original start time', () => {

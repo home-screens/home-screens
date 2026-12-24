@@ -17,7 +17,7 @@ import { computeTimedEventLayout, eventHoursOnDay } from '@/lib/calendar-event-l
 import { DayWeatherBadge } from './WeatherInline';
 import type { CalendarEvent, CalendarScale, CalendarViewProps } from './view-support';
 import type { FullscreenCalendarConfig } from '@/types/config';
-import { useContainerHeight, HiddenCountPill, HourGutter, HourLines, NowLine, NowBadge, RollingWindowStrip, timedBlockModel } from './shared-time-grid';
+import { useContainerHeight, HiddenCountPill, HourGutter, hourGutterWidth, HourLines, NowLine, NowBadge, RollingWindowStrip, timedBlockModel, wholeLinesOnly } from './shared-time-grid';
 import { openDayProps, useDaySheetOpener } from '../shared/useDaySheet';
 import { resolveHourWindow } from '@/lib/calendar-hour-window';
 import { eventAriaLabel } from './list-view-bits';
@@ -82,11 +82,14 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
     ? events.filter(ev => !ev.allDay && isEventOnDay(ev, today, timezone) && eventHoursOnDay(ev, today, timezone).endHour <= hourStart).length
     : 0;
 
-  const gutterWidth = scale.bu * 4.5;
   const baseHourHeight = scale.bu * (config.density === 'cozy' ? 5.5 : 4.5);
   const hourHeight = containerH > 0 ? containerH / totalHours : baseHourHeight;
   const gridHeight = totalHours * hourHeight;
   const fontSize = scale.bu * scale.typoMul * scale.densityMul;
+  const gutterWidth = hourGutterWidth({
+    base: scale.bu * 4.5, hourStart, hourEnd, fontSize, labelFont: 0.75, labelInset: scale.bu * 0.5,
+    badgeInset: config.showNowLine && todayVisible ? scale.bu * 0.3 : null, scale, timeFormat, locale,
+  });
 
   // Current time position (timezone-aware, updates every 60s via parent).
   const nowInRange = todayVisible && nowHour >= hourStart && nowHour <= hourEnd;
@@ -237,6 +240,10 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
                     if (!block) return null;
                     const { layout, top, height, color, glyph, owner, timeLabel, ariaLabel: evAriaLabel } = block;
                     const isPastEvent = isToday && block.endHour <= nowHour;
+                    const room = height - scale.bu * 0.3;
+                    // A title wraps only where its second line can be read: in a shorter
+                    // block it ends in "..." on the first, instead of a sliver of the second.
+                    const titleWraps = wrapTitles && room >= fontSize * 0.85 * 1.3 * 1.7;
 
                     return (
                       <div
@@ -267,17 +274,20 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
                           opacity: eventOpacity(ev, isPastEvent && config.dimPastEvents ? 0.4 : 1),
                         }}
                       >
-                        <div style={{
+                        <div style={wholeLinesOnly(room)}>
+                        <div data-block-title="" style={{
+                          width: '100%',
                           fontSize: fontSize * 0.85,
                           fontWeight: 600,
                           color: 'var(--cal-text-primary)',
                           lineHeight: 1.3,
-                          ...clampStyle(wrapTitles),
+                          ...clampStyle(titleWraps),
                         }}>
                           <TagPrefix glyph={glyph} owner={owner} color={color} />{ev.title}
                         </div>
-                        {timeLabel && height >= fontSize * 2 && (
-                          <div style={{
+                        {timeLabel && (
+                          <div data-block-time="" style={{
+                            width: '100%',
                             fontSize: fontSize * 0.7,
                             color: 'var(--cal-text-secondary)',
                             lineHeight: 1.3,
@@ -285,6 +295,7 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
                             {timeLabel}
                           </div>
                         )}
+                        </div>
                         {config.scheduleShowDescription && height >= fontSize * 4 && (() => {
                           const description = sanitizeEventDescription(ev.description);
                           if (!description) return null;

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { act, render, cleanup } from '@testing-library/react';
 import type { CalendarPerson, FullscreenCalendarConfig } from '@/types/config';
 import type { CalendarEvent } from '../view-support';
 import { installResizeObserverStub, I18nWrapper as Wrapper, testScale } from '../../__tests__/helpers/harness';
@@ -31,7 +31,7 @@ const people: CalendarPerson[] = [
   { id: 'p-owen', name: 'Owen', color: '#ea580c', sourceIds: ['src-owen'] },
 ];
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('FamilyGridView', () => {
   it('draws one row per person plus Everyone for the shared event, and routes events to rows', () => {
@@ -152,5 +152,72 @@ describe('FreeTimeView', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('No shared free time');
     expect(text).not.toContain('Tomorrow');
+  });
+
+  /** jsdom lays nothing out itself: a board `height` px tall that needs `needs(step)`. */
+  const layOut = (height: () => number, needs: (step: number) => number) => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) { return needs(Number(this.dataset.fit ?? 0)); });
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(height);
+  };
+  const tomorrow = ev('t', 'Game', '2026-08-25T16:00:00', '2026-08-25T17:00:00', { sourceId: 'src-ella' });
+  const board = (who: CalendarPerson[]) => (
+    <FreeTimeView events={[tomorrow]} config={freeConfig} scale={scale} today={today} now={now} people={who} timeFormat="12h" />
+  );
+  const step = (container: HTMLElement) => Number(container.querySelector<HTMLElement>('[data-fit]')?.dataset.fit);
+  /** The height of a person's track today, and the size of the line that says when everyone is free. */
+  const sizes = (container: HTMLElement) => ({
+    track: parseFloat(container.querySelector<HTMLElement>('[data-free-gap]')!.parentElement!.style.height),
+    card: parseFloat((container.querySelector('[role="status"]')!.children[1] as HTMLElement).style.fontSize),
+  });
+
+  it('gives up blank space before it makes anything smaller', () => {
+    layOut(() => 1000, (at) => (at === 0 ? 1005 : 990));
+    const { container } = render(board(people), { wrapper: Wrapper });
+    const tightened = { at: step(container), ...sizes(container) };
+    cleanup();
+    vi.restoreAllMocks();
+    const roomy = render(board(people), { wrapper: Wrapper }).container;
+    expect(step(roomy)).toBe(0);
+    expect(tightened).toEqual({ at: 1, ...sizes(roomy) });
+  });
+
+  it('gives up tomorrow rather than the shared time card, and is back at full size without it', () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, name: `Person ${i}`, color: '#db2777', sourceIds: [`s${i}`] }));
+    const full = sizes(render(board(six), { wrapper: Wrapper }).container);
+    cleanup();
+    // Not even the tightest setting with tomorrow's tracks fits; the first without them does.
+    layOut(() => 520, (at) => (at < 5 ? 600 : 500));
+    const { container } = render(board(six), { wrapper: Wrapper });
+    expect(sizes(container)).toEqual(full);
+    expect(container.querySelectorAll('[data-event-id="t"]')).toHaveLength(0);
+    expect(container.textContent).toContain('Everyone is free');
+    expect(container.textContent).toContain('Person 5');
+  });
+
+  it('opens up again when the board gets its height back, and stops at the tightest setting', () => {
+    let height = 720;
+    const resized = new Set<() => void>();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private readonly cb: () => void) {}
+      observe() { resized.add(this.cb); }
+      unobserve() {}
+      disconnect() { resized.delete(this.cb); }
+    });
+    layOut(() => height, (at) => 900 - at * 100);
+    const { container } = render(board(people), { wrapper: Wrapper });
+    // The module is the same size throughout: only the legend under it changed.
+    const resize = (to: number) => act(() => { height = to; resized.forEach((cb) => cb()); });
+    expect(step(container)).toBe(2);
+    resize(520);
+    expect(step(container)).toBe(4);
+    resize(720);
+    expect(step(container)).toBe(2);
+    resize(950);
+    expect(step(container)).toBe(0);
+    layOut(() => height, () => 2000);
+    resize(300);
+    expect(step(container)).toBe(10);
+    expect(container.textContent).not.toContain('Free until');
+    vi.unstubAllGlobals();
   });
 });

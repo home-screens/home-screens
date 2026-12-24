@@ -6680,6 +6680,7 @@
       "viewsHint": "Pick which views get a button on the wall under Touch.",
       "weeks": "Weeks",
       "weeksUsedBy": "Used by {views}.",
+      "alsoChanges": "This also changes {views}.",
       "weeksSummaryNumbers": "week numbers",
       "summaryOn": "On",
       "summaryOff": "Off",

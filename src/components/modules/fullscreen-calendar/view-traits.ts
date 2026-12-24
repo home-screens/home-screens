@@ -163,7 +163,7 @@ export const VIEW_TRAITS: Record<FullscreenCalendarView, ViewTraits> = {
     emptyKey: 'fullscreen-calendar.noEventsThisMonth',
     isTimeGrid: false, isListView: false, isPersonView: false, isSingleDay: false,
     weather: { days: false, events: false },
-    headerTitle: ({ today, anchor = today, locale }) => formatDateSync(anchor, 'MMMM yyyy', { locale }),
+    headerTitle: ({ today, anchor = today, locale }) => formatDateSync(anchor, 'LLLL yyyy', { locale }),
     legendWindow: ({ today, anchor = today, weekStartsOn }) => viewDayWindow({ kind: 'month-grid', today: anchor, weekStartsOn }),
   },
   'day-timeline': {

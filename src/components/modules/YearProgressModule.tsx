@@ -115,7 +115,7 @@ export default function YearProgressModule({ config, style, timezone }: YearProg
 
   const { yearPercent, monthPercent, weekPercent, dayPercent, year } = getProgress(now, localeWeekStart(locale));
 
-  const monthName = formatDateSync(now, 'MMMM', { locale });
+  const monthName = formatDateSync(now, 'LLLL', { locale });
   const dayName = formatDateSync(now, 'EEEE', { locale });
 
   return (

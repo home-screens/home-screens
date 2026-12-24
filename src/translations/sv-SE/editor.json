@@ -6680,6 +6680,7 @@
       "viewsHint": "Välj under Pekskärm vilka vyer som får en knapp på väggen.",
       "weeks": "Veckor",
       "weeksUsedBy": "Används av {views}.",
+      "alsoChanges": "Det här ändrar också {views}.",
       "weeksSummaryNumbers": "veckonummer",
       "summaryOn": "På",
       "summaryOff": "Av",

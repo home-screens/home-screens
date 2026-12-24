@@ -27,6 +27,12 @@ export interface HiddenEvent {
   /** The calendar's name and colour when it was hidden. */
   sourceName?: string;
   color?: string;
+  /**
+   * For an event from a calendar link: a fingerprint of the link's address,
+   * never the address. A link that is removed and added again gets a new id,
+   * and this is what ties the entry to it. Kept by the hub, never answered.
+   */
+  link?: string;
   /** When it was hidden, ISO. */
   hiddenAt: string;
 }

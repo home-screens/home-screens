@@ -6687,6 +6687,7 @@
       "viewsHint": "Escolha em Toque quais visualizações ganham um botão no painel.",
       "weeks": "Semanas",
       "weeksUsedBy": "Usado em: {views}.",
+      "alsoChanges": "Isto também muda: {views}.",
       "weeksSummaryNumbers": "números das semanas",
       "summaryOn": "Ativado",
       "summaryOff": "Desativado",

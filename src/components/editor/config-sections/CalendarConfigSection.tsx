@@ -11,7 +11,7 @@ import { DEFAULT_CALENDAR_ACCENT } from '@/lib/calendar-color';
 import { useTranslate } from '@/i18n';
 import { useCalendarSources } from './CalendarSourceFilter';
 import { CalendarRulesEditor } from './CalendarRulesEditor';
-import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels } from './CalendarSettingsGroups';
+import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels, useSharedViewHint } from './CalendarSettingsGroups';
 import type { CalendarEventRule, CalendarDayRule, AgendaSeparators, CalendarAllDayStyle, CalendarLegendPlacement, CalendarLegendMode, CalendarPeopleFilter as CalendarPeopleFilterValue, CalendarTitleFilter, CalendarViewMode, EventTapStyle, ModuleInstance } from '@/types/config';
 import { CALENDAR_CARD_VIEW_ORDER, viewsOnOffer } from '@/lib/calendar-wall-switch';
 import { CARD_VIEW_BUTTONS } from '@/components/modules/calendar/view-buttons';
@@ -96,6 +96,10 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
   const offered = viewsOnOffer(viewMode, c.wallViews, CALENDAR_CARD_VIEW_ORDER, c.eventTapDetails === true);
   const any = (uses: (v: CalendarViewMode) => boolean) => offered.some(uses);
   const labelFor = (v: CalendarViewMode) => VIEW_MODES.find((o) => o.value === v)?.label ?? v;
+  // One number for several views: each block that shows it says so.
+  const sharedHint = useSharedViewHint(offered, labelFor);
+  const isList = (v: CalendarViewMode) => v === 'daily' || v === 'agenda';
+  const countsWeeks = (v: CalendarViewMode) => v === 'multi-week' || v === 'rolling';
   const usesWeekStart = any((v) => cardViewUsesWeekStart(v, c.agendaSeparators));
   const usesWeekNumbers = any(cardViewShowsWeekNumbers);
   const anyListView = any((v) => v === 'daily' || v === 'agenda');
@@ -113,7 +117,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
   /** One view's own settings: what only that view draws with. */
   const viewFields = (v: CalendarViewMode) => {
     const rolling = v === 'rolling';
-    const list = v === 'daily' || v === 'agenda';
+    const list = isList(v);
     return (
       <>
         {v === 'daily' && (
@@ -137,7 +141,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
           />
         )}
         {/* The rolling grid clamps its weeks 1-8, the multi-week grid 2-12. */}
-        {(v === 'multi-week' || rolling) && (
+        {countsWeeks(v) && (
           <Slider
             label={t('configSections.calendar.weeksToShow')}
             value={rolling ? clampRollingWeeks(c.weeksToShow) : clampWeeksToShow(c.weeksToShow)}
@@ -145,6 +149,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
             max={rolling ? 8 : 12}
             step={1}
             onChange={(value) => set({ weeksToShow: value })}
+            hint={sharedHint(v, countsWeeks)}
           />
         )}
         {isGridView(v) && (
@@ -155,6 +160,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
             max={10}
             step={1}
             onChange={(value) => set({ gridMaxEventsPerCell: value })}
+            hint={sharedHint(v, isGridView)}
           />
         )}
         {isGridView(v) && (
@@ -166,6 +172,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
             step={0.1}
             displayValue={`${Math.round((c.gridDayLabelScale ?? 1) * 100)}%`}
             onChange={(value) => set({ gridDayLabelScale: value })}
+            hint={sharedHint(v, isGridView)}
           />
         )}
         {v === 'agenda' && (
@@ -181,7 +188,11 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
           />
         )}
         {v === 'agenda' && (
-          <Toggle label={t('configSections.calendar.showFinishedToday')} checked={c.agendaShowFinishedToday === true} onChange={(value) => set({ agendaShowFinishedToday: value })} />
+          <Toggle
+            label={t('configSections.calendar.showFinishedToday')}
+            checked={c.agendaShowFinishedToday === true}
+            onChange={(value) => set({ agendaShowFinishedToday: value })}
+          />
         )}
         {list && (
           <LabeledInput
@@ -190,6 +201,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
             value={c.emptyDayText ?? ''}
             placeholder={t('configSections.calendar.emptyDayTextPlaceholder')}
             onChange={(value) => set({ emptyDayText: value })}
+            hint={sharedHint(v, isList)}
           />
         )}
         {/* Each list keeps its own answer, so the switch sits with the view. */}

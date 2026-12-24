@@ -6680,6 +6680,7 @@
       "viewsHint": "Kies onder Tikken welke weergaven een knop op de muur krijgen.",
       "weeks": "Weken",
       "weeksUsedBy": "Geldt voor {views}.",
+      "alsoChanges": "Dit verandert ook {views}.",
       "weeksSummaryNumbers": "weeknummers",
       "summaryOn": "Aan",
       "summaryOff": "Uit",

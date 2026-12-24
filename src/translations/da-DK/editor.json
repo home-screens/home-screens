@@ -6680,6 +6680,7 @@
       "viewsHint": "Vælg under Tryk, hvilke visninger der får en knap på væggen.",
       "weeks": "Uger",
       "weeksUsedBy": "Bruges af {views}.",
+      "alsoChanges": "Det ændrer også {views}.",
       "weeksSummaryNumbers": "ugenumre",
       "summaryOn": "Til",
       "summaryOff": "Fra",

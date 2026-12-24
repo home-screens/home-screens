@@ -270,9 +270,10 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
   {
     // Header title font-size = bu * 3.5 * typoMul; 4x-large (2.15) clears any
     // smaller size. Measured against the root's own base unit so it holds at
-    // any render scale.
+    // any render scale. In the month view, whose short title fits at that size:
+    // a title wider than the header is set smaller until it does.
     type: 'fullscreen-calendar', name: 'typography-4x-large', kind: 'networked', stubKey: 'calendar',
-    config: { view: 'schedule', typographySize: '4x-large' },
+    config: { view: 'month-grid', typographySize: '4x-large' },
     expect: async (mod) => {
       await expect(mod.locator('.fsc-header-title')).toBeVisible();
       const ratio = await mod.locator('.fsc-root').evaluate((root) => {
@@ -459,7 +460,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     type: 'fullscreen-calendar', name: 'wrap-event-titles', kind: 'networked', stubKey: 'calendar',
     config: { view: 'schedule', wrapEventTitles: true },
     expect: async (mod) => {
-      const title = mod.locator('.fsc-event-block').first().locator('div').first();
+      const title = mod.locator('.fsc-event-block [data-block-title]').first();
       await expect(title).toBeVisible();
       const clamp = await title.evaluate((el) => getComputedStyle(el).webkitLineClamp);
       expect(clamp).toBe('2');

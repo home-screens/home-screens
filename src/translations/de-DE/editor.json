@@ -6680,6 +6680,7 @@
       "viewsHint": "Welche Ansichten einen Knopf an der Wand bekommen, legst du unter „Tippen“ fest.",
       "weeks": "Wochen",
       "weeksUsedBy": "Gilt für {views}.",
+      "alsoChanges": "Das ändert auch {views}.",
       "weeksSummaryNumbers": "Kalenderwochen",
       "summaryOn": "An",
       "summaryOff": "Aus",

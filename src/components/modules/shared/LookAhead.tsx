@@ -95,7 +95,7 @@ function LookAheadArrow({ look, back, tone = 'ink', size = LOOK_AHEAD_BUTTON }: 
 }
 
 /** The way back while away ("Back to this week", this month, today), in the accent. */
-function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LOOK_AHEAD_BUTTON }: ButtonLook & { accent: string; onAccent?: string }) {
+function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LOOK_AHEAD_BUTTON, scale = 1 }: ButtonLook & { accent: string; onAccent?: string; scale?: number }) {
   const t = useTranslate('modules');
   if (!look.away || !look.step) return null;
   return (
@@ -107,7 +107,7 @@ function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LOOK_AHEA
       style={{
         height: size, padding: '0 1em 0 0.85em', borderRadius: 999, flexShrink: 0, border: 0,
         display: 'inline-flex', alignItems: 'center', gap: '0.4em',
-        background: accent, color: onAccent, font: 'inherit', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
+        background: accent, color: onAccent, font: 'inherit', ...(scale === 1 ? null : { fontSize: `${scale}em` }), fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer',
         boxShadow: mixSafe(`0 0.25em 0.9em color-mix(in srgb, ${accent} 40%, transparent)`), touchAction: 'manipulation',
       }}
     >
@@ -122,11 +122,16 @@ function LookAheadHomeButton({ look, accent, onAccent = '#fff', size = LOOK_AHEA
  * arrows, never between them, so the arrows stay where the finger left
  * them: a second tap in the same place steps again.
  */
-export function LookAheadButtons({ look, accent, onAccent, tone, size }: ButtonLook & { accent: string; onAccent?: string }) {
+export function LookAheadButtons({ look, accent, onAccent, tone, size, homeScale }: ButtonLook & {
+  accent: string;
+  onAccent?: string;
+  /** The way back's type beside the arrows', for a row with no room for it at full size. */
+  homeScale?: number;
+}) {
   if (!look.on || !look.step) return null;
   return (
     <>
-      <LookAheadHomeButton look={look} accent={accent} onAccent={onAccent} size={size} />
+      <LookAheadHomeButton look={look} accent={accent} onAccent={onAccent} size={size} scale={homeScale} />
       <LookAheadArrow look={look} back tone={tone} size={size} />
       <LookAheadArrow look={look} back={false} tone={tone} size={size} />
     </>

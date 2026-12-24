@@ -18,12 +18,20 @@ import { GET, POST } from '../route';
 import { DELETE } from '../[id]/route';
 import { requireSession } from '@/lib/auth';
 import { calendarRevision } from '@/lib/calendar-revision';
+import { getLatestSchemaVersion } from '@/lib/migrations';
+import { readHiddenEvents } from '@/lib/hidden-events-data';
 import { addIsoDays } from '@/lib/iso-date';
 import { isoDateInTZ } from '@/lib/timezone';
 import type { HiddenEvent } from '@/types/hidden-events';
 
 let root: string;
 const file = () => path.join(root, 'data', 'hidden-events.json');
+/** The calendar links the home has, by id. */
+const setLinks = (links: Record<string, string>, switchedOff: string[] = []) => fs.writeFile(path.join(root, 'data', 'config.json'), JSON.stringify({
+  version: getLatestSchemaVersion(), screens: [],
+  settings: { calendar: { icalSources: Object.entries(links).map(([id, url]) => ({ id, type: 'ical', name: id, url, color: '#4073ff', enabled: !switchedOff.includes(id) })) } },
+}));
+const list = async () => (await (await GET(new NextRequest('http://localhost/api/calendar/hidden'))).json()).hidden as HiddenEvent[];
 const seed = (hidden: HiddenEvent[]) => fs.writeFile(file(), JSON.stringify({ hidden }));
 const saved = async () => (JSON.parse(await fs.readFile(file(), 'utf-8')) as { hidden: HiddenEvent[] }).hidden;
 const today = () => isoDateInTZ(new Date());
@@ -42,6 +50,7 @@ beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'hs-hidden-events-route-'));
   await fs.mkdir(path.join(root, 'data'));
   vi.spyOn(process, 'cwd').mockReturnValue(root);
+  await setLinks({ s: 'https://example.com/s.ics', school: 'https://example.com/secret/school.ics' });
   gate = null;
   hasEditorSession.mockResolvedValue(true);
   requireGrownUp.mockClear();
@@ -58,7 +67,7 @@ describe('POST /api/calendar/hidden', () => {
     expect(res.status).toBe(200);
     const { hidden } = await res.json();
     expect(hidden).toMatchObject({ scope: 'event', key: `school:pta:${today()}`, title: 'PTA board meeting', lastDay: today(), sourceName: 'School', color: '#4073ff' });
-    expect(await saved()).toEqual([hidden]);
+    expect(await saved()).toEqual([{ ...hidden, link: expect.any(String) }]);
     expect(calendarRevision()).not.toBe(before);
   });
 
@@ -90,6 +99,38 @@ describe('GET /api/calendar/hidden', () => {
     await seed([entry({ id: 'old', lastDay: addIsoDays(today(), -43) }), entry({ id: 'now' }), entry({ id: 'always', scope: 'series', lastDay: '2020-01-01' })]);
     const json = await (await GET(new NextRequest('http://localhost/api/calendar/hidden'))).json();
     expect(json.hidden.map((h: HiddenEvent) => h.id)).toEqual(['now', 'always']);
+  });
+
+  it('leaves out a removed calendar, and has its events still hidden once the same link is back', async () => {
+    const { hidden } = await (await post({ scope: 'series', event: event() })).json();
+    expect(hidden).not.toHaveProperty('link');
+    expect(JSON.stringify(await saved())).not.toContain('secret');
+
+    await setLinks({ other: 'https://example.com/other.ics' });
+    expect(await list()).toEqual([]);
+    expect(await saved()).toHaveLength(1);
+
+    await setLinks({ again: 'webcal://example.com/secret/school.ics' });
+    const [back] = await list();
+    expect(back).toMatchObject({ id: hidden.id, sourceId: 'again', key: 'again:pta' });
+    expect(back).not.toHaveProperty('link');
+    expect((await readHiddenEvents()).hidden[0].key).toBe('again:pta');
+    expect((await del(hidden.id)).status).toBe(200);
+    expect(await saved()).toEqual([]);
+  });
+
+  it('leaves the other calendar with the same link alone when the one it was hidden on is switched off', async () => {
+    const links = { twin: 'https://example.com/secret/school.ics', school: 'https://example.com/secret/school.ics' };
+    await setLinks(links);
+    await post({ scope: 'series', event: event() });
+    expect((await saved())[0].link).toEqual(expect.any(String));
+
+    await setLinks(links, ['school']);
+    expect(await list()).toEqual([]);
+    expect((await readHiddenEvents()).hidden[0]).toMatchObject({ sourceId: 'school', key: 'school:pta' });
+
+    await setLinks(links);
+    expect((await list())[0]).toMatchObject({ sourceId: 'school', key: 'school:pta' });
   });
 
   it('is for a signed-in phone or the editor, never a wall', async () => {

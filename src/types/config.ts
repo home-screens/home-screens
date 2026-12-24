@@ -2412,10 +2412,9 @@ export interface FullscreenCalendarConfig {
   agendaHideEmptyDays: boolean;
   // Keep events that already ended today on the list (dimmed via
   // dimPastEvents) until midnight instead of dropping them as they end.
-  // Mirrors CalendarConfig.agendaShowFinishedToday in name, but the
-  // policies differ deliberately: this view has no row cap, so it keeps
-  // only the most recent few finished rows (FINISHED_TODAY_MAX in
-  // AgendaView); the compact agenda backfills leftover maxEvents budget.
+  // This view has no row cap, so it keeps only the most recent few finished
+  // rows (FINISHED_TODAY_MAX in calendar-utils); the Calendar card's agenda
+  // keeps room for as many inside maxEvents, and more where there is room left.
   /**
    * Agenda view keeps events that already ended today on the list (dimmed) until midnight instead
    * of dropping them as they end
@@ -2669,8 +2668,7 @@ export interface CalendarConfig {
   // Agenda view: keep events that already ended today on the list (dimmed)
   // until midnight instead of dropping them the moment they end, and group
   // an ongoing multi-day event under Today rather than the day it started.
-  // Same name as the fullscreen toggle, different capping policy; see the
-  // note on FullscreenCalendarConfig.agendaShowFinishedToday.
+  // How many: see the note on FullscreenCalendarConfig.agendaShowFinishedToday.
   /**
    * Agenda view keeps events that already ended today on the list (dimmed) until midnight, and an
    * event that spans several days (a trip, a race weekend) groups under today while it's still

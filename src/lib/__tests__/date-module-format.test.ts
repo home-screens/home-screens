@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { formatDateSync } from '@/i18n';
-import { dateModulePattern } from '../date-module-format';
+import { dateModulePattern, standaloneMonthPattern } from '../date-module-format';
 
 const SEPT_29 = new Date(2026, 8, 29, 12);
 const write = (pattern: string, locale: string) => formatDateSync(SEPT_29, dateModulePattern(pattern, locale), { locale });
+
+describe('a month without its day', () => {
+  it('names the month on its own, in Polish the only language where that is another word', () => {
+    const december = new Date(2026, 11, 24, 12);
+    const month = (locale: string) => formatDateSync(december, dateModulePattern('MMMM yyyy', locale), { locale });
+    expect(Object.fromEntries(['en-US', 'de-DE', 'fr-FR', 'es-ES', 'nl-NL', 'pt-BR', 'da-DK', 'it-IT', 'sv-SE', 'nb-NO', 'pl-PL'].map((l) => [l, month(l)]))).toEqual({
+      'en-US': 'December 2026', 'de-DE': 'Dezember 2026', 'fr-FR': 'décembre 2026', 'es-ES': 'diciembre 2026', 'nl-NL': 'december 2026',
+      'pt-BR': 'dezembro 2026', 'da-DK': 'december 2026', 'it-IT': 'dicembre 2026', 'sv-SE': 'december 2026', 'nb-NO': 'desember 2026', 'pl-PL': 'grudzień 2026',
+    });
+    expect(formatDateSync(december, dateModulePattern('MMMM d', 'pl-PL'), { locale: 'pl-PL' })).toBe('24 grudnia');
+  });
+
+  it('leaves a pattern with a day, the short month and quoted words alone', () => {
+    for (const pattern of ['EEEE, MMMM d', 'd MMMM yyyy', 'MMMM do', 'MMM yyyy', "'MMMM' yyyy", 'MMMMM']) expect(standaloneMonthPattern(pattern)).toBe(pattern);
+    expect(standaloneMonthPattern("EEEE, MMMM 'and'")).toBe("EEEE, LLLL 'and'");
+  });
+});
 
 describe('dateModulePattern', () => {
   it('leaves English exactly as the presets are stored', () => {

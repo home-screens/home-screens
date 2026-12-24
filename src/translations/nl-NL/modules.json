@@ -306,6 +306,10 @@
         "one": "Nog {count} min",
         "other": "Nog {count} min"
       },
+      "hoursLeft": {
+        "one": "Nog {time}",
+        "other": "Nog {time}"
+      },
       "done": "Klaar"
     },
     "freeTime": {

@@ -306,6 +306,10 @@
         "one": "{count} min kvar",
         "other": "{count} min kvar"
       },
+      "hoursLeft": {
+        "one": "{time} kvar",
+        "other": "{time} kvar"
+      },
       "done": "Avklarat"
     },
     "freeTime": {

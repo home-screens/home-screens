@@ -6687,6 +6687,7 @@
       "viewsHint": "Choisissez sous « Toucher » les vues qui ont un bouton sur le mur.",
       "weeks": "Semaines",
       "weeksUsedBy": "Utilisé par : {views}.",
+      "alsoChanges": "Ce réglage change aussi : {views}.",
       "weeksSummaryNumbers": "numéros de semaine",
       "summaryOn": "Activé",
       "summaryOff": "Désactivé",

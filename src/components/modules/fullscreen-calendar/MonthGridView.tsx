@@ -61,7 +61,7 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
   const columns = showWeekNumbers ? `${scale.bu * 3}px repeat(7, 1fr)` : 'repeat(7, 1fr)';
 
   return (
-    <div role="grid" aria-label={formatDateSync(anchor, 'MMMM yyyy', { locale })} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div role="grid" aria-label={formatDateSync(anchor, 'LLLL yyyy', { locale })} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <GridWeekdayHeader
         dates={dowDates}
         columns={columns}

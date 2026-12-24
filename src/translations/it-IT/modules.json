@@ -306,6 +306,10 @@
         "one": "ancora {count} min",
         "other": "ancora {count} min"
       },
+      "hoursLeft": {
+        "one": "ancora {time}",
+        "other": "ancora {time}"
+      },
       "done": "Finito"
     },
     "freeTime": {

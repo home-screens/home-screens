@@ -135,6 +135,20 @@ export function CalendarViewsFold<V extends string>({ home, offered, labelFor, f
 }
 
 /**
+ * The help line for a setting several views share, drawn in each view's own
+ * block: it names the other views on offer that change with it. Nothing when
+ * no other view on offer uses it.
+ */
+export function useSharedViewHint<V extends string>(offered: readonly V[], labelFor: (view: V) => string) {
+  const t = useTranslate('editor');
+  const locale = useLocale();
+  return (view: V, uses: (view: V) => boolean): string | undefined => {
+    const others = offered.filter((other) => other !== view && uses(other)).map(labelFor);
+    return others.length === 0 ? undefined : t(`${KEY}.alsoChanges`, { views: formatList(others, locale) });
+  };
+}
+
+/**
  * The Weeks fold: the first day of the week and week numbers, which several
  * views share. Each shows while any view on offer uses it, and the fold names
  * those views so a setting the own view ignores is not a puzzle.

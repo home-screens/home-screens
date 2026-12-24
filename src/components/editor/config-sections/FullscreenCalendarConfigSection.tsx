@@ -11,10 +11,11 @@ import { useModuleConfig } from '@/hooks/useModuleConfig';
 import { effectiveWeatherPlacement, viewShowsWeekNumbers, viewUsesWeekStart, viewTraits } from '@/components/modules/fullscreen-calendar/view-traits';
 import { resolveCalendarAccent } from '@/lib/calendar-event-surface';
 import { useFullscreenThemeTokens } from '@/hooks/useFullscreenThemeTokens';
-import { useTranslate } from '@/i18n';
+import { useLocale, useTranslate } from '@/i18n';
+import { formatList } from '@/i18n/formatters';
 import { useCalendarSources } from './CalendarSourceFilter';
 import { CalendarRulesEditor } from './CalendarRulesEditor';
-import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels } from './CalendarSettingsGroups';
+import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels, useSharedViewHint } from './CalendarSettingsGroups';
 import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
 import { useEditorStore } from '@/stores/editor-store';
 import type { FullscreenCalendarView, TodayHighlightStyle, EventOverlapMode, WeatherPlacement, AgendaSeparators, ScheduleStartAnchor, HourWindowMode } from '@/types/config';
@@ -39,6 +40,7 @@ const SHOW_DESCRIPTION_KEY = {
 
 export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const t = useTranslate('editor');
+  const locale = useLocale();
   // The wall's own words for each view, so the Touch ticks name its buttons.
   const tModules = useTranslate('modules');
   const { config: c, set } = useModuleConfig<Partial<FullscreenCalendarConfig>>(mod, screenId);
@@ -123,16 +125,21 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
   const usesWeekStart = any((v) => viewUsesWeekStart(weekShape(v)));
   const usesWeekNumbers = any((v) => viewShowsWeekNumbers(weekShape(v)));
   const groups = useCalendarGroupLabels();
+  // One answer for several views: each block that shows it says so.
+  const sharedHint = useSharedViewHint(offered, labelFor);
+  const isTimeGrid = (v: FullscreenCalendarView) => viewTraits(v).isTimeGrid;
+  const isListView = (v: FullscreenCalendarView) => viewTraits(v).isListView;
 
-  // Up next always fades its Earlier rows and Free time draws no past
-  // events, so the fade switch does nothing in either.
-  const dimsPast = any((v) => v !== 'up-next' && v !== 'free-time');
+  // Up next always fades its Earlier rows, Free time draws no past events and
+  // Rolling weeks starts on today, so the fade switch does nothing in any of them.
+  const dimsPastIn = (v: FullscreenCalendarView) => v !== 'up-next' && v !== 'free-time' && v !== 'rolling';
+  const dimsPast = any(dimsPastIn);
   // The views with room for where an event is.
   const showsLocation = any((v) => v === 'day-timeline' || v === 'week-list' || v === 'agenda' || v === 'up-next');
   const showsGridTimes = any((v) => v === 'month-grid' || v === 'multi-week' || v === 'rolling');
   const wrapsTitles = any((v) => v === 'schedule' || v === 'month-grid' || v === 'multi-week' || v === 'rolling');
-  const anyListView = any((v) => viewTraits(v).isListView);
-  const anyTimeGrid = any((v) => viewTraits(v).isTimeGrid);
+  const anyListView = any(isListView);
+  const anyTimeGrid = any(isTimeGrid);
   const anyManyDays = any((v) => !viewTraits(v).isSingleDay);
 
   const themeName = FULLSCREEN_THEMES.find((th) => th.id === (c.theme ?? defaultThemeId))?.name ?? '';
@@ -163,6 +170,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
               value={c.hourWindow ?? 'fixed'}
               onChange={(value) => set({ hourWindow: value })}
               options={HOUR_WINDOW_OPTIONS}
+              hint={sharedHint(v, isTimeGrid)}
             />
             {c.hourWindow === 'rolling' ? (
               <LabeledInput
@@ -172,6 +180,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
                 max={ROLLING_HOURS_MAX}
                 value={c.rollingHours ?? ROLLING_HOURS_DEFAULT}
                 onChange={(value) => set({ rollingHours: Number(value) })}
+                hint={sharedHint(v, isTimeGrid)}
               />
             ) : (
               <>
@@ -314,6 +323,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             value={c.eventOverlap ?? 'columns'}
             onChange={(value) => set({ eventOverlap: value })}
             options={OVERLAP_OPTIONS}
+            hint={sharedHint(v, isTimeGrid)}
           />
         )}
         {traits.isListView && (
@@ -323,6 +333,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
             value={c.emptyDayText ?? ''}
             placeholder={t('configSections.fullscreen-calendar.emptyDayTextPlaceholder')}
             onChange={(value) => set({ emptyDayText: value })}
+            hint={sharedHint(v, isListView)}
           />
         )}
         {/* Each view keeps its own answer, so the switch sits with the view. */}
@@ -398,7 +409,10 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
           </>
         )}
         {dimsPast && (
-          <Toggle label={t('configSections.fullscreen-calendar.dimPastEvents')} checked={c.dimPastEvents !== false} onChange={(v) => set({ dimPastEvents: v })} />
+          <Toggle label={t('configSections.fullscreen-calendar.dimPastEvents')} checked={c.dimPastEvents !== false} onChange={(v) => set({ dimPastEvents: v })}
+            // Only a view a wall button opens has anything to dim: say which.
+            description={dimsPastIn(view) ? undefined : t('configSections.calendarGroups.weeksUsedBy', { views: formatList(offered.filter(dimsPastIn).map(labelFor), locale) })}
+          />
         )}
       </CalendarFold>
 

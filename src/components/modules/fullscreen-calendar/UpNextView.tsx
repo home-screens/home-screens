@@ -4,10 +4,12 @@ import { eventOwner } from '@/lib/calendar-people';
 import { EventMarker } from '../shared/EventMarker';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  parseEventWallTime, formatEventTime, eventEndLabel, formatCountdown, eventProgress, eventKindLabel, isEventOnDay,
+  parseEventWallTime, formatEventTime, eventEndLabel, formatCountdown, formatEventDuration, eventProgress, eventKindLabel, isEventOnDay,
 } from '@/lib/calendar-utils';
 import { buildUpNextModel, UP_NEXT_LATER_MAX, type UpNextTimedEvent } from '@/lib/calendar-up-next';
 import { useTranslate, useFormattingLocale, formatDateSync, fullDateHeading } from '@/i18n';
+import type { TranslateFn } from '@/i18n';
+import { estimateTextWidth } from '../clock/fit-width';
 import { MapPin } from 'lucide-react';
 import { dayDecorFor, wallScrollLook, type CalendarViewProps, type CalendarWeather, type RowCtx } from './view-support';
 import { DayBadges } from '../shared/DayBadges';
@@ -204,7 +206,7 @@ export function UpNextView({ events, timezone, config, scale, today, now, timeFo
         <Section title={t('fullscreen-calendar.upNext.now')} fontSize={fontSize}>
           {runningRows.map((x) => (
             <ListRow key={x.ev.id} item={x} ctx={rowCtx} showDescription={rowDescription}
-              trailing={t('fullscreen-calendar.upNext.minutesLeft', { count: Math.max(1, Math.ceil((x.end.getTime() - now.getTime()) / 60_000)) })}
+              trailing={timeLeftLabel(x.end, now, t, locale)}
               progress={eventProgress(x.start, x.end, now)} />
           ))}
         </Section>
@@ -247,6 +249,30 @@ export function UpNextView({ events, timezone, config, scale, today, now, timeFo
     </div>
     </WallScroller>
   );
+}
+
+/** "45 min left", and from an hour up in hours: "14h 59m left", never "899 min left". */
+function timeLeftLabel(end: Date, now: Date, t: TranslateFn, locale: string): string {
+  const minutes = Math.max(1, Math.ceil((end.getTime() - now.getTime()) / 60_000));
+  if (minutes < 60) return t('fullscreen-calendar.upNext.minutesLeft', { count: minutes });
+  return t('fullscreen-calendar.upNext.hoursLeft', {
+    count: Math.floor(minutes / 60),
+    time: formatEventDuration(now, new Date(now.getTime() + minutes * 60_000), locale),
+  });
+}
+
+/** A list row's time column, and its type: as large as `most`, down to `least` for words longer than a time. */
+const TIME_COLUMN = { width: 9, most: 2, least: 1.3 } as const;
+
+/**
+ * The type size for what stands in a row's time column, as a share of the
+ * view's. The column is as wide as a time, and "Birthday · turns 72" or
+ * "Toute la journée" ran on over the event's name. Long words are set
+ * smaller, and at the smallest size they wrap inside the column.
+ */
+function timeColumnFont(label: string): number {
+  const fits = TIME_COLUMN.width / estimateTextWidth(label, 1);
+  return Math.max(TIME_COLUMN.least, Math.min(TIME_COLUMN.most, fits));
 }
 
 function Section({ title, fontSize, badges, children }: { title: string; fontSize: number; badges?: React.ReactNode; children: React.ReactNode }) {
@@ -381,7 +407,9 @@ function ListRow({ item, allDay, ctx, showDescription, trailing, dim, progress }
   const description = showDescription ? sanitizeEventDescription(ev.description).replace(/\n+/g, '\n') : '';
   // The time column's width plus the row gap, so the description lines up
   // under the title rather than under the clock.
-  const timeColW = fontSize * 9 + scale.bu * 2;
+  const timeColW = fontSize * TIME_COLUMN.width + scale.bu * 2;
+  const when = allDay ? eventKindLabel(ev, start.getFullYear(), t, 'fullscreen-calendar') ?? t('calendar.allDay') : startLabel;
+  const whenFont = timeColumnFont(when);
   return (
     <div
       className="fsc-event-block fsc-tap-row"
@@ -397,8 +425,9 @@ function ListRow({ item, allDay, ctx, showDescription, trailing, dim, progress }
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: scale.bu * 2, minWidth: 0 }}>
-        <span style={{ ...EVENT_TIME_TEXT, fontSize: fontSize * 2, width: fontSize * 9, flexShrink: 0, whiteSpace: 'nowrap' }}>
-          {allDay ? eventKindLabel(ev, start.getFullYear(), t, 'fullscreen-calendar') ?? t('calendar.allDay') : startLabel}
+        <span style={{ ...EVENT_TIME_TEXT, fontSize: fontSize * whenFont, width: fontSize * TIME_COLUMN.width, flexShrink: 0,
+          ...(whenFont > TIME_COLUMN.least ? { whiteSpace: 'nowrap' } : { lineHeight: 1.15, overflowWrap: 'anywhere' }) }}>
+          {when}
         </span>
         <span style={{ fontSize: fontSize * 2.5, fontWeight: 600, color: 'var(--cal-text-primary)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           <GlyphPrefix value={glyph} />{ev.title}

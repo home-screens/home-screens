@@ -5,7 +5,7 @@ import { memo, useCallback, useMemo, useRef } from 'react';
 import { isSameDay, isSameMonth, addDays, differenceInCalendarDays } from 'date-fns';
 import {
   parseEventWallTime, eventsForDay, weekStartsOnFor, clampWeeksToShow, clampRollingWeeks, clampGridMaxEventsPerCell,
-  clampGridDayLabelScale, gridCellEvents,
+  clampGridDayLabelScale, gridCellRows,
   formatEventTimeCompact, gridPillTimeLabel, allDaySpanSegment, formatMonthRangeLabel, isAllDayEvent, isWeekendDay,
 } from '@/lib/calendar-utils';
 import { weekNumberFor } from '@/lib/week-number';
@@ -48,34 +48,35 @@ const GRID_GAP_PX = 2;
  * clip still shows. Pills sit 1px apart and carry 2px of padding above and
  * below their line.
  */
-const CELL_TOP_PAD_PX = 2;
+export const CELL_TOP_PAD_PX = 2;
 const PILL_GAP_PX = 1;
-const PILL_PAD_PX = 4;
+export const PILL_PAD_PX = 4;
 /** A pill's line: its 0.7em title. */
-const PILL_LINE_EM = 1.05;
+export const PILL_LINE_EM = 1.05;
+/** "+N more" under classic pills: 0.55em of type at a 1.5 line height. */
+export const MORE_LINE_EM = 0.825;
 /** A modern all-day pill is a plain block, so its line is the cell's own 1.5em. */
 const BLOCK_PILL_LINE_EM = 1.5;
 
 /**
  * A day note: one line of 0.66em type at a 1.3 line height with 0.14em of
  * padding above and below it, then a 2px gap. Each of a day's notes is
- * charged to the cell before its pills are counted, so "+N more" never hides
- * behind them.
+ * charged to the cell before its pills are counted (`gridCellRows`), so
+ * "+N more" never hides behind them.
  */
 const NOTE_FONT_EM = 0.66;
 const NOTE_HEIGHT_EM = NOTE_FONT_EM * (1.3 + 2 * 0.14);
 const NOTE_GAP_PX = 2;
 const GRID_NOTE_STYLE = { fontSize: `${NOTE_FONT_EM}em`, padding: '0.14em 0.35em', marginBottom: NOTE_GAP_PX } as const;
 
-/** The room a cell has for pills once its day notes have taken their lines. */
-function roomAfterNotes(room: number, noteCount: number, fontSize: number): number {
-  if (noteCount === 0 || room <= 0) return room;
-  return Math.max(1, room - noteCount * (NOTE_HEIGHT_EM * fontSize + NOTE_GAP_PX));
-}
+/** A note's line and the gap under it, px. */
+const noteHeightAt = (fontSize: number) => NOTE_HEIGHT_EM * fontSize + NOTE_GAP_PX;
 
 /** A busy-day dot: about 0.4em so it reads on a wall, never below 5px. */
 const DOT_SIZE = 'max(5px, 0.4em)';
 const DOT_GAP = 'max(2px, 0.2em)';
+/** The dots' height in px, for the row maths. */
+const dotHeightAt = (fontSize: number) => Math.max(5, 0.4 * fontSize);
 
 /**
  * A dot per event, in the event's own colour (the colour its pill would
@@ -83,7 +84,7 @@ const DOT_GAP = 'max(2px, 0.2em)';
  * them: dots past the cell's width wrap onto a second line the cell never
  * shows, so only whole dots are drawn. Not tap targets; the pills are.
  */
-function DayDots({ events, accentColor }: { events: CalendarEvent[]; accentColor: string }) {
+export function DayDots({ events, accentColor }: { events: CalendarEvent[]; accentColor: string }) {
   return (
     <div data-day-dots="" aria-hidden="true" className="flex flex-wrap overflow-hidden shrink-0" style={{ height: DOT_SIZE, columnGap: DOT_GAP, rowGap: DOT_GAP, padding: '0 0.15em' }}>
       {events.map((ev) => (
@@ -97,7 +98,7 @@ function DayDots({ events, accentColor }: { events: CalendarEvent[]; accentColor
  *  both measured. The rows split the box evenly, and the type follows the
  *  card's text size, which a config value alone does not say. Zero until
  *  measured. */
-function useWeekRowHeight(weekCount: number): [(el: HTMLDivElement | null) => void, { rowHeight: number; fontSize: number }] {
+export function useWeekRowHeight(weekCount: number): [(el: HTMLDivElement | null) => void, { rowHeight: number; fontSize: number }] {
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const [attachBox, box] = useElementBox();
   const ref = useCallback((el: HTMLDivElement | null) => {
@@ -236,10 +237,12 @@ function keepInCell(events: CalendarEvent[], count: number, rank: EventDisplaySt
   return keepMostWanted(events, count, wantedFirst(events, rank, (ev) => ev.sourceId, isAllDayEvent));
 }
 
-export function DayCellEvents({ date, events, maxPerCell, textColor, moduleBackground, accentColor, eventStyle, t, locale, gapClass = 'gap-px', showTime = false }: {
+export function DayCellEvents({ date, events, maxPerCell, more = Math.max(0, events.length - maxPerCell), textColor, moduleBackground, accentColor, eventStyle, t, locale, gapClass = 'gap-px', showTime = false }: {
   date: Date;
   events: CalendarEvent[];
   maxPerCell: number;
+  /** What "+N more" says, where the cell counts notes it had no room for too; the events left out when absent. */
+  more?: number;
   /**
    * Start times on the classic pills: the week grid follows the module's
    * "Show event times". The month, multi-week and rolling cells are too short
@@ -259,9 +262,9 @@ export function DayCellEvents({ date, events, maxPerCell, textColor, moduleBackg
       {keepInCell(events, maxPerCell, eventStyle.rank).map((ev) => (
         <EventCard key={ev.id} event={ev} textColor={textColor} showTime={showTime} showLocation={false} compact dayMs={date.getTime()} accentColor={accentColor} eventStyle={eventStyle} t={t} locale={locale} />
       ))}
-      {events.length > maxPerCell && (
+      {more > 0 && (
         <MoreCount
-          date={date} events={events} count={events.length - maxPerCell} fontSize="0.55em"
+          date={date} events={events} count={more} fontSize="0.55em"
           accentColor={accentColor} textColor={textColor} moduleBackground={moduleBackground}
           plain={{ className: 'text-center', style: { opacity: TEXT_OPACITY.tertiary } }} t={t} locale={locale}
         />
@@ -331,7 +334,7 @@ function useResolvedGrid(config: CalendarConfig, from: Date, today: Date, locale
       return {
         kind,
         weeks,
-        title: formatDateSync(anchor, 'MMMM yyyy', { locale }),
+        title: formatDateSync(anchor, 'LLLL yyyy', { locale }),
         isMuted: (date) => !isSameMonth(date, anchor),
         marksMonthStart: () => false,
       };
@@ -413,10 +416,11 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
   // day-number strip (1.35em of its 0.65em digits, then a 2px margin). Every
   // compact pill is one 0.7em line.
   const [weeksRef, { rowHeight, fontSize }] = useWeekRowHeight(weeks.length);
-  const room = rowHeight > 0 ? rowHeight - CELL_TOP_PAD_PX - (1.35 * 0.65 * dayLabelScale * fontSize + 2) : 0;
+  const room = rowHeight > 0 ? Math.max(1, rowHeight - CELL_TOP_PAD_PX - (1.35 * 0.65 * dayLabelScale * fontSize + 2)) : 0;
   const pillHeight = PILL_LINE_EM * fontSize + PILL_PAD_PX;
-  const listIn = (dayEvents: CalendarEvent[], noteCount: number) => gridCellEvents({
-    heights: dayEvents.map(() => pillHeight), room: roomAfterNotes(room, noteCount, fontSize), moreHeight: 0.825 * fontSize, gap: PILL_GAP_PX, max: maxPerCell,
+  const listIn = (dayEvents: CalendarEvent[], noteCount: number) => gridCellRows({
+    heights: dayEvents.map(() => pillHeight), room, moreHeight: MORE_LINE_EM * fontSize, gap: PILL_GAP_PX, max: maxPerCell,
+    notes: noteCount, noteHeight: noteHeightAt(fontSize), dotHeight: dotHeightAt(fontSize),
   });
 
   return (
@@ -487,10 +491,10 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
                     {hasBirthday && <span aria-hidden="true">🎂</span>}
                     <DayBadges badges={decor.badges} />
                   </span>
-                  <DayNoteLines notes={notes} tone="module" style={GRID_NOTE_STYLE} />
-                  {listed.kind === 'dots'
+                  <DayNoteLines notes={notes.slice(0, listed.notes)} tone="module" style={GRID_NOTE_STYLE} />
+                  {listed.events.kind === 'dots'
                     ? <DayDots events={dayEvents} accentColor={accentColor} />
-                    : <DayCellEvents date={date} events={dayEvents} eventStyle={eventStyle} maxPerCell={listed.shown} textColor={style.textColor} moduleBackground={style.backgroundColor} accentColor={accentColor} t={t} locale={locale} />}
+                    : <DayCellEvents date={date} events={dayEvents} eventStyle={eventStyle} maxPerCell={listed.events.shown} more={listed.more} textColor={style.textColor} moduleBackground={style.backgroundColor} accentColor={accentColor} t={t} locale={locale} />}
                 </div>
               );
             })}
@@ -638,12 +642,13 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
   // (1.4em at the day-label scale, then 0.1em). An all-day pill is a plain
   // block one cell line tall; a timed one is its 0.7em title.
   const [weeksRef, { rowHeight, fontSize }] = useWeekRowHeight(weeks.length);
-  const room = rowHeight > 0 ? rowHeight - CELL_TOP_PAD_PX - (1.4 * dayLabelScale + 0.1) * fontSize : 0;
+  const room = rowHeight > 0 ? Math.max(1, rowHeight - CELL_TOP_PAD_PX - (1.4 * dayLabelScale + 0.1) * fontSize) : 0;
   const timedPill = PILL_LINE_EM * fontSize + PILL_PAD_PX;
   const allDayPill = BLOCK_PILL_LINE_EM * fontSize + PILL_PAD_PX;
-  const listIn = (dayEvents: CalendarEvent[], noteCount: number) => gridCellEvents({
+  const listIn = (dayEvents: CalendarEvent[], noteCount: number) => gridCellRows({
     heights: dayEvents.map((ev) => (isAllDayEvent(ev) ? allDayPill : timedPill)),
-    room: roomAfterNotes(room, noteCount, fontSize), moreHeight: 0.9 * fontSize, gap: PILL_GAP_PX, max: maxPerCell,
+    room, moreHeight: 0.9 * fontSize, gap: PILL_GAP_PX, max: maxPerCell,
+    notes: noteCount, noteHeight: noteHeightAt(fontSize), dotHeight: dotHeightAt(fontSize),
   });
 
   return (
@@ -663,8 +668,8 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
               const dayEvents = eventsByDay.get(date.getTime()) ?? [];
               const notes = dayNotesFor(dayNotes, date);
               const listed = listIn(dayEvents, notes.length);
-              const shown = listed.kind === 'pills' ? keepInCell(dayEvents, listed.shown, eventStyle.rank) : [];
-              const overflow = listed.kind === 'pills' ? dayEvents.length - shown.length : 0;
+              const shown = listed.events.kind === 'pills' ? keepInCell(dayEvents, listed.events.shown, eventStyle.rank) : [];
+              const overflow = listed.more;
               const hasBirthday = dayEvents.some((ev) => ev.kind === 'birthday');
               const cellShadow = [isToday ? todayRing : null, marksMonthStart ? monthRule : null]
                 .filter(Boolean).join(', ');
@@ -717,7 +722,7 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
                     {hasBirthday && <span aria-hidden="true" className="shrink-0" style={{ fontSize: scaledEm(0.6, dayLabelScale), marginLeft: '0.2em' }}>🎂</span>}
                     <DayBadges badges={decor.badges} style={{ fontSize: scaledEm(0.65, dayLabelScale), marginLeft: '0.25em' }} />
                   </div>
-                  <DayNoteLines notes={notes} tone="module" style={isMuted ? { ...GRID_NOTE_STYLE, opacity: TEXT_OPACITY.dim } : GRID_NOTE_STYLE} />
+                  <DayNoteLines notes={notes.slice(0, listed.notes)} tone="module" style={isMuted ? { ...GRID_NOTE_STYLE, opacity: TEXT_OPACITY.dim } : GRID_NOTE_STYLE} />
                   <div className="flex flex-col gap-px overflow-hidden" style={isMuted ? { opacity: TEXT_OPACITY.dim } : undefined}>
                     {shown.map((ev) => {
                       const pill = <GridPill key={ev.id} event={ev} date={date} theme={theme} textColor={textColor} moduleBackground={moduleBackground} accentColor={accentColor} eventStyle={eventStyle} t={t} locale={locale} />;
@@ -730,7 +735,7 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
                         plain={{ className: 'text-center rounded', style: { opacity: TEXT_OPACITY.secondary, backgroundColor: ink(0.08) } }} t={t} locale={locale}
                       />
                     )}
-                    {listed.kind === 'dots' && <DayDots events={dayEvents} accentColor={accentColor} />}
+                    {listed.events.kind === 'dots' && <DayDots events={dayEvents} accentColor={accentColor} />}
                   </div>
                 </div>
               );

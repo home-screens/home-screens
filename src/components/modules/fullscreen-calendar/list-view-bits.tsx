@@ -175,7 +175,7 @@ export function MonthSeparator({ monthStart, scale, fontSize, locale }: {
         color: 'var(--cal-accent)',
         lineHeight: 1.1,
       }}>
-        {formatDateSync(monthStart, 'MMMM', { locale })}
+        {formatDateSync(monthStart, 'LLLL', { locale })}
       </div>
       <div style={{
         height: 3,

@@ -306,6 +306,10 @@
         "one": "Falta {count} min",
         "other": "Faltam {count} min"
       },
+      "hoursLeft": {
+        "one": "Falta {time}",
+        "other": "Faltam {time}"
+      },
       "done": "Concluído"
     },
     "freeTime": {

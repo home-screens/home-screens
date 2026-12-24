@@ -12,7 +12,7 @@ import {
   clampRollingWeeks,
   clampGridMaxEventsPerCell,
   defaultGridMaxEventsPerCell,
-  gridCellEvents,
+  gridCellEvents, gridCellRows,
   isGridView,
   isThemedGridView,
   isWeekendDay,
@@ -1204,5 +1204,39 @@ describe('gridPillTimeLabel', () => {
     expect(gridPillTimeLabel(new Date(2026, 8, 4, 9, 30), new Date(2026, 8, 4, 10, 0), day(4), compact, t)).toBe('9:30a');
     // Ends exactly at midnight: it never reaches the next day.
     expect(gridPillTimeLabel(new Date(2026, 8, 4, 20, 0), new Date(2026, 8, 5, 0, 0), day(4), compact, t)).toBe('8p');
+  });
+});
+
+describe('gridCellRows', () => {
+  const day = (events: number, notes: number, room: number, max = 5) => gridCellRows({
+    heights: Array.from({ length: events }, () => 20), room, moreHeight: 15, gap: 2, max, notes, noteHeight: 18, dotHeight: 6,
+  });
+
+  it('lists as before while the notes and what is under them fit', () => {
+    expect(day(3, 0, 70)).toEqual({ notes: 0, events: { kind: 'pills', shown: 3 }, more: 0 });
+    expect(day(3, 2, 110)).toEqual({ notes: 2, events: { kind: 'pills', shown: 3 }, more: 0 });
+    expect(day(9, 1, 75)).toEqual({ notes: 1, events: { kind: 'pills', shown: 1 }, more: 8 });
+  });
+
+  it('dots the events only when every note and the dots fit', () => {
+    expect(day(3, 1, 30)).toEqual({ notes: 1, events: { kind: 'dots' }, more: 0 });
+  });
+
+  it('gives up notes rather than hide events behind them, and counts both', () => {
+    expect(day(4, 3, 55)).toEqual({ notes: 2, events: { kind: 'pills', shown: 0 }, more: 5 });
+    expect(day(1, 3, 16)).toEqual({ notes: 0, events: { kind: 'pills', shown: 0 }, more: 4 });
+  });
+
+  it('counts the notes left out on a day with nothing else', () => {
+    expect(day(0, 3, 60)).toEqual({ notes: 3, events: { kind: 'pills', shown: 0 }, more: 0 });
+    expect(day(0, 3, 40)).toEqual({ notes: 1, events: { kind: 'pills', shown: 0 }, more: 2 });
+  });
+
+  it('falls back to dots where not even the count fits', () => {
+    expect(day(2, 1, 10)).toEqual({ notes: 0, events: { kind: 'dots' }, more: 0 });
+  });
+
+  it('draws every note until the cell is measured', () => {
+    expect(day(2, 3, 0).notes).toBe(3);
   });
 });

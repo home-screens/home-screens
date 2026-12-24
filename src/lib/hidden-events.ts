@@ -132,6 +132,54 @@ export function hideRequestBody(event: CalendarEvent, scope: HiddenEventScope): 
   };
 }
 
+/** The calendars the home shows now: their ids, and each link's id by its fingerprint. */
+export interface ShownCalendars {
+  ids: ReadonlySet<string>;
+  /** Every calendar in the settings, the switched-off ones too. */
+  configured: ReadonlySet<string>;
+  links: ReadonlyMap<string, string>;
+}
+
+/**
+ * The id a removed calendar link has now that it was added again. Only for a
+ * calendar gone from the settings: with the same link in there twice, one that
+ * is only switched off still owns its hidden events, and the other never had them.
+ */
+function readdedAs(h: HiddenEvent, calendars: ShownCalendars): string | undefined {
+  return h.link === undefined || calendars.configured.has(h.sourceId) ? undefined : calendars.links.get(h.link);
+}
+
+/** Whether the calendar a hidden event is on is one the home shows. */
+function onShownCalendar(h: HiddenEvent, calendars: ShownCalendars): boolean {
+  // An event that never said which calendar it is on is not on a removed one.
+  return h.sourceId === '' || calendars.ids.has(h.sourceId) || readdedAs(h, calendars) !== undefined;
+}
+
+/**
+ * The entries of a calendar link that was removed and added again, under the
+ * id it has now, so what the family hid on it stays hidden. The same array
+ * back when there is nothing to carry over.
+ */
+export function followReaddedLinks(hidden: HiddenEvent[], calendars: ShownCalendars): HiddenEvent[] {
+  let changed = false;
+  const next = hidden.map((h) => {
+    const id = readdedAs(h, calendars);
+    if (id === undefined || !h.key.startsWith(`${h.sourceId}:`)) return h;
+    changed = true;
+    return { ...h, sourceId: id, key: `${id}${h.key.slice(h.sourceId.length)}` };
+  });
+  return changed ? next : hidden;
+}
+
+/**
+ * The entries worth listing: those on a calendar the home shows. One on a
+ * removed or switched-off calendar is kept but not offered, because "Show
+ * again" could not show it; it is back in the list when its calendar is.
+ */
+export function hiddenOnShownCalendars(hidden: readonly HiddenEvent[], calendars: ShownCalendars): HiddenEvent[] {
+  return hidden.filter((h) => onShownCalendar(h, calendars));
+}
+
 /**
  * A hidden day is kept for six weeks after its day (a month view shows days
  * already past, and one hidden there has to stay hidden); "every time" is
@@ -143,14 +191,19 @@ export function sweepHiddenEvents(data: HiddenEventsData, today: string): Hidden
   return kept.length === data.hidden.length ? data : { hidden: kept };
 }
 
-/** Hide one more. Hiding what is already hidden changes nothing and answers the entry that was there. */
-export function addHiddenEvent(data: HiddenEventsData, entry: HiddenEvent): { data: HiddenEventsData; entry: HiddenEvent } {
+/**
+ * Hide one more. Hiding what is already hidden changes nothing and answers
+ * the entry that was there. A full list first lets go of entries on calendars
+ * the home no longer shows: nobody can see those to clear them.
+ */
+export function addHiddenEvent(data: HiddenEventsData, entry: HiddenEvent, calendars?: ShownCalendars): { data: HiddenEventsData; entry: HiddenEvent } {
   const already = data.hidden.find((h) => h.scope === entry.scope && h.key === entry.key);
   if (already) return { data, entry: already };
-  if (data.hidden.length >= HIDDEN_EVENTS_LIMITS.max) {
+  const hidden = calendars && data.hidden.length >= HIDDEN_EVENTS_LIMITS.max ? hiddenOnShownCalendars(data.hidden, calendars) : data.hidden;
+  if (hidden.length >= HIDDEN_EVENTS_LIMITS.max) {
     throw new HiddenEventsError(409, 'hiddenEvents.tooMany', 'Too many hidden events', { max: HIDDEN_EVENTS_LIMITS.max });
   }
-  return { data: { hidden: [...data.hidden, entry] }, entry };
+  return { data: { hidden: [...hidden, entry] }, entry };
 }
 
 /** Show one again. Already shown is the same object back. */
@@ -185,6 +238,7 @@ const isEntry = (value: unknown): value is HiddenEvent => {
     && typeof h.sourceId === 'string'
     && (h.sourceName === undefined || typeof h.sourceName === 'string')
     && (h.color === undefined || isFullHexColor(h.color))
+    && (h.link === undefined || (typeof h.link === 'string' && h.link.length <= HIDDEN_EVENTS_LIMITS.maxNameLength))
     && typeof h.hiddenAt === 'string';
 };
 

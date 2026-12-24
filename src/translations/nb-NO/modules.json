@@ -306,6 +306,10 @@
         "one": "{count} min igjen",
         "other": "{count} min igjen"
       },
+      "hoursLeft": {
+        "one": "{time} igjen",
+        "other": "{time} igjen"
+      },
       "done": "Ferdig"
     },
     "freeTime": {

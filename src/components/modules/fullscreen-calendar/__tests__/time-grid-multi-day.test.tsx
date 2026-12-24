@@ -45,6 +45,21 @@ afterEach(cleanup);
 const blockTexts = (container: HTMLElement, id: string) =>
   Array.from(container.querySelectorAll(`[data-event-id="${id}"]`)).map((el) => el.textContent ?? '');
 
+describe('a wrapped title in the schedule', () => {
+  it('takes two lines where the block has them, and one in a shorter block', () => {
+    const long = 'Nutcracker matinee with the whole ballet school';
+    const short = { id: 'short', title: long, allDay: false, start: at(15, 10), end: format(new Date(2026, 11, 15, 10, 15), LOCAL) } as CalendarEvent;
+    const tall = { id: 'tall', title: long, allDay: false, start: at(15, 12), end: at(15, 14) } as CalendarEvent;
+    const { container } = render(
+      <ScheduleView events={[short, tall]} config={{ ...config, wrapEventTitles: true }} scale={scale} today={today} now={now} timeFormat="12h" />,
+      { wrapper: Wrapper },
+    );
+    const wraps = (id: string) => container.querySelector<HTMLElement>(`[data-event-id="${id}"] [data-block-title]`)!.style.whiteSpace;
+    expect(wraps('tall')).toBe('normal');
+    expect(wraps('short')).toBe('nowrap');
+  });
+});
+
 describe('a timed event over several days in the hour grids', () => {
   it('says when it starts on its first day and when it ends on its last, in the schedule', () => {
     const { container } = render(

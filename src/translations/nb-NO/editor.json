@@ -6680,6 +6680,7 @@
       "viewsHint": "Velg under Berøring hvilke visninger som får en knapp på veggen.",
       "weeks": "Uker",
       "weeksUsedBy": "Brukes av {views}.",
+      "alsoChanges": "Dette endrer også {views}.",
       "weeksSummaryNumbers": "ukenummer",
       "summaryOn": "På",
       "summaryOff": "Av",

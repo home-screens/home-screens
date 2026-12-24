@@ -6882,6 +6882,7 @@
       "viewsHint": "W części „Dotyk” wybierz, które widoki dostaną przycisk na ścianie.",
       "weeks": "Tygodnie",
       "weeksUsedBy": "Dotyczy widoków: {views}.",
+      "alsoChanges": "To zmienia też widoki: {views}.",
       "weeksSummaryNumbers": "numery tygodni",
       "summaryOn": "Wł.",
       "summaryOff": "Wył.",

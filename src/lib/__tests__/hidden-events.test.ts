@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CalendarEvent } from '@/types/config';
 import { HIDDEN_EVENTS_LIMITS, type HiddenEvent } from '@/types/hidden-events';
 import {
-  addHiddenEvent, applyHiddenEvents, canHideEveryTime, hiddenEventFrom, hiddenEventsList,
+  addHiddenEvent, applyHiddenEvents, canHideEveryTime, followReaddedLinks, hiddenEventFrom, hiddenEventsList, hiddenOnShownCalendars,
   removeHiddenEvent, sweepHiddenEvents, validateHiddenEventsData, wallMayShowAgain,
 } from '../hidden-events';
 
@@ -173,5 +173,43 @@ describe('the list', () => {
     for (const bad of [null, [], { hidden: 'x' }, { hidden: [{ ...entry({}), scope: 'all' }] }, { hidden: [{ ...entry({}), lastDay: 'someday' }] }, { hidden: [{ ...entry({}), color: 'red' }] }]) {
       expect(validateHiddenEventsData(bad)).toEqual(expect.any(String));
     }
+  });
+});
+
+describe('a calendar that was removed', () => {
+  const shows = (ids: string[], links: [string, string][] = [], switchedOff: string[] = []) => ({ ids: new Set(ids), configured: new Set([...ids, ...switchedOff]), links: new Map(links) });
+  const onSchool = entry({ sourceId: 'school', key: 'school:pta@x', scope: 'series', link: 'print' });
+
+  it('takes its hidden events off the list, and brings them back with it', () => {
+    const google = entry({ id: 'g', sourceId: 'me@example.com' });
+    expect(hiddenOnShownCalendars([onSchool, google], shows(['me@example.com']))).toEqual([google]);
+    expect(hiddenOnShownCalendars([onSchool, google], shows(['school', 'me@example.com']))).toEqual([onSchool, google]);
+  });
+
+  it('keeps hiding the same events when its link is added again under a new id', () => {
+    const calendars = shows(['new'], [['print', 'new']]);
+    const [followed] = followReaddedLinks([onSchool], calendars);
+    expect(followed).toMatchObject({ sourceId: 'new', key: 'new:pta@x' });
+    expect(applyHiddenEvents([ev({ id: 'new:pta@x:2026-12-20T00:00:00.000Z', sourceId: 'new', repeats: true })], [followed])).toEqual([]);
+  });
+
+  it('leaves an entry alone while its calendar is there, or its link is another one', () => {
+    const hidden = [onSchool];
+    expect(followReaddedLinks(hidden, shows(['school', 'new'], [['print', 'new']]))).toBe(hidden);
+    expect(followReaddedLinks(hidden, shows(['new'], [['other', 'new']]))).toBe(hidden);
+  });
+
+  it('keeps its hidden events when it is only switched off, though the same link is there twice', () => {
+    const calendars = shows(['twin'], [['print', 'twin']], ['school']);
+    const hidden = [onSchool];
+    expect(followReaddedLinks(hidden, calendars)).toBe(hidden);
+    expect(hiddenOnShownCalendars(hidden, calendars)).toEqual([]);
+  });
+
+  it('gives way when the list is full, before anything the family can see does', () => {
+    const full = { hidden: Array.from({ length: HIDDEN_EVENTS_LIMITS.max }, (_, i) => entry({ id: `h${i}`, key: `k${i}`, sourceId: i < 3 ? 'gone' : 'here' })) };
+    const next = addHiddenEvent(full, entry({ id: 'new', key: 'new', sourceId: 'here' }), shows(['here'])).data.hidden;
+    expect(next).toHaveLength(HIDDEN_EVENTS_LIMITS.max - 2);
+    expect(next.some((h) => h.sourceId === 'gone')).toBe(false);
   });
 });

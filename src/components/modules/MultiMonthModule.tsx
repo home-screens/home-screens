@@ -184,7 +184,7 @@ function MonthGrid({
 }) {
   const cells = getMonthGrid(year, month, startDay);
   const headers = getDayHeaders(startDay, locale);
-  const monthName = formatDateSync(new Date(year, month, 1), 'MMMM', { locale });
+  const monthName = formatDateSync(new Date(year, month, 1), 'LLLL', { locale });
   const isCurrentMonth = year === today.year && month === today.month;
   // Only the current month's heading answers to the toggle: the months after it
   // have nothing else naming them.

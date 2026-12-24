@@ -18,10 +18,10 @@ import type { CalendarViewProps } from './view-support';
  * weekday columns rotate one step left at each midnight; weekend shading is
  * derived from each date (not the column), no out-of-month days exist, and
  * the 1st of each month crossed renders "MMM d". The look-ahead arrows move
- * the whole window a week; stepped back, the days before today dim as the
- * month grid's do.
+ * the whole window a week. Nothing dims: at rest no day is before today, and
+ * weeks someone stepped back to are read.
  */
-export function RollingWeeksView({ events, timezone, config, scale, today, anchor = today, stepped = false, now, timeFormat, calendarOrder, owners, dayNotes }: CalendarViewProps) {
+export function RollingWeeksView({ events, timezone, config, scale, today, anchor = today, now, timeFormat, calendarOrder, owners, dayNotes }: CalendarViewProps) {
   // The household's calendar order: which timed events keep a row in a full cell.
   const rank = useMemo(() => (calendarOrder?.length ? calendarRanker(calendarOrder) : undefined), [calendarOrder]);
   const locale = useFormattingLocale();
@@ -64,7 +64,6 @@ export function RollingWeeksView({ events, timezone, config, scale, today, ancho
               day={day}
               column={i % 7}
               isWeekend={isWeekendDay(day)}
-              opacity={!stepped && day < today && config.dimPastEvents ? 'var(--cal-past-opacity)' : undefined}
               notes={notes}
               dayEvents={events.filter(ev => isEventOnDay(ev, day, timezone))}
               // Always as many as the measured row fits: rows are 1-8 here

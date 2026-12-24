@@ -7,7 +7,7 @@ import { addDays, isSameDay, startOfWeek } from 'date-fns';
 import {
   parseEventWallTime, formatEventTime, eventEndLabel,
   bucketEventsForDay, eventStatusSlot, boundaryBetween, weekStartsOnFor, eventKindLabel, isWeekendDay,
-  eventRowTimeLabel, isPastInAgendaGroup, withSavedSuffix, clampAgendaDays,
+  FINISHED_TODAY_MAX, eventRowTimeLabel, isPastInAgendaGroup, withSavedSuffix, clampAgendaDays,
   type EventDaySegment,
 } from '@/lib/calendar-utils';
 import { sanitizeEventDescription } from '@/lib/event-description';
@@ -32,12 +32,6 @@ interface DayGroupEvent {
   ev: CalendarEvent;
   segment: EventDaySegment;
 }
-
-// With agendaShowFinishedToday, finished rows sort first under Today and the
-// view has no row cap (and scrolls only on a touch wall), so a busy day could
-// push every upcoming row below the fold. Keep only the most recent few
-// finished rows.
-const FINISHED_TODAY_MAX = 3;
 
 export function AgendaView({ events, timezone, config, scale, today, anchor = today, stepped = false, now, timeFormat, weather, failingSourceIds, owners, dayNotes, scroll = false }: CalendarViewProps) {
   const t = useTranslate('modules');

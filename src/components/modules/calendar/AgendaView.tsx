@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { isSameDay, startOfDay, addDays } from 'date-fns';
 import {
-  parseEventWallTime, compareEventStarts, isAllDayEvent, classifyTimedSpan, eventStatusSlot, boundaryBetween, weekStartsOnFor,
+  parseEventWallTime, compareEventStarts, isAllDayEvent, classifyTimedSpan, eventStatusSlot, boundaryBetween, weekStartsOnFor, FINISHED_TODAY_MAX,
 } from '@/lib/calendar-utils';
 import { dayDecorFor, mergeCellDecor } from '@/lib/calendar-rules';
 import { DayBadges } from '../shared/DayBadges';
@@ -57,13 +57,13 @@ export function AgendaView({ events, config, style, today, now, anchor, stepped 
   // A week someone stepped back to is read, not faded.
   const isFinished = (ev: CalendarEvent) => !stepped && parseEventWallTime(ev.end, timezone) <= now;
 
-  // maxEvents is an upcoming-first budget. A plain ascending slice would let
-  // events that already ended today (the earliest starts, present only with
-  // agendaShowFinishedToday) crowd out every upcoming row; keep the nearest
-  // upcoming events and backfill leftover budget with the most recent
-  // finished ones. Without finished rows this is the original slice. (The
-  // fullscreen agenda instead caps finished rows at FINISHED_TODAY_MAX: a
-  // deliberate policy split, noted on both config types.) Memoized so the
+  // maxEvents counts every row. A plain ascending slice would let events that
+  // already ended today (the earliest starts, present only with
+  // agendaShowFinishedToday) crowd out what is coming, and upcoming events
+  // alone fill it for most families, which left the switch doing nothing. So
+  // the most recent few finished ones keep a place, never more than half, and
+  // take whatever room the upcoming ones leave. Without finished rows this is
+  // the original slice. Memoized so the
   // budget-and-group pass doesn't rebuild on unrelated re-renders (opening
   // the tap-detail overlay); `now` legitimately re-keys it each tick.
   const fromMs = (anchor ?? today).getTime();
@@ -77,8 +77,9 @@ export function AgendaView({ events, config, style, today, now, anchor, stepped 
     const finishedAt = (ev: CalendarEvent) => parseEventWallTime(ev.end, timezone) <= now;
     const inView = stepped ? events.filter((ev) => parseEventWallTime(ev.start, timezone) < weekEnd) : events;
     const chronological = [...inView].sort((a, b) => compareEventStarts(a.start, b.start, timezone));
-    const upcoming = chronological.filter((ev) => !finishedAt(ev)).slice(0, maxEvents);
     const finished = chronological.filter(finishedAt);
+    const keptForFinished = showFinishedToday ? Math.min(finished.length, FINISHED_TODAY_MAX, Math.floor(maxEvents / 2)) : 0;
+    const upcoming = chronological.filter((ev) => !finishedAt(ev)).slice(0, maxEvents - keptForFinished);
     const sorted = stepped
       ? chronological.slice(0, maxEvents)
       : [...finished.slice(Math.max(0, finished.length - (maxEvents - upcoming.length))), ...upcoming]
@@ -154,7 +155,7 @@ export function AgendaView({ events, config, style, today, now, anchor, stepped 
           {boundary === 'month' && (
             <div className="mb-2">
               <p className="font-semibold" style={{ fontSize: '0.9em', color: accentColor }}>
-                {formatDateSync(date, 'MMMM', { locale })}
+                {formatDateSync(date, 'LLLL', { locale })}
               </p>
               <div className="rounded-full" style={{ height: 2, backgroundColor: accentColor, opacity: 0.55, marginTop: 2 }} />
             </div>

@@ -83,6 +83,48 @@ export function gridCellEvents({ heights, room, moreHeight, gap, max }: {
   return shown > 0 ? { kind: 'pills', shown } : { kind: 'dots' };
 }
 
+/**
+ * A day cell's notes and events together: how many of its notes are drawn,
+ * how its events are listed, and what "+N more" has to say. The notes come
+ * first and keep their lines as long as the events under them can still be
+ * listed, or at least dotted. When they cannot, the notes that do not fit are
+ * given up from the last and counted with the events, so a day never looks
+ * quiet because its notes filled the cell.
+ */
+export function gridCellRows({ notes, noteHeight, dotHeight, ...cell }: Parameters<typeof gridCellEvents>[0] & {
+  /** How many notes the day has. */
+  notes: number;
+  /** One note's line with the gap under it, px. */
+  noteHeight: number;
+  /** The row of dots, px. */
+  dotHeight: number;
+}): { notes: number; events: GridCellEvents; more: number } {
+  const { heights, room, moreHeight, gap, max } = cell;
+  const n = heights.length;
+  const plain = (events: GridCellEvents, shownNotes: number) => ({
+    notes: shownNotes, events, more: events.kind === 'pills' ? notes - shownNotes + n - events.shown : 0,
+  });
+  if (notes === 0 || room <= 0) return plain(gridCellEvents(cell), notes);
+  const under = room - notes * noteHeight;
+  if (n === 0 && under >= 0) return plain({ kind: 'pills', shown: 0 }, notes);
+  if (n > 0 && under > 0) {
+    const events = gridCellEvents({ ...cell, room: under });
+    if (events.kind === 'pills' || under >= dotHeight) return plain(events, notes);
+  }
+  for (let kept = notes - 1; kept >= 0; kept -= 1) {
+    let used = kept * noteHeight + moreHeight;
+    if (used > room) continue;
+    let shown = 0;
+    while (shown < Math.min(max, n) && used + heights[shown] + gap <= room) {
+      used += heights[shown] + gap;
+      shown += 1;
+    }
+    return plain({ kind: 'pills', shown }, kept);
+  }
+  // Not even the count fits: a dot per event, or the note's cut line on a day with nothing else.
+  return n > 0 ? { notes: 0, events: { kind: 'dots' }, more: 0 } : { notes, events: { kind: 'pills', shown: 0 }, more: 0 };
+}
+
 /** Clamp a grid's gridDayLabelScale to its 0.8-2 range. Unset or not a number
  * (same hand-edited-config caveat as clampWeeksToShow) reads as 1, leaving the
  * day names and day numbers at their baked-in em sizes. The ceiling is 2
@@ -331,17 +373,18 @@ export function allDaySpanSegment(
  * "July – August 2026", "December 2026 – January 2027"), derived from the
  * first and last rendered cells. The separator is an en dash; the
  * no-em-dash rule is about prose, and MonthView's title precedent is a
- * bare "MMMM yyyy" this must extend, not replace.
+ * bare "LLLL yyyy" this must extend, not replace. `LLLL`, the month standing
+ * alone: beside no day, Polish says "grudzień 2026", not "grudnia 2026".
  */
 export function formatMonthRangeLabel(start: Date, end: Date, locale: string): string {
   const sameYear = start.getFullYear() === end.getFullYear();
   if (sameYear && start.getMonth() === end.getMonth()) {
-    return formatDateSync(start, 'MMMM yyyy', { locale });
+    return formatDateSync(start, 'LLLL yyyy', { locale });
   }
   if (sameYear) {
-    return `${formatDateSync(start, 'MMMM', { locale })} – ${formatDateSync(end, 'MMMM yyyy', { locale })}`;
+    return `${formatDateSync(start, 'LLLL', { locale })} – ${formatDateSync(end, 'LLLL yyyy', { locale })}`;
   }
-  return `${formatDateSync(start, 'MMMM yyyy', { locale })} – ${formatDateSync(end, 'MMMM yyyy', { locale })}`;
+  return `${formatDateSync(start, 'LLLL yyyy', { locale })} – ${formatDateSync(end, 'LLLL yyyy', { locale })}`;
 }
 
 /**
@@ -778,6 +821,13 @@ export function boundaryBetween(
 export function isEventUpcoming(ev: { end: string }, now: Date, timezone?: string): boolean {
   return parseEventWallTime(ev.end, timezone) > now;
 }
+
+/**
+ * With `agendaShowFinishedToday`, the most of today's finished events an
+ * agenda is sure to show, the most recent ones. They sort first under Today,
+ * so on a busy day more would push what is still coming below the fold.
+ */
+export const FINISHED_TODAY_MAX = 3;
 
 /**
  * Cutoff for a list view's "still worth showing" filter, for use as the

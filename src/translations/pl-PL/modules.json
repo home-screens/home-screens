@@ -318,6 +318,12 @@
         "many": "zostało {count} min",
         "other": "zostało {count} min"
       },
+      "hoursLeft": {
+        "one": "została {time}",
+        "few": "zostały {time}",
+        "many": "zostało {time}",
+        "other": "zostało {time}"
+      },
       "done": "Zakończone"
     },
     "freeTime": {

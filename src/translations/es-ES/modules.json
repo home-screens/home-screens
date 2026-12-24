@@ -306,6 +306,10 @@
         "one": "Queda {count} min",
         "other": "Quedan {count} min"
       },
+      "hoursLeft": {
+        "one": "Queda {time}",
+        "other": "Quedan {time}"
+      },
       "done": "Hecho"
     },
     "freeTime": {

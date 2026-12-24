@@ -270,6 +270,26 @@ test.describe('Full-screen calendar look-ahead', () => {
     });
   }
 
+  for (const locale of ['en-US', 'es-ES']) {
+    test(`the biggest text size keeps the arrows and the weather on a portrait wall, at rest and stepped, in ${locale}`, async ({ page, request }) => {
+      await weekList(page, request, { typographySize: '4x-large', view: 'multi-week' }, new Date(2026, 11, 9, 9, 41), { locale });
+      await expect(page.locator('.fsc-weather-pill')).toBeVisible();
+      const inside = async () => {
+        const [header, weather] = await Promise.all([page.locator('.fsc-header').boundingBox(), page.locator('.fsc-weather-pill').boundingBox()]);
+        if (!header || !weather) throw new Error('the header has no boxes');
+        return weather.x + weather.width <= header.x + header.width;
+      };
+      await expect.poll(inside).toBe(true);
+      const rest = await page.getByTestId('look-ahead-forward').boundingBox();
+      await page.getByTestId('look-ahead-forward').click();
+      await expect(page.getByTestId('look-ahead-home')).toBeVisible();
+      await expect.poll(inside).toBe(true);
+      expect(await page.getByTestId('look-ahead-forward').boundingBox()).toEqual(rest);
+      // The dates can still be read: no line of the title is cut away.
+      expect(await page.locator('.fsc-header-title').evaluate((el) => el.scrollHeight - el.clientHeight < parseFloat(getComputedStyle(el).lineHeight) / 2 && el.clientWidth > 200)).toBe(true);
+    });
+  }
+
   test('with taps off the header has no arrows and keeps its height', async ({ page, request }) => {
     // At the Medium text size the bar is 54 px with or without the arrows.
     await weekList(page, request, { eventTapDetails: false, typographySize: 'medium' });

@@ -6687,6 +6687,7 @@
       "viewsHint": "Scegli in Tocco quali viste hanno un pulsante sulla parete.",
       "weeks": "Settimane",
       "weeksUsedBy": "Si usa in: {views}.",
+      "alsoChanges": "Cambia anche: {views}.",
       "weeksSummaryNumbers": "numeri delle settimane",
       "summaryOn": "Attivo",
       "summaryOff": "Disattivato",

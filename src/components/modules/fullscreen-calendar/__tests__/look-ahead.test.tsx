@@ -340,13 +340,13 @@ describe('views drawing from an anchor', () => {
     expect(container.querySelector('[data-event-id="this-week"]')).toBeNull();
   });
 
-  it('the rolling window moves with the anchor and dims days before today', () => {
+  it('the rolling window moves with the anchor, and days stepped back to are not faded', () => {
     const { container } = render(
       <RollingWeeksView events={[]} config={{ ...config, view: 'rolling', rollingWeeksToShow: 1 }} scale={scale} today={today} anchor={addDays(today, -7)} now={NOW} timeFormat="12h" />,
       { wrapper: I18nWrapper },
     );
     const cells = container.querySelectorAll('[role="gridcell"]');
     expect(cells[0].getAttribute('aria-label')).toContain('August 17');
-    expect(cells[0].getAttribute('style')).toContain('--cal-past-opacity');
+    expect(cells[0].getAttribute('style')).not.toContain('--cal-past-opacity');
   });
 });

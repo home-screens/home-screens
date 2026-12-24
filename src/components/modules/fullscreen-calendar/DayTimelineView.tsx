@@ -6,7 +6,8 @@ import { isEventOnDay, formatEventTime, birthdayAge } from '@/lib/calendar-utils
 import { sanitizeEventDescription } from '@/lib/event-description';
 import { useTranslate, useFormattingLocale } from '@/i18n';
 import { MapPin } from 'lucide-react';
-import { dayDecorFor } from './view-support';
+import { estimateTextWidth } from '../clock/fit-width';
+import { clampStyle, dayDecorFor } from './view-support';
 import { eventSurface } from '@/lib/calendar-event-surface';
 import { DEFAULT_EVENT_COLOR } from '@/lib/calendar-color';
 import { EVENT_BLOCK_BASE_ZINDEX } from '@/lib/fullscreen-overlap';
@@ -15,7 +16,7 @@ import { DayBadges } from '../shared/DayBadges';
 import { DayArtLayer } from '../shared/DayArtLayer';
 import { computeTimedEventLayout, eventHoursOnDay } from '@/lib/calendar-event-layout';
 import type { CalendarScale, CalendarViewProps } from './view-support';
-import { useContainerHeight, HiddenCountPill, HourGutter, HourLines, NowLine, NowBadge, RollingWindowStrip, timedBlockModel } from './shared-time-grid';
+import { useContainerHeight, HiddenCountPill, HourGutter, hourGutterWidth, HourLines, NowLine, NowBadge, RollingWindowStrip, timedBlockModel, wholeLinesOnly } from './shared-time-grid';
 import { openDayProps, useDaySheetOpener } from '../shared/useDaySheet';
 import { resolveHourWindow } from '@/lib/calendar-hour-window';
 import { eventAriaLabel } from './list-view-bits';
@@ -23,6 +24,11 @@ import Glyph from '@/components/ui/Glyph';
 import { eventOwner } from '@/lib/calendar-people';
 import { TagPrefix } from '../shared/EventMarker';
 
+
+/** A block's title and time line, as shares of the view's type, and their line height. */
+const TITLE_FONT = 1.1;
+const TIME_FONT = 0.8;
+const LINE = 1.5;
 
 // Tinted morning/afternoon/evening bands. Each zone spans [start, end) hours and
 // is clamped to the visible [hourStart, hourEnd] window; it renders only when the
@@ -140,7 +146,10 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
   });
   const totalHours = hourEnd - hourStart;
   const fontSize = scale.bu * scale.typoMul * scale.densityMul;
-  const gutterWidth = scale.bu * 5.5;
+  const gutterWidth = hourGutterWidth({
+    base: scale.bu * 5.5, hourStart, hourEnd, fontSize, labelFont: 0.8, labelInset: scale.bu * 0.6,
+    badgeInset: config.showNowLine && isToday ? scale.bu * 0.5 : null, scale, timeFormat, locale,
+  });
   const overlapMode = config.eventOverlap ?? 'columns';
 
   const baseHourHeight = scale.bu * (config.density === 'cozy' ? 6.5 : 5.5);
@@ -300,6 +309,13 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
             {blocks.map(({ ev, block }) => {
               const { layout, top, height, color, glyph, owner, timeLabel, ariaLabel: evAriaLabel } = block;
               const isPast = dayIsPast || (isToday && block.endHour <= nowHour);
+              // What the block has for its lines, its bottom padding included:
+              // a last line may sit in it, but none is drawn it would slice.
+              const padY = scale.bu * 0.6;
+              const room = height - padY;
+              // A little over the estimate: a time a hair too wide would wrap away.
+              const timeWidth = estimateTextWidth(timeLabel ?? '', fontSize * TIME_FONT) * 1.15 + scale.bu * 0.8;
+              const oneLine = !!timeLabel && room < fontSize * (TITLE_FONT + TIME_FONT) * LINE + 1;
 
               return (
                 <div
@@ -323,31 +339,41 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
                       // so the theme's atmosphere shows through as elsewhere.
                       opaque: overlapMode === 'stacked' && layout.zIndex > EVENT_BLOCK_BASE_ZINDEX,
                     }),
-                    padding: `${scale.bu * 0.6}px ${scale.bu * 0.8}px`,
+                    padding: `${padY}px ${scale.bu * 0.8}px`,
                     overflow: 'hidden',
                     zIndex: layout.zIndex,
                     ...(overlapMode === 'stacked' ? { boxShadow: 'var(--cal-card-shadow)' } : {}),
                     opacity: eventOpacity(ev, isPast && config.dimPastEvents ? 0.4 : 1),
                   }}
                 >
+                  {/* A block too short for two lines says its time beside the title. In a column too
+                      narrow for both, the time wraps to a line the box hides. */}
+                  <div style={oneLine
+                    ? { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: scale.bu * 0.8, maxHeight: fontSize * TITLE_FONT * LINE, overflow: 'hidden' }
+                    : wholeLinesOnly(room)}
+                  >
                   <div style={{
-                    fontSize: fontSize * 1.1,
+                    fontSize: fontSize * TITLE_FONT,
                     fontWeight: 600,
+                    lineHeight: LINE,
                     color: 'var(--cal-text-primary)',
+                    ...(oneLine ? { ...clampStyle(false), maxWidth: `max(60%, calc(100% - ${timeWidth}px))` } : { width: '100%' }),
                   }}>
                     <TagPrefix glyph={glyph} owner={owner} color={color} />{ev.title}
                   </div>
                   {timeLabel && (
-                    <div style={{
-                      fontSize: fontSize * 0.8,
+                    <div data-block-time="" style={{
+                      fontSize: fontSize * TIME_FONT,
+                      lineHeight: LINE,
                       color: 'var(--cal-text-secondary)',
-                      marginTop: 1,
+                      ...(oneLine ? { whiteSpace: 'nowrap' } : { width: '100%', marginTop: 1 }),
                     }}>
                       {timeLabel}
                     </div>
                   )}
-                  {config.showLocation !== false && ev.location && (
+                  {!oneLine && config.showLocation !== false && ev.location && (
                     <div style={{
+                      width: '100%',
                       fontSize: fontSize * 0.7,
                       color: 'var(--cal-text-tertiary)',
                       marginTop: 2,
@@ -359,6 +385,7 @@ export function DayTimelineView({ events, timezone, config, scale, today, anchor
                       {ev.location}
                     </div>
                   )}
+                  </div>
                   {config.dayShowDescription && height >= fontSize * 5 && (() => {
                     const description = sanitizeEventDescription(ev.description);
                     if (!description) return null;

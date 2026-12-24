@@ -1,7 +1,11 @@
+import { createHash } from 'node:crypto';
+import { configuredCalendarSourceIds } from './calendar-source-refs';
+import { googleCalendarIdList } from './calendar-sources';
+import { readConfigCached } from './config-cache';
 import { createJsonStore } from './json-store';
 import { withDataTransaction } from './data-transaction';
 import { householdToday } from './household-day';
-import { sweepHiddenEvents } from './hidden-events';
+import { followReaddedLinks, sweepHiddenEvents, type ShownCalendars } from './hidden-events';
 import type { HiddenEventsData } from '@/types/hidden-events';
 
 /**
@@ -30,10 +34,42 @@ export function readHiddenEventsData(): Promise<HiddenEventsData> {
   return withDataTransaction(() => store.read());
 }
 
-/** Everything hidden that still counts today: a hidden day that is over is left out, and tidied away by the next write. */
+/** What names a calendar link without giving its address away: many are secret. `webcal:` and `https:` are the same link. */
+function linkFingerprint(url: string): string {
+  return createHash('sha256').update(url.trim().replace(/^webcal:/i, 'https:')).digest('hex').slice(0, 32);
+}
+
+/**
+ * The calendars the home shows now, or undefined when the settings cannot be
+ * read: that is no reason to call every calendar removed.
+ */
+export async function shownCalendars(): Promise<ShownCalendars | undefined> {
+  const config = await readConfigCached().catch(() => undefined);
+  if (!config) return undefined;
+  const calendar = config.settings?.calendar;
+  const links = (calendar?.icalSources ?? []).filter((s) => s.enabled);
+  return {
+    ids: new Set([
+      ...(calendar ? googleCalendarIdList(calendar) : []),
+      ...links.map((s) => s.id),
+      ...(calendar?.icloudSources ?? []).filter((s) => s.enabled).map((s) => s.id),
+      ...(calendar?.holidayCountry ? ['holidays'] : []),
+    ]),
+    configured: configuredCalendarSourceIds(calendar),
+    links: new Map(links.map((s) => [linkFingerprint(s.url), s.id])),
+  };
+}
+
+/**
+ * Everything hidden that still counts today: a hidden day that is over is
+ * left out, and tidied away by the next write. Entries of a calendar link
+ * that was removed and added again carry the id it has now.
+ */
 export async function readHiddenEvents(): Promise<HiddenEventsData> {
-  const [data, today] = await Promise.all([readHiddenEventsData(), householdToday()]);
-  return sweepHiddenEvents(data, today);
+  const [data, today, calendars] = await Promise.all([readHiddenEventsData(), householdToday(), shownCalendars()]);
+  const swept = sweepHiddenEvents(data, today);
+  const hidden = calendars ? followReaddedLinks(swept.hidden, calendars) : swept.hidden;
+  return hidden === swept.hidden ? swept : { hidden };
 }
 
 /**

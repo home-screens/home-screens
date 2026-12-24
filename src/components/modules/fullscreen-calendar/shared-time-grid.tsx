@@ -1,5 +1,7 @@
 'use client';
 
+import type { CSSProperties } from 'react';
+import { estimateTextWidth } from '../clock/fit-width';
 import { useElementBox } from '@/hooks/useElementBox';
 import type { TranslateFn } from '@/i18n';
 import { DEFAULT_EVENT_COLOR } from '@/lib/calendar-color';
@@ -35,6 +37,20 @@ function hourLabelShift(index: number, lastIndex: number): string {
   if (index === 0) return 'translateY(0)';
   if (index === lastIndex) return 'translateY(-100%)';
   return 'translateY(-50%)';
+}
+
+/** Every how many hours the column may be labelled; each divides a day evenly. */
+const LABEL_STEPS = [1, 2, 3, 4, 6, 12];
+
+/**
+ * How many hours from one label to the next: every hour, or fewer where large
+ * text on a short grid would print one label into another. The first and last
+ * labels tuck inside the grid, half a line nearer their neighbour, so they
+ * are what decides.
+ */
+function hourLabelStep(hourHeight: number, labelSize: number): number {
+  if (hourHeight <= 0) return 1;
+  return LABEL_STEPS.find((step) => step * hourHeight >= labelSize * 1.4) ?? 24;
 }
 
 /**
@@ -89,6 +105,52 @@ export function timedBlockModel(ev: CalendarEvent, grid: Pick<TimedEventLayout, 
       : eventRowTimeLabel({ segment, startLabel, endLabel, t: grid.t, ns: 'fullscreen-calendar', single: grid.single }),
     ariaLabel: eventAriaLabel(grid.t, ev, { startLabel, endLabel }),
   };
+}
+
+/** The now badge's type and padding, shared by the badge and the room kept for it. */
+const NOW_BADGE_FONT = 0.7;
+const NOW_BADGE_PAD_BU = 0.5;
+
+/**
+ * The hour column's width, px: the view's own, or wider when the labels need
+ * it. The labels and the now badge grow with the module's text size and the
+ * column did not, so at the large sizes the first digit fell off the wall's
+ * edge and 12 PM read "2 PM". Worked out from every label the column can show
+ * and the longest time the badge can, never from the time it is, so the
+ * days beside it do not move as the clock ticks.
+ */
+export function hourGutterWidth({ base, hourStart, hourEnd, fontSize, labelFont, labelInset, badgeInset, scale, timeFormat, locale }: {
+  /** The width at ordinary text sizes, px. */
+  base: number;
+  hourStart: number;
+  hourEnd: number;
+  fontSize: number;
+  /** The hour labels' size as a share of `fontSize`. */
+  labelFont: number;
+  /** Space between the labels and the grid, px. */
+  labelInset: number;
+  /** Space between the badge and the edge it is placed from, px; null where there is no badge. */
+  badgeInset: number | null;
+  scale: { bu: number };
+  timeFormat: TimeFormat;
+  locale: string;
+}): number {
+  const edge = scale.bu * 0.3;
+  const labels = Array.from({ length: hourEnd - hourStart + 1 }, (_, i) =>
+    estimateTextWidth(formatHourLabel(hourStart + i, timeFormat, locale), fontSize * labelFont) + labelInset + edge);
+  const badges = badgeInset === null ? [] : [10, 22].map((hour) =>
+    estimateTextWidth(formatEventTime(new Date(2026, 0, 1, hour, 58), timeFormat, locale), fontSize * NOW_BADGE_FONT)
+      + scale.bu * NOW_BADGE_PAD_BU * 2 + badgeInset + edge);
+  return Math.max(base, ...labels, ...badges);
+}
+
+/**
+ * A block's lines, cut at a whole one: a line with no room left moves into a
+ * second column, which the box hides, instead of being sliced through its
+ * middle. Its children each need the box's full width.
+ */
+export function wholeLinesOnly(maxHeight: number): CSSProperties {
+  return { display: 'flex', flexDirection: 'column', flexWrap: 'wrap', alignContent: 'flex-start', maxHeight, overflow: 'hidden' };
 }
 
 // ─── Hooks ───
@@ -176,9 +238,11 @@ export function HourGutter({ hourStart, totalHours, hourHeight, fontSize, weight
   timeFormat: TimeFormat;
   locale: string;
 }) {
+  const step = hourLabelStep(hourHeight, fontSize);
   return (
     <>
       {Array.from({ length: totalHours + 1 }, (_, i) => {
+        if (i % step !== 0) return null;
         const h = hourStart + i;
         const current = highlightHour === h;
         return (
@@ -381,12 +445,12 @@ export function NowBadge({ nowY, now, scale, fontSize, position, timeFormat, loc
       top: nowY,
       ...posStyle,
       transform: 'translateY(-50%)',
-      fontSize: fontSize * 0.7,
+      fontSize: fontSize * NOW_BADGE_FONT,
       fontWeight: 600,
       color: '#fff',
       background: 'var(--cal-accent)',
       borderRadius: 999,
-      padding: `${scale.bu * 0.15}px ${scale.bu * 0.5}px`,
+      padding: `${scale.bu * 0.15}px ${scale.bu * NOW_BADGE_PAD_BU}px`,
       whiteSpace: 'nowrap',
       zIndex: 11,
       lineHeight: 1.3,

@@ -6699,6 +6699,7 @@
       "viewsHint": "Elige en «Toque» qué vistas tienen un botón en el monitor.",
       "weeks": "Semanas",
       "weeksUsedBy": "Se usa en: {views}.",
+      "alsoChanges": "Esto también cambia: {views}.",
       "weeksSummaryNumbers": "números de semana",
       "summaryOn": "Activado",
       "summaryOff": "Desactivado",

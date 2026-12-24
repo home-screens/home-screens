@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatHourLabel } from '../shared-time-grid';
+import { formatHourLabel, hourGutterWidth } from '../shared-time-grid';
 
 describe('formatHourLabel', () => {
   it('writes a time grid hour the way the formatting language does', () => {
@@ -15,5 +15,21 @@ describe('formatHourLabel', () => {
   it('reads the end-of-day line, 24, as midnight', () => {
     expect(formatHourLabel(24, '12h', 'en-US')).toBe('12 AM');
     expect(formatHourLabel(24, '24h', 'nl-NL')).toBe('00:00');
+  });
+});
+
+describe('hourGutterWidth', () => {
+  const width = (fontSize: number, locale = 'en-US', timeFormat: '12h' | '24h' = '12h') => hourGutterWidth({
+    base: 48, hourStart: 7, hourEnd: 21, fontSize, labelFont: 0.75, labelInset: 5, badgeInset: 3, scale: { bu: 10.8 }, timeFormat, locale,
+  });
+
+  it('is the ordinary width while the labels fit it', () => {
+    expect(width(8)).toBe(48);
+  });
+
+  it('grows with the text size, and with a language that writes longer hours', () => {
+    expect(width(30)).toBeGreaterThan(70);
+    expect(width(40)).toBeGreaterThan(width(30));
+    expect(width(30, 'es-ES')).toBeGreaterThan(width(30));
   });
 });

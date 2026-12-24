@@ -1,7 +1,7 @@
 'use client';
 
 import { PAGINATION_BOTTOM_PX, PAGINATION_HIT_PX } from '@/lib/constants';
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { startOfWeek, addDays, startOfDay } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useFullscreenDims } from '@/hooks/useFullscreenDims';
@@ -439,9 +439,10 @@ export default function FullscreenCalendarModule({
   });
   const neverLoaded = status.kind === 'cantLoad';
 
-  // Stepped away, the tag and the way back join the header, and a long title
-  // ("December 27, 2026 – January 2, 2027", or a long month name in another
-  // language) beside them can be wider than a portrait wall. The title then
+  // A long title ("December 27, 2026 – January 2, 2027", or a long month name
+  // in another language) can be wider than a portrait wall at a large text
+  // size, and sooner once stepped away, when the tag and the way back join
+  // the header. The title then
   // steps down in size just enough to keep the weather and the view's name
   // inside the header, measured before the frame paints. Text width follows
   // its size only roughly (a browser that sets each letter on a whole pixel,
@@ -449,25 +450,30 @@ export default function FullscreenCalendarModule({
   // title is measured again at the size it was given and corrected, or the
   // arrows end up a few pixels from where the finger left them. The title
   // never gets smaller than the tag and the weather beside it; where even
-  // that is too wide (a long language, a big text size), it is cut short
-  // with an ellipsis rather than push the arrows and the weather off the
-  // wall. At rest the title keeps the size the family chose.
+  // that is too wide (a long language, a big text size), the header goes
+  // tight rather than push the arrows and the weather off the wall: the title
+  // takes two lines, the tag beside it goes (the title has the dates) and the
+  // way back is set smaller. Nothing left of the arrows ever moves them off the
+  // wall. A title that fits keeps the size the family chose.
   const titleSize = scale.bu * 3.5 * scale.typoMul;
   const headerRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const fitKey = look.away ? `${headerTitle}|${titleNote}|${look.offset}|${titleSize}|${scale.width}|${status.kind}|${currentTemp != null}` : '';
-  const [titleFit, setTitleFit] = useState({ key: '', scale: 1, cut: false });
+  const fontsReady = useFontsReady();
+  const fitKey = [headerTitle, titleNote, look.offset, look.on, look.limit, titleSize, scale.width, status.kind, currentTemp != null, switchShown, fontsReady].join('|');
+  const [titleFit, setTitleFit] = useState({ key: '', scale: 1, tight: false });
   const titleScale = titleFit.key === fitKey ? titleFit.scale : 1;
-  const titleCut = titleFit.key === fitKey && titleFit.cut;
+  const tight = titleFit.key === fitKey && titleFit.tight;
   useLayoutEffect(() => {
     const header = headerRef.current;
     const title = titleRef.current;
     const last = header?.lastElementChild;
-    if (!fitKey || !header || !title || !last) return;
+    if (!header || !title || !last) return;
     const limit = header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight);
     // The key changed, so the title was just drawn at its full size, uncut.
     let fit = 1;
-    let over = last.getBoundingClientRect().right - limit;
+    // What fills the header exactly reads a fraction of a pixel past it.
+    const measure = () => { const past = last.getBoundingClientRect().right - limit; return past > 0.5 ? past : 0; };
+    let over = measure();
     for (let pass = 0; pass < 4 && over > 0; pass++) {
       const width = title.getBoundingClientRect().width;
       if (width <= 0) break;
@@ -476,10 +482,10 @@ export default function FullscreenCalendarModule({
       fit = next;
       // The same size the render below gives it, set now so it can be measured.
       title.style.fontSize = `${titleSize * fit}px`;
-      over = last.getBoundingClientRect().right - limit;
+      over = measure();
     }
-    const cut = over > 0 && fit === HEADER_TITLE_MIN_FIT;
-    setTitleFit((prev) => (prev.key === fitKey && prev.scale === fit && prev.cut === cut ? prev : { key: fitKey, scale: fit, cut }));
+    const isTight = over > 0 && fit === HEADER_TITLE_MIN_FIT;
+    setTitleFit((prev) => (prev.key === fitKey && prev.scale === fit && prev.tight === isTight ? prev : { key: fitKey, scale: fit, tight: isTight }));
   // fitKey names titleSize, the only other thing read here.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
@@ -569,16 +575,20 @@ export default function FullscreenCalendarModule({
           className="fsc-header-title"
           // Explicit line height: the serif's default line box is ~1.45em,
           // which overshoots the bar and paints descenders over the view.
-          // Cut short, it clips: the padding keeps the letters that reach past
-          // that line box inside the clip, and the margin gives it back.
           style={{
             fontSize: `${titleSize * titleScale}px`, lineHeight: 1.15, margin: 0,
-            ...(titleCut ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', padding: '0.2em 0', margin: '-0.2em 0' } : null),
+            ...(tight ? {
+              // A tap past the end answers in words for a moment, in the title's place.
+              display: look.limit !== null ? 'none' : '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', whiteSpace: 'normal',
+              minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis',
+              // Letters that reach past the tight line box stay inside the clip; the margin gives the room back.
+              padding: '0.12em 0', margin: '-0.12em 0',
+            } : null),
           }}
         >
           {headerTitle}
         </h1>
-        {(look.on || look.away || look.limit !== null) && <HeaderLookAheadTag look={look} scale={scale} tagged={!(config.view === 'multi-week' || (config.view === 'rolling' && clampRollingWeeks(config.rollingWeeksToShow) > 1))} />}
+        {(look.on || look.away || look.limit !== null) && <HeaderLookAheadTag look={look} scale={scale} tight={tight} tagged={!tight && !(config.view === 'multi-week' || (config.view === 'rolling' && clampRollingWeeks(config.rollingWeeksToShow) > 1))} />}
         {titleNote && (
           <DayNoteLine
             text={titleNote}
@@ -596,7 +606,7 @@ export default function FullscreenCalendarModule({
         <div style={{ flex: 1 }} />
         {/* On the right, before the weather and the view's name: the arrows
             stay put whatever the title says, so a second tap steps again. */}
-        {look.on && <HeaderLookAheadArrows look={look} scale={scale} />}
+        {look.on && <HeaderLookAheadArrows look={look} scale={scale} tight={tight} />}
         {status.kind === 'badge' ? (
           // The not-updating pill takes the weather pill's slot so the
           // header element count never changes; calm amber, no "error"
@@ -786,6 +796,17 @@ export default function FullscreenCalendarModule({
   );
 }
 
+/** False until the page's fonts are in: the title is wider or narrower in the font it falls back on. */
+function useFontsReady(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void document.fonts?.ready.then(() => { if (mounted) setReady(true); });
+    return () => { mounted = false; };
+  }, []);
+  return ready;
+}
+
 // ─── Look-ahead in the header ───
 
 /** The header's least height with the arrows in it: a 44 px button and a little room. */
@@ -794,14 +815,18 @@ const LOOK_AHEAD_BAR_MIN = 52;
 /** The smallest a stepped title gets: the size of the tag and the weather beside it (1.3 of its 3.5). */
 const HEADER_TITLE_MIN_FIT = 1.3 / 3.5;
 
+/** In a tight header, how much smaller the way back and the words past the end are set. */
+const TIGHT_SCALE = 0.62;
+
 /**
  * Beside the header title while stepped away: a tag naming the period
  * ("Next week") in the look of the views' Today badge, or, a moment after a
  * tap past the end, how far the wall goes. The title itself names the dates.
  * A view of several weeks at once has no tag (`tagged` false): "Next week"
- * would name only the first of them.
+ * would name only the first of them. In a `tight` header the words past the
+ * end wrap in the room there is.
  */
-function HeaderLookAheadTag({ look, scale, tagged }: { look: LookAhead; scale: CalendarScale; tagged: boolean }) {
+function HeaderLookAheadTag({ look, scale, tagged, tight }: { look: LookAhead; scale: CalendarScale; tagged: boolean; tight: boolean }) {
   const words = useLookAheadWords(look);
   const limitWords = useLookAheadLimitWords(look);
   const text = limitWords ?? (look.away && tagged ? words : null);
@@ -822,6 +847,7 @@ function HeaderLookAheadTag({ look, scale, tagged }: { look: LookAhead; scale: C
         padding: `${scale.bu * 0.1}px ${scale.bu * 0.5}px`,
         borderRadius: 4,
         whiteSpace: 'nowrap',
+        ...(tight ? { whiteSpace: 'normal', flexShrink: 1, minWidth: 0, lineHeight: 1.15, fontSize: `${scale.bu * 1.3 * scale.typoMul * TIGHT_SCALE}px` } : null),
       }}
     >
       {text}
@@ -830,7 +856,7 @@ function HeaderLookAheadTag({ look, scale, tagged }: { look: LookAhead; scale: C
 }
 
 /** The way back while away, then ‹ and ›, on the header's right. */
-function HeaderLookAheadArrows({ look, scale }: { look: LookAhead; scale: CalendarScale }) {
+function HeaderLookAheadArrows({ look, scale, tight }: { look: LookAhead; scale: CalendarScale; tight: boolean }) {
   return (
     <div
       data-testid="look-ahead-bar"
@@ -842,7 +868,7 @@ function HeaderLookAheadArrows({ look, scale }: { look: LookAhead; scale: Calend
         fontSize: Math.max(14, scale.bu * 1.5 * scale.typoMul),
       }}
     >
-      <LookAheadButtons look={look} tone="theme" accent="var(--cal-accent)" onAccent="var(--cal-on-accent, #fff)" />
+      <LookAheadButtons look={look} homeScale={tight ? TIGHT_SCALE : 1} tone="theme" accent="var(--cal-accent)" onAccent="var(--cal-on-accent, #fff)" />
     </div>
   );
 }

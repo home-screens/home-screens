@@ -87,10 +87,26 @@ export function moreButtonStyle(fontSize: number, scale: CalendarScale): React.C
     fontFamily: 'inherit',
     fontSize,
     fontWeight: 700,
-    lineHeight: 1.5,
+    lineHeight: MORE_LINE_HEIGHT,
     whiteSpace: 'nowrap',
     cursor: 'pointer',
   };
+}
+
+/** "+N more" with taps off: a quiet count. */
+function plainMoreStyle(fontSize: number, scale: CalendarScale): React.CSSProperties {
+  return { fontSize: fontSize * 0.5, fontWeight: 600, color: 'var(--cal-text-tertiary)', padding: `0 ${scale.bu * 0.2}px` };
+}
+
+/** The "+N more" pill's type, as a share of the cell's, and its line height: the room to keep for it. */
+const MORE_FONT = 0.55;
+const MORE_LINE_HEIGHT = 1.5;
+
+/** The blank strip under an element's last line of words, which may run past an edge without a word being cut. */
+function blankBelow(el: HTMLElement): number {
+  const { paddingBottom, lineHeight, fontSize } = getComputedStyle(el);
+  const leading = (parseFloat(lineHeight) - parseFloat(fontSize) * 1.2) / 2;
+  return (parseFloat(paddingBottom) || 0) + (leading > 0 ? leading : 0);
 }
 
 export interface GridCellBodyProps {
@@ -133,26 +149,69 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
   const birthdayEvs = dayEvents.filter(ev => ev.kind === 'birthday');
   const timedEvs = dayEvents.filter(ev => !ev.allDay);
   const hasBirthday = birthdayEvs.length > 0;
-  const budget = Math.max(1, maxEvents - allDayEvs.length - birthdayEvs.length);
-  // "+N more" is a row past the budget. A tall row has the slack for it; a
-  // short one (many weeks on a landscape wall) does not, and the pill was cut
-  // off at the cell's edge. So the pill is measured, and a cell it does not
-  // fit in gives up an event row to it. `fitKey` is everything the fit
-  // depends on: when it changes, the count starts from the budget again.
-  const fitKey = `${budget}|${timedEvs.length}|${allDayEvs.length}|${birthdayEvs.length}|${notes?.length ?? 0}|${fontSize}|${wrapTitles}|${showTimes}`;
-  const [fit, setFit] = useState({ key: fitKey, given: 0 });
-  const given = fit.key === fitKey ? fit.given : 0;
-  const maxShow = Math.max(1, budget - given);
-  const overflow = timedEvs.length > maxShow ? timedEvs.length - maxShow : 0;
+  // What the cell would draw with all the room it wants: every note, all-day
+  // bar and birthday, and timed events up to the budget.
+  const noteCount = notes?.length ?? 0;
+  const timedPlanned = Math.min(timedEvs.length, Math.max(1, maxEvents - allDayEvs.length - birthdayEvs.length));
+  const planned = noteCount + allDayEvs.length + birthdayEvs.length + timedPlanned;
+  const everything = noteCount + dayEvents.length;
+  // The budget is an estimate; the cell is measured. Rows that would run past
+  // its bottom edge are given up from the last one, and everything left out,
+  // a bar or a note as much as an event, is counted in "+N more", which needs
+  // a line of its own. When not even one row fits above that line, the count
+  // moves up beside the day number and the rows keep the space. `fitKey` is
+  // everything in the cell the fit depends on: when it changes, it starts from
+  // the plan, and so it does when the cell is taller than it was fitted to.
+  const fitKey = [
+    maxEvents, fontSize, scale.width, scale.height, wrapTitles, showTimes,
+    ...(notes ?? []), ...dayEvents.map((ev) => `${ev.id} ${ev.title}`),
+  ].join('|');
+  const [fit, setFit] = useState({ key: fitKey, rows: Infinity, countOnTop: false, height: 0 });
+  const fitted = fit.key === fitKey ? fit : { rows: Infinity, countOnTop: false, height: 0 };
+  const drawn = Math.min(planned, fitted.rows);
+  const overflow = everything - drawn;
+  const countOnTop = overflow > 0 && fitted.countOnTop;
+  const numberRef = useRef<HTMLDivElement | null>(null);
   const moreRef = useRef<HTMLElement | null>(null);
+  // Every render, not only when `fitKey` changes: a legend coming or going
+  // under the grid changes the cells' height without anything in them changing.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    const more = moreRef.current;
-    const cell = more?.closest('[role="gridcell"]');
-    if (!more || !cell || maxShow <= 1) return;
-    if (more.getBoundingClientRect().bottom > cell.getBoundingClientRect().bottom + 0.5) {
-      setFit({ key: fitKey, given: given + 1 });
+    const cell = numberRef.current?.closest<HTMLElement>('[role="gridcell"]');
+    if (!cell) return;
+    const height = cell.clientHeight;
+    // Rows were given up in a shorter cell than this: start over from the plan.
+    // Only a cell taller than the one last fitted to does this, so it settles.
+    if (fitted.rows !== Infinity && height > fitted.height) {
+      setFit({ key: fitKey, rows: Infinity, countOnTop: false, height });
+      return;
     }
-  }, [fitKey, given, maxShow, overflow]);
+    if (drawn === 0) return;
+    // Offsets are whole pixels, so a row may read one past the edge it sits on.
+    const limit = height + 1;
+    const bottomOf = (el: HTMLElement) => el.offsetTop + el.offsetHeight;
+    const rows = Array.from(cell.querySelectorAll<HTMLElement>('[data-day-note], [data-event-id]'));
+    const more = countOnTop ? null : moreRef.current;
+    const last = more ?? rows[rows.length - 1];
+    const readTo = (el: HTMLElement) => bottomOf(el) - blankBelow(el);
+    if (!last || readTo(last) <= limit) return;
+    const moreHeight = more ? more.offsetHeight - blankBelow(more) + 1 : fontSize * MORE_FONT * (MORE_LINE_HEIGHT + 1.2) / 2 + 1;
+    // At least one row fewer each time the count is under the rows, so this always settles.
+    const under = countOnTop ? 0 : Math.min(rows.filter((row) => bottomOf(row) <= limit - moreHeight).length, more ? drawn - 1 : drawn);
+    setFit(under > 0
+      ? { key: fitKey, rows: under, countOnTop: false, height }
+      : { key: fitKey, rows: Math.min(rows.filter((row) => readTo(row) <= limit).length, countOnTop ? drawn - 1 : drawn), countOnTop: true, height });
+  });
+  // The rows that stay, in the order they are drawn: notes, all-day bars,
+  // birthdays, then timed events. Within a kind the household's calendar
+  // order decides which are kept.
+  let left = drawn;
+  const take = (of: number) => { const n = Math.min(left, of); left -= n; return n; };
+  const shownNotes = notes?.slice(0, take(noteCount)) ?? [];
+  const keep = (evs: CalendarViewProps['events']) => keepMostWanted(evs, take(evs.length), wantedFirst(evs, rank, (ev) => ev.sourceId));
+  const shownAllDay = keep(allDayEvs);
+  const shownBirthdays = keep(birthdayEvs);
+  const shownTimed = keep(timedEvs);
   // With taps on, the day number row and "+N more" open the whole day: the
   // cell's buttons. The cell around this makes the rest of it open the day
   // for a finger (openDayCellProps). A day with only a note opens too.
@@ -162,6 +221,7 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
     <>
       {/* Day number */}
       <div
+        ref={numberRef}
         {...dayTap}
         role={dayTap ? 'button' : undefined}
         className="flex items-center"
@@ -193,18 +253,30 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
         )}
         {hasBirthday && <span aria-hidden="true" style={{ fontSize: fontSize * 0.7 }}>🎂</span>}
         <DayBadges badges={decor.badges} style={{ fontSize: fontSize * 0.8 }} />
+        {/* No row of its own to give: beside the number, whose tap opens the day already. */}
+        {countOnTop && (
+          <span
+            data-testid="day-more-on-top"
+            style={{
+              ...(dayTap ? moreButtonStyle(fontSize * MORE_FONT, scale) : plainMoreStyle(fontSize, scale)),
+              marginTop: 0, marginLeft: 'auto', alignSelf: 'center', flexShrink: 0, whiteSpace: 'nowrap',
+            }}
+          >
+            {t('fullscreen-calendar.moreCount', { count: overflow })}
+          </span>
+        )}
       </div>
 
-      {notes && (
+      {shownNotes.length > 0 && (
         <DayNoteLines
-          notes={notes}
+          notes={shownNotes}
           tone="fullscreen"
           style={{ fontSize: fontSize * GRID_NOTE_FONT, padding: `${fontSize * 0.15}px ${fontSize * 0.385}px`, marginBottom: scale.bu * 0.28 }}
         />
       )}
 
       {/* All-day span bars */}
-      {allDayEvs.map(ev => {
+      {shownAllDay.map(ev => {
         const color = ev.calendarColor ?? DEFAULT_EVENT_COLOR;
         const glyph = eventGlyph(ev);
         const owner = eventOwner(ev, owners);
@@ -226,7 +298,7 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
       })}
 
       {/* Birthdays: bold name-first text, no bar/dot */}
-      {birthdayEvs.map(ev => {
+      {shownBirthdays.map(ev => {
         const color = ev.calendarColor ?? '#EC4899';
         const age = birthdayAge(ev.birthYear, day.getFullYear());
         const label = age != null
@@ -256,7 +328,7 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
       })}
 
       {/* Event pills */}
-      {keepMostWanted(timedEvs, maxShow, wantedFirst(timedEvs, rank, (ev) => ev.sourceId)).map(ev => {
+      {shownTimed.map(ev => {
         const color = ev.calendarColor ?? DEFAULT_EVENT_COLOR;
         const glyph = eventGlyph(ev);
         const owner = eventOwner(ev, owners);
@@ -314,19 +386,14 @@ function GridCellBody({ day, notes, dayEvents, maxEvents, showMonthName = false,
       })}
 
       {/* Overflow: a pill in the accent when it opens the day */}
-      {overflow > 0 && (dayTap ? (
+      {overflow > 0 && !countOnTop && (dayTap ? (
         // At the event titles' size, as the mockup draws it: the line it
         // replaces was a quiet footnote, the pill is something to tap.
-        <WallButton {...dayTap} ref={(el) => { moreRef.current = el; }} style={moreButtonStyle(fontSize * 0.55, scale)}>
+        <WallButton {...dayTap} ref={(el) => { moreRef.current = el; }} style={moreButtonStyle(fontSize * MORE_FONT, scale)}>
           {t('fullscreen-calendar.moreCount', { count: overflow })}
         </WallButton>
       ) : (
-        <div ref={(el) => { moreRef.current = el; }} style={{
-          fontSize: fontSize * 0.5,
-          fontWeight: 600,
-          color: 'var(--cal-text-tertiary)',
-          padding: `0 ${scale.bu * 0.2}px`,
-        }}>
+        <div ref={(el) => { moreRef.current = el; }} style={plainMoreStyle(fontSize, scale)}>
           {t('fullscreen-calendar.moreCount', { count: overflow })}
         </div>
       ))}
