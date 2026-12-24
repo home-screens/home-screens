@@ -1173,9 +1173,12 @@
     "whyNoSave": {
       "name": "Dê um nome à rotina para salvar.",
       "stepName": "Dê um nome a cada passo para salvar.",
-      "stepLength": "Cada passo precisa durar pelo menos {seconds} segundos."
+      "stepLength": "Cada passo precisa durar pelo menos {seconds} segundos.",
+      "stepEmpty": "Dê uma duração a cada passo para salvar.",
+      "stepTooLong": "É tempo demais. Um passo pode durar no máximo {hours} horas."
     },
     "quickTooShort": "Um timer precisa durar pelo menos {seconds} segundos.",
+    "quickTooLong": "É tempo demais. Um timer pode durar no máximo {hours} horas.",
     "stepLimit": "Uma rotina pode ter até {count} passos.",
     "deleteConfirm": {
       "description": "A rotina e os passos dela somem de vez. Não dá para desfazer."

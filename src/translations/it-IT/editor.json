@@ -445,6 +445,7 @@
         "content": "Ciao, mondo!"
       }
     },
+    "englishOnly": "I testi sono solo in inglese.",
     "categories": {
       "fullScreen": "Viste a schermo intero",
       "timeAndDate": "Ora e data",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "chiaro",
         "dark": "scuro"
+      },
+      "themeNames": {
+        "linen": "Lino",
+        "paper": "Carta",
+        "mist": "Bruma",
+        "sandstone": "Arenaria",
+        "vellum": "Pergamena",
+        "bloom": "Fioritura",
+        "charcoal": "Antracite",
+        "midnight": "Mezzanotte",
+        "slate": "Ardesia",
+        "aurora": "Aurora",
+        "obsidian": "Ossidiana",
+        "horizon": "Orizzonte"
       }
     },
     "perDisplayPage": {
@@ -4858,7 +4873,8 @@
       "today": "Oggi",
       "tomorrow": "Domani",
       "footerNote": "Una data compare sulla parete la sera prima e il giorno stesso. Dopo due settimane sparisce da sola.",
-      "needsPerson": "Prima scegli per chi è la data."
+      "needsPerson": "Prima scegli per chi è la data.",
+      "needsDay": "Prima scegli il giorno."
     },
     "removeTimetable": {
       "title": "Eliminare questo orario?",

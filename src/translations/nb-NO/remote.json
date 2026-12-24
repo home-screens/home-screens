@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Gi rutinen et navn for å lagre.",
       "stepName": "Gi alle trinnene et navn for å lagre.",
-      "stepLength": "Hvert trinn må vare i minst {seconds} sekunder."
+      "stepLength": "Hvert trinn må vare i minst {seconds} sekunder.",
+      "stepEmpty": "Fyll inn hvor lenge hvert trinn varer, så kan du lagre.",
+      "stepTooLong": "Det er for lenge. Et trinn kan vare i høyst {hours} timer."
     },
     "quickTooShort": "En timer må vare i minst {seconds} sekunder.",
+    "quickTooLong": "Det er for lenge. En timer kan vare i høyst {hours} timer.",
     "stepLimit": "En rutine kan ha opptil {count} trinn.",
     "deleteConfirm": {
       "description": "Rutinen og trinnene i den blir borte for godt. Dette kan ikke angres."

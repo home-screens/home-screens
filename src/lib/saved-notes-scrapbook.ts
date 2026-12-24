@@ -62,7 +62,13 @@ export interface ScrapbookInput {
   timezone?: string;
   /** The handwriting font, as the bytes of a woff2 file. Left out, the page falls back to the reader's own cursive. */
   font?: Buffer;
+  /** The same font's Polish letters, a file of their own. Put in the page only when something on it needs them. */
+  fontExtra?: Buffer;
 }
+
+/** The letters `fontExtra` holds and `font` does not, as the page's CSS and as a test of its words. */
+const EXTRA_LETTERS_RANGE = 'U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1E9F';
+const EXTRA_LETTERS = /[\u0100-\u0130\u0132-\u0151\u0154-\u024F\u1E00-\u1E9F]/;
 
 function formatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   try {
@@ -137,9 +143,16 @@ export function buildScrapbook(input: ScrapbookInput): string {
     return `<section><h2>${esc(heading)}</h2><div class="grid">${group.notes.map(card).join('')}</div></section>`;
   }).join('\n');
 
-  const font = input.font
-    ? `@font-face{font-family:"Caveat";font-weight:400 700;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${input.font.toString('base64')}) format("woff2")}`
-    : '';
+  const main = `<h1>${esc(words.title)}</h1>
+<p class="sub">${esc(words.count)}</p>
+<p class="hint">${esc(words.hint)}</p>
+${sections}
+${words.missing ? `<footer>${esc(words.missing)}</footer>` : ''}`;
+
+  const face = (bytes: Buffer, range = ''): string =>
+    `@font-face{font-family:"Caveat";font-weight:400 700;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${bytes.toString('base64')}) format("woff2")${range}}`;
+  const font = (input.font ? face(input.font) : '')
+    + (input.fontExtra && EXTRA_LETTERS.test(main) ? face(input.fontExtra, `;unicode-range:${EXTRA_LETTERS_RANGE}`) : '');
 
   return `<!DOCTYPE html>
 <html lang="${esc(words.locale)}">
@@ -151,11 +164,7 @@ export function buildScrapbook(input: ScrapbookInput): string {
 </head>
 <body>
 <main>
-<h1>${esc(words.title)}</h1>
-<p class="sub">${esc(words.count)}</p>
-<p class="hint">${esc(words.hint)}</p>
-${sections}
-${words.missing ? `<footer>${esc(words.missing)}</footer>` : ''}
+${main}
 </main>
 </body>
 </html>

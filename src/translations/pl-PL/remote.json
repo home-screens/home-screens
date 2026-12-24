@@ -1240,9 +1240,12 @@
     "whyNoSave": {
       "name": "Nadaj rutynie nazwę, żeby zapisać.",
       "stepName": "Nadaj nazwę każdemu krokowi, żeby zapisać.",
-      "stepLength": "Każdy krok musi trwać co najmniej {seconds} s."
+      "stepLength": "Każdy krok musi trwać co najmniej {seconds} s.",
+      "stepEmpty": "Podaj czas trwania każdego kroku, żeby zapisać.",
+      "stepTooLong": "To za długo. Krok może trwać najwyżej {hours} godz."
     },
     "quickTooShort": "Minutnik musi trwać co najmniej {seconds} s.",
+    "quickTooLong": "To za długo. Minutnik może działać najwyżej {hours} godz.",
     "stepLimit": "Maksymalna liczba kroków w rutynie: {count}.",
     "deleteConfirm": {
       "description": "Rutyna i jej kroki znikną na dobre. Tego nie da się cofnąć."

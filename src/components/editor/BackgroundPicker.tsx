@@ -26,7 +26,7 @@ import { hardToReadOn } from '@/lib/screen-contrast';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useEditUndoToastStore } from '@/stores/edit-undo-toast-store';
 import FieldHint from '@/components/ui/FieldHint';
-import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
+import { fullscreenThemeName } from '@/components/editor/settings/shared/fullscreen-theme-name';
 import { STARTER_BACKGROUNDS } from '@/lib/starter-backgrounds';
 import PicturePicker from './picture-picker/PicturePicker';
 import { isBuiltInPicture } from './picture-picker/BuiltInTab';
@@ -500,7 +500,7 @@ function PictureField({ value, orientation, rotating, onChoose, onNone }: {
   const name = !value ? t('photoSources.background.noPicture')
     : file && isRotationFile(file) ? t('photoSources.background.lastRotating')
     : starter ? (starter.group === 'theme'
-      ? FULLSCREEN_THEMES.find((th) => th.id === starter.themeId)?.name ?? starter.id
+      ? fullscreenThemeName(starter.themeId ?? starter.id, t)
       : t(`backgroundPicker.starters.${starter.id}`))
       : file ? pictureDisplayName(file) : value;
   const folder = file && file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '';

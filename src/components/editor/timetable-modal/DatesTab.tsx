@@ -372,7 +372,7 @@ export default function DatesTab({ data, members, update, now }: DatesTabProps) 
                       {subject.name}
                     </button>
                   ))}
-                  {subjectsOnDay.length === 0 && <span className={`${PROSE_CLASS} text-hs-text-faint`}>{facts ? '' : t('timetableModal.dates.needsPerson')}</span>}
+                  {subjectsOnDay.length === 0 && <span className={`${PROSE_CLASS} text-hs-text-faint`}>{facts ? '' : t(draft.memberId ? 'timetableModal.dates.needsDay' : 'timetableModal.dates.needsPerson')}</span>}
                 </div>
                 <label className="pt-1.5 text-xs text-hs-text-muted" htmlFor="timetable-note-name">
                   {t('timetableModal.dates.name')} <span className="text-hs-text-faint">{t('timetableModal.dates.optional')}</span>

@@ -74,19 +74,24 @@ export const MAX_STEPS = 20;
 export const MIN_STEP_SEC = 5;
 export const MAX_STEP_SEC = 4 * 60 * 60;
 
+/** Why a typed length cannot be used. Each has its own sentence wherever a length is typed. */
+export type TimerLengthProblem = 'empty' | 'tooShort' | 'tooLong';
+
 /**
- * The length typed into a minutes box and a seconds box, in seconds, or null
- * when it is not a whole length between `min` and `max` seconds. An empty box
- * counts as 0, so clearing one to type never fights the keyboard. Seconds are
- * the stored unit, so the pair round-trips exactly.
+ * The length typed into a minutes box and a seconds box, in whole seconds, or
+ * what is wrong with it. The two boxes are added up as they stand, so 90
+ * seconds is a minute and a half and 1.5 minutes is too. One empty box counts
+ * as 0, so clearing it to type never fights the keyboard; two are nothing
+ * typed yet, which is a different thing to say than "too short".
  */
-export function secondsFromFields(minText: string, secText: string, { min, max }: { min: number; max: number }): number | null {
-  const minutes = minText === '' ? 0 : Number(minText);
-  const seconds = secText === '' ? 0 : Number(secText);
-  if (!Number.isInteger(minutes) || !Number.isInteger(seconds)) return null;
-  if (minutes < 0 || minutes > 240 || seconds < 0 || seconds > 59) return null;
-  const total = minutes * 60 + seconds;
-  return total >= min && total <= max ? total : null;
+export function readTimerLength(minText: string, secText: string): { seconds: number } | { problem: TimerLengthProblem } {
+  if (minText.trim() === '' && secText.trim() === '') return { problem: 'empty' };
+  const minutes = Number(minText);
+  const seconds = Number(secText);
+  const total = Math.round(minutes * 60 + seconds);
+  if (Number.isNaN(total)) return { problem: 'empty' };
+  if (minutes < 0 || seconds < 0 || total < MIN_STEP_SEC) return { problem: 'tooShort' };
+  return total > MAX_STEP_SEC ? { problem: 'tooLong' } : { seconds: total };
 }
 
 /**

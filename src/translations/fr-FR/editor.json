@@ -445,6 +445,7 @@
         "content": "Bonjour tout le monde !"
       }
     },
+    "englishOnly": "Les textes sont uniquement en anglais.",
     "categories": {
       "fullScreen": "Vues plein écran",
       "timeAndDate": "Heure et date",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "clair",
         "dark": "sombre"
+      },
+      "themeNames": {
+        "linen": "Lin",
+        "paper": "Papier",
+        "mist": "Brume",
+        "sandstone": "Grès",
+        "vellum": "Vélin",
+        "bloom": "Floraison",
+        "charcoal": "Anthracite",
+        "midnight": "Minuit",
+        "slate": "Ardoise",
+        "aurora": "Aurore boréale",
+        "obsidian": "Obsidienne",
+        "horizon": "Horizon"
       }
     },
     "perDisplayPage": {
@@ -4858,7 +4873,8 @@
       "today": "Aujourd'hui",
       "tomorrow": "Demain",
       "footerNote": "Une date s'affiche sur le mur la veille au soir et le jour même. Deux semaines plus tard, elle s'efface toute seule.",
-      "needsPerson": "Choisissez d'abord pour qui est la date."
+      "needsPerson": "Choisissez d'abord pour qui est la date.",
+      "needsDay": "Choisissez d'abord le jour."
     },
     "removeTimetable": {
       "title": "Supprimer cet emploi du temps ?",
@@ -5348,7 +5364,7 @@
       "viewAnalog": "Analogique (cadran)",
       "viewMinimal": "Minimal (heure seule)",
       "viewFlip": "Flip (palettes)",
-      "viewWord": "Mots (texte anglais)",
+      "viewWord": "Mots (l'heure en toutes lettres)",
       "viewBinary": "Binaire (points BCD)",
       "viewVertical": "Vertical (empilé)",
       "viewSplit": "Partagé (heure + date)",

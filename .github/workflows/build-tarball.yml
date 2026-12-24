@@ -118,9 +118,9 @@ jobs:
           fi
           # The saved-notes download embeds the handwriting font in the page
           # it writes (src/lib/saved-notes-export.ts), read at runtime from
-          # the source tree, so that one file is copied back in.
+          # the source tree, so its two files are copied back in.
           mkdir -p .next/standalone/src/app/fonts
-          cp src/app/fonts/caveat-variable.woff2 .next/standalone/src/app/fonts/
+          cp src/app/fonts/caveat-variable.woff2 src/app/fonts/caveat-variable-latin-ext.woff2 .next/standalone/src/app/fonts/
 
           cp -r public .next/standalone/public
           cp -r .next/static .next/standalone/.next/static

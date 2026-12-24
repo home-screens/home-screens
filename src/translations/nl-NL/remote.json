@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Geef de routine een naam om op te slaan.",
       "stepName": "Geef elke stap een naam om op te slaan.",
-      "stepLength": "Elke stap moet minstens {seconds} seconden duren."
+      "stepLength": "Elke stap moet minstens {seconds} seconden duren.",
+      "stepEmpty": "Vul bij elke stap in hoelang die duurt, dan kun je opslaan.",
+      "stepTooLong": "Dat is te lang. Een stap kan hoogstens {hours} uur duren."
     },
     "quickTooShort": "Een timer moet minstens {seconds} seconden duren.",
+    "quickTooLong": "Dat is te lang. Een timer kan hoogstens {hours} uur duren.",
     "stepLimit": "Een routine kan maximaal {count} stappen hebben.",
     "deleteConfirm": {
       "description": "De routine en alle stappen ervan zijn voorgoed weg. Dit kan niet ongedaan worden gemaakt."

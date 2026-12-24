@@ -7,7 +7,7 @@ import { formatQuickName, formatRemaining } from '@/components/display/timer-vie
 import type { Routine, TimerView } from '@/types/timers';
 import { useDisplayTarget } from '../display-target';
 import { useTimersData } from '../hooks/useTimersData';
-import { DEFAULT_TIMER_SOUND, MIN_STEP_SEC, QUICK_TIMER_PRESETS_SEC, quickTimerLengthSec, routineTotalSec, secondsFromFields, sessionProgress } from '@/lib/timer-logic';
+import { DEFAULT_TIMER_SOUND, MAX_STEP_SEC, MIN_STEP_SEC, QUICK_TIMER_PRESETS_SEC, quickTimerLengthSec, readTimerLength, routineTotalSec, sessionProgress } from '@/lib/timer-logic';
 import ConfirmSheet from './ConfirmSheet';
 import PrimaryButton from './PrimaryButton';
 import { ACCENT_SOFT_BUTTON, toggleChipStyle } from './remote-styles';
@@ -17,8 +17,6 @@ import Glyph from '@/components/ui/Glyph';
 import TabHeader from './TabHeader';
 import { LoadFailed } from './RetryButton';
 import EmptyState from './EmptyState';
-
-const MAX_QUICK_SEC = 240 * 60;
 
 /** How long after a start the card says "waiting" before "no display is showing this". */
 const TIMER_ACK_GRACE_MS = 15_000;
@@ -44,7 +42,8 @@ export default function TimersTab() {
   const [customMinutes, setCustomMinutes] = useState('');
   const [customSeconds, setCustomSeconds] = useState('');
 
-  const customTotalSec = secondsFromFields(customMinutes, customSeconds, { min: MIN_STEP_SEC, max: MAX_QUICK_SEC });
+  const customLength = readTimerLength(customMinutes, customSeconds);
+  const customProblem = 'problem' in customLength ? customLength.problem : null;
   // Starting while another session runs replaces it (one global session):
   // hold the start behind a confirm so a kitchen quick timer can't silently
   // kill a running bedroom routine.
@@ -108,9 +107,9 @@ export default function TimersTab() {
     : '';
 
   const handleCustomStart = () => {
-    if (customTotalSec === null) return;
+    if ('problem' in customLength) return;
     requestStart(() => {
-      void startQuick(customTotalSec, quickView, quickSound);
+      void startQuick(customLength.seconds, quickView, quickSound);
       setCustomMinutes('');
       setCustomSeconds('');
     });
@@ -173,20 +172,24 @@ export default function TimersTab() {
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-4 gap-2">
+          {/* A routine has four buttons, and a phone has no room for four words
+              side by side in German or Polish. Two rows in every language,
+              rather than wrapping where the words happen to run out, so Stop
+              never moves when Pause turns into Resume. */}
+          <div data-testid="timer-controls" className={`mt-4 grid ${running.kind === 'routine' ? 'grid-cols-2 gap-2 sm:grid-cols-4' : 'grid-cols-[3fr_2fr_3fr] gap-1.5'}`}>
             {running.awaitingTap ? (
               <button
                 onClick={() => void control('step-done', running)}
-                className="col-span-2 min-h-[44px] rounded-xl bg-emerald-500 text-white text-[14px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.97]"
+                className="col-span-2 min-h-[44px] rounded-xl bg-emerald-500 text-white text-[14px] font-bold flex items-center justify-center gap-1 active:scale-[0.97]"
               >
-                <Check className="w-4 h-4" /> {t('timers.done')}
+                <Check className="w-4 h-4 shrink-0" /> {t('timers.done')}
               </button>
             ) : (
               <button
                 onClick={() => void control(running.pausedAt !== undefined ? 'resume' : 'pause', running)}
-                className="min-h-[44px] rounded-xl bg-hs-hover text-hs-text-primary text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.97]"
+                className="min-h-[44px] rounded-xl bg-hs-hover text-hs-text-primary text-[13px] font-semibold flex items-center justify-center gap-1 active:scale-[0.97]"
               >
-                {running.pausedAt !== undefined ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                {running.pausedAt !== undefined ? <Play className="w-4 h-4 shrink-0" /> : <Pause className="w-4 h-4 shrink-0" />}
                 {running.pausedAt !== undefined ? t('timers.resume') : t('timers.pause')}
               </button>
             )}
@@ -199,16 +202,16 @@ export default function TimersTab() {
             {running.kind === 'routine' && !running.awaitingTap && (
               <button
                 onClick={() => void control('skip', running)}
-                className="min-h-[44px] rounded-xl bg-hs-hover text-hs-text-primary text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.97]"
+                className="min-h-[44px] rounded-xl bg-hs-hover text-hs-text-primary text-[13px] font-semibold flex items-center justify-center gap-1 active:scale-[0.97]"
               >
-                <SkipForward className="w-4 h-4" /> {t('timers.skip')}
+                <SkipForward className="w-4 h-4 shrink-0" /> {t('timers.skip')}
               </button>
             )}
             <button
               onClick={() => void control('cancel', running)}
-              className="min-h-[44px] rounded-xl bg-hs-danger/10 text-hs-danger text-[13px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.97]"
+              className="min-h-[44px] rounded-xl bg-hs-danger/10 text-hs-danger text-[13px] font-semibold flex items-center justify-center gap-1 active:scale-[0.97]"
             >
-              <Square className="w-4 h-4" /> {t('timers.stop')}
+              <Square className="w-4 h-4 shrink-0" /> {t('timers.stop')}
             </button>
           </div>
         </section>
@@ -285,7 +288,7 @@ export default function TimersTab() {
             type="number"
             inputMode="numeric"
             min={0}
-            max={240}
+            max={MAX_STEP_SEC / 60}
             value={customMinutes}
             placeholder="0"
             onChange={(e) => setCustomMinutes(e.target.value)}
@@ -297,7 +300,6 @@ export default function TimersTab() {
             type="number"
             inputMode="numeric"
             min={0}
-            max={59}
             value={customSeconds}
             placeholder="0"
             onChange={(e) => setCustomSeconds(e.target.value)}
@@ -308,16 +310,18 @@ export default function TimersTab() {
           <PrimaryButton
             compact
             onClick={handleCustomStart}
-            disabled={customTotalSec === null || (customMinutes === '' && customSeconds === '')}
+            disabled={customProblem !== null}
             style={{ flex: 1, padding: '0 20px' }}
           >
             {t('timers.start')}
           </PrimaryButton>
         </div>
         {/* Something is typed and Start is off: say why, as the routine form does. */}
-        {customTotalSec === null && (customMinutes !== '' || customSeconds !== '') && (
+        {(customProblem === 'tooShort' || customProblem === 'tooLong') && (
           <p role="status" data-testid="quick-why-no-start" className="mt-2 text-[12.5px] text-hs-text-muted">
-            {t('timers.quickTooShort', { seconds: 5 })}
+            {customProblem === 'tooShort'
+              ? t('timers.quickTooShort', { seconds: MIN_STEP_SEC })
+              : t('timers.quickTooLong', { hours: MAX_STEP_SEC / 3600 })}
           </p>
         )}
         <div className="mt-3 flex items-end justify-between gap-2">

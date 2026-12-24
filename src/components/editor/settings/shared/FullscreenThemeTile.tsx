@@ -3,6 +3,7 @@
 import FullscreenThemePreview from '@/components/ui/FullscreenThemePreview';
 import type { FullscreenTheme } from '@/lib/fullscreen-themes';
 import { useTranslate, tOrFallback } from '@/i18n';
+import { fullscreenThemeName } from './fullscreen-theme-name';
 
 interface FullscreenThemeTileProps {
   theme: FullscreenTheme;
@@ -24,14 +25,14 @@ export function themeTileClass(selected: boolean): string {
 
 /**
  * One theme in a fullscreen theme picker: its preview, its name, and its
- * light/dark group. Theme names ("Linen", "Paper", "Charcoal", …) are product
- * names kept verbatim across locales: only the group label below the name
- * is translated, falling back to the raw group identifier so a future group
- * without a registered key still reads sensibly.
+ * light/dark group, both in the editor's language. The group falls back to
+ * its raw identifier so a future group without a registered key still reads
+ * sensibly.
  */
 export default function FullscreenThemeTile({ theme, selected, onSelect, disabled, layout }: FullscreenThemeTileProps) {
   const t = useTranslate('editor');
   const group = tOrFallback(t, `settings.defaultDisplayPage.themeGroups.${theme.group}`, theme.group);
+  const name = fullscreenThemeName(theme.id, t);
   const nameClass = selected ? 'text-hs-accent-hover' : 'text-hs-text-body';
 
   if (layout === 'row') {
@@ -45,7 +46,7 @@ export default function FullscreenThemeTile({ theme, selected, onSelect, disable
       >
         <FullscreenThemePreview tokens={theme.tokens} size="sm" />
         <div>
-          <div className={`text-xs font-semibold ${nameClass}`}>{theme.name}</div>
+          <div className={`text-xs font-semibold ${nameClass}`}>{name}</div>
           <div className="text-[10px] text-hs-text-faint capitalize">{group}</div>
         </div>
       </button>
@@ -62,7 +63,7 @@ export default function FullscreenThemeTile({ theme, selected, onSelect, disable
     >
       <FullscreenThemePreview tokens={theme.tokens} size="sm" />
       <span className="text-center leading-tight">
-        <span className={`block text-[10px] font-semibold ${nameClass}`}>{theme.name}</span>
+        <span className={`block text-[10px] font-semibold ${nameClass}`}>{name}</span>
         <span className="block text-[9px] text-hs-text-faint capitalize">{group}</span>
       </span>
     </button>

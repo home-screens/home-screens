@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import { uuid } from '@/lib/uuid';
 import { withAlpha } from '@/lib/hex-color';
-import { DEFAULT_TIMER_SOUND, MAX_STEP_SEC, MAX_STEPS, MIN_STEP_SEC, secondsFromFields } from '@/lib/timer-logic';
+import { DEFAULT_TIMER_SOUND, MAX_STEP_SEC, MAX_STEPS, MIN_STEP_SEC, readTimerLength } from '@/lib/timer-logic';
 import type { Routine, RoutineStep, TimerView } from '@/types/timers';
 import FormOverlay from './FormOverlay';
 import SaveDeleteFooter from './SaveDeleteFooter';
@@ -31,9 +31,6 @@ const STEP_EMOJI = [
 function newStep(): RoutineStep {
   return { id: uuid(), label: '', icon: '⏱️', durationSec: 300 };
 }
-
-/** A step's two boxes (min / sec) as seconds: short steps ("30 seconds of tidying") need no decimal minutes. */
-const stepSecondsFrom = (minText: string, secText: string) => secondsFromFields(minText, secText, { min: MIN_STEP_SEC, max: MAX_STEP_SEC });
 
 /** A square 44 px button on a step: move it, or take it out. */
 const STEP_BUTTON: CSSProperties = {
@@ -106,12 +103,17 @@ export default function RoutineFormOverlay({
       return next;
     });
 
+  /** What is wrong with the first step whose length cannot be used. */
+  const lengthProblem = steps.flatMap((s) => {
+    const length = readTimerLength(s.minutesText, s.secondsText);
+    return 'problem' in length ? [length.problem] : [];
+  })[0];
+
   const valid =
     name.trim().length > 0 &&
     steps.length > 0 &&
-    steps.every(
-      (s) => s.label.trim().length > 0 && stepSecondsFrom(s.minutesText, s.secondsText) !== null,
-    );
+    steps.every((s) => s.label.trim().length > 0) &&
+    lengthProblem === undefined;
 
   // Why Save is off, in the order someone filling the form in would meet it.
   // A greyed-out button with no word about it reads as a broken button.
@@ -121,7 +123,11 @@ export default function RoutineFormOverlay({
       ? t('timers.whyNoSave.name')
       : steps.some((s) => s.label.trim().length === 0)
         ? t('timers.whyNoSave.stepName')
-        : t('timers.whyNoSave.stepLength', { seconds: MIN_STEP_SEC });
+        : lengthProblem === 'empty'
+          ? t('timers.whyNoSave.stepEmpty')
+          : lengthProblem === 'tooLong'
+            ? t('timers.whyNoSave.stepTooLong', { hours: MAX_STEP_SEC / 3600 })
+            : t('timers.whyNoSave.stepLength', { seconds: MIN_STEP_SEC });
   const atStepLimit = steps.length >= MAX_STEPS;
 
   // Only a save tried from this form shows the tab's error here, never one left from before it opened.
@@ -138,12 +144,15 @@ export default function RoutineFormOverlay({
       icon,
       view,
       sound,
-      steps: steps.map(({ minutesText, secondsText, ...s }) => ({
-        ...s,
-        label: s.label.trim(),
-        icon: s.icon || '⏱️',
-        durationSec: stepSecondsFrom(minutesText, secondsText)!,
-      })),
+      steps: steps.map(({ minutesText, secondsText, ...s }) => {
+        const length = readTimerLength(minutesText, secondsText);
+        return {
+          ...s,
+          label: s.label.trim(),
+          icon: s.icon || '⏱️',
+          durationSec: 'seconds' in length ? length.seconds : s.durationSec,
+        };
+      }),
     });
     if (!ok) setSaving(false);
   };
@@ -260,7 +269,7 @@ export default function RoutineFormOverlay({
                       type="number"
                       inputMode="numeric"
                       min={0}
-                      max={240}
+                      max={MAX_STEP_SEC / 60}
                       value={step.minutesText}
                       onChange={(e) => updateStep(step.id, { minutesText: e.target.value })}
                       aria-label={t('timers.stepMinutes')}
@@ -271,7 +280,6 @@ export default function RoutineFormOverlay({
                       type="number"
                       inputMode="numeric"
                       min={0}
-                      max={59}
                       value={step.secondsText}
                       onChange={(e) => updateStep(step.id, { secondsText: e.target.value })}
                       aria-label={t('timers.stepSeconds')}

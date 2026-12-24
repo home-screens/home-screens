@@ -69,8 +69,16 @@ const FAMILIES = [
   { name: 'Pacifico', slug: 'pacifico', gf: 'pacifico', weights: ['400'] },
 ];
 
-/** Every layout declaration uses `subsets: ['latin']`, so take only that block. */
-const WANTED_SUBSET = 'latin';
+/**
+ * The parts of each family that are shipped, as files of their own. `latin`
+ * covers English and western Europe. `latin-ext` holds the letters Polish
+ * needs beside it, and the layout gives it a `unicode-range`, so a page with
+ * none of those letters never downloads it.
+ */
+const SUBSETS = [
+  { label: 'latin', suffix: '' },
+  { label: 'latin-ext', suffix: '-latin-ext' },
+];
 
 async function fetchCss(family) {
   const axis = family.range
@@ -84,15 +92,15 @@ async function fetchCss(family) {
 
 /**
  * Pull the woff2 URL and weight out of each `@font-face` block, keeping only
- * the subset we ship. The API labels each block with a `/* subset *\/`
+ * the subset asked for. The API labels each block with a `/* subset *\/`
  * comment immediately before it.
  */
-function parseLatinFaces(css) {
+function parseFaces(css, subset) {
   const out = [];
   const blocks = css.split('/*').slice(1);
   for (const block of blocks) {
     const label = block.slice(0, block.indexOf('*/')).trim();
-    if (label !== WANTED_SUBSET) continue;
+    if (label !== subset) continue;
     const url = block.match(/url\((https:\/\/[^)]+\.woff2)\)/)?.[1];
     const weight = block.match(/font-weight:\s*([^;]+);/)?.[1]?.trim();
     if (url && weight) out.push({ url, weight });
@@ -121,28 +129,33 @@ async function main() {
 
   for (const family of FAMILIES) {
     const licence = await fetchLicense(family);
-    const faces = parseLatinFaces(await fetchCss(family));
-    if (faces.length === 0) throw new Error(`No "${WANTED_SUBSET}" face found for ${family.name}`);
+    const css = await fetchCss(family);
 
-    for (const face of faces) {
-      // Variable families collapse to one file; static ones get one per weight.
-      const suffix = family.range ? 'variable' : face.weight;
-      const file = `${family.slug}-${suffix}.woff2`;
-      const res = await fetch(face.url, { headers: { 'User-Agent': UA } });
-      if (!res.ok) throw new Error(`Font fetch failed for ${file}: ${res.status}`);
-      const buf = Buffer.from(await res.arrayBuffer());
-      await fs.writeFile(path.join(OUT_DIR, file), buf);
-      manifest.push({
-        family: family.name,
-        file,
-        weight: face.weight,
-        bytes: buf.length,
-        source: face.url,
-        licence: 'OFL-1.1',
-        licenceFile: `licenses/${family.slug}-OFL.txt`,
-        licenceSource: licence.url,
-      });
-      console.log(`  ${file}  ${(buf.length / 1024).toFixed(1)} KB  (weight ${face.weight})`);
+    for (const subset of SUBSETS) {
+      const faces = parseFaces(css, subset.label);
+      if (faces.length === 0) throw new Error(`No "${subset.label}" face found for ${family.name}`);
+
+      for (const face of faces) {
+        // Variable families collapse to one file; static ones get one per weight.
+        const suffix = family.range ? 'variable' : face.weight;
+        const file = `${family.slug}-${suffix}${subset.suffix}.woff2`;
+        const res = await fetch(face.url, { headers: { 'User-Agent': UA } });
+        if (!res.ok) throw new Error(`Font fetch failed for ${file}: ${res.status}`);
+        const buf = Buffer.from(await res.arrayBuffer());
+        await fs.writeFile(path.join(OUT_DIR, file), buf);
+        manifest.push({
+          family: family.name,
+          file,
+          subset: subset.label,
+          weight: face.weight,
+          bytes: buf.length,
+          source: face.url,
+          licence: 'OFL-1.1',
+          licenceFile: `licenses/${family.slug}-OFL.txt`,
+          licenceSource: licence.url,
+        });
+        console.log(`  ${file}  ${(buf.length / 1024).toFixed(1)} KB  (weight ${face.weight})`);
+      }
     }
   }
 
@@ -150,7 +163,7 @@ async function main() {
   // vendored, at which version, and re-fetch it without guesswork.
   await fs.writeFile(
     path.join(OUT_DIR, 'SOURCES.json'),
-    JSON.stringify({ fetchedFrom: 'fonts.googleapis.com/css2', subset: WANTED_SUBSET, files: manifest }, null, 2) + '\n',
+    JSON.stringify({ fetchedFrom: 'fonts.googleapis.com/css2', subsets: SUBSETS.map((s) => s.label), files: manifest }, null, 2) + '\n',
   );
 
   const total = manifest.reduce((n, f) => n + f.bytes, 0);

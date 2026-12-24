@@ -1,10 +1,14 @@
 {
   "fetchedFrom": "fonts.googleapis.com/css2",
-  "subset": "latin",
+  "subsets": [
+    "latin",
+    "latin-ext"
+  ],
   "files": [
     {
       "family": "Inter",
       "file": "inter-variable.woff2",
+      "subset": "latin",
       "weight": "100 900",
       "bytes": 48432,
       "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2",
@@ -13,8 +17,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt"
     },
     {
+      "family": "Inter",
+      "file": "inter-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "100 900",
+      "bytes": 85272,
+      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/inter-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt"
+    },
+    {
       "family": "Roboto",
       "file": "roboto-variable.woff2",
+      "subset": "latin",
       "weight": "100 900",
       "bytes": 37520,
       "source": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2",
@@ -23,8 +39,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/OFL.txt"
     },
     {
+      "family": "Roboto",
+      "file": "roboto-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "100 900",
+      "bytes": 24444,
+      "source": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBHMdazTgWw.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/roboto-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/OFL.txt"
+    },
+    {
       "family": "Playfair Display",
       "file": "playfair-display-variable.woff2",
+      "subset": "latin",
       "weight": "400 900",
       "bytes": 38460,
       "source": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2",
@@ -33,8 +61,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/OFL.txt"
     },
     {
+      "family": "Playfair Display",
+      "file": "playfair-display-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400 900",
+      "bytes": 20980,
+      "source": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTLYgEM86xRbPQ.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/playfair-display-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/OFL.txt"
+    },
+    {
       "family": "Lora",
       "file": "lora-variable.woff2",
+      "subset": "latin",
       "weight": "400 700",
       "bytes": 37792,
       "source": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7I_FMl_E.woff2",
@@ -43,8 +83,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt"
     },
     {
+      "family": "Lora",
+      "file": "lora-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400 700",
+      "bytes": 20176,
+      "source": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwT7I_FMl_GW8g.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/lora-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt"
+    },
+    {
       "family": "JetBrains Mono",
       "file": "jetbrains-mono-variable.woff2",
+      "subset": "latin",
       "weight": "100 800",
       "bytes": 40480,
       "source": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbV2o-flEEny0FZhsfKu5WU4xD7OwGtT0rU.woff2",
@@ -53,8 +105,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt"
     },
     {
+      "family": "JetBrains Mono",
+      "file": "jetbrains-mono-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "100 800",
+      "bytes": 15204,
+      "source": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbV2o-flEEny0FZhsfKu5WU4xD1OwGtT0rU3BE.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/jetbrains-mono-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt"
+    },
+    {
       "family": "Caveat",
       "file": "caveat-variable.woff2",
+      "subset": "latin",
       "weight": "400 700",
       "bytes": 74572,
       "source": "https://fonts.gstatic.com/s/caveat/v23/Wnz6HAc5bAfYB2Q7ZjYYiAzcPA.woff2",
@@ -63,8 +127,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/OFL.txt"
     },
     {
+      "family": "Caveat",
+      "file": "caveat-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400 700",
+      "bytes": 29528,
+      "source": "https://fonts.gstatic.com/s/caveat/v23/Wnz6HAc5bAfYB2Q7aDYYiAzcPDKo.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/caveat-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/OFL.txt"
+    },
+    {
       "family": "Gelasio",
       "file": "gelasio-variable.woff2",
+      "subset": "latin",
       "weight": "400 700",
       "bytes": 34796,
       "source": "https://fonts.gstatic.com/s/gelasio/v14/cIf9MaFfvUQxTTqS9C6hYUsEkIo.woff2",
@@ -73,8 +149,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/gelasio/OFL.txt"
     },
     {
+      "family": "Gelasio",
+      "file": "gelasio-variable-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400 700",
+      "bytes": 40836,
+      "source": "https://fonts.gstatic.com/s/gelasio/v14/cIf9MaFfvUQxTTqS9CChYUsEkIpdQQ.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/gelasio-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/gelasio/OFL.txt"
+    },
+    {
       "family": "Poppins",
       "file": "poppins-400.woff2",
+      "subset": "latin",
       "weight": "400",
       "bytes": 7900,
       "source": "https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJfecnFHGPc.woff2",
@@ -85,6 +173,7 @@
     {
       "family": "Poppins",
       "file": "poppins-600.woff2",
+      "subset": "latin",
       "weight": "600",
       "bytes": 7992,
       "source": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFd2JQEk.woff2",
@@ -95,6 +184,7 @@
     {
       "family": "Poppins",
       "file": "poppins-700.woff2",
+      "subset": "latin",
       "weight": "700",
       "bytes": 7848,
       "source": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFd2JQEk.woff2",
@@ -103,8 +193,42 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt"
     },
     {
+      "family": "Poppins",
+      "file": "poppins-400-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400",
+      "bytes": 5640,
+      "source": "https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJnecnFHGPezSQ.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/poppins-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt"
+    },
+    {
+      "family": "Poppins",
+      "file": "poppins-600-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "600",
+      "bytes": 5552,
+      "source": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1JlFd2JQEl8qw.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/poppins-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt"
+    },
+    {
+      "family": "Poppins",
+      "file": "poppins-700-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "700",
+      "bytes": 5448,
+      "source": "https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1JlFd2JQEl8qw.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/poppins-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt"
+    },
+    {
       "family": "DM Serif Display",
       "file": "dm-serif-display-400.woff2",
+      "subset": "latin",
       "weight": "400",
       "bytes": 17844,
       "source": "https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_Bx0vrx52g.woff2",
@@ -113,8 +237,20 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/OFL.txt"
     },
     {
+      "family": "DM Serif Display",
+      "file": "dm-serif-display-400-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400",
+      "bytes": 6800,
+      "source": "https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFnOHM81r4j6k0gjAW3mujVU2B2G_5x0vrx52jJ3Q.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/dm-serif-display-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/OFL.txt"
+    },
+    {
       "family": "Bebas Neue",
       "file": "bebas-neue-400.woff2",
+      "subset": "latin",
       "weight": "400",
       "bytes": 8596,
       "source": "https://fonts.gstatic.com/s/bebasneue/v16/JTUSjIg69CK48gW7PXoo9WlhyyTh89Y.woff2",
@@ -123,11 +259,34 @@
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/OFL.txt"
     },
     {
+      "family": "Bebas Neue",
+      "file": "bebas-neue-400-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400",
+      "bytes": 5664,
+      "source": "https://fonts.gstatic.com/s/bebasneue/v16/JTUSjIg69CK48gW7PXoo9WdhyyTh89ZNpQ.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/bebas-neue-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/OFL.txt"
+    },
+    {
       "family": "Pacifico",
       "file": "pacifico-400.woff2",
+      "subset": "latin",
       "weight": "400",
       "bytes": 22296,
       "source": "https://fonts.gstatic.com/s/pacifico/v23/FwZY7-Qmy14u9lezJ-6H6MmBp0u-.woff2",
+      "licence": "OFL-1.1",
+      "licenceFile": "licenses/pacifico-OFL.txt",
+      "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/OFL.txt"
+    },
+    {
+      "family": "Pacifico",
+      "file": "pacifico-400-latin-ext.woff2",
+      "subset": "latin-ext",
+      "weight": "400",
+      "bytes": 20184,
+      "source": "https://fonts.gstatic.com/s/pacifico/v23/FwZY7-Qmy14u9lezJ-6J6MmBp0u-zK4.woff2",
       "licence": "OFL-1.1",
       "licenceFile": "licenses/pacifico-OFL.txt",
       "licenceSource": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/OFL.txt"

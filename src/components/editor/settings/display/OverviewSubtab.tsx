@@ -14,7 +14,7 @@ import {
 } from '@/lib/display-override-fields';
 import { declaredCanvasDimensions } from '@/lib/display-filter';
 import { resolvePanelPowerEnabled } from '@/lib/panel-power';
-import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
+import { fullscreenThemeName } from '@/components/editor/settings/shared/fullscreen-theme-name';
 import { useFormattingLocale, useTranslate, tOrFallback, type TranslateFn } from '@/i18n';
 import { settingsHref } from '@/lib/settings-route';
 import { wallMayWrite } from '@/lib/calendar-write';
@@ -302,12 +302,6 @@ function formatPauseTimeout(seconds: number, t: TranslateFn, locale: string): st
   return seconds === 0 ? t('settings.perDisplayPage.overview.chipValues.pauseNever') : secondsText(seconds, t, locale);
 }
 
-function formatFullscreenTheme(themeId: string): string {
-  // Theme names ("Linen", "Charcoal", …) are kept verbatim: product names
-  // that don't translate, matching ScreenSection's policy.
-  return FULLSCREEN_THEMES.find((t) => t.id === themeId)?.name ?? themeId;
-}
-
 /**
  * Pretty label shown before the colon in each chip: falls back to the raw
  * field key for any future override field that lacks a registered label,
@@ -411,8 +405,8 @@ export function formatOverrideComparison(
       );
     case 'fullscreenTheme':
       return compare(
-        formatFullscreenTheme(overrideValue as string),
-        formatFullscreenTheme(defaultOf('fullscreenTheme')),
+        fullscreenThemeName(overrideValue as string, t),
+        fullscreenThemeName(defaultOf('fullscreenTheme'), t),
       );
     default:
       return label;

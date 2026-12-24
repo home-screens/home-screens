@@ -111,6 +111,15 @@ describe('buildScrapbook', () => {
     expect(html).not.toMatch(/<script|https?:\/\/(?!www\.w3\.org)/);
   });
 
+  it('carries the Polish letters of its font only when the page has some', () => {
+    const fonts = { font: Buffer.from('plain'), fontExtra: Buffer.from('extra') };
+    const extra = `base64,${fonts.fontExtra.toString('base64')}`;
+    expect(page([savedNote(ID1, { text: 'Où est le bœuf ? Größe, Ærø, mañana' })], fonts)).not.toContain(extra);
+    const polish = page([savedNote(ID1, { text: 'Książka na środę' })], fonts);
+    expect(polish).toContain(extra);
+    expect(polish).toContain(`base64,${fonts.font.toString('base64')}`);
+  });
+
   it('leaves out a drawing with no lines, carries the font, and hides the hint in print', () => {
     const html = page([savedNote(ID3, { kind: 'drawing', text: '' })], { font: Buffer.from('font-bytes'), words: { ...WORDS, missing: '1 drawing could not be found and was left out.' } });
     expect(html).not.toContain('<svg');
@@ -214,7 +223,8 @@ describe('the zip', () => {
     expect(files[0].method).toBe(8);
     expect(files[1].method).toBe(0);
     expect((await sharp(files[1].data).metadata()).format).toBe('png');
-    expect(files[1].date.getFullYear()).toBe(2026);
-    expect(files[1].date.getMonth()).toBe(9);
+    // The file's own date is the household's clock, the same reading as its name.
+    expect(files[1].date).toEqual(new Date(2026, 9, 3, 10, 0, 0));
+    expect(files[2].date).toEqual(new Date(2026, 11, 12, 15, 32, 6));
   }, 30_000);
 });

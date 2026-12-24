@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Ponle un nombre a la rutina para guardarla.",
       "stepName": "Ponle un nombre a cada paso para guardar.",
-      "stepLength": "Cada paso tiene que durar al menos {seconds} segundos."
+      "stepLength": "Cada paso tiene que durar al menos {seconds} segundos.",
+      "stepEmpty": "Ponle una duración a cada paso para guardar.",
+      "stepTooLong": "Es demasiado tiempo. Un paso puede durar {hours} horas como máximo."
     },
     "quickTooShort": "Un temporizador tiene que durar al menos {seconds} segundos.",
+    "quickTooLong": "Es demasiado tiempo. Un temporizador puede durar {hours} horas como máximo.",
     "stepLimit": "Una rutina puede tener hasta {count} pasos.",
     "deleteConfirm": {
       "description": "La rutina y sus pasos desaparecen para siempre. No se puede deshacer."

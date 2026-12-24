@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 // Self-hosted from src/app/fonts, NOT next/font/google.
 //
@@ -129,6 +130,104 @@ const pacifico = localFont({
   preload: false,
 });
 
+// The letters the files above leave out and Polish needs (ą, ę, ł, ż and the
+// rest), one face per family. The range is what keeps them free for everybody
+// else: a browser fetches a face only once the page shows a letter inside it.
+// It leaves out ı, Œ and œ, which the files above already have, so French
+// fetches nothing either. It is written out each time because the font loader
+// reads its options at build time and takes only plain values.
+const interExt = localFont({
+  src: './fonts/inter-variable-latin-ext.woff2',
+  weight: '100 900',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const robotoExt = localFont({
+  src: './fonts/roboto-variable-latin-ext.woff2',
+  weight: '100 900',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const playfairExt = localFont({
+  src: './fonts/playfair-display-variable-latin-ext.woff2',
+  weight: '400 900',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const loraExt = localFont({
+  src: './fonts/lora-variable-latin-ext.woff2',
+  weight: '400 700',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const jetbrainsExt = localFont({
+  src: './fonts/jetbrains-mono-variable-latin-ext.woff2',
+  weight: '100 800',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const caveatExt = localFont({
+  src: './fonts/caveat-variable-latin-ext.woff2',
+  weight: '400 700',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const gelasioExt = localFont({
+  src: './fonts/gelasio-variable-latin-ext.woff2',
+  weight: '400 700',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const poppinsExt = localFont({
+  src: [
+    { path: './fonts/poppins-400-latin-ext.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/poppins-600-latin-ext.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/poppins-700-latin-ext.woff2', weight: '700', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const dmSerifExt = localFont({
+  src: './fonts/dm-serif-display-400-latin-ext.woff2',
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const bebasExt = localFont({
+  src: './fonts/bebas-neue-400-latin-ext.woff2',
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+const pacificoExt = localFont({
+  src: './fonts/pacifico-400-latin-ext.woff2',
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1E9F' }],
+});
+
 const FONT_VARIABLES = [
   inter.variable,
   roboto.variable,
@@ -142,6 +241,29 @@ const FONT_VARIABLES = [
   caveat.variable,
   pacifico.variable,
 ].join(' ');
+
+type LoadedFont = { style: { fontFamily: string } };
+
+const withExtra = (extra: LoadedFont, font: LoadedFont) => `${extra.style.fontFamily}, ${font.style.fontFamily}`;
+
+/**
+ * Each family's variable again, with its extra letters in front. In front
+ * because the variable ends in a resized Arial, which has those letters too
+ * and would win. Set on the body itself, so it beats the classes above.
+ */
+const FONT_STACKS = {
+  '--font-inter': withExtra(interExt, inter),
+  '--font-roboto': withExtra(robotoExt, roboto),
+  '--font-playfair': withExtra(playfairExt, playfair),
+  '--font-lora': withExtra(loraExt, lora),
+  '--font-jetbrains': withExtra(jetbrainsExt, jetbrains),
+  '--font-caveat': withExtra(caveatExt, caveat),
+  '--font-gelasio': withExtra(gelasioExt, gelasio),
+  '--font-poppins': withExtra(poppinsExt, poppins),
+  '--font-dm-serif': withExtra(dmSerifExt, dmSerif),
+  '--font-bebas': withExtra(bebasExt, bebas),
+  '--font-pacifico': withExtra(pacificoExt, pacifico),
+} as CSSProperties;
 
 export const metadata: Metadata = {
   title: 'Home Screens',
@@ -193,7 +315,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
       </head>
-      <body className={`${FONT_VARIABLES} antialiased`}>
+      <body className={`${FONT_VARIABLES} antialiased`} style={FONT_STACKS}>
         <ThemeListener />
         <RenderInstantProvider instant={renderedAt}>{children}</RenderInstantProvider>
       </body>

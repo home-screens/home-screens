@@ -51,6 +51,7 @@ import { memberInitials } from '@/lib/family-avatar';
 import { formatClockMinutes, parseTimeToMinutes } from './clock-time';
 import { addIsoDays, isoWeekday, localDateFromIso, mondayOf } from './iso-date';
 import { isoDateInTZ, toTZWallTime } from '@/lib/timezone';
+import { hyphenateSubjectName, SUBJECT_BREAK_MARKS } from './timetable-subjects/hyphenation';
 
 // ---------------------------------------------------------------------------
 // Tuning constants
@@ -98,12 +99,10 @@ const QUIET_FOCUS_MAX_RATIO = 1.3;
 const NARROW_QUIET_EM = 2.4;
 
 /**
- * How wide a subject code is, in em of the size it is drawn at.
- *
- * Codes are Titlecase and drawn bold, so they run wider per character than a
- * name does: "WiPo" is about 2.4em where four lowercase letters are 2.0. The
- * bound sits above the plain one on purpose, because a code that steps down a
- * size loses nothing and a code cut at both ends is unreadable.
+ * The room a code asks for before it is measured, in em of its size. Codes are
+ * Titlecase and bold, so they run wider per character than names do. It keeps
+ * a code that would only just fit off the edges of its column; what the
+ * typeface really needs is measured on top.
  */
 const CODE_WIDTH = { perChar: 0.6, plus: 0.15 } as const;
 
@@ -118,6 +117,12 @@ const CODE_WIDTH = { perChar: 0.6, plus: 0.15 } as const;
  * floor at two thirds, under which a code stops being worth drawing at all.
  */
 const CODE_STEPS = [1, 0.85, 0.72, 0.62] as const;
+
+/**
+ * The sizes a name may come down to so that its longest word fits whole. It
+ * stops where the code beside it starts to read better from across a room.
+ */
+const NAME_STEPS = [1, 0.9, 0.8] as const;
 
 /** Width of the period gutter, in em of the card's base size. Times take a wider one. */
 const GUTTER_EM = { start: 2.3, range: 2.6 } as const;
@@ -1469,6 +1474,81 @@ function oneLineNameWidthEm(chars: number): number {
 }
 
 /**
+ * How wide a word is, in em of the size it is drawn at, letter by letter.
+ *
+ * A count of characters cannot say whether one word fits: "Homeroom" is 0.67em
+ * a letter and "Biologie" is 0.5, and a word a hair over its line loses its
+ * last letter to the next one. Checked against every subject and code in the
+ * catalogues in the wall's own typeface. Only an estimate: a card on a screen
+ * is handed a `MeasureLabel`, because the household picks the typeface and a
+ * monospaced one is a fifth wider than this.
+ */
+function textWidthEm(text: string): number {
+  let width = 0;
+  for (const letter of text.normalize('NFD').replace(/\p{M}/gu, '')) {
+    if (/[ijlłI.,'\u2019 ]/.test(letter)) width += 0.3;
+    else if (/[ftr()/-]/.test(letter)) width += 0.42;
+    else if (letter === 'W' || letter > '\u2E7F') width += 1.02;
+    else if (/[mwMæÆœŒ]/.test(letter)) width += 0.92;
+    else if (/[&\p{Lu}]/u.test(letter)) width += 0.75;
+    else width += 0.61;
+  }
+  return width * 1.05;
+}
+
+/** How each kind of cell label is set, for the cell that draws it and for whatever measures it. */
+export const LABEL_TYPE = {
+  /** A name in a quiet column. */
+  name: { weight: 680, spacingEm: 0 },
+  /** A name in the lit day's wide column. */
+  rich: { weight: 700, spacingEm: -0.01 },
+  code: { weight: 700, spacingEm: -0.005 },
+  /** A code that had to come down a size, set a little tighter for it. */
+  smallCode: { weight: 700, spacingEm: -0.02 },
+} as const;
+
+/** How wide a label is in pixels, drawn as its kind at this size in the card's own typeface. */
+export type MeasureLabel = (text: string, kind: keyof typeof LABEL_TYPE, fontPx: number) => number;
+
+/** The estimate, for wherever there is no page to measure on. */
+export const estimateLabelPx: MeasureLabel = (text, _kind, fontPx) => textWidthEm(text) * fontPx;
+
+/** Kept clear at the end of a line: the 64ths of a pixel a browser rounds a column's two edges to. */
+const LABEL_SLACK_PX = 1 / 32;
+
+/**
+ * How many lines a name takes in a width, broken only where it may be: at its
+ * spaces, after a hyphen of its own, and at the seams its language lists.
+ * Infinity where one of those pieces is wider than the line, because the only
+ * way to draw it then is to cut a word: browsers do not hyphenate every
+ * language, nor a capitalised English word, so "Science" came out as "Scienc"
+ * over "e".
+ */
+function nameLinesIn(name: string, locale: string, widthPx: number, px: (text: string) => number, hyphenPx: number): number {
+  const { soft, zeroWidth } = SUBJECT_BREAK_MARKS;
+  const words = hyphenateSubjectName(name, locale).replace(/-/g, `-${zeroWidth}`).split(/\s+/);
+  let lines = 1;
+  let line = '';
+  for (const word of words) {
+    const pieces = word.match(new RegExp(`[^${soft}${zeroWidth}]+[${soft}${zeroWidth}]?`, 'g')) ?? [];
+    for (const [index, marked] of pieces.entries()) {
+      const piece = marked.replace(zeroWidth, '').replace(soft, '');
+      const before = line && index === 0 ? `${line} ` : line;
+      // A seam prints a hyphen where the line breaks at it.
+      const hyphen = marked.endsWith(soft) ? hyphenPx : 0;
+      if (px(before + piece) + hyphen <= widthPx) {
+        line = before + piece;
+      } else {
+        if (px(piece) + hyphen > widthPx) return Infinity;
+        lines += 1;
+        line = piece;
+      }
+    }
+  }
+  return lines;
+}
+
+/**
  * How wide a short run of furniture text is, in em of the size it is drawn at.
  *
  * `nameWidthEm` carries most of a character's worth of slack, which is right
@@ -2161,9 +2241,10 @@ export interface LessonCardCell {
   label: string;
   labelStyle: 'code' | 'name';
   /**
-   * The size to draw it at, as a fraction of the card's own. A name is always
-   * 1: it has lines to break onto. A code steps down instead, because there is
-   * nothing shorter behind it and half a code is not a subject.
+   * The size to draw it at, as a fraction of the size its kind has on this
+   * card. A name steps down a little where its longest word would not fit the
+   * column whole. A code steps down further, because there is nothing shorter
+   * behind it and half a code is not a subject.
    */
   labelScale: number;
   /** The course group worth pointing out, such as an advanced course. */
@@ -2571,6 +2652,10 @@ export interface TimetableCardInput {
   timeFormat: TimeFormat;
   /** The formatting language the times are written in, which can make them longer. Omitted = en-US. */
   locale?: string;
+  /** The display's language, which says where a subject name may break. Omitted = en-US. */
+  nameLocale?: string;
+  /** Widths in the typeface the card is drawn in. Omitted = the estimate. */
+  measureLabel?: MeasureLabel;
   /**
    * The length of the words the component will put around a time, a room or a
    * date, and of the sentences it composes out of them, in characters.
@@ -2777,16 +2862,34 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
     return width * px <= available * lines;
   };
 
-  /** The largest of the code sizes that holds this many characters. */
-  const codeScale = (chars: number, available: number): number => {
-    const wanted = (chars * CODE_WIDTH.perChar + CODE_WIDTH.plus) * metrics.baseFontSize;
-    return CODE_STEPS.find((step) => wanted * step <= available) ?? CODE_STEPS[CODE_STEPS.length - 1];
+  const measure = input.measureLabel ?? estimateLabelPx;
+
+  /** The largest of the name sizes that draws the name with every word whole, or null for none. */
+  const nameScale = (name: string, available: number, lines: number, kind: 'name' | 'rich'): number | null =>
+    NAME_STEPS.find((step) => {
+      const fontPx = step * (kind === 'rich' ? 1 : NAME_SIZE_EM) * metrics.baseFontSize;
+      const px = (text: string) => measure(text, kind, fontPx);
+      // The browser sets a seam's hyphen on its own after the last letter: not
+      // kerned, without the label's letter spacing, and in whichever of the two
+      // hyphens the typeface has.
+      const hyphenPx = Math.max(px('-'), px('\u2010')) - LABEL_TYPE[kind].spacingEm * fontPx;
+      return nameLinesIn(name, input.nameLocale ?? 'en-US', available - LABEL_SLACK_PX, px, hyphenPx) <= lines;
+    }) ?? null;
+
+  /** The largest of the code sizes that holds the whole code. */
+  const codeScale = (code: string, available: number): number => {
+    const bound = (code.length * CODE_WIDTH.perChar + CODE_WIDTH.plus) * metrics.baseFontSize;
+    return CODE_STEPS.find((step) =>
+      bound * step <= available
+      && measure(code, step < 1 ? 'smallCode' : 'code', step * metrics.baseFontSize) <= available - LABEL_SLACK_PX)
+      ?? CODE_STEPS[CODE_STEPS.length - 1];
   };
 
   /**
    * What a cell prints and how: the subject's name where the column can hold
-   * it, the short code the catalogue carries for narrow cells where it cannot,
-   * and a size down for a code that is still too wide for its column.
+   * it, a size down where only its longest word is too wide, the short code the
+   * catalogue carries for narrow cells where that is not enough, and a size
+   * down for a code that is still too wide for its column.
    */
   const labelOf = (
     subject: TimetableSubject,
@@ -2798,13 +2901,17 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
      */
     available = columnPx(false),
     lines = metrics.quietLabelLines,
+    kind: 'name' | 'rich' = 'name',
+    /** The width the cell really has, where that is more: the lit day's, on a card too tight to treat it differently. */
+    drawnIn = available,
   ) => {
     const name = shortName(subject);
-    const asName = rich || (preset.names === 'all' && quietNameFits(name.length, available, lines));
+    const wanted = rich || (preset.names === 'all' && quietNameFits(name.length, available, lines));
+    const scale = wanted ? nameScale(name, drawnIn, lines, kind) : null;
     return {
-      label: asName ? name : subject.code,
-      labelStyle: (asName ? 'name' : 'code') as 'code' | 'name',
-      labelScale: asName ? 1 : codeScale(subject.code.length, available),
+      label: scale !== null ? name : subject.code,
+      labelStyle: (scale !== null ? 'name' : 'code') as 'code' | 'name',
+      labelScale: scale ?? codeScale(subject.code, available),
     };
   };
 
@@ -3066,7 +3173,10 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
       // does, not when the grid happens to run out.
       if (!faded) lastLessonEnd = block.end;
 
-      const label = labelOf(block.subject, rich);
+      const showIcon = rich ? icons || detail !== 'less' : icons || (preset.names === 'all' && detail === 'more');
+      const label = rich
+        ? labelOf(block.subject, true, columnPx(true) - (showIcon ? RICH_ICON_EM * metrics.baseFontSize : 0), metrics.focusLabelLines, 'rich')
+        : labelOf(block.subject, false, undefined, undefined, undefined, foldEntryWidthPx(metrics, isFocus, 1));
       const showRoom = rich ? preset.rooms !== false : preset.rooms === 'all';
       const badged = block.course !== undefined && block.course !== badgedCourse;
       const room = showRoom && block.room ? roomForm(block.room.length, rich) : 'none';
@@ -3091,7 +3201,7 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
           rich,
           labelLines: metrics.focusLabelLines,
           bring: rich && preset.pack === 'cell' && metrics.packChip ? block.subject.bring : undefined,
-          showIcon: rich ? icons || detail !== 'less' : icons || (preset.names === 'all' && detail === 'more'),
+          showIcon,
           weekBadge: preset.ab && changedPeriods.has(`${day}:${block.periods[0]}`) ? week : undefined,
           double: block.double,
           ...(onDay?.tests.has(block.subject.id) ? { test: onDay.tests.get(block.subject.id) ?? '' } : {}),

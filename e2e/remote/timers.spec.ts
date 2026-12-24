@@ -146,6 +146,22 @@ test('a custom minutes-and-seconds quick timer starts', async ({ page, request }
     .toBe(90);
 });
 
+test('ninety seconds typed as seconds starts, and a length past the limit says so', async ({ page, request }) => {
+  await openTimers(page);
+  const start = page.getByRole('button', { name: 'Start', exact: true });
+
+  await page.getByLabel('Minutes').fill('300');
+  await expect(page.getByText('That is too long. A timer can last 4 hours at most.')).toBeVisible();
+  await expect(start).toBeDisabled();
+
+  await page.getByLabel('Minutes').fill('');
+  await page.getByLabel('Seconds').fill('90');
+  await start.click();
+  await expect
+    .poll(async () => (await getSession(request))?.steps[0].durationSec)
+    .toBe(90);
+});
+
 test('starting a second timer asks before replacing the running one', async ({ page, request }) => {
   await startQuick(request);
   await openTimers(page);

@@ -97,6 +97,28 @@ describe('self-hosted font coverage', () => {
     }
   });
 
+  it('every family brings its Polish letters, in a face only a page that needs them fetches', () => {
+    const range = /\.\/fonts\/[a-z0-9-]+-latin-ext\.woff2/;
+    const extras = [...layout.matchAll(/const (\w+)Ext = localFont\(\{([\s\S]*?)\n\}\);/g)];
+    const families = [...layout.matchAll(/const (\w+) = localFont\(/g)].map((m) => m[1]).filter((name) => !name.endsWith('Ext'));
+    expect(extras.map((m) => m[1]).sort()).toEqual(families.sort());
+    for (const [, name, body] of extras) {
+      expect(body, name).toMatch(range);
+      expect(body, name).toContain('preload: false');
+      // A stand-in Arial has the same letters and would win over the next family.
+      expect(body, name).toContain('adjustFontFallback: false');
+      const value = body.match(/prop: 'unicode-range', value: '([^']+)'/)?.[1] ?? '';
+      const covers = (char: string) => value.split(',').some((part) => {
+        const [from, to] = part.trim().slice(2).split('-').map((hex) => parseInt(hex, 16));
+        return char.codePointAt(0)! >= from && char.codePointAt(0)! <= (to ?? from);
+      });
+      for (const char of 'ąćęłńśźżĄĆĘŁŃŚŹŻ') expect(covers(char), `${name} ${char}`).toBe(true);
+      // What the other languages write is in the plain files, so nobody else downloads these.
+      for (const char of 'aéüßøåñçõœŒıóÓ€…') expect(covers(char), `${name} ${char}`).toBe(false);
+      expect(layout.slice(layout.indexOf('const FONT_STACKS'))).toContain(`withExtra(${name}Ext, ${name})`);
+    }
+  });
+
   it('the editorial serif stack falls back to a bundled font', () => {
     expect(EDITORIAL_SERIF_STACK).toMatch(/var\(--font-[a-z-]+\)/);
   });

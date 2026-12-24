@@ -29,7 +29,8 @@ import { isStateProducerType } from '@/lib/provided-state-keys';
 import { stackExtremes } from '@/lib/module-utils';
 import { describeScreenContents } from '@/lib/screen-dock';
 import { DEFAULT_GO_BACK_AFTER_MS, openedScreenTheme, screenHasOpener, showsOnlyWhenOpened } from '@/lib/on-demand-screen';
-import { FULLSCREEN_THEMES, getThemeTokens } from '@/lib/fullscreen-themes';
+import { getThemeTokens } from '@/lib/fullscreen-themes';
+import { fullscreenThemeName } from '@/components/editor/settings/shared/fullscreen-theme-name';
 import { openButtonHidden } from '@/components/modules/shared/OpenScreenButton';
 import { PANEL_SECTION_OPEN_BUTTON, PANEL_SECTION_SCREEN_SETTINGS, revealPanelSection } from './panel-section-reveal';
 import { describeSchedule } from '@/lib/schedule-summary';
@@ -38,13 +39,13 @@ import ScreenOptionGroups from './ScreenOptionGroups';
 import { isRotationOff, resolveScreenDuration } from '@/lib/resolve-screen-duration';
 import type { BuiltinModuleType, ModuleInstance, Screen } from '@/types/config';
 import { usePluginStore } from '@/stores/plugin-store';
-import { getModuleDefinition, resolveModuleDescription, resolveModuleLabel, styleReachesModule, ownedStyleFields } from '@/lib/module-registry';
+import { getModuleDefinition, resolveEnglishOnlyNote, resolveModuleDescription, resolveModuleLabel, styleReachesModule, ownedStyleFields } from '@/lib/module-registry';
 import { buildModuleDeleteConfirm } from '@/lib/delete-confirmations';
 import { layoutLockOf, type LayoutLock } from '@/lib/layout-lock';
 import Notice from '@/components/ui/Notice';
 import StatusPill from '@/components/ui/StatusPill';
 import { moduleDocsUrl } from '@/lib/module-docs';
-import { useFormattingLocale, useTranslate, type TranslateFn } from '@/i18n';
+import { useFormattingLocale, useLocale, useTranslate, type TranslateFn } from '@/i18n';
 import PluginConfigRenderer from './PluginConfigRenderer';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
 import PluginSettingsSections from './PluginSettingsSections';
@@ -605,6 +606,7 @@ export default function PropertyPanel({
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const { config, selectedDisplayId, selectedScreenId, selectedModuleId, selectModule, selectScreen, removeModule, duplicateModule, updateModule, updateScreen, reorderModule, addScreenOpenedFrom } = useEditorStore();
+  const locale = useLocale();
   const formattingLocale = useFormattingLocale();
   // The one-click screen just added from a module's Open button section, for
   // its confirmation line, and a screen left with nothing to open it.
@@ -726,6 +728,7 @@ export default function PropertyPanel({
   const moduleDescription = selectedModule.type === 'fullscreen-meal-planner' && selectedModule.config.view === 'recipes'
     ? t('registry.viewDescriptions.fullscreen-meal-planner.recipes')
     : resolveModuleDescription(selectedModule.type, t);
+  const englishOnlyNote = resolveEnglishOnlyNote(selectedModule.type, t, locale);
   const docsUrl = moduleDocsUrl(selectedModule.type);
 
   return (
@@ -765,6 +768,7 @@ export default function PropertyPanel({
           {moduleDescription && (
             <p className="mb-2 text-[11px] leading-relaxed text-hs-text-muted">{moduleDescription}</p>
           )}
+          {englishOnlyNote && <FieldHint className="mb-2" data-testid="panel-english-only">{englishOnlyNote}</FieldHint>}
           {/* Why this module is or isn't on the wall right now, in the one
               place with room for the reason. */}
           {moduleLock && (
@@ -911,7 +915,7 @@ export default function PropertyPanel({
             ? getThemeTokens(openedScreenTheme(target, config.settings.fullscreenTheme))
             : null;
           const targetThemeName = target && config
-            ? FULLSCREEN_THEMES.find((th) => th.id === (openedScreenTheme(target, config.settings.fullscreenTheme) ?? 'linen'))?.name ?? ''
+            ? fullscreenThemeName(openedScreenTheme(target, config.settings.fullscreenTheme) ?? 'linen', t)
             : '';
           const tapOff = openButtonHidden(selectedModule.config);
           const gatedBySchedule = opened && !!target?.schedule;

@@ -29,7 +29,6 @@ import {
   cardMetrics,
   cardModel,
   careTrackPx,
-  cellWidthPx,
   smallPrintPx,
   longestCourseBadge,
   longestSubjectLabel,
@@ -51,7 +50,7 @@ import { ink } from '@/lib/constants';
 import { formatClockTime, formatClockTimeBare } from '@/lib/clock-time';
 import { parseIsoDate } from '@/lib/iso-date';
 import { pickGridTimeColor, pickPillTextColor } from '@/lib/calendar-color';
-import { dayMonthPattern, dayOfMonthPattern, formatDateSync, fullDatePattern, useFormattingLocale, useTranslate } from '@/i18n';
+import { dayMonthPattern, dayOfMonthPattern, formatDateSync, fullDatePattern, useFormattingLocale, useLocale, useTranslate } from '@/i18n';
 import {
   atLeast,
   CareCell,
@@ -62,7 +61,9 @@ import {
   LunchCell,
   type CardTokens,
 } from './cells';
+import { useMeasureLabel } from './useMeasureLabel';
 import { MemberBadge } from '../shared/MemberBadge';
+import { resolveFontStack } from '@/lib/font-registry';
 
 /** Row one holds the day names, so the model's first row is grid row two. */
 const FIRST_ROW = 2;
@@ -128,6 +129,8 @@ export default function WeekCard({
 }: WeekCardProps) {
   const t = useTranslate('modules');
   const locale = useFormattingLocale();
+  const nameLocale = useLocale();
+  const measureLabel = useMeasureLabel(resolveFontStack(style.fontFamily) ?? style.fontFamily);
 
   // Everything the columns depend on that is not the box: the rows this week
   // has, the longest name the lit column may print, whether that name has a
@@ -238,8 +241,8 @@ export default function WeekCard({
 
   const model: TimetableCardModel = useMemo(
     () =>
-      cardModel({ member, timetable, school, subjects, detail, focus, metrics, showStartTimes, timeFormat, locale, words, row, shed }),
-    [member, timetable, school, subjects, detail, focus, metrics, showStartTimes, timeFormat, locale, words, row, shed],
+      cardModel({ member, timetable, school, subjects, detail, focus, metrics, showStartTimes, timeFormat, locale, nameLocale, measureLabel, words, row, shed }),
+    [member, timetable, school, subjects, detail, focus, metrics, showStartTimes, timeFormat, locale, nameLocale, measureLabel, words, row, shed],
   );
 
   // The size the row agreed on, drawn as it is. There used to be a fit under
@@ -257,7 +260,6 @@ export default function WeekCard({
     // The size the card is really drawn at, which is what an em inside a cell
     // resolves against and therefore what every pixel floor is capped to.
     base: fontSize,
-    columnPx: { focus: cellWidthPx(metrics, true), quiet: cellWidthPx(metrics, false) },
     clamp: metrics.labelClamp,
     timeFormat,
     formattingLocale: locale,
@@ -522,9 +524,11 @@ export default function WeekCard({
             gridTemplateColumns: [
               // Pixels, not em: the gutter is as wide as the times inside it
               // need, and those stop shrinking with the card at their floor.
-              `${metrics.gutterPx.toFixed(1)}px`,
+              // Not rounded further than a browser does: a label is held to the
+              // width worked out from these, to a part of a pixel.
+              `${metrics.gutterPx.toFixed(3)}px`,
               ...model.days.map(
-                (day) => `minmax(0, ${day.isFocus ? metrics.focusRatio.toFixed(2) : '1'}fr)`,
+                (day) => `minmax(0, ${day.isFocus ? metrics.focusRatio.toFixed(5) : '1'}fr)`,
               ),
             ].join(' '),
           }}

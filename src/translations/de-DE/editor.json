@@ -445,6 +445,7 @@
         "content": "Hallo, Welt!"
       }
     },
+    "englishOnly": "Die Texte gibt es nur auf Englisch.",
     "categories": {
       "fullScreen": "Vollbild-Ansichten",
       "timeAndDate": "Zeit & Datum",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "hell",
         "dark": "dunkel"
+      },
+      "themeNames": {
+        "linen": "Leinen",
+        "paper": "Papier",
+        "mist": "Nebel",
+        "sandstone": "Sandstein",
+        "vellum": "Pergament",
+        "bloom": "Blüte",
+        "charcoal": "Anthrazit",
+        "midnight": "Mitternacht",
+        "slate": "Schiefer",
+        "aurora": "Polarlicht",
+        "obsidian": "Obsidian",
+        "horizon": "Horizont"
       }
     },
     "perDisplayPage": {
@@ -4854,7 +4869,8 @@
       "today": "Heute",
       "tomorrow": "Morgen",
       "footerNote": "Ein Termin steht am Abend davor und am Tag selbst auf dem Display. Zwei Wochen später verschwindet er von selbst.",
-      "needsPerson": "Wähle zuerst aus, für wen der Termin ist."
+      "needsPerson": "Wähle zuerst aus, für wen der Termin ist.",
+      "needsDay": "Wähle zuerst den Tag aus."
     },
     "removeTimetable": {
       "title": "Diesen Stundenplan löschen?",
@@ -5341,7 +5357,7 @@
       "viewAnalog": "Analog (Zifferblatt)",
       "viewMinimal": "Minimal (nur Uhrzeit)",
       "viewFlip": "Flip (Fallblatt)",
-      "viewWord": "Wort (englischer Text)",
+      "viewWord": "Wörter (Uhrzeit in Worten)",
       "viewBinary": "Binär (BCD-Punkte)",
       "viewVertical": "Vertikal (gestapelt)",
       "viewSplit": "Geteilt (Zeit + Datum)",

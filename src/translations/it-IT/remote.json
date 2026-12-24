@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Dai un nome alla routine per salvare.",
       "stepName": "Dai un nome a ogni passaggio per salvare.",
-      "stepLength": "Ogni passaggio deve durare almeno {seconds} secondi."
+      "stepLength": "Ogni passaggio deve durare almeno {seconds} secondi.",
+      "stepEmpty": "Dai una durata a ogni passaggio per salvare.",
+      "stepTooLong": "È troppo lungo. Un passaggio può durare al massimo {hours} ore."
     },
     "quickTooShort": "Un timer deve durare almeno {seconds} secondi.",
+    "quickTooLong": "È troppo lungo. Un timer può durare al massimo {hours} ore.",
     "stepLimit": "Una routine può avere al massimo {count} passaggi.",
     "deleteConfirm": {
       "description": "La routine e i suoi passaggi spariscono per sempre. Non si può annullare."

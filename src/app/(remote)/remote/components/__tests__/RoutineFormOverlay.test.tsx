@@ -35,4 +35,22 @@ describe('the routine form on the phone', () => {
     expect(onSave).toHaveBeenCalledOnce();
     expect(screen.getByText("Couldn't save. Check that Home Screens is on.")).toBeTruthy();
   });
+
+  it('saves a step typed as 90 seconds, and names what is wrong with any other length', async () => {
+    const onSave = vi.fn(async (_routine: Routine) => true);
+    render(<RoutineFormOverlay routine={bedtime} onClose={() => {}} onSave={onSave} />);
+    const type = (min: string, sec: string) => {
+      fireEvent.change(screen.getByLabelText(remote.timers.stepMinutes), { target: { value: min } });
+      fireEvent.change(screen.getByLabelText(remote.timers.stepSeconds), { target: { value: sec } });
+    };
+    type('', '');
+    expect(screen.getByText(remote.timers.whyNoSave.stepEmpty)).toBeTruthy();
+    type('', '3');
+    expect(screen.getByText('Every step needs to last at least 5 seconds.')).toBeTruthy();
+    type('300', '');
+    expect(screen.getByText('That is too long. A step can last 4 hours at most.')).toBeTruthy();
+    type('', '90');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: core.actions.save })); });
+    expect(onSave.mock.calls[0][0].steps[0].durationSec).toBe(90);
+  });
 });

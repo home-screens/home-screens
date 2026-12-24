@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Gib der Routine einen Namen, dann kannst du sie speichern.",
       "stepName": "Gib jedem Schritt einen Namen, um zu speichern.",
-      "stepLength": "Jeder Schritt muss mindestens {seconds} Sekunden dauern."
+      "stepLength": "Jeder Schritt muss mindestens {seconds} Sekunden dauern.",
+      "stepEmpty": "Gib bei jedem Schritt an, wie lange er dauert, dann kannst du speichern.",
+      "stepTooLong": "Das ist zu lang. Ein Schritt kann höchstens {hours} Stunden dauern."
     },
     "quickTooShort": "Ein Timer muss mindestens {seconds} Sekunden dauern.",
+    "quickTooLong": "Das ist zu lang. Ein Timer kann höchstens {hours} Stunden laufen.",
     "stepLimit": "Eine Routine kann bis zu {count} Schritte haben.",
     "deleteConfirm": {
       "description": "Die Routine und ihre Schritte sind dann endgültig weg. Das lässt sich nicht rückgängig machen."
@@ -1245,7 +1248,7 @@
       "repeatDaily": "Jeden Tag",
       "repeatWeekly": "Jede Woche",
       "repeatDayLabel": "An welchem Tag",
-      "repeatHelp": "Hakt alles nach einem Zeitplan wieder ab. Gut für eine Packliste oder eine Liste vor der Schule; für Einkäufe lass es aus.",
+      "repeatHelp": "Entfernt nach einem festen Plan alle Häkchen, damit die Liste von vorn beginnt. Gut für eine Packliste oder eine Liste vor der Schule; für Einkäufe lass es aus.",
       "tidyLabel": "Aufräumen",
       "uncheckAll": "Alle abwählen",
       "removeDone": "Erledigte entfernen",

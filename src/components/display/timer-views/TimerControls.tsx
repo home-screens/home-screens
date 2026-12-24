@@ -28,6 +28,13 @@ const LOOK: Record<TimerView, { tone: WallControlTone; shade: WallControlShade }
  */
 const shadeHeight = (view: TimerView, paused: boolean) => (view === 'face' ? (paused ? 400 : 360) : 760);
 
+/**
+ * The smallest a button's word is drawn, given the width: 14 px reads at arm's
+ * length on a 7 inch screen. Timer face has its big time right above the bar,
+ * so there the bar may only grow as far as that leaves room.
+ */
+const minLabelPx = (view: TimerView) => (view === 'face' ? 10 : 14);
+
 export interface TimerControlsProps {
   view: TimerView;
   paused: boolean;
@@ -83,6 +90,7 @@ export default function TimerControls({
       shade={look.shade}
       shadeHeight={shadeHeight(view, paused)}
       maxWidth={maxWidth}
+      minLabelPx={minLabelPx(view)}
       settling={settling}
       label={paused ? t('timer.paused') : undefined}
       ariaLabel={t('timer.controls')}

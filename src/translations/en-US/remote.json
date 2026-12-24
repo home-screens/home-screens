@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Give the routine a name to save.",
       "stepName": "Give every step a name to save.",
-      "stepLength": "Every step needs to last at least {seconds} seconds."
+      "stepLength": "Every step needs to last at least {seconds} seconds.",
+      "stepEmpty": "Give every step a length to save.",
+      "stepTooLong": "That is too long. A step can last {hours} hours at most."
     },
     "quickTooShort": "A timer needs to last at least {seconds} seconds.",
+    "quickTooLong": "That is too long. A timer can last {hours} hours at most.",
     "stepLimit": "A routine can have up to {count} steps.",
     "deleteConfirm": {
       "description": "The routine and its steps are gone for good. This cannot be undone."

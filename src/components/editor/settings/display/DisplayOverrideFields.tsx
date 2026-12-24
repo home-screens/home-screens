@@ -5,7 +5,7 @@ import Slider from '@/components/ui/Slider';
 import Toggle from '@/components/ui/Toggle';
 import OverrideRow from '@/components/editor/settings/OverrideRow';
 import FullscreenThemeGrid from '@/components/editor/settings/shared/FullscreenThemeGrid';
-import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
+import { fullscreenThemeName } from '@/components/editor/settings/shared/fullscreen-theme-name';
 import { useEditorStore } from '@/stores/editor-store';
 import { TRANSITION_OPTIONS } from '@/lib/transitions';
 import { useFormattingLocale, useTranslate, tOrFallback } from '@/i18n';
@@ -424,7 +424,7 @@ export default function DisplayOverrideFields({ config, display }: DisplayOverri
             onReset={() => setOverride('fullscreenTheme', undefined)}
             defaultsPageHref={DEFAULTS_HREF}
             defaultsPageLabel={DEFAULTS_LABEL}
-            formatValue={(v) => FULLSCREEN_THEMES.find((th) => th.id === v)?.name ?? v}
+            formatValue={(v) => fullscreenThemeName(v, t)}
             displayName={display.name}
           >
             {({ value, onChange, disabled }) => (

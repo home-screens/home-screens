@@ -26,9 +26,9 @@ import { subjectIcon } from '@/components/timetable/subject-icons';
 import type { TimeFormat } from '@/types/config';
 import {
   CARD_TEXT,
-  estimateTextPx,
   FOLD_GAP_EM,
   smallPrintPx,
+  LABEL_TYPE,
   type CareCardCell,
   type FoldedCardCell,
   type FreeCardCell,
@@ -54,8 +54,6 @@ export interface CardTokens {
   narrow: boolean;
   /** The size the card is drawn at, which every floor below is capped to. */
   base: number;
-  /** How much width a cell has in each kind of column, in CSS pixels. */
-  columnPx: { focus: number; quiet: number };
   /** Lines a label is held to when drawn, per kind of column. */
   clamp: { focus: number; quiet: number };
   timeFormat: TimeFormat;
@@ -271,38 +269,21 @@ function WeekBadge({ letter, base }: { letter: string; base: number }) {
  * happens to fill. A name nobody listed, which is most of what a household
  * types, comes back untouched.
  */
-function drawnLabel(
-  label: string,
-  labelStyleKind: 'code' | 'name',
-  locale: string,
-  /** The width the label is drawn in, and the size it is drawn at, in pixels. */
-  availablePx: number,
-  fontPx: number,
-): { text: string; seamed: boolean } {
-  if (labelStyleKind !== 'name') return { text: label, seamed: false };
-  const text = hyphenateSubjectName(label, locale);
-  if (text === label) return { text, seamed: false };
-  // A seam only helps while the parts it makes fit the column. `hyphens:
-  // manual` forbids every dictionary break, so where a part is still too wide
-  // the browser falls back to breaking anywhere with no hyphen at all, which
-  // reads worse than the syllable breaks it would have made on its own.
-  const longest = Math.max(...text.split(/[­​]/).map((part) => part.length));
-  if (estimateTextPx(longest, fontPx) > availablePx) return { text: label, seamed: false };
-  return { text, seamed: true };
+function drawnLabel(label: string, labelStyleKind: 'code' | 'name', locale: string): string {
+  return labelStyleKind === 'name' ? hyphenateSubjectName(label, locale) : label;
 }
 
 /** The subject label: a short code, or the name with the room under it. */
 function labelStyle(
   labelStyleKind: 'code' | 'name',
   scale: number,
-  seamed: boolean,
   lines: number,
 ): CSSProperties {
   if (labelStyleKind === 'code') {
     return {
       fontSize: `${scale}em`,
-      fontWeight: 700,
-      letterSpacing: scale < 1 ? '-0.02em' : '-0.005em',
+      fontWeight: LABEL_TYPE.code.weight,
+      letterSpacing: `${(scale < 1 ? LABEL_TYPE.smallCode : LABEL_TYPE.code).spacingEm}em`,
       whiteSpace: 'nowrap',
       // A code is one short word with nothing shorter behind it, so a column
       // that still cannot hold it gives up one end rather than both: centred
@@ -314,15 +295,16 @@ function labelStyle(
     };
   }
   return {
-    fontSize: '0.8em',
-    fontWeight: 680,
+    fontSize: `${0.8 * scale}em`,
+    fontWeight: LABEL_TYPE.name.weight,
     lineHeight: 1.06,
     maxWidth: '100%',
-    // A name whose seams are marked breaks only at them; anything else keeps
-    // the automatic hyphenation of the page's language, which is all a name
-    // typed at the kitchen table has to go on.
-    hyphens: seamed ? 'manual' : 'auto',
-    overflowWrap: 'break-word',
+    // The layout only prints a name here once every piece of it fits a line, so
+    // it breaks at its spaces and its marked seams and nowhere else. On the
+    // editor's zoomed canvas a border rounds up and takes a fraction of a pixel
+    // from every column; `break-word` turned that into a word cut in two.
+    hyphens: 'manual',
+    overflowWrap: 'normal',
     // Held to the lines the card left height for. Over them the name used to
     // push its own picture out of the top of the cell and the room out of the
     // bottom; now it loses its tail, which is visibly a truncation.
@@ -363,16 +345,13 @@ export function LessonCell({
       ? t('timetable.room', { room: cell.room })
       : cell.room;
 
-  const availablePx = cell.rich ? tokens.columnPx.focus : tokens.columnPx.quiet;
-  const labelPx = (cell.labelStyle === 'name' && !cell.rich ? 0.8 : 1) * tokens.base;
-
   let body: ReactNode;
   if (cell.rich) {
     // The card has already left room for however many lines it says the name
     // may take, so a name too long for the column breaks at its seam rather
     // than losing its end.
     const wraps = cell.labelLines > 1;
-    const rich = drawnLabel(cell.label, cell.labelStyle, locale, availablePx, labelPx);
+    const rich = drawnLabel(cell.label, cell.labelStyle, locale);
     body = (
       <>
         <div
@@ -381,9 +360,9 @@ export function LessonCell({
             alignItems: 'center',
             gap: '0.3em',
             maxWidth: '100%',
-            fontSize: '1em',
-            fontWeight: 700,
-            letterSpacing: '-0.01em',
+            fontSize: `${cell.labelScale}em`,
+            fontWeight: LABEL_TYPE.rich.weight,
+            letterSpacing: `${LABEL_TYPE.rich.spacingEm}em`,
             whiteSpace: wraps ? 'normal' : 'nowrap',
           }}
         >
@@ -393,8 +372,8 @@ export function LessonCell({
               wraps
                 ? {
                     minWidth: 0,
-                    hyphens: rich.seamed ? 'manual' : 'auto',
-                    overflowWrap: 'break-word',
+                    hyphens: 'manual',
+                    overflowWrap: 'normal',
                     // Two lines is what the cell's height was budgeted for. A
                     // name that wants a third used to take it, and the room
                     // line under it went past the bottom of the cell.
@@ -403,7 +382,7 @@ export function LessonCell({
                 : { overflow: 'hidden', textOverflow: 'ellipsis' }
             }
           >
-            {wraps ? rich.text : cell.label}
+            {wraps ? rich : cell.label}
           </span>
           {badge}
         </div>
@@ -435,7 +414,7 @@ export function LessonCell({
       </>
     );
   } else {
-    const drawn = drawnLabel(cell.label, cell.labelStyle, locale, availablePx, labelPx);
+    const drawn = drawnLabel(cell.label, cell.labelStyle, locale);
     body = (
       <>
         {cell.showIcon && (
@@ -443,8 +422,8 @@ export function LessonCell({
             <SubjectIcon name={cell.subject.icon} em={1} />
           </div>
         )}
-        <div style={labelStyle(cell.labelStyle, cell.labelScale, drawn.seamed, tokens.clamp.quiet)}>
-          {drawn.text}
+        <div style={labelStyle(cell.labelStyle, cell.labelScale, tokens.clamp.quiet)}>
+          {drawn}
           {badge}
         </div>
         {roomText !== null && (
@@ -641,16 +620,7 @@ export function FoldedCell({
       style={{ display: 'flex', gap: `${FOLD_GAP_EM}em`, minWidth: 0, minHeight: 0 }}
     >
       {cell.entries.map((entry) => {
-        // The width this entry really has, worked out with the words: a share
-        // of the column was not it, because one lesson with the afternoon to
-        // itself has the whole of it and the gap between two is real.
-        const drawn = drawnLabel(
-          entry.label,
-          entry.labelStyle,
-          locale,
-          cell.widthPx,
-          (entry.labelStyle === 'name' ? 0.8 : 1) * tokens.base,
-        );
+        const drawn = drawnLabel(entry.label, entry.labelStyle, locale);
         const style: CellStyle = {
           ...blockStyle(tokens),
           '--c': entry.subject.color,
@@ -666,8 +636,8 @@ export function FoldedCell({
                 <SubjectIcon name={entry.subject.icon} em={1} />
               </div>
             )}
-            <div style={labelStyle(entry.labelStyle, entry.labelScale, drawn.seamed, cell.labelLines)}>
-              {drawn.text}
+            <div style={labelStyle(entry.labelStyle, entry.labelScale, cell.labelLines)}>
+              {drawn}
             </div>
             {entry.showTime && <div
               data-testid="timetable-folded-time"

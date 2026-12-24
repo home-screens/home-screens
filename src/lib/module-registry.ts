@@ -268,6 +268,8 @@ export interface ModuleDefinition {
    * the empty-state link; coordinates are still injected when known.
    */
   locationOptional?: boolean;
+  /** What the module shows is written by outside sources in English, whatever language the household reads. */
+  englishOnly?: boolean;
 }
 
 const registry = new Map<ModuleType, ModuleDefinition>();
@@ -503,6 +505,15 @@ export function resolveModuleDescription(type: ModuleType, t: TranslateFn): stri
   if (!def) return '';
   if (type.startsWith('plugin:')) return def.description ?? '';
   return t(`registry.descriptions.${type}`);
+}
+
+/**
+ * The line that warns a household reading another language that a module's
+ * jokes, quotes or events come from sources that only write English. Empty
+ * for every other module, and for a household that reads English.
+ */
+export function resolveEnglishOnlyNote(type: ModuleType, t: TranslateFn, locale: string): string {
+  return registry.get(type)?.englishOnly && !/^en\b/i.test(locale) ? t('registry.englishOnly') : '';
 }
 
 /**
@@ -1165,6 +1176,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
   // -- Knowledge & Fun --
   {
     type: 'dad-joke',
+    englishOnly: true,
     autoSizesText: true,
     label: 'Dad Joke',
     icon: Laugh,
@@ -1178,6 +1190,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
   },
   {
     type: 'quote',
+    englishOnly: true,
     autoSizesText: true,
     label: 'Quote of the Day',
     icon: Quote,
@@ -1202,6 +1215,7 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
   },
   {
     type: 'history',
+    englishOnly: true,
     autoSizesText: true,
     label: 'This Day in History',
     icon: History,

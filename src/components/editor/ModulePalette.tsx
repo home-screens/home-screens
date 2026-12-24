@@ -4,11 +4,11 @@ import { useEffect, useState, useMemo } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, ChevronRight, Puzzle, PanelLeft, PanelLeftClose } from 'lucide-react';
-import { getModulesByCategory, categorySlug, resolveModuleDescription, resolveModuleKeywords, resolveModuleLabel } from '@/lib/module-registry';
+import { getModulesByCategory, categorySlug, resolveEnglishOnlyNote, resolveModuleDescription, resolveModuleKeywords, resolveModuleLabel } from '@/lib/module-registry';
 import type { ModuleDefinition } from '@/lib/module-registry';
 import { usePluginStore } from '@/stores/plugin-store';
 import { useEditorStore } from '@/stores/editor-store';
-import { useTranslate } from '@/i18n';
+import { useLocale, useTranslate } from '@/i18n';
 import FieldHint from '@/components/ui/FieldHint';
 import SearchInput from '@/components/ui/SearchInput';
 
@@ -72,6 +72,8 @@ interface ResolvedModule extends ModuleDefinition {
   displayLabel: string;
   /** One plain sentence, shown as the row's hover tooltip. */
   displayDescription: string;
+  /** Added to the tooltip, and kept out of the search. */
+  englishOnlyNote: string;
   /** Extra search terms ("trash", "picture"); never rendered. */
   searchKeywords: string;
 }
@@ -120,7 +122,7 @@ function CategoryGroup({
                   key={def.type}
                   definition={def}
                   displayLabel={def.displayLabel}
-                  description={def.displayDescription}
+                  description={[def.displayDescription, def.englishOnlyNote].filter(Boolean).join('. ')}
                 />
               ))}
             </div>
@@ -156,6 +158,7 @@ export default function ModulePalette({
     return getModulesByCategory();
   }, [pluginCount]);
 
+  const locale = useLocale();
   const resolvedGroups = useMemo(() => {
     const groups: { category: string; categoryLabel: string; modules: ResolvedModule[] }[] = [];
     for (const [category, modules] of grouped) {
@@ -165,12 +168,13 @@ export default function ModulePalette({
         ...m,
         displayLabel: resolveModuleLabel(m.type, t),
         displayDescription: resolveModuleDescription(m.type, t),
+        englishOnlyNote: resolveEnglishOnlyNote(m.type, t, locale),
         searchKeywords: resolveModuleKeywords(m.type, t),
       }));
       groups.push({ category, categoryLabel, modules: resolved });
     }
     return groups;
-  }, [grouped, t]);
+  }, [grouped, t, locale]);
 
   // Expanding from a rail icon must land on that category even if the user
   // had collapsed it earlier.

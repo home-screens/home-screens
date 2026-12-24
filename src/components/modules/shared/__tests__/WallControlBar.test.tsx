@@ -85,7 +85,30 @@ describe('WallControlHoldButton hint', () => {
   });
 });
 
+describe('a long label', () => {
+  it('takes a second line rather than ending in dots', () => {
+    render(
+      <WallControlBar unit={1} ariaLabel="b">
+        <WallControlButton icon={<svg />} label="Dźwięk wyłączony" onPress={() => {}} />
+      </WallControlBar>,
+    );
+    const label = screen.getByText('Dźwięk wyłączony');
+    expect(label.style.whiteSpace).toBe('');
+    expect(label.style.textOverflow).toBe('');
+    expect(label.style.overflow).toBe('');
+  });
+});
+
 describe('wallControlBarFit', () => {
+  it('grows on a small screen lying down until its labels read, and never past the width', () => {
+    // 800 by 480: a canvas scale of 0.25 leaves a 36 px label at 9 px.
+    expect(wallControlBarFit(6, 0.25, 800, 14) * 0.25 * 36).toBeCloseTo(14);
+    // A wide wall and a portrait one already draw them bigger.
+    expect(wallControlBarFit(6, 0.5625, 1920, 14)).toBe(1);
+    expect(wallControlBarFit(6, 1, 1080, 14)).toBe(wallControlBarFit(6, 1, 1080));
+    expect(wallControlBarFit(6, 0.25, 480, 14)).toBeLessThan(1.3);
+  });
+
   // A 1080 by 1920 wall: unit 1, 1080 px wide.
   it('leaves three and four buttons at full size on a portrait wall', () => {
     expect(wallControlBarFit(3, 1, 1080)).toBe(1);

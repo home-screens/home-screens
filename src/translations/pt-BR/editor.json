@@ -445,6 +445,7 @@
         "content": "Olá, mundo!"
       }
     },
+    "englishOnly": "Os textos só vêm em inglês.",
     "categories": {
       "fullScreen": "Visualizações em tela cheia",
       "timeAndDate": "Hora e data",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "claro",
         "dark": "escuro"
+      },
+      "themeNames": {
+        "linen": "Linho",
+        "paper": "Papel",
+        "mist": "Névoa",
+        "sandstone": "Arenito",
+        "vellum": "Pergaminho",
+        "bloom": "Florada",
+        "charcoal": "Grafite",
+        "midnight": "Meia-noite",
+        "slate": "Ardósia",
+        "aurora": "Aurora boreal",
+        "obsidian": "Obsidiana",
+        "horizon": "Horizonte"
       }
     },
     "perDisplayPage": {
@@ -4858,7 +4873,8 @@
       "today": "Hoje",
       "tomorrow": "Amanhã",
       "footerNote": "Uma data aparece no painel na noite anterior e no próprio dia. Duas semanas depois ela some sozinha.",
-      "needsPerson": "Escolha primeiro para quem é a data."
+      "needsPerson": "Escolha primeiro para quem é a data.",
+      "needsDay": "Escolha primeiro o dia."
     },
     "removeTimetable": {
       "title": "Excluir esta grade?",
@@ -5348,7 +5364,7 @@
       "viewAnalog": "Analógico (face de relógio)",
       "viewMinimal": "Minimalista (somente hora)",
       "viewFlip": "Flip (split-flap)",
-      "viewWord": "Palavras (em inglês)",
+      "viewWord": "Palavras (a hora por extenso)",
       "viewBinary": "Binário (pontos BCD)",
       "viewVertical": "Vertical (empilhado)",
       "viewSplit": "Dividido (hora + data)",

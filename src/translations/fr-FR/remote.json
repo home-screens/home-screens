@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Donne un nom à la routine pour l'enregistrer.",
       "stepName": "Donne un nom à chaque étape pour enregistrer.",
-      "stepLength": "Chaque étape doit durer au moins {seconds} secondes."
+      "stepLength": "Chaque étape doit durer au moins {seconds} secondes.",
+      "stepEmpty": "Donne une durée à chaque étape pour enregistrer.",
+      "stepTooLong": "C'est trop long. Une étape peut durer {hours} heures au maximum."
     },
     "quickTooShort": "Un minuteur doit durer au moins {seconds} secondes.",
+    "quickTooLong": "C'est trop long. Un minuteur peut durer {hours} heures au maximum.",
     "stepLimit": "Une routine peut avoir jusqu'à {count} étapes.",
     "deleteConfirm": {
       "description": "La routine et ses étapes disparaissent pour de bon. Impossible de revenir en arrière."

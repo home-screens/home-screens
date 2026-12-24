@@ -445,6 +445,7 @@
         "content": "Hallo, wereld!"
       }
     },
+    "englishOnly": "De teksten zijn er alleen in het Engels.",
     "categories": {
       "fullScreen": "Schermvullende weergaven",
       "timeAndDate": "Tijd & datum",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "licht",
         "dark": "donker"
+      },
+      "themeNames": {
+        "linen": "Linnen",
+        "paper": "Papier",
+        "mist": "Nevel",
+        "sandstone": "Zandsteen",
+        "vellum": "Perkament",
+        "bloom": "Bloesem",
+        "charcoal": "Antraciet",
+        "midnight": "Middernacht",
+        "slate": "Leisteen",
+        "aurora": "Noorderlicht",
+        "obsidian": "Obsidiaan",
+        "horizon": "Horizon"
       }
     },
     "perDisplayPage": {
@@ -4854,7 +4869,8 @@
       "today": "Vandaag",
       "tomorrow": "Morgen",
       "footerNote": "Een datum staat de avond ervoor en op de dag zelf op de muur. Twee weken later verdwijnt hij vanzelf.",
-      "needsPerson": "Kies eerst voor wie de datum is."
+      "needsPerson": "Kies eerst voor wie de datum is.",
+      "needsDay": "Kies eerst de dag."
     },
     "removeTimetable": {
       "title": "Dit rooster verwijderen?",
@@ -5341,7 +5357,7 @@
       "viewAnalog": "Analoog (wijzerplaat)",
       "viewMinimal": "Minimaal (alleen tijd)",
       "viewFlip": "Flip (klapcijfers)",
-      "viewWord": "Woord (Engelse tekst)",
+      "viewWord": "Woorden (de tijd in woorden)",
       "viewBinary": "Binair (BCD-puntjes)",
       "viewVertical": "Verticaal (gestapeld)",
       "viewSplit": "Gesplitst (tijd + datum)",

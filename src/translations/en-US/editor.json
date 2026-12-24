@@ -445,6 +445,7 @@
         "content": "Hello, world!"
       }
     },
+    "englishOnly": "The text comes in English only.",
     "categories": {
       "fullScreen": "Full-screen views",
       "timeAndDate": "Time & date",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "light",
         "dark": "dark"
+      },
+      "themeNames": {
+        "linen": "Linen",
+        "paper": "Paper",
+        "mist": "Mist",
+        "sandstone": "Sandstone",
+        "vellum": "Vellum",
+        "bloom": "Bloom",
+        "charcoal": "Charcoal",
+        "midnight": "Midnight",
+        "slate": "Slate",
+        "aurora": "Aurora",
+        "obsidian": "Obsidian",
+        "horizon": "Horizon"
       }
     },
     "perDisplayPage": {
@@ -4854,7 +4869,8 @@
       "today": "Today",
       "tomorrow": "Tomorrow",
       "footerNote": "A date shows on the wall the evening before and on the day. Two weeks later it clears itself.",
-      "needsPerson": "Pick who the date is for first."
+      "needsPerson": "Pick who the date is for first.",
+      "needsDay": "Pick the day first."
     },
     "removeTimetable": {
       "title": "Delete this timetable?",
@@ -5341,7 +5357,7 @@
       "viewAnalog": "Analog (clock face)",
       "viewMinimal": "Minimal (time only)",
       "viewFlip": "Flip (split-flap)",
-      "viewWord": "Word (English text)",
+      "viewWord": "Words (the time spelled out)",
       "viewBinary": "Binary (BCD dots)",
       "viewVertical": "Vertical (stacked)",
       "viewSplit": "Split (time + date)",

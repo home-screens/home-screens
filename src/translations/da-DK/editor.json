@@ -445,6 +445,7 @@
         "content": "Hej, verden!"
       }
     },
+    "englishOnly": "Teksterne findes kun på engelsk.",
     "categories": {
       "fullScreen": "Fuldskærmsvisninger",
       "timeAndDate": "Tid og dato",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "lyst",
         "dark": "mørkt"
+      },
+      "themeNames": {
+        "linen": "Hør",
+        "paper": "Papir",
+        "mist": "Dis",
+        "sandstone": "Sandsten",
+        "vellum": "Pergament",
+        "bloom": "Blomstring",
+        "charcoal": "Koksgrå",
+        "midnight": "Midnat",
+        "slate": "Skifer",
+        "aurora": "Nordlys",
+        "obsidian": "Obsidian",
+        "horizon": "Horisont"
       }
     },
     "perDisplayPage": {
@@ -4854,7 +4869,8 @@
       "today": "I dag",
       "tomorrow": "I morgen",
       "footerNote": "En dato står på væggen aftenen før og på selve dagen. To uger senere forsvinder den af sig selv.",
-      "needsPerson": "Vælg først hvem datoen er til."
+      "needsPerson": "Vælg først hvem datoen er til.",
+      "needsDay": "Vælg først dagen."
     },
     "removeTimetable": {
       "title": "Slet dette skema?",
@@ -5341,7 +5357,7 @@
       "viewAnalog": "Analog (urskive)",
       "viewMinimal": "Minimal (kun klokkeslæt)",
       "viewFlip": "Vendetavle (split-flap)",
-      "viewWord": "Ord (tekst)",
+      "viewWord": "Ord (klokkeslæt i ord)",
       "viewBinary": "Binær (BCD-prikker)",
       "viewVertical": "Lodret (stablet)",
       "viewSplit": "Delt (tid + dato)",

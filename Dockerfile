@@ -39,7 +39,7 @@ RUN npm run build
 # Assemble the Next.js standalone runtime the same way the release tarball is
 # assembled (.github/workflows/build-tarball.yml). The standalone output sweeps
 # in trees the server never reads, so drop them and keep only src/translations,
-# which the server reads at runtime, plus the one font the saved-notes
+# which the server reads at runtime, plus the two font files the saved-notes
 # download embeds in its page (src/lib/saved-notes-export.ts). The two bundled CLIs back
 # `npm run config:check` and the offline snapshot restore.
 RUN rm -rf .next/standalone/public .next/standalone/scripts \
@@ -54,7 +54,7 @@ RUN rm -rf .next/standalone/public .next/standalone/scripts \
     && find .next/standalone/src -mindepth 1 -maxdepth 1 ! -name translations -exec rm -rf {} + \
     && test -f .next/standalone/src/translations/en-US/core.json \
     && mkdir -p .next/standalone/src/app/fonts \
-    && cp src/app/fonts/caveat-variable.woff2 .next/standalone/src/app/fonts/ \
+    && cp src/app/fonts/caveat-variable.woff2 src/app/fonts/caveat-variable-latin-ext.woff2 .next/standalone/src/app/fonts/ \
     && npx esbuild scripts/check-config.ts --bundle --platform=node --format=cjs \
         --outfile=.next/standalone/scripts/check-config.cjs --log-level=warning \
     && npx esbuild scripts/restore-snapshot.ts --bundle --platform=node --format=cjs \

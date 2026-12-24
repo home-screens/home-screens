@@ -6,7 +6,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import { getActiveFullscreenTheme, getActiveScreens } from '@/lib/editor-multi-display';
 import { getModuleDefinition } from '@/lib/module-registry';
 import { hardToReadOn } from '@/lib/screen-contrast';
-import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
+import { fullscreenThemeName } from '@/components/editor/settings/shared/fullscreen-theme-name';
 import { STARTER_BACKGROUNDS_URL, starterBackgroundsIn, type StarterBackgroundGroup } from '@/lib/starter-backgrounds';
 import { STARTER_DAY_ART, STARTER_DAY_ART_URL } from '@/lib/starter-day-art';
 import { PickerEntry, PickerSidebar } from './PickerSidebar';
@@ -63,7 +63,7 @@ export default function BuiltInTab({ set, currentValue, orientation, selection, 
         tiles: ordered.map((bg) => ({
           id: bg.id,
           path: bg.path,
-          name: FULLSCREEN_THEMES.find((th) => th.id === bg.themeId)?.name ?? bg.id,
+          name: fullscreenThemeName(bg.themeId ?? bg.id, t),
           note: matches && bg.themeId === themeInUse ? t('backgroundPicker.matchesFullscreen') : undefined,
         })),
       },

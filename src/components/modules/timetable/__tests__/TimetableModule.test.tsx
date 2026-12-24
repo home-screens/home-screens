@@ -879,38 +879,29 @@ describe('the language the wall is in', () => {
     expect(label?.style.hyphens).toBe('manual');
   });
 
-  it('leaves a compound to the browser once its own halves stop fitting', () => {
+  it('prints the short code once neither the name nor its halves fit', () => {
     // A Dutch household, because the Dutch list has a compound whose first
     // half is twelve letters: "Maatschappij" is wider than a quiet column on
-    // its own, so the seam would cost the name a hyphen rather than buy it
-    // one, and the browser keeps its dictionary.
+    // its own, so no break the language allows makes it fit.
     timetables = {
       data: {
         schools: [GAR, GGS],
-        subjects: SUBJECTS.map((subject) => (subject.id === 'su' ? { ...subject, name: 'Maatschappijleer' } : subject)),
+        subjects: SUBJECTS.map((subject) => (subject.id === 'su' ? { ...subject, name: 'Maatschappijleer', code: 'Mij' } : subject)),
         timetables: [LEON, MIA, PAUL],
       },
       revision: 'r-nl',
     };
     const { container } = renderModule({ memberIds: ['mia'], detail: 'some' }, {}, DutchWrapper);
-    const cell = cells(container, '[data-kind="lesson"]').find((el) =>
-      text(el).startsWith('Maat'),
-    );
-    const label = cell?.querySelector<HTMLElement>('div[style*="hyphens"]');
-    expect(text(label)).toBe('Maatschappijleer');
-    expect(label?.style.hyphens).toBe('auto');
+    const drawn = cells(container, '[data-kind="lesson"]').map((el) => text(el));
+    expect(drawn.some((label) => label.startsWith('Mij'))).toBe(true);
   });
 
-  it('leaves a name it has no seams for to the browser', () => {
+  it('never leaves a name it has no seams for to be cut by the browser', () => {
     // What a household types for itself, and every name in a language with no
-    // list of its own.
+    // list of its own: browsers hyphenate some of them and cut the rest.
     const { container } = renderModule({ memberIds: ['mia'], detail: 'some' });
-    const cell = cells(container, '[data-kind="lesson"]').find((el) =>
-      text(el).startsWith('Sach'),
-    );
-    const label = cell?.querySelector<HTMLElement>('div[style*="hyphens"]');
-    expect(text(label)).toBe('Sachunterricht');
-    expect(label?.style.hyphens).toBe('auto');
+    const drawn = cells(container, '[data-kind="lesson"]').map((el) => text(el));
+    expect(drawn.some((label) => label.startsWith('SU'))).toBe(true);
   });
 });
 

@@ -16,7 +16,7 @@ import { formatList } from '@/i18n/formatters';
 import { useCalendarSources } from './CalendarSourceFilter';
 import { CalendarRulesEditor } from './CalendarRulesEditor';
 import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels, useSharedViewHint } from './CalendarSettingsGroups';
-import { FULLSCREEN_THEMES } from '@/lib/fullscreen-themes';
+import { fullscreenThemeName } from '@/components/editor/settings/shared/fullscreen-theme-name';
 import { useEditorStore } from '@/stores/editor-store';
 import type { FullscreenCalendarView, TodayHighlightStyle, EventOverlapMode, WeatherPlacement, AgendaSeparators, ScheduleStartAnchor, HourWindowMode } from '@/types/config';
 import { ROLLING_HOURS_DEFAULT, ROLLING_HOURS_MAX, ROLLING_HOURS_MIN } from '@/lib/calendar-hour-window';
@@ -142,7 +142,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
   const anyTimeGrid = any(isTimeGrid);
   const anyManyDays = any((v) => !viewTraits(v).isSingleDay);
 
-  const themeName = FULLSCREEN_THEMES.find((th) => th.id === (c.theme ?? defaultThemeId))?.name ?? '';
+  const themeName = fullscreenThemeName(c.theme ?? defaultThemeId, t);
   // Theme and text size only: the spacing options are whole sentences.
   const lookSummary = [themeName, TYPOGRAPHY_OPTIONS.find((o) => o.value === (c.typographySize ?? 'medium'))?.label].filter(Boolean).join(' · ');
 

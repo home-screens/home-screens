@@ -79,10 +79,9 @@ for (const locale of Object.keys(LOCALES)) {
     // (b) Formatting: the date module's month name follows the locale. Both
     // date-fns and Intl draw month names from CLDR; compare case-insensitively
     // since casing conventions differ (German capitalizes, Danish does not).
-    // The month as it is written beside a day number, which is how the module
-    // shows it: Polish says "grudzień" alone and "21 grudnia" with the day.
-    const month = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' })
-      .formatToParts(new Date()).find((part) => part.type === 'month')!.value;
+    // The month as it is written alone, which is how this module shows it:
+    // Polish says "grudzień" there, and "21 grudnia" only beside a day.
+    const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date());
     await expect(page.locator('[data-module-id="date-1"]')).toContainText(new RegExp(month, 'i'));
   });
 }

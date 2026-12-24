@@ -104,6 +104,21 @@ afterEach(() => {
   storeSettings.timezone = BERLIN;
 });
 
+describe('DatesTab form', () => {
+  it('asks for whichever of the person and the day is missing', () => {
+    const oneChild = household();
+    oneChild.timetables = oneChild.timetables.slice(0, 1);
+    const subject = () => within(screen.getByRole('group', { name: editor.timetableModal.dates.subject }));
+    render({ initial: oneChild });
+    fireEvent.click(screen.getByRole('button', { name: editor.timetableModal.dates.add }));
+    expect(subject().getByText('Pick the day first.')).toBeTruthy();
+    cleanup();
+    render();
+    fireEvent.click(screen.getByRole('button', { name: editor.timetableModal.dates.add }));
+    expect(subject().getByText('Pick who the date is for first.')).toBeTruthy();
+  });
+});
+
 describe('DatesTab list', () => {
   it('lists what is coming for the whole family by day, and hides what has passed', () => {
     render();

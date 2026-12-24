@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Ge rutinen ett namn för att kunna spara.",
       "stepName": "Ge varje steg ett namn för att kunna spara.",
-      "stepLength": "Varje steg behöver vara minst {seconds} sekunder långt."
+      "stepLength": "Varje steg behöver vara minst {seconds} sekunder långt.",
+      "stepEmpty": "Ange hur långt varje steg är för att kunna spara.",
+      "stepTooLong": "Det är för länge. Ett steg kan vara högst {hours} timmar långt."
     },
     "quickTooShort": "En timer behöver vara minst {seconds} sekunder lång.",
+    "quickTooLong": "Det är för länge. En timer kan vara högst {hours} timmar lång.",
     "stepLimit": "En rutin kan ha högst {count} steg.",
     "deleteConfirm": {
       "description": "Rutinen och dess steg försvinner för gott. Det går inte att ångra."

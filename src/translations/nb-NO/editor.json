@@ -445,6 +445,7 @@
         "content": "Hei, verden!"
       }
     },
+    "englishOnly": "Tekstene finnes bare på engelsk.",
     "categories": {
       "fullScreen": "Fullskjermvisninger",
       "timeAndDate": "Tid og dato",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "lyst",
         "dark": "mørkt"
+      },
+      "themeNames": {
+        "linen": "Lin",
+        "paper": "Papir",
+        "mist": "Dis",
+        "sandstone": "Sandstein",
+        "vellum": "Pergament",
+        "bloom": "Blomstring",
+        "charcoal": "Koksgrå",
+        "midnight": "Midnatt",
+        "slate": "Skifer",
+        "aurora": "Nordlys",
+        "obsidian": "Obsidian",
+        "horizon": "Horisont"
       }
     },
     "perDisplayPage": {
@@ -4854,7 +4869,8 @@
       "today": "I dag",
       "tomorrow": "I morgen",
       "footerNote": "En dato vises på veggen kvelden før og på selve dagen. To uker senere forsvinner den av seg selv.",
-      "needsPerson": "Velg først hvem datoen gjelder."
+      "needsPerson": "Velg først hvem datoen gjelder.",
+      "needsDay": "Velg først dagen."
     },
     "removeTimetable": {
       "title": "Slette denne timeplanen?",
@@ -5341,7 +5357,7 @@
       "viewAnalog": "Analog (urskive)",
       "viewMinimal": "Minimalistisk (bare klokkeslett)",
       "viewFlip": "Klaffeklokke (tall som vendes)",
-      "viewWord": "Ord (norsk tekst)",
+      "viewWord": "Ord (klokkeslett i ord)",
       "viewBinary": "Binær (BCD-prikker)",
       "viewVertical": "Loddrett (stablet)",
       "viewSplit": "Delt (klokkeslett + dato)",

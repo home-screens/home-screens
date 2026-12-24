@@ -66,13 +66,14 @@ export default defineConfig({
     // The wall in a smart TV's own browser. `npm run test:e2e:old-browser`
     // fetches a Chromium 85 build (a 2022 Samsung TV, the oldest the wall is
     // built for) and sets HS_OLD_BROWSER to it. Every view of every module
-    // must draw there without a script error, and the floor probes must pass.
-    // Today's Playwright drives the old build; the calls these two specs make
+    // must draw there without a script error, the floor probes must pass, and
+    // the timetable and the timer must say whole words.
+    // Today's Playwright drives the old build; the calls these specs make
     // are ones it answers.
     ...(process.env.HS_OLD_BROWSER ? [{
       name: 'old-browser',
       testDir: './e2e/display',
-      testMatch: ['module-views.spec.ts', 'old-browser-floor.spec.ts'],
+      testMatch: ['module-views.spec.ts', 'old-browser-floor.spec.ts', 'whole-words.spec.ts'],
       // An Intel build under Rosetta on a Mac is several times slower.
       timeout: 90_000,
       expect: { timeout: 30_000 },

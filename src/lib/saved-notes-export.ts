@@ -12,6 +12,7 @@ import { beforeMonth, exportFileName, sortSaved, yearOf } from './saved-notes-ru
 import { buildScrapbook } from './saved-notes-scrapbook';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { logger } from './logger';
+import { wallClockMinutes } from './timezone';
 import type { NoteDrawing } from '@/types/notes';
 import { DEFAULT_SAVED_NOTE_LOOK, SAVED_NOTE_LOOKS, type SavedNote, type SavedNoteLook } from '@/types/saved-notes';
 
@@ -112,17 +113,27 @@ export async function planExport(choice: ExportChoice): Promise<{ notes: SavedNo
 
 /**
  * The handwriting font the page carries. Read from the source tree at run
- * time, so the release has to ship this one file (the tarball and the
- * Docker image both keep `src/app/fonts`). Missing, the page still opens,
- * in the reader's own cursive.
+ * time, so the release has to ship its two files (the tarball and the
+ * Docker image each copy them into `src/app/fonts`). Missing, the page still
+ * opens, in the reader's own cursive.
  */
-async function readHandwritingFont(): Promise<Buffer | undefined> {
+async function readHandwritingFont(file: 'caveat-variable.woff2' | 'caveat-variable-latin-ext.woff2'): Promise<Buffer | undefined> {
   try {
-    return await fs.readFile(path.join(process.cwd(), 'src', 'app', 'fonts', 'caveat-variable.woff2'));
+    return await fs.readFile(path.join(process.cwd(), 'src', 'app', 'fonts', file));
   } catch (error) {
     log.warn('The handwriting font for the notes page is missing', error);
     return undefined;
   }
+}
+
+/**
+ * An instant as the zip has to be given it, to come out as the household's
+ * own day and time. A zip keeps a clock reading and no zone, and the archiver
+ * writes the UTC one, so the household's reading is handed over dressed as
+ * UTC; the plain instant dated an evening drawing the next day.
+ */
+function zipDate(instant: Date, timezone?: string): Date {
+  return new Date(wallClockMinutes(instant, timezone) * 60_000 + instant.getUTCSeconds() * 1000);
 }
 
 /** Stop adding to the zip while this much of it is waiting to be read. */
@@ -155,7 +166,13 @@ export function composeSavedNotesExport(notes: readonly SavedNote[], look: Saved
   archive.on('warning', (err) => { log.warn('The notes download skipped a file', err.message); });
 
   const fill = async () => {
-    const [config, family, words, font] = await Promise.all([readConfig(), readFamilyData(), householdWords('remote'), readHandwritingFont()]);
+    const [config, family, words, font, fontExtra] = await Promise.all([
+      readConfig(),
+      readFamilyData(),
+      householdWords('remote'),
+      readHandwritingFont('caveat-variable.woff2'),
+      readHandwritingFont('caveat-variable-latin-ext.woff2'),
+    ]);
     const formattingLocale = config.settings?.formattingLocale || config.settings?.locale || DEFAULT_LOCALE;
 
     // The page needs every drawing's lines; they are small (a few KB each)
@@ -177,6 +194,7 @@ export function composeSavedNotesExport(notes: readonly SavedNote[], look: Saved
       formattingLocale,
       timezone,
       font,
+      fontExtra,
       words: {
         locale: words.locale,
         title: words.t('savedNotes.scrapbook.title'),
@@ -188,7 +206,7 @@ export function composeSavedNotesExport(notes: readonly SavedNote[], look: Saved
       },
     });
     const pageWritten = entryWritten(archive);
-    archive.append(page, { name: `${words.t('savedNotes.scrapbook.fileName')}.html`, date: new Date() });
+    archive.append(page, { name: `${words.t('savedNotes.scrapbook.fileName')}.html`, date: zipDate(new Date(), timezone) });
     await pageWritten;
 
     const taken = new Set<string>();
@@ -204,7 +222,7 @@ export function composeSavedNotesExport(notes: readonly SavedNote[], look: Saved
       // Stored, not deflated: a PNG does not shrink. Dated when it was drawn.
       archive.append(png, {
         name: `drawings/${exportFileName({ postedAt: note.postedAt, authorName }, timezone, someone, taken)}`,
-        date: new Date(Date.parse(note.postedAt) || Date.now()),
+        date: zipDate(new Date(Date.parse(note.postedAt) || Date.now()), timezone),
         store: true,
       });
       await written;

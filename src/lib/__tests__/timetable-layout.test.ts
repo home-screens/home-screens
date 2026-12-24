@@ -12,6 +12,8 @@ import {
   buildRows,
   cardBaseFontSize,
   cardMetrics,
+  cellWidthPx,
+  estimateLabelPx,
   cardModel,
   dayBlocks,
   daySpan,
@@ -29,6 +31,7 @@ import {
   weekLetter,
   longestSubjectLabel,
   type CardMetricsInput,
+  type MeasureLabel,
   type FocusContext,
   type CareCardCell,
   type FocusResolution,
@@ -1322,6 +1325,78 @@ describe('a folded afternoon is measured against the cell it gets', () => {
     // The catalogue code for violin is the same five letters, so what saves it
     // is the size step a code may take and a name may not.
     expect(violin.labelScale).toBeLessThan(1);
+  });
+});
+
+describe('a quiet column never cuts a word', () => {
+  // The furniture a cell draws around its name is out of the way here: only
+  // the width of the column and the language decide.
+  const drawn = (name: string, code: string, cardWidth: number, nameLocale: string) => {
+    const subjects = [{ ...SUBJECTS[0], id: 'x', name, code }];
+    const week: Timetable = { memberId: 'leon', schoolId: 'gar', weeks: { A: { mon: { 1: l('x') }, tue: { 1: l('x') } } } };
+    const focus = resolveFocus(new Date('2026-09-08T06:00:00Z'), ZONE, { school: GAR, timetable: week, subjects });
+    const metrics = cardMetrics({
+      cardWidth, cardHeight: 900, detail: 'some', timeFormat: '24h',
+      rows: buildRows(week, GAR, 'some').rows, longestLabelChars: longestSubjectLabel(week, subjects),
+    } as CardMetricsInput);
+    const card = cardModel({ member: MEMBERS.leon, timetable: week, school: GAR, subjects, detail: 'some', focus, metrics, timeFormat: '24h', nameLocale });
+    const cell = lessonAt(card, 'mon', 1)!;
+    // The longest run with no break in it, at the size it is drawn, against the column.
+    const base = metrics.baseFontSize;
+    return { ...cell, room: cellWidthPx(metrics, false) / (0.8 * cell.labelScale * base) };
+  };
+  const widths = Array.from({ length: 40 }, (_, i) => 260 + i * 12);
+
+  it('shows a one-word name whole, a little smaller where that is enough, or its short code', () => {
+    const forms = new Set<string>();
+    for (const [name, code, locale] of [['Science', 'Sci', 'en-US'], ['History', 'Hist', 'en-US'], ['Mathématiques', 'Maths', 'fr-FR'], ['Matemáticas', 'Mat', 'es-ES']]) {
+      for (const width of widths) {
+        const cell = drawn(name, code, width, locale);
+        forms.add(cell.labelStyle === 'code' ? 'code' : cell.labelScale < 1 ? 'smaller' : 'whole');
+        if (cell.labelStyle === 'name') expect(estimateLabelPx(name, 'name', 1), `${name} at ${width}`).toBeLessThan(cell.room);
+      }
+    }
+    expect([...forms].sort()).toEqual(['code', 'smaller', 'whole']);
+  });
+
+  it('still breaks a long name at the seam its language lists', () => {
+    const seamed = widths.map((width) => drawn('Sachunterricht', 'SU', width, 'de-DE'))
+      .filter((cell) => cell.labelStyle === 'name' && estimateLabelPx('Sachunterricht', 'name', 1) > cell.room);
+    expect(seamed.length).toBeGreaterThan(0);
+    // "Sach-unter-richt": the longest part is the last.
+    for (const cell of seamed) expect(estimateLabelPx('richt', 'name', 1)).toBeLessThan(cell.room);
+  });
+});
+
+describe('a card in a wide typeface', () => {
+  // Measured, a monospaced letter is 0.6em whatever it is, so "Historia" is
+  // wider than the same word in the wall's own face, where its i and t are thin.
+  const mono: MeasureLabel = (text, _kind, fontPx) => text.length * 0.6 * fontPx;
+  const drawn = (cardWidth: number, measureLabel?: MeasureLabel) => {
+    const subjects = [{ ...SUBJECTS[0], id: 'x', name: 'Historia', code: 'Hist' }];
+    const week: Timetable = { memberId: 'leon', schoolId: 'gar', weeks: { A: { mon: { 1: l('x') }, tue: { 1: l('x') } } } };
+    const metrics = cardMetrics({
+      cardWidth, cardHeight: 900, detail: 'some', timeFormat: '24h',
+      rows: buildRows(week, GAR, 'some').rows, longestLabelChars: longestSubjectLabel(week, subjects),
+    } as CardMetricsInput);
+    const focus = resolveFocus(new Date('2026-09-08T06:00:00Z'), ZONE, { school: GAR, timetable: week, subjects });
+    const card = cardModel({ member: MEMBERS.leon, timetable: week, school: GAR, subjects, detail: 'some', focus, metrics, timeFormat: '24h', measureLabel });
+    return { ...lessonAt(card, 'mon', 1)!, room: cellWidthPx(metrics, false), base: metrics.baseFontSize };
+  };
+
+  it('takes its widths from the typeface, not from the estimate', () => {
+    let changed = 0;
+    for (let width = 260; width < 760; width += 8) {
+      const cell = drawn(width, mono);
+      if (cell.labelStyle === 'name') {
+        expect(mono('Historia', 'name', 0.8 * cell.labelScale * cell.base), `at ${width}`).toBeLessThan(cell.room);
+      } else {
+        expect(mono('Hist', 'code', cell.labelScale * cell.base), `at ${width}`).toBeLessThan(cell.room);
+      }
+      const guessed = drawn(width);
+      if (guessed.labelStyle !== cell.labelStyle || guessed.labelScale !== cell.labelScale) changed += 1;
+    }
+    expect(changed).toBeGreaterThan(0);
   });
 });
 

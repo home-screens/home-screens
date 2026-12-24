@@ -445,6 +445,7 @@
         "content": "Hej, världen!"
       }
     },
+    "englishOnly": "Texterna finns bara på engelska.",
     "categories": {
       "fullScreen": "Helskärmsvyer",
       "timeAndDate": "Tid och datum",
@@ -1649,6 +1650,20 @@
       "themeGroups": {
         "light": "ljust",
         "dark": "mörkt"
+      },
+      "themeNames": {
+        "linen": "Linne",
+        "paper": "Papper",
+        "mist": "Dis",
+        "sandstone": "Sandsten",
+        "vellum": "Pergament",
+        "bloom": "Blomning",
+        "charcoal": "Kolgrå",
+        "midnight": "Midnatt",
+        "slate": "Skiffer",
+        "aurora": "Norrsken",
+        "obsidian": "Obsidian",
+        "horizon": "Horisont"
       }
     },
     "perDisplayPage": {
@@ -4854,7 +4869,8 @@
       "today": "I dag",
       "tomorrow": "I morgon",
       "footerNote": "Ett datum visas på väggen kvällen före och på själva dagen. Två veckor senare försvinner det av sig självt.",
-      "needsPerson": "Välj först vem datumet gäller."
+      "needsPerson": "Välj först vem datumet gäller.",
+      "needsDay": "Välj först dagen."
     },
     "removeTimetable": {
       "title": "Radera det här skolschemat?",

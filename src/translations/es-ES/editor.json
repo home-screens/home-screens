@@ -457,6 +457,7 @@
         "content": "¡Hola, mundo!"
       }
     },
+    "englishOnly": "Los textos solo están en inglés.",
     "categories": {
       "fullScreen": "Vistas de pantalla completa",
       "timeAndDate": "Hora y fecha",
@@ -1661,6 +1662,20 @@
       "themeGroups": {
         "light": "claro",
         "dark": "oscuro"
+      },
+      "themeNames": {
+        "linen": "Lino",
+        "paper": "Papel",
+        "mist": "Bruma",
+        "sandstone": "Arenisca",
+        "vellum": "Pergamino",
+        "bloom": "Floración",
+        "charcoal": "Carbón",
+        "midnight": "Medianoche",
+        "slate": "Pizarra",
+        "aurora": "Aurora boreal",
+        "obsidian": "Obsidiana",
+        "horizon": "Horizonte"
       }
     },
     "perDisplayPage": {
@@ -4870,7 +4885,8 @@
       "today": "Hoy",
       "tomorrow": "Mañana",
       "footerNote": "Una fecha aparece en el monitor la tarde anterior y el mismo día. Dos semanas después se borra sola.",
-      "needsPerson": "Elige primero para quién es la fecha."
+      "needsPerson": "Elige primero para quién es la fecha.",
+      "needsDay": "Elige primero el día."
     },
     "removeTimetable": {
       "title": "¿Eliminar este horario?",
@@ -5360,7 +5376,7 @@
       "viewAnalog": "Analógico (esfera)",
       "viewMinimal": "Minimalista (solo hora)",
       "viewFlip": "Flip (paletas)",
-      "viewWord": "Palabras (texto en inglés)",
+      "viewWord": "Palabras (la hora en palabras)",
       "viewBinary": "Binario (puntos BCD)",
       "viewVertical": "Vertical (apilado)",
       "viewSplit": "Dividido (hora + fecha)",

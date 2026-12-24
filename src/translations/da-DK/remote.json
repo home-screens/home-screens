@@ -1172,9 +1172,12 @@
     "whyNoSave": {
       "name": "Giv rutinen et navn for at gemme.",
       "stepName": "Giv hvert trin et navn for at gemme.",
-      "stepLength": "Hvert trin skal vare mindst {seconds} sekunder."
+      "stepLength": "Hvert trin skal vare mindst {seconds} sekunder.",
+      "stepEmpty": "Giv hvert trin en varighed for at gemme.",
+      "stepTooLong": "Det er for længe. Et trin kan højst vare {hours} timer."
     },
     "quickTooShort": "En timer skal vare mindst {seconds} sekunder.",
+    "quickTooLong": "Det er for længe. En timer kan højst vare {hours} timer.",
     "stepLimit": "En rutine kan have op til {count} trin.",
     "deleteConfirm": {
       "description": "Rutinen og dens trin forsvinder for altid. Det kan ikke fortrydes."

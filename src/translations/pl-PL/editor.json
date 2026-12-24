@@ -453,6 +453,7 @@
         "content": "Witaj, świecie!"
       }
     },
+    "englishOnly": "Teksty są tylko po angielsku.",
     "categories": {
       "fullScreen": "Widoki pełnoekranowe",
       "timeAndDate": "Czas i data",
@@ -1691,6 +1692,20 @@
       "themeGroups": {
         "light": "jasny",
         "dark": "ciemny"
+      },
+      "themeNames": {
+        "linen": "Len",
+        "paper": "Papier",
+        "mist": "Mgiełka",
+        "sandstone": "Piaskowiec",
+        "vellum": "Pergamin",
+        "bloom": "Rozkwit",
+        "charcoal": "Grafit",
+        "midnight": "Północ",
+        "slate": "Łupek",
+        "aurora": "Zorza",
+        "obsidian": "Obsydian",
+        "horizon": "Horyzont"
       }
     },
     "perDisplayPage": {
@@ -5026,7 +5041,8 @@
       "today": "Dzisiaj",
       "tomorrow": "Jutro",
       "footerNote": "Termin pokazuje się na ścianie wieczorem dzień wcześniej i w samym dniu. Dwa tygodnie później sam znika.",
-      "needsPerson": "Najpierw wybierz, kogo dotyczy termin."
+      "needsPerson": "Najpierw wybierz, kogo dotyczy termin.",
+      "needsDay": "Najpierw wybierz dzień."
     },
     "removeTimetable": {
       "title": "Skasować ten plan lekcji?",

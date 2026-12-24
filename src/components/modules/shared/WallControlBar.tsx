@@ -85,6 +85,12 @@ export interface WallControlBarProps {
    * button stays on the screen; left out, the buttons keep their full size.
    */
   maxWidth?: number;
+  /**
+   * The smallest the labels should be, in this screen's pixels. A small screen
+   * lying on its side has a canvas scale that leaves them at 9 px with half
+   * its width unused; the bar grows into that width, and never past it.
+   */
+  minLabelPx?: number;
   /** A word over the buttons that says what state things are in ("Paused"). */
   label?: string;
   /**
@@ -100,28 +106,32 @@ export interface WallControlBarProps {
   children: ReactNode;
 }
 
+/** A label's size on the 1080 by 1920 canvas. */
+const LABEL_PX = 36;
+
 /** Room kept clear between the bar and each edge of the wall, canvas pixels. */
 const BAR_SIDE_MARGIN_PX = 20;
 
 /**
  * How much a bar of `count` buttons has to shrink to fit `maxWidth` screen
- * pixels at `unit`: 1 when it fits, less when it does not. Five buttons are
+ * pixels at `unit`: 1 when it fits, less when it does not, and more only to
+ * bring its labels up to `minLabelPx`. Five buttons are
  * wider than a portrait wall at full size, six by half as much again.
  */
-export function wallControlBarFit(count: number, unit: number, maxWidth?: number): number {
+export function wallControlBarFit(count: number, unit: number, maxWidth?: number, minLabelPx = 0): number {
   if (!maxWidth || maxWidth <= 0 || unit <= 0 || count <= 0) return 1;
   const natural = (count * WALL_CONTROL_BUTTON_PX.w + (count - 1) * 20 + 2 * 20 + 2 * 2) * unit;
   const room = maxWidth - 2 * BAR_SIDE_MARGIN_PX * unit;
-  return Math.min(1, room / natural);
+  return Math.min(Math.max(1, minLabelPx / (LABEL_PX * unit)), room / natural);
 }
 
 export function WallControlBar({
-  unit: canvasUnit, tone = 'dark', shade = 'dark', shadeHeight = 760, maxWidth, label, settling = false, ariaLabel, testId, children,
+  unit: canvasUnit, tone = 'dark', shade = 'dark', shadeHeight = 760, maxWidth, minLabelPx, label, settling = false, ariaLabel, testId, children,
 }: WallControlBarProps) {
   const T = TONES[tone];
   // Everything in the bar is drawn at one size, so shrinking the unit shrinks
   // buttons, gaps, type and the pill together.
-  const unit = canvasUnit * wallControlBarFit(Children.toArray(children).length, canvasUnit, maxWidth);
+  const unit = canvasUnit * wallControlBarFit(Children.toArray(children).length, canvasUnit, maxWidth, minLabelPx);
   return (
     <>
       {shade !== 'none' && (
@@ -178,7 +188,7 @@ function buttonStyle(unit: number, tone: Tone, primary: boolean): CSSProperties 
     color: primary ? PRIMARY.ink : tone.ink,
     boxShadow: primary ? `0 0 ${44 * unit}px ${PRIMARY.glow}` : undefined,
     fontFamily: 'inherit',
-    fontSize: 36 * unit,
+    fontSize: LABEL_PX * unit,
     fontWeight: 650,
     letterSpacing: '-0.01em',
     lineHeight: 1.1,
@@ -188,7 +198,9 @@ function buttonStyle(unit: number, tone: Tone, primary: boolean): CSSProperties 
 }
 
 function ButtonFace({ icon, label, sub, unit }: { icon: ReactNode; label: string; sub?: string; unit: number }) {
-  const line: CSSProperties = { maxWidth: '92%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+  // "Next step" is two long words in most languages, and half of "sound off"
+  // says nothing, so a label takes a second line before it loses a letter.
+  const line: CSSProperties = { maxWidth: '92%', textAlign: 'center' };
   return (
     <>
       <span
