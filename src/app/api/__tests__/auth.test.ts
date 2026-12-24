@@ -696,9 +696,10 @@ describe('GET /api/auth/status', () => {
     vi.mocked(isAuthEnabled).mockResolvedValue(true);
     vi.mocked(sessionIn).mockResolvedValue(kind && ({ kind } as never));
 
-    const res = await statusRoute.GET(makeGetRequest('/api/auth/status', { cookie: 'hs-session=some.token' }));
+    const request = makeGetRequest('/api/auth/status', { cookie: 'hs-session=some.token' });
+    const res = await statusRoute.GET(request);
 
-    expect(sessionIn).toHaveBeenCalledWith('hs-session=some.token');
+    expect(sessionIn).toHaveBeenCalledWith(request.headers);
     expect(await res.json()).toMatchObject({ authEnabled: true, authenticated, byPhoneKey });
   });
 });

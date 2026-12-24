@@ -67,7 +67,8 @@ async function signPhoneIn(name: string): Promise<{ id: string; key: string }> {
   expect(made.status()).toBe(200);
   return await made.json() as { id: string; key: string };
 }
-const sessionOf = async (key: string) => cookieFrom((await outside.post('/api/phone/session', { headers: withKey(key) })).headers()['set-cookie']);
+/** One for the door's address, or for home's. Neither is any good at the other. */
+const sessionOf = async (key: string, base = door) => cookieFrom((await outside.post(`${base}/api/phone/session`, { headers: { ...withKey(key), origin: base } })).headers()['set-cookie']);
 const setView = (key: string, view: unknown, password?: string) => outside.put('/api/phone/view', { headers: withKey(key), data: { view, ...(password ? { password } : {}) } });
 
 /** The app's web view: its user agent and the phone's sign-in, noting every request the hub refuses and every script error. */
@@ -111,6 +112,19 @@ test('a drawing somebody uploaded runs no script when it is opened by itself', a
     expect([plain.status(), plain.headers()['content-security-policy']], url).toEqual([200, expect.stringMatching(/^default-src 'none';.*sandbox$/)]);
   }
   await page.context().close();
+});
+
+test('a sign-in somebody was sent at an old address opens nothing at the one the family has now', async () => {
+  const { key } = await signPhoneIn('Moved iPhone');
+  const old = { host: 'old.homescreens.link', origin: 'http://old.homescreens.link' };
+  const asked = await outside.post('/api/phone/session', { headers: { ...withKey(key), ...old } });
+  const cookie = cookieFrom(asked.headers()['set-cookie']);
+  const typed = await outside.post('/api/auth/login', { headers: { cookie, ...old }, data: { password: PASSWORD } });
+  expect([asked.status(), typed.status()]).toEqual([200, 200]);
+  for (const held of [cookie, cookieFrom(typed.headers()['set-cookie'])]) {
+    expect((await outside.get('/api/family', { headers: { cookie: held, ...old } })).status()).toBe(200);
+    for (const base of [door, server.baseURL]) expect((await outside.get(`${base}/api/family`, { headers: { cookie: held } })).status(), base).toBe(401);
+  }
 });
 
 test('every tab works from outside with the phone\'s own sign-in, and nothing behind them is refused', async ({ browser }) => {
@@ -160,7 +174,6 @@ test('every tab works from outside with the phone\'s own sign-in, and nothing be
 
 test('what outlasts a lost phone is refused, at the door and at home', async () => {
   const { key } = await signPhoneIn('Stolen iPhone');
-  const cookie = await sessionOf(key);
   const attacks: [string, string, unknown?][] = [
     // A way back in once the phone is removed, or a way to take over.
     ['POST', '/api/plugins/install', { url: 'https://example.com/plugin.tgz' }], ['POST', '/api/phone/keys', { name: 'Second', platform: 'ios' }],
@@ -174,6 +187,7 @@ test('what outlasts a lost phone is refused, at the door and at home', async () 
     ['GET', '/_next/image?url=%2Fbackgrounds%2Fx.jpg&w=640&q=75'],
   ];
   for (const base of [door, server.baseURL]) {
+    const cookie = await sessionOf(key, base);
     for (const [method, url, data] of attacks) {
       // At home that one address is a picture anybody there may see.
       if (base !== door && url.startsWith('/_next/')) continue;
@@ -248,21 +262,27 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
     await expect(page.getByText('Home Screens Plus'), url).toHaveCount(0);
   }
 
+  // And one typed at home.
+  const home = { origin: server.baseURL };
+  const typedAtHome = await outside.post(`${server.baseURL}/api/auth/login`, { headers: { cookie: await sessionOf(key, server.baseURL), ...home }, data: { password: PASSWORD } });
+  const held = [[door, cookie], [server.baseURL, cookieFrom(typedAtHome.headers()['set-cookie'])]];
+  const opens = () => Promise.all(held.map(async ([base, its]) => (await outside.get(`${base}/api/config`, { headers: { cookie: its } })).status()));
+  expect(await opens()).toEqual([200, 200]);
   expect((await setView(key, { kind: 'kid', everybody: true })).status()).toBe(200);
-  for (const base of [door, server.baseURL]) expect((await outside.get(`${base}/api/config`, { headers: { cookie } })).status(), base).toBe(401);
+  expect(await opens()).toEqual([401, 401]);
   await page.context().close();
 });
 
 test('a child\'s phone gets the kids\' page for that child, and nothing else', async ({ browser }) => {
   const { id, key } = await signPhoneIn('Mia\'s iPhone');
-  const old = await sessionOf(key);
+  const before = [[door, await sessionOf(key)], [server.baseURL, await sessionOf(key, server.baseURL)]];
   expect((await setView(key, { kind: 'kid', memberId: 'mia' })).status()).toBe(200);
   // The grown-up sign-in from before the switch.
-  for (const base of [door, server.baseURL]) {
+  for (const [base, old] of before) {
     expect((await outside.get(`${base}/api/family`, { headers: { cookie: old } })).status(), base).toBe(401);
     expect((await outside.get(`${base}/remote`, { headers: { cookie: old, accept: 'text/html' }, maxRedirects: 0 })).headers().location).toContain('/login');
   }
-  expect((await outside.post('/api/chores', { headers: { cookie: old }, data: { choreId: 'dishes', memberId: 'noah', date: '2026-01-01' } })).status()).toBe(401);
+  expect((await outside.post('/api/chores', { headers: { cookie: before[0][1] }, data: { choreId: 'dishes', memberId: 'noah', date: '2026-01-01' } })).status()).toBe(401);
 
   const cookie = await sessionOf(key);
   const { page, refused } = await webView(browser, cookie);
@@ -299,8 +319,9 @@ test('a child\'s phone gets the kids\' page for that child, and nothing else', a
     ['PUT', `/api/phones/${id}`, { view: { kind: 'grownUp' } }], ['POST', '/api/auth/login', { password: PASSWORD }],
   ];
   for (const base of [door, server.baseURL]) {
+    const its = await sessionOf(key, base);
     for (const [method, url, data] of attacks) {
-      const res = await outside.fetch(`${base}${url}`, { method, headers: { cookie, origin: base }, ...(data === undefined ? {} : { data }) });
+      const res = await outside.fetch(`${base}${url}`, { method, headers: { cookie: its, origin: base }, ...(data === undefined ? {} : { data }) });
       expect([res.status(), await code(res)], `${base === door ? 'outside' : 'home'} ${method} ${url}`).toEqual([403, 'phone.kidView']);
     }
   }
@@ -357,9 +378,9 @@ test('a grown-up hands a phone over in Settings, and its child leaving the famil
 
 test('a phones file somebody damaged closes every phone out and leaves the grown-up\'s sign-in alone', async () => {
   const { key } = await signPhoneIn('Unlucky iPhone');
-  const cookie = await sessionOf(key);
+  const held = [[door, await sessionOf(key)], [server.baseURL, await sessionOf(key, server.baseURL)]];
   writeFileSync(path.join(server.sandboxDir, 'data', 'phone-keys.json'), '{ broken');
-  for (const base of [door, server.baseURL]) {
+  for (const [base, cookie] of held) {
     const res = await outside.get(`${base}/api/family`, { headers: { cookie } });
     expect(res.status(), base).toBe(401);
     expect(await res.text()).not.toContain('broken');

@@ -66,7 +66,7 @@ const ask = (route: Route, kind: Limited, headers: Record<string, string> = {}) 
 describe('a limited sign-in on every route of the hub', () => {
   it('finds the routes and signs in as each kind', async () => {
     expect(ROUTES.length).toBeGreaterThan(200);
-    for (const kind of KINDS) expect((await sessionIn(cookies[kind]))?.kind).toBe(kind);
+    for (const kind of KINDS) expect((await sessionIn(new Headers({ cookie: cookies[kind] })))?.kind).toBe(kind);
   });
 
   it('is good for exactly these', () => {

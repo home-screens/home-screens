@@ -32,7 +32,7 @@ import * as timer from '../timer/route';
 import * as today from '../today/route';
 import * as view from '../view/route';
 import * as walls from '../walls/route';
-import { clearAuthCache, cookiesHoldSignIn, hasSignedInSession, revokeAllSessions, sessionIn, setPassword } from '@/lib/auth';
+import { clearAuthCache, headersHoldSignIn, hasSignedInSession, revokeAllSessions, sessionIn, setPassword } from '@/lib/auth';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetConfigReadCacheForTests } from '@/lib/config-cache';
 import { familyRevision, readFamilyData, replaceFamilyMembers } from '@/lib/family-data';
@@ -76,7 +76,7 @@ const says = async (res: Response, status: number, code?: string) => {
 const signIn = async (init: Init = {}) => login.POST(ask('/api/auth/login', { body: { password: PASSWORD, rememberMe: true }, ...init }));
 const addPhone = async () => (await (await keys.POST(ask('/api/phone/keys', { cookie: cookieOf(await signIn()), body: { name: 'Test iPhone', platform: 'ios' } }))).json()) as { id: string; key: string };
 const pages = async (key: string) => cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key })));
-const kindOf = async (cookie: string) => (await sessionIn(cookie))?.kind ?? null;
+const kindOf = async (cookie: string) => (await sessionIn(new Headers({ cookie })))?.kind ?? null;
 const setView = (key: string, wanted: unknown, typed?: unknown) => view.PUT(ask('/api/phone/view', { method: 'PUT', key, body: { view: wanted, ...(typed === undefined ? {} : { password: typed }) } }));
 const MIA = { kind: 'kid', memberId: 'mia' };
 const ALL = { kind: 'kid', everybody: true };
@@ -122,7 +122,7 @@ describe('switching to kid view', () => {
     }
     const now = await pages(key);
     expect(await kindOf(now)).toBe('kid');
-    expect(await cookiesHoldSignIn(now)).toBe(false);
+    expect(await headersHoldSignIn(new Headers({ cookie: now }))).toBe(false);
     // Saved, not only remembered.
     __resetPhoneKeysForTests();
     expect(await kindOf(old)).toBeNull();

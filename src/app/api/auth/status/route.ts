@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const authEnabled = await isAuthEnabled();
 
-    const kind = authEnabled ? (await sessionIn(request.headers.get('cookie') ?? ''))?.kind : undefined;
+    const kind = authEnabled ? (await sessionIn(request.headers))?.kind : undefined;
     const authenticated = kind === 'password' || kind === 'phone';
     // Signed in with a phone's key: good for its own pages, and the sign-in
     // page asks for the password for the rest (`needs=password`).

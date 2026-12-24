@@ -27,7 +27,7 @@ import * as push from '../push/route';
 import * as session from '../session/route';
 import * as phones from '../../phones/route';
 import * as onePhone from '../../phones/[id]/route';
-import { clearAuthCache, cookiesHoldSignIn, getDisplayToken, passwordForOutside, sessionIn, setIpAllowlistConfig, setPassword } from '@/lib/auth';
+import { clearAuthCache, headersHoldSignIn, getDisplayToken, passwordForOutside, sessionIn, setIpAllowlistConfig, setPassword } from '@/lib/auth';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { withDataTransaction } from '@/lib/data-transaction';
 import { createWall } from '@/lib/display-walls';
@@ -72,7 +72,7 @@ async function addPhone(name = 'Test iPhone', cookie?: string): Promise<Made> {
   return await res.json() as Made;
 }
 const phoneCookie = async (key: string) => cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key })));
-const sessionKind = async (cookie: string) => (await sessionIn(cookie))?.kind ?? null;
+const sessionKind = async (cookie: string, host?: string) => (await sessionIn(new Headers({ cookie, ...(host ? { host } : {}) })))?.kind ?? null;
 const getMe = (key: string) => me.GET(ask('/api/phone/me', { key }));
 const removeOne = (id: string, cookie: string) => onePhone.DELETE(ask(`/api/phones/${id}`, { method: 'DELETE', cookie }), { params: Promise.resolve({ id }) });
 const isRefused = async (res: Response, code = 'phone.unknown', at = 401) => {
@@ -244,8 +244,26 @@ describe('a phone\'s sign-in on the family pages', () => {
     expect(await sessionKind(cookie)).toBe('phone');
     await isRefused(await config.GET(ask('/api/config', { cookie })), 'auth.passwordSignInNeeded', 403);
     // A page outside its own ones (the editor's) does not take it for a sign-in.
-    expect(await cookiesHoldSignIn(cookie)).toBe(false);
+    expect(await headersHoldSignIn(new Headers({ cookie }))).toBe(false);
     expect(await (await status.GET(ask('/api/auth/status', { cookie }))).json()).toMatchObject({ authenticated: true, byPhoneKey: true });
+  });
+
+  it('is good only at the address it was made for, with the password typed on it too', async () => {
+    const { key } = await addPhone();
+    const OURS = 'new.homescreens.link';
+    const OLD = 'old.homescreens.link';
+    const cookie = cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: { host: OLD } })));
+    const typed = cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', cookie, headers: { host: OLD }, body: { password: PASSWORD, rememberMe: false } })));
+    expect([await sessionKind(cookie, OLD), await sessionKind(typed, OLD.toUpperCase())]).toEqual(['phone', 'password']);
+    for (const held of [cookie, typed]) {
+      for (const host of [OURS, 'localhost:3000', undefined]) expect(await sessionKind(held, host), host).toBeNull();
+      const at = (host: string) => (proxy(ask('/remote', { cookie: held, headers: { host } })) as Response).headers.get('location');
+      expect(at(OLD)).toBeNull();
+      expect(at(OURS)).toContain('/login');
+      expect((await phones.GET(ask('/api/phones', { cookie: held, headers: { host: OURS } }))).status).toBe(401);
+    }
+    // A browser's sign-in is not a phone's, and home has more than one address.
+    expect(await sessionKind(await signIn(), OURS)).toBe('password');
   });
 
   it('stops everywhere the moment the phone is removed', async () => {
@@ -270,7 +288,7 @@ describe('a phone\'s sign-in on the family pages', () => {
     // The other phone and the grown-up are where they were.
     expect((await getMe(other.key)).status).toBe(200);
     expect(await sessionKind(otherCookie)).toBe('phone');
-    expect(await cookiesHoldSignIn(grownUp)).toBe(true);
+    expect(await headersHoldSignIn(new Headers({ cookie: grownUp }))).toBe(true);
     // And it is not back after a restart.
     __resetPhoneKeysForTests();
     await isRefused(await getMe(key));
@@ -490,7 +508,7 @@ describe('when the file is not what it should be', () => {
     await isRefused(await getMe(key));
     expect(await sessionKind(cookie)).toBeNull();
     // The grown-up's own sign-in does not hang on it.
-    expect(await cookiesHoldSignIn(grownUp)).toBe(true);
+    expect(await headersHoldSignIn(new Headers({ cookie: grownUp }))).toBe(true);
     await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: grownUp, body: { name: 'New', platform: 'ios' } })), 'phone.unreadable', 503);
     expect(await fs.readFile(FILE(), 'utf8')).toBe('{ broken');
     await fs.writeFile(FILE(), good);
@@ -548,7 +566,7 @@ describe('through the remote door', () => {
       });
     });
     // What a running hub gives its door, over the real files.
-    door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: sessionKind, phoneKey: checkPhoneKey });
+    door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: async (headers) => (await sessionIn(headers))?.kind ?? null, phoneKey: checkPhoneKey });
     port = await listen(door);
   });
   afterAll(async () => {
@@ -581,7 +599,7 @@ describe('through the remote door', () => {
 
   it('turns a removed phone away at once, its key and its sign-in, and says so in words the app knows', async () => {
     const { key, id } = await addPhone();
-    const cookie = await phoneCookie(key);
+    const cookie = cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: { host: `127.0.0.1:${port}` } })));
     expect((await knock('GET', '/remote', { cookie })).status).toBe(200);
     await removeOne(id, await signIn());
     reached.length = 0;

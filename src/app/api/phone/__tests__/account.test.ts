@@ -155,7 +155,7 @@ describe('signing in with a pass', () => {
     expect(Buffer.from(phone.sealKey, 'base64')).toHaveLength(32);
     expect(asked).toEqual([{ url: 'https://service.example/v1/hub/pass', authorization: `Bearer ${HUB_KEY}`, body: { pass } }]);
     expect((await getMe(phone.key)).status).toBe(200);
-    expect(await sessionIn(await phoneCookie(phone.key))).toMatchObject({ kind: 'phone' });
+    expect(await sessionIn(new Headers({ cookie: await phoneCookie(phone.key) }))).toMatchObject({ kind: 'phone' });
     expect((await saved()).phones).toMatchObject([{ name: 'Dana iPhone', signIn: DANA }]);
     expect((await fs.stat(data('phone-keys.json'))).mode & 0o777).toBe(0o600);
   });
@@ -305,7 +305,7 @@ describe('the same account sign-in', () => {
     expect(again.id).toBe(first.id);
     expect([again.key === first.key, again.sealKey === first.sealKey]).toEqual([false, false]);
     await isRefused(await getMe(first.key), 'phone.unknown', 401);
-    expect(await sessionIn(cookie)).toBeNull();
+    expect(await sessionIn(new Headers({ cookie }))).toBeNull();
     expect(await (await getMe(again.key)).json()).toMatchObject({ name: 'Dana iPhone', memberId: 'm1', choices: { notes: true }, quiet: { from: '21:00' } });
     expect((await saved()).phones).toMatchObject([{ id: first.id, push: { token: 'ab'.repeat(32) }, sealKey: again.sealKey }]);
     // Renamed here since. The app sends the name from its last sign-in every time.
@@ -322,7 +322,7 @@ describe('the same account sign-in', () => {
     await view.PUT(ask('/api/phone/view', { method: 'PUT', key: first.key, body: { view: { kind: 'kid', memberId: 'm1' } } }));
     const again = await comeIn(DANA);
     expect(again.view).toEqual({ kind: 'kid', memberId: 'm1', everybody: false });
-    expect(await sessionIn(await phoneCookie(again.key))).toMatchObject({ kind: 'kid' });
+    expect(await sessionIn(new Headers({ cookie: await phoneCookie(again.key) }))).toMatchObject({ kind: 'kid' });
   });
 
   it('ends in one phone when two come at the same moment', async () => {

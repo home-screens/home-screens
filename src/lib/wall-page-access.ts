@@ -9,7 +9,7 @@
  * `POST /api/display/claim` and never sees the layout.
  */
 import { headers } from 'next/headers';
-import { cookiesHoldSignIn, isAuthEnabled, wallFromCookies } from './auth';
+import { headersHoldSignIn, isAuthEnabled, wallFromCookies } from './auth';
 
 export interface WallPageAccess {
   /** Render the wall. False means render the gate instead. */
@@ -24,9 +24,9 @@ export interface WallPageAccess {
 
 export async function wallPageAccess(): Promise<WallPageAccess> {
   if (!(await isAuthEnabled())) return { show: true, onSignInOnly: false };
-  const cookieHeader = (await headers()).get('cookie') ?? '';
-  const wall = await wallFromCookies(cookieHeader);
+  const asked = await headers();
+  const wall = await wallFromCookies(asked.get('cookie') ?? '');
   if (wall?.status === 'in') return { show: true, onSignInOnly: false };
-  if (await cookiesHoldSignIn(cookieHeader)) return { show: true, onSignInOnly: true };
+  if (await headersHoldSignIn(asked)) return { show: true, onSignInOnly: true };
   return { show: false, onSignInOnly: false };
 }

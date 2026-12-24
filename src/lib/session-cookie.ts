@@ -21,6 +21,12 @@ export interface SessionPayload {
    * (`phone-session-policy.ts`).
    */
   phone?: string;
+  /**
+   * With `phone`: the address it was made for, as in `Host`. An address can come
+   * to belong to somebody else while a page is still open there, and what that
+   * page sends them must be of no use at the one the family has now.
+   */
+  host?: string;
   /** The phone's `viewChanges` when it was made. Switching to kid view or back ends every sign-in from before. */
   view?: number;
   /**
@@ -40,8 +46,18 @@ export interface Session {
   phone: PhoneEntry | null;
 }
 
-/** The sign-in this cookie holds, or null when it is forged, out of date, from before everyone was signed out, or made for a phone that has been removed or has changed its view since. */
-export function readSession(cookie: string, cookieSecret: string, sessionEpoch?: number): Session | null {
+/** Which of a hub's addresses a request was sent to, as a phone's sign-in is tied to it. */
+export function addressAsked(headers: Pick<Headers, 'get'>): string {
+  return (headers.get('host') ?? '').toLowerCase();
+}
+
+/**
+ * The sign-in this cookie holds for a request sent to `host` (`addressAsked`),
+ * or null when it is forged, out of date, from before everyone was signed out,
+ * or made for a phone that has been removed or has changed its view since, or
+ * for a phone at another address.
+ */
+export function readSession(cookie: string, host: string, cookieSecret: string, sessionEpoch?: number): Session | null {
   const payload = verifySignedPayload(cookie, cookieSecret) as SessionPayload | null;
   if (!payload || typeof payload !== 'object') return null;
 
@@ -51,6 +67,7 @@ export function readSession(cookie: string, cookieSecret: string, sessionEpoch?:
   if (sessionEpoch != null && (payload.epoch == null || payload.epoch < sessionEpoch)) return null;
 
   if (payload.phone === undefined) return { kind: payload.setup ? 'setup' : 'password', payload, phone: null };
+  if (payload.host !== host) return null;
 
   const phone = phonesUnder(signInMark({ cookieSecret, sessionEpoch })).find((entry) => entry.id === payload.phone);
   if (!phone || phone.viewChanges !== payload.view) return null;

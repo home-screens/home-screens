@@ -60,7 +60,7 @@ beforeAll(async () => {
     appPort: hubPort,
     secret: SECRET,
     password: async () => password,
-    signedIn: async (cookie) => /(?:^|;\s*)hs-session=good(?:;|$)/.test(cookie) ? 'password' : null,
+    signedIn: async (headers) => /(?:^|;\s*)hs-session=good(?:;|$)/.test(headers.get('cookie') ?? '') ? 'password' : null,
   });
   doorPort = await listen(door);
 });
@@ -350,7 +350,7 @@ describe('what the door tells the hub about who came through', () => {
       appPort: (hub.address() as AddressInfo).port,
       secret: SECRET,
       password: async () => password,
-      signedIn: async (cookie) => cookie.includes('hs-session=good') ? 'password' : null,
+      signedIn: async (headers) => headers.get('cookie')?.includes('hs-session=good') ? 'password' : null,
       arrived: (reachCheck) => { told.arrived.push(reachCheck); },
       passedSignedIn: () => { told.signedIn += 1; },
     });

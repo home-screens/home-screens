@@ -51,8 +51,8 @@ export interface RemoteDoorOptions {
   secret: string;
   /** The hub's password as the outside sees it. */
   password: () => Promise<'none' | 'weak' | 'ok'>;
-  /** The sign-in a `Cookie` header holds, once it checks out: what it is worth differs by kind. */
-  signedIn: (cookieHeader: string) => Promise<SessionKind | null>;
+  /** The sign-in a request's headers hold, once it checks out: what it is worth differs by kind. */
+  signedIn: (headers: Headers) => Promise<SessionKind | null>;
   /**
    * Whether an `Authorization` header holds the key of a phone that is signed
    * in, with wrong ones counted against `guesser` and `waitMs` set once there
@@ -235,7 +235,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       options.arrived?.(typeof reachCheck === 'string' ? reachCheck : undefined);
       const cookie = req.headers.cookie ?? '';
       const password = await options.password();
-      const signedIn = password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(cookie) : null;
+      const signedIn = password === 'ok' && cookie.includes('hs-session=') ? await options.signedIn(new Headers({ cookie, host: req.headers.host ?? '' })) : null;
       const phoneKey = password === 'ok' && signedIn !== 'password' ? await phoneKeyOf(req, options) : 'none';
       const decision = decideAtDoor({
         method: req.method ?? 'GET',
@@ -380,7 +380,7 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     appPort,
     secret,
     password: passwordForOutside,
-    signedIn: async (cookieHeader) => (await sessionIn(cookieHeader))?.kind ?? null,
+    signedIn: async (headers) => (await sessionIn(headers))?.kind ?? null,
     phoneKey: checkPhoneKey,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
     arrived: (reachCheck) => {

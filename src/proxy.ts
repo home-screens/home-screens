@@ -7,7 +7,7 @@ import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { getDataRoot } from '@/lib/data-root';
 import { isIpAllowed } from '@/lib/ip-allowlist';
 import { limitedAnswer, limitedPage, provenByKey, sessionMay } from '@/lib/phone-session-policy';
-import { readSession } from '@/lib/session-cookie';
+import { addressAsked, readSession } from '@/lib/session-cookie';
 import { statSignature } from '@/lib/stat-signature';
 import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } from '@/lib/same-origin';
 
@@ -316,7 +316,7 @@ export function proxy(request: NextRequest) {
   if (!config.enabled) return NextResponse.next();
 
   const sessionCookie = request.cookies.get('hs-session')?.value;
-  const session = sessionCookie && config.cookieSecret ? readSession(sessionCookie, config.cookieSecret, config.sessionEpoch) : null;
+  const session = sessionCookie && config.cookieSecret ? readSession(sessionCookie, addressAsked(request.headers), config.cookieSecret, config.sessionEpoch) : null;
 
   // Before asking whether the route is protected at all. What a phone may do
   // is a list, so a route that is open at home, or one added tomorrow with no

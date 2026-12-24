@@ -1528,7 +1528,7 @@ A phone that is already on the list, because it came with the same account sign-
 
 ### POST /api/phone/session
 
-Trades the key for an `hs-session` cookie that lasts a day, for the family pages. It stops working the moment the phone is removed or its view changes.
+Trades the key for an `hs-session` cookie that lasts a day, for the family pages. It works only at the address it was asked for at, and stops working the moment the phone is removed or its view changes.
 
 The cookie opens `/remote`, `/chores` and exactly what those pages ask for. Anything else, at home and from outside, gets `403` with `auth.passwordSignInNeeded`: the config, plugins, keys, backups, updates, the network, restarting, letting displays in, the grown-up code and the list of phones among them. A page goes to `/login?needs=password` instead; the password typed there opens everything for an hour. For a phone in kid view the cookie opens only `/chores` and what it asks for, for the children the phone is for, and the rest gets `403` with `phone.kidView`.
 

@@ -5,7 +5,7 @@ import { createJsonStore } from './json-store';
 import { getDataRoot } from './data-root';
 import { authPosture, hasPassword } from './auth-posture';
 import { statSignature } from './stat-signature';
-import { readSession, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
+import { addressAsked, readSession, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { createPhone, phoneWithKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
@@ -287,7 +287,7 @@ export async function passwordSignInCookie(request: Request, rememberMe: boolean
   if (!cookieSecret) throw new RefusalError(500, 'auth_state_invalid', 'Auth state invalid');
   const signed = { ...state, cookieSecret };
   const phone = (await sessionFrom(request))?.phone;
-  if (phone) return signedCookie(signed, request, PHONE_PASSWORD_SESSION_AGE, { phone: phone.id, view: phone.viewChanges, password: true });
+  if (phone) return signedCookie(signed, request, PHONE_PASSWORD_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges, password: true });
   if (isPhoneApp(request.headers.get('user-agent'))) return signedCookie(signed, request, SETUP_SESSION_AGE, { setup: true });
   return signedCookie(signed, request, rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE, {});
 }
@@ -435,24 +435,24 @@ export async function issuePhoneKey(request: Request, name: string, platform: Ph
   return made;
 }
 
-/** The `Set-Cookie` that signs a phone in to the family's pages for a day, or until the phone is removed. */
+/** The `Set-Cookie` that signs a phone in to the family's pages for a day, or until the phone is removed, at the address it asked at. */
 export async function phoneSessionCookie(phone: PhoneEntry, request: Request): Promise<string> {
   const state = await getCachedAuthState();
   if (!state.cookieSecret) throw phoneUnknown();
-  return signedCookie({ ...state, cookieSecret: state.cookieSecret }, request, PHONE_SESSION_AGE, { phone: phone.id, view: phone.viewChanges });
+  return signedCookie({ ...state, cookieSecret: state.cookieSecret }, request, PHONE_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges });
 }
 
-/** The sign-in a `Cookie` header holds, or null for none, a bad one, or a hub with no password. */
-export async function sessionIn(cookieHeader: string): Promise<Session | null> {
+/** The sign-in a request's headers hold, or null for none, a bad one, or a hub with no password. Takes `Cookie` and `Host`. */
+export async function sessionIn(headers: Pick<Headers, 'get'>): Promise<Session | null> {
   const state = await getCachedAuthState();
   if (!hasPassword(state) || !state.cookieSecret) return null;
-  const token = sessionCookieIn(cookieHeader);
-  return token ? readSession(token, state.cookieSecret, state.sessionEpoch) : null;
+  const token = sessionCookieIn(headers.get('cookie') ?? '');
+  return token ? readSession(token, addressAsked(headers), state.cookieSecret, state.sessionEpoch) : null;
 }
 
 /** The sign-in a request carries. It may still be one that is not for this request (`isFor`). */
 function sessionFrom(request: Request): Promise<Session | null> {
-  return sessionIn(request.headers.get('cookie') ?? '');
+  return sessionIn(request.headers);
 }
 
 /** Whether a sign-in is good for what this request asks for. A phone's own is good for its pages and nothing else. */
@@ -538,9 +538,9 @@ export async function hasSignedInSession(request: Request): Promise<boolean> {
   return isGrownUp(await sessionFrom(request), request);
 }
 
-/** Whether a `Cookie` header holds a sign-in made with the password, for a page outside the ones a phone's own sign-in is for. */
-export async function cookiesHoldSignIn(cookieHeader: string): Promise<boolean> {
-  return (await sessionIn(cookieHeader))?.kind === 'password';
+/** Whether a request's headers hold a sign-in made with the password, for a page outside the ones a phone's own sign-in is for. */
+export async function headersHoldSignIn(headers: Pick<Headers, 'get'>): Promise<boolean> {
+  return (await sessionIn(headers))?.kind === 'password';
 }
 
 /**

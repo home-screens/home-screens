@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
 export default async function RemotePage() {
   const config = await readConfig();
   const asked = await headers();
-  const session = await sessionIn(asked.get('cookie') ?? '').catch(() => null);
+  const session = await sessionIn(asked).catch(() => null);
   const agent = asked.get('user-agent');
   const signIn = {
     inApp: isPhoneApp(agent),
