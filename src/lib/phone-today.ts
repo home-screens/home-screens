@@ -4,6 +4,7 @@
  * two things. Parts are read side by side and fail alone: one that cannot be
  * read is named in `missing` and the rest is still answered.
  */
+import { createHash } from 'node:crypto';
 import { calendarCacheKey, calendarReads, fetchCalendars, prepareCalendarRead, type CalendarPayload } from './calendar-read';
 import { compareEventStarts, householdDayStart, isAllDayEvent, parseEventInstant } from './calendar-utils';
 import { buildCompletionSet, tallyChores } from './chore-assignments';
@@ -19,6 +20,8 @@ import { resolveMealWithEntry, resolvePlannedMealTime } from './meal-constants';
 import { readMealData } from './meal-data';
 import { mealShownMinutes } from './meal-dish-rules';
 import { mergeMealSources } from './meal-sources';
+import { isMealieRecipeId } from './mealie-map';
+import { readMealiePhoto } from './mealie-photo';
 import { buildDefaultMealieBlock } from './mealie-plan';
 import { kidMayActFor, type PhoneView } from './phone-session-policy';
 import { plainEmoji } from './plain-emoji';
@@ -86,7 +89,7 @@ async function readEvents(now: Date, timezone: string) {
 
 // ── Dinner ──
 
-async function readDinner(date: string, timezone: string) {
+async function findDinner(date: string, timezone: string) {
   const data = await readMealData();
   const { settings } = data;
   if (!settings.enabledSlots.includes('dinner')) return null;
@@ -101,11 +104,32 @@ async function readDinner(date: string, timezone: string) {
   const served = resolvePlannedMealTime(planned, 'dinner', settings.defaultSlotTimes);
   const servedAt = served ? parseDateInTZ(`${date}T${served}:00`, timezone).getTime() : NaN;
   return {
-    name,
-    emoji: plainEmoji(meal?.emoji),
-    // Only from times the family has set: a guess would send somebody to the stove early.
-    startCookingAt: minutes && Number.isFinite(servedAt) ? servedAt - minutes * 60_000 : null,
+    photoUrl: meal?.photoUrl,
+    dinner: {
+      name,
+      emoji: plainEmoji(meal?.emoji),
+      /** Names the photo, so that a phone asks for each one once. */
+      photo: meal?.photoUrl ? photoMark(meal.photoUrl) : null,
+      // Only from times the family has set: a guess would send somebody to the stove early.
+      startCookingAt: minutes && Number.isFinite(servedAt) ? servedAt - minutes * 60_000 : null,
+    },
   };
+}
+
+const photoMark = (photoUrl: string) => createHash('sha256').update(photoUrl).digest('hex').slice(0, 16);
+
+const readDinner = async (date: string, timezone: string) => (await findDinner(date, timezone))?.dinner ?? null;
+
+/** The photo of tonight's dinner, or null when it has none. Only ever tonight's: a phone names no recipe. */
+export async function dinnerPhoto(now = new Date()): Promise<{ mark: string; photo: Uint8Array } | null> {
+  const timezone = await householdTimezone();
+  const found = await findDinner(isoDateInTZ(now, timezone), timezone);
+  // Where the hub itself serves it: /api/mealie/image/<recipe id>?v=<version>.
+  const url = found?.photoUrl ? new URL(found.photoUrl, 'http://hub') : null;
+  const recipeId = url ? decodeURIComponent(url.pathname.split('/').at(-1) ?? '') : '';
+  if (!url || !found?.photoUrl || !isMealieRecipeId(recipeId)) return null;
+  const photo = await inTime(readMealiePhoto(recipeId, 'min-original', url.searchParams.get('v') ?? ''), tooSlow);
+  return photo && { mark: photoMark(found.photoUrl), photo };
 }
 
 // ── The family: chores and what is being asked for ──

@@ -1554,6 +1554,12 @@ An Android phone sends `"widgets": true` when its widgets show this home. Once i
 
 Everything the app's first page and its widgets show, in one answer that is never more than 32 KB: `at`, `date`, `timeZone`, `hubName`, `language`, `people` (with `choresDone` and `choresOwed`), `events` (what is left of today), `dinner`, `shopping`, `requests` (rewards waiting for a grown-up) and `timer`. In kid view only `people` is filled in, with whom the phone is for. Times are milliseconds since 1970. A part that could not be read is `null` or an empty list, and its name is in `missing`. A calendar that takes longer than three seconds counts as one that could not be read, unless an earlier answer from it is still at hand.
 
+`dinner` is `{ "name", "emoji", "photo", "startCookingAt" }`. `photo` names the picture of a dinner that comes from Mealie, and changes when the picture does. It is `null` when there is none.
+
+### GET /api/phone/dinner-photo
+
+The picture of tonight's dinner, as a small WebP image. The `X-Photo` header is the `photo` that `GET /api/phone/today` gave for it. `404` with `phone.noPhoto` when there is none, and `403` with `phone.kidView` on a phone in kid view.
+
 ### POST /api/phone/requests/[id]
 
 A grown-up's answer to a reward somebody asked for. **Body:** `{ "answer": "yes" }` or `"notYet"`. **Response:** `{ "request": { "id", "status" } }`. The same answer twice is fine. `409` with `phone.alreadyAnswered` when another grown-up said something else first, with the `request` as it stands, and `404` with `phone.requestGone` when it ran out.

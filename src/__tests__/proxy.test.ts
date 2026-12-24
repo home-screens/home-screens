@@ -540,6 +540,7 @@ describe('proxy: auth enabled: protected GET routes require authentication', () 
     '/api/phones',
     '/api/phone/me',
     '/api/phone/today',
+    '/api/phone/dinner-photo',
     '/api/phone/walls',
   ];
 

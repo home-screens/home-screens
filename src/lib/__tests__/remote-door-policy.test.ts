@@ -54,6 +54,7 @@ describe('what a phone\'s key opens from outside', () => {
     expect(REMOTE_PHONE_ROUTES.map((route) => `${route.method} ${route.path} ${route.maxBodyBytes}`)).toEqual([
       'POST /api/phone/session 8192',
       'GET /api/phone/today 8192',
+      'GET /api/phone/dinner-photo 8192',
       'POST /api/phone/requests/:id 8192',
       'POST /api/phone/shopping 8192',
       'POST /api/phone/shopping/:itemId 8192',

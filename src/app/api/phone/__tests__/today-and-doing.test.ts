@@ -4,6 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import * as login from '@/app/api/auth/login/route';
+import * as dinnerPhoto from '../dinner-photo/route';
 import * as keys from '../keys/route';
 import * as photos from '../photos/route';
 import * as requests from '../requests/[id]/route';
@@ -30,6 +31,10 @@ import { seedDataFile } from '@/test-utils';
 
 const icalEvents = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/ical-calendar', () => ({ fetchICalEvents: icalEvents }));
+
+const mealie = vi.hoisted(() => ({ block: vi.fn(), image: vi.fn() }));
+vi.mock('@/lib/mealie-plan', async (original) => ({ ...await original<object>(), buildDefaultMealieBlock: mealie.block }));
+vi.mock('@/lib/mealie', async (original) => ({ ...await original<object>(), fetchMealieImage: mealie.image }));
 
 const PASSWORD = 'a-long-password-for-tests';
 const ZONE = 'America/Chicago';
@@ -89,6 +94,7 @@ describe('every route', () => {
     const params = Promise.resolve({ id: 'x', itemId: 'x' });
     for (const res of [
       await today.GET(ask('/api/phone/today', { key: null })), await walls.GET(ask('/api/phone/walls', { key: null })),
+      await dinnerPhoto.GET(ask('/api/phone/dinner-photo', { key: null })),
       await timer.POST(ask('/api/phone/timer', nobody)), await photos.POST(ask('/api/phone/photos', nobody)),
       await shopping.POST(ask('/api/phone/shopping', nobody)), await shoppingItem.POST(ask('/api/phone/shopping/x', nobody), { params }),
       await requests.POST(ask('/api/phone/requests/x', nobody), { params }),
@@ -127,6 +133,32 @@ describe('today', () => {
     expect(dinner).toMatchObject({ name: 'Tacos', emoji: '🌮' });
     expect(new Date(dinner.startCookingAt).toLocaleTimeString('en-US', { timeZone: ZONE, hour12: false, hour: '2-digit', minute: '2-digit' })).toBe('17:15');
     expect(list).toMatchObject({ listId: 'groceries', items: [{ text: 'Beef (1 lb)' }], more: 0 });
+  });
+
+  it('has a photo of a dinner that comes from Mealie, and of no other', async () => {
+    const photo = () => dinnerPhoto.GET(ask('/api/phone/dinner-photo'));
+    const date = isoDateInTZ(new Date(), ZONE);
+    await seedDataFile('data/meals.json', { savedMeals: [{ id: 't', name: 'Tacos' }], plan: [{ date, slot: 'dinner', mealId: 't' }], groceryChecked: {}, settings: {} });
+    expect((await readToday()).dinner).toMatchObject({ name: 'Tacos', photo: null });
+    await refused(await photo(), 404, 'phone.noPhoto');
+
+    const id = '0f1e2d3c-4b5a-4968-8776-655443322110';
+    const served = (version: string) => mealie.block.mockResolvedValue({
+      status: 'ok', plan: [{ date, slot: 'dinner', mealId: 'chicken' }],
+      meals: [{ id: 'chicken', name: 'Fried chicken', photoUrl: `/api/mealie/image/${id}?v=${version}` }],
+    });
+    await seedDataFile('data/meals.json', { savedMeals: [], plan: [], groceryChecked: {}, settings: { planSource: 'mealie' } });
+    served('one');
+    mealie.image.mockResolvedValue(new Response(new Uint8Array([1, 2, 3])));
+    const { dinner } = await readToday();
+    expect(dinner).toMatchObject({ name: 'Fried chicken', photo: expect.stringMatching(/^[0-9a-f]{16}$/) });
+    const answer = await photo();
+    expect([answer.status, answer.headers.get('content-type'), answer.headers.get('x-photo')]).toEqual([200, 'image/webp', dinner.photo]);
+    expect(new Uint8Array(await answer.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect(mealie.image).toHaveBeenCalledWith(id, 'min-original');
+    // A new photo of the same dish is one the phone has not got yet.
+    served('two');
+    expect((await readToday()).dinner.photo).not.toBe(dinner.photo);
   });
 
   it('shows who is asking, with everything they have', async () => {

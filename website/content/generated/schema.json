@@ -12864,6 +12864,15 @@
       ]
     },
     {
+      "path": "/api/phone/dinner-photo",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "phone"
+        }
+      ]
+    },
+    {
       "path": "/api/phone/hello",
       "methods": [
         {

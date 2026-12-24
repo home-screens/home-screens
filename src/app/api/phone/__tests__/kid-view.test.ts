@@ -21,6 +21,7 @@ import * as ledger from '@/app/api/rewards/ledger/route';
 import * as rewardAnswer from '@/app/api/rewards/requests/[id]/route';
 import * as onePhone from '@/app/api/phones/[id]/route';
 import * as phones from '@/app/api/phones/route';
+import * as dinnerPhoto from '../dinner-photo/route';
 import * as keys from '../keys/route';
 import * as me from '../me/route';
 import * as photos from '../photos/route';
@@ -198,7 +199,7 @@ describe('what a child\'s phone may do with its key', () => {
     const params = Promise.resolve({ id: 'x', itemId: 'x' });
     const body = {};
     for (const res of [
-      await walls.GET(ask('/api/phone/walls', { key })), await timer.POST(ask('/api/phone/timer', { key, body })), await photos.POST(ask('/api/phone/photos', { key, body })),
+      await dinnerPhoto.GET(ask('/api/phone/dinner-photo', { key })), await walls.GET(ask('/api/phone/walls', { key })), await timer.POST(ask('/api/phone/timer', { key, body })), await photos.POST(ask('/api/phone/photos', { key, body })),
       await shopping.POST(ask('/api/phone/shopping', { key, body })), await requests.POST(ask('/api/phone/requests/x', { key, body: { answer: 'yes' } }), { params }),
     ]) await says(res, 403, 'phone.kidView');
     expect((await push.PUT(ask('/api/phone/push', { method: 'PUT', key, body: { token: 'ab'.repeat(32), environment: 'production' } }))).status).toBeLessThan(300);

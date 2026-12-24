@@ -205,6 +205,7 @@ const PROTECTED_GET_ROUTES = [
   // What the phone app reads, each by name: only /api/phone/hello, the one
   // question it asks before anybody has signed in, stays out of this list.
   '/api/phone/today',
+  '/api/phone/dinner-photo',
   '/api/phone/walls',
   '/api/phone/me',
 ];

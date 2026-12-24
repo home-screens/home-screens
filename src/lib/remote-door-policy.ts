@@ -99,6 +99,7 @@ export const PHONE_PHOTO_BODY_BYTES = 11 * 1024 * 1024;
 export const REMOTE_PHONE_ROUTES: readonly PhoneRoute[] = [
   { method: 'POST', path: '/api/phone/session', maxBodyBytes: PHONE_BODY_BYTES },
   { method: 'GET', path: '/api/phone/today', maxBodyBytes: PHONE_BODY_BYTES },
+  { method: 'GET', path: '/api/phone/dinner-photo', maxBodyBytes: PHONE_BODY_BYTES },
   { method: 'POST', path: '/api/phone/requests/:id', maxBodyBytes: PHONE_BODY_BYTES },
   { method: 'POST', path: '/api/phone/shopping', maxBodyBytes: PHONE_BODY_BYTES },
   { method: 'POST', path: '/api/phone/shopping/:itemId', maxBodyBytes: PHONE_BODY_BYTES },
