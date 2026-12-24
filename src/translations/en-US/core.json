@@ -187,6 +187,7 @@
       "signInAgain": "This phone was signed out of this Home Screens. Sign in to your account again.",
       "albumGone": "That album is not here any more. Choose another one.",
       "itemGone": "That is not on the shopping list any more.",
+      "noPhoto": "There is no picture of that dinner.",
       "listGone": "That shopping list is not here any more.",
       "hubNotLinked": "This Home Screens is not linked to your account any more. A grown-up can link it again at home, in the Home Screens settings.",
       "noPassword": "Home Screens needs a password before a phone can sign in. A grown-up can set one in the Home Screens settings.",

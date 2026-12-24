@@ -40,6 +40,7 @@ export const PHONE_REFUSALS: Readonly<Record<string, PhoneRefusal>> = Object.fro
   phone('albumGone', 404),
   phone('itemGone', 404),
   phone('listGone', 404),
+  phone('noPhoto', 404),
   // The family's pages say these two already, in the same words.
   ['phone.requestGone', { status: 404, words: 'rewards.ask.gone' }],
   ['phone.alreadyAnswered', { status: 409, words: 'rewards.ask.already' }],

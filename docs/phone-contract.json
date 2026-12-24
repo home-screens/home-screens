@@ -15,6 +15,7 @@
     "proofNonce": "/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/",
     "installId": "/^[\\w-]{8,64}$/",
     "pushToken": "/^(?:[0-9a-f]{2}){16,128}$/i",
+    "androidPushToken": "/^[\\w:-]{20,4096}$/",
     "clientId": "/^[\\w-]{1,64}$/"
   },
   "limits": {
@@ -45,6 +46,11 @@
       {
         "method": "GET",
         "path": "/api/phone/today",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "GET",
+        "path": "/api/phone/dinner-photo",
         "maxBodyBytes": 8192
       },
       {
@@ -119,6 +125,7 @@
     "phone.listGone": 404,
     "phone.nameMissing": 400,
     "phone.noPassword": 409,
+    "phone.noPhoto": 404,
     "phone.noShoppingList": 409,
     "phone.onlyFromOutside": 403,
     "phone.passRefused": 403,

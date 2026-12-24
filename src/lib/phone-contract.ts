@@ -19,7 +19,7 @@ import { NEWS_TAB, NEWS_TABS, TIMER_NEWS_TTL_SECONDS } from './phone-news';
 import { CLIENT_ID } from './phone-once';
 import { PROOF_NONCE, PROOF_USE, proofForPhone } from './phone-proof';
 import { PHONE_REFUSALS } from './phone-refusals';
-import { MAX_PHONE_NAME, PUSH_TOKEN } from './phone-settings';
+import { ANDROID_PUSH_TOKEN, MAX_PHONE_NAME, PUSH_TOKEN } from './phone-settings';
 import { PUSH_BATCH } from './phone-push-service';
 import { REMOTE_OPEN_ROUTES, REMOTE_PHONE_ROUTES } from './remote-door-policy';
 import { SIGN_INS_PER_ASK } from './phone-sign-in-check';
@@ -50,6 +50,7 @@ export function phoneContract(sealVectors: unknown) {
       proofNonce: String(PROOF_NONCE),
       installId: String(INSTALL_ID),
       pushToken: String(PUSH_TOKEN),
+      androidPushToken: String(ANDROID_PUSH_TOKEN),
       clientId: String(CLIENT_ID),
     },
     limits: {
