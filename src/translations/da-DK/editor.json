@@ -7151,6 +7151,7 @@
     "liveValueLabelEditor": "Værdi lige nu:",
     "liveValueStale": "opdateres ikke længere",
     "caseMismatchWarning": "Displayet udgiver '{value}'. Sammenligningen skelner mellem store og små bogstaver: værdien skal matche præcist.",
+    "noRainChance": "Din vejrkilde oplyser ikke chancen for regn i dit område, så chancen tæller som 0 %.",
     "verdicts": {
       "met": "Opfyldt",
       "unmet": "Ikke opfyldt",

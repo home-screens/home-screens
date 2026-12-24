@@ -14,11 +14,19 @@
  * about what "today's chance of rain" is.
  *
  * Lifecycle, same as `calendar-state.ts`: while weather is being fetched,
- * EVERY key is published on every tick, blank when the provider does not
+ * every key is published on every tick, blank when the provider does not
  * send the field it comes from. Publishing blank rather than clearing keeps
  * display rules armed (`advanceRuleEngine` refuses an `unknown -> true` edge
- * on a key that only just became known). A blank value fails a numeric
- * condition, which is what "the provider gave no chance of rain" should do.
+ * on a key that only just became known).
+ *
+ * The three chance keys read 0 when the weather is in but its rows carry no
+ * chance of rain (Yr outside the Nordic countries), although the weather
+ * cards leave a missing chance out rather than draw a "0%". A card can show
+ * nothing there; a condition has to answer yes or no, and the bus has always
+ * said 0. Blank or cleared would take a card saved with "unless rain is
+ * likely", "below 30%" or "rain or warm" off the wall for good, with nobody
+ * having touched it. The editor says so beside such a condition
+ * (`useNoRainChance`).
  *
  * Clearing is reserved for "nothing is fetched": no location configured,
  * so there is no payload at all.
@@ -53,6 +61,16 @@ export const WEATHER_STATE_KEYS = {
 
 /** Every key this producer owns, for the caller's clear path. */
 export const WEATHER_STATE_KEY_LIST: readonly string[] = Object.values(WEATHER_STATE_KEYS);
+
+const RAIN_CHANCE_KEYS: readonly string[] = [
+  WEATHER_STATE_KEYS.precipChanceNow,
+  WEATHER_STATE_KEYS.precipChanceNextHours,
+  WEATHER_STATE_KEYS.precipChanceToday,
+];
+
+export function isRainChanceKey(key: string): boolean {
+  return RAIN_CHANCE_KEYS.includes(key);
+}
 
 /** How far ahead `precip_chance_next_6h` looks. The key name carries it. */
 const NEXT_HOURS_WINDOW = 6;
@@ -91,13 +109,10 @@ function percent(value: number | undefined): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : undefined;
 }
 
-function maxPercent(values: (number | undefined)[]): string {
-  let max: number | undefined;
-  for (const v of values) {
-    const p = percent(v);
-    if (p !== undefined && (max === undefined || p > max)) max = p;
-  }
-  return max === undefined ? '' : String(max);
+/** The highest chance among these rows: 0 when none has one, blank with no rows at all. */
+function maxChance(rows: Pick<HourlyWeather | ForecastDay, 'precipProbability'>[]): string {
+  if (rows.length === 0) return '';
+  return String(Math.max(0, ...rows.map((row) => percent(row.precipProbability) ?? 0)));
 }
 
 /**
@@ -127,23 +142,23 @@ export function deriveWeatherState(
   const windowEnd = nowMs + NEXT_HOURS_WINDOW * 60 * 60 * 1000;
   const today = isoDateInTZ(now, opts.timezone);
 
-  const nextHours: (number | undefined)[] = [];
-  const todayRows: (number | undefined)[] = [];
+  const nextHours: HourlyWeather[] = [];
+  const todayRows: (HourlyWeather | ForecastDay)[] = [];
   for (const row of hourly) {
     const t = new Date(row.time).getTime();
     if (!Number.isFinite(t) || t < earliest) continue;
-    if (t < windowEnd) nextHours.push(row.precipProbability);
-    if (isoDateInTZ(new Date(t), opts.timezone) === today) todayRows.push(row.precipProbability);
+    if (t < windowEnd) nextHours.push(row);
+    if (isoDateInTZ(new Date(t), opts.timezone) === today) todayRows.push(row);
   }
-  const todayForecast = forecast[0]?.date === today ? forecast[0].precipProbability : undefined;
+  if (forecast[0]?.date === today) todayRows.push(forecast[0]);
   const alert = activeAlert(payload?.alerts, nowMs);
 
   return {
     [WEATHER_STATE_KEYS.condition]: current ? conditionOf(current) : '',
     [WEATHER_STATE_KEYS.temperature]: current && Number.isFinite(current.temp) ? String(Math.round(current.temp)) : '',
-    [WEATHER_STATE_KEYS.precipChanceNow]: maxPercent([current?.precipProbability]),
-    [WEATHER_STATE_KEYS.precipChanceNextHours]: maxPercent(nextHours),
-    [WEATHER_STATE_KEYS.precipChanceToday]: maxPercent([...todayRows, todayForecast]),
+    [WEATHER_STATE_KEYS.precipChanceNow]: maxChance(current ? [current] : []),
+    [WEATHER_STATE_KEYS.precipChanceNextHours]: maxChance(nextHours),
+    [WEATHER_STATE_KEYS.precipChanceToday]: maxChance(todayRows),
     [WEATHER_STATE_KEYS.alertActive]: String(alert !== null),
     [WEATHER_STATE_KEYS.alertSeverity]: alert?.severity ?? '',
     [WEATHER_STATE_KEYS.alertTitle]: alert?.title ?? '',

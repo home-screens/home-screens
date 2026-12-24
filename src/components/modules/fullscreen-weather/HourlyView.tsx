@@ -13,6 +13,7 @@ import {
   RAIN_COLOR,
 } from './weather-view-utils';
 import { tempColor } from '@/lib/weather/temp-ramp';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import { Card, Label, TopBar, AlertBand, MiniHero, PrecipLegendHeader } from './weather-parts';
 
 /**
@@ -59,7 +60,9 @@ function timeline(p: WeatherViewProps) {
       k: axis.k(h.temp),
     };
   });
-  return { hrs, N, temps, axis, entries };
+  /** False when no hour carries a chance of rain; the rain band or column is then left out. */
+  const showRain = sendsRainChance(hrs);
+  return { hrs, N, temps, axis, entries, showRain };
 }
 
 /** The spline's colour ramp, one stop per entry, in the list's own units. */
@@ -90,7 +93,7 @@ function markSizes(p: WeatherViewProps) {
 export default function HourlyView(p: WeatherViewProps) {
   const { s, u } = p.scale;
   const landscape = p.scale.orientation === 'landscape';
-  const { hrs, N, temps, entries } = timeline(p);
+  const { hrs, N, temps, entries, showRain } = timeline(p);
 
   const uid = useId();
   const gradId = `${uid}-tl`;
@@ -110,7 +113,7 @@ export default function HourlyView(p: WeatherViewProps) {
     );
   }
 
-  const head = <PrecipLegendHeader p={p} hours={spanHours(hrs)} style={{ marginBottom: u * .8 }} />;
+  const head = <PrecipLegendHeader p={p} hours={spanHours(hrs)} legend={showRain} style={{ marginBottom: u * .8 }} />;
   const gradient = (vertical: boolean) => <TempGradient p={p} id={gradId} temps={temps} vertical={vertical} />;
 
   // ── Landscape: columns (a meteogram) ────────────────────────────────────
@@ -122,7 +125,7 @@ export default function HourlyView(p: WeatherViewProps) {
     { key: 'hour', size: s * 2.2 },
     { key: 'icon', size: s * 3.2 },
     { key: 'curve' },
-    { key: 'rain', size: rainH },
+    ...(showRain ? [{ key: 'rain', size: rainH }] : []),
     { key: 'wind', size: s * 2.4 },
   ];
   const gap = u * .9;
@@ -269,7 +272,7 @@ export default function HourlyView(p: WeatherViewProps) {
  */
 export function HourlyRows({ p, narrow = false }: { p: WeatherViewProps; narrow?: boolean }) {
   const { s, u } = p.scale;
-  const { hrs, N, temps, axis, entries } = timeline(p);
+  const { hrs, N, temps, axis, entries, showRain } = timeline(p);
   const uid = useId();
   const gradId = `${uid}-rows`;
   const windUnit = windUnitLabel(p.units);
@@ -293,13 +296,13 @@ export function HourlyRows({ p, narrow = false }: { p: WeatherViewProps; narrow?
       ? [
         { key: 'hour', size: s * 4.5 },
         { key: 'track' },
-        { key: 'rain', size: s * 4 },
+        ...(showRain ? [{ key: 'rain', size: s * 4 }] : []),
       ]
       : [
         { key: 'hour', size: s * 6 },
         { key: 'icon', size: s * 4 },
         { key: 'track' },
-        { key: 'rain', size: s * 9 },
+        ...(showRain ? [{ key: 'rain', size: s * 9 }] : []),
         { key: 'wind', size: s * 7 },
       ];
     const gap = u * 1.5;
@@ -389,7 +392,7 @@ export function HourlyRows({ p, narrow = false }: { p: WeatherViewProps; narrow?
         }}>
           {narrow
             ? <Label s={s} style={{ marginBottom: u * .8 }}>{p.t('fullscreen-weather.sections.nextHours', { hours: spanHours(hrs) })}</Label>
-            : <PrecipLegendHeader p={p} hours={spanHours(hrs)} style={{ marginBottom: u * .8 }} />}
+            : <PrecipLegendHeader p={p} hours={spanHours(hrs)} legend={showRain} style={{ marginBottom: u * .8 }} />}
           <div style={{
             display: 'flex', alignItems: 'center', gap, color: 'var(--fsw-text-3)',
             fontSize: s * 1.3, fontWeight: 600, paddingBottom: u * .6, borderBottom: '1px solid var(--fsw-border-sub)',

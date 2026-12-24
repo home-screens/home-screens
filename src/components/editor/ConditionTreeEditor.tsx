@@ -26,6 +26,8 @@ import { buildSuggestions, producerLabel } from '@/lib/state-key-suggestions';
 import { pluginPublishesOnDemand } from '@/lib/state-key-search';
 import { conditionVerdict, verdictStatesFor, type ConditionVerdict } from '@/lib/condition-verdicts';
 import type { ScheduleClock } from '@/lib/schedule';
+import { isRainChanceKey } from '@/lib/weather-state';
+import { useNoRainChance } from '@/stores/preview-weather-store';
 import { unhealthyNoteForKeys } from '@/lib/provider-health-hint';
 import { MAX_CONDITION_DEPTH } from '@/lib/display-filter';
 import { SHARED_STATE_KEY_RE, type ProvidedStateKey, type SharedStateEntry } from '@/lib/shared-state-types';
@@ -250,6 +252,9 @@ export function SourceKeyInput({
     plugins ?? EMPTY_PLUGINS,
   );
 
+  // The value below reads 0 there, which looks like a dry forecast.
+  const noRainChance = useNoRainChance();
+
   // Names the producer of each static key so the catalogue rows group the way
   // the searched rows already do. Cached per namespace: `producerLabel` scans
   // the plugin map, and this runs over every option on every keystroke.
@@ -457,6 +462,9 @@ export function SourceKeyInput({
             </>
           )}
         </span>
+      )}
+      {noRainChance && isRainChanceKey(draft) && (
+        <span className="text-[10px] text-hs-warning-ink">{t('visibilityConditions.noRainChance')}</span>
       )}
       {unknown && !liveEntry && !withinPickGrace && (
         <span className="text-[10px] text-hs-warning-ink">

@@ -7,6 +7,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { useFitFontSize } from '@/hooks/useFitFontSize';
 import { windUnitLabel } from '@/lib/weather/units';
 import { tempColor } from '@/lib/weather/temp-ramp';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import { isNightHour, nightBandRadius } from '@/lib/weather/sun-times';
 import { getWeatherIcon } from '@/lib/weather-icons';
 import type { HourlyWeather } from '@/lib/weather';
@@ -57,6 +58,7 @@ export default function WeatherTimelineView({ config, hourly, units, timezone, t
       k: axis.k(h.temp),
     };
   });
+  const showRain = sendsRainChance(hrs);
   const landscape = box.landscape;
   // Rows in a narrow box drop the icon and wind columns, as the full-screen
   // HourlyRows do: with every column fixed in em, a 420 px box left the
@@ -69,7 +71,7 @@ export default function WeatherTimelineView({ config, hourly, units, timezone, t
 
   const { boxRef, contentRef, fontSize } = useFitFontSize(
     scaledFontSize,
-    [landscape, narrow, N, config.showTitle !== false, config.iconSet].join('|'),
+    [landscape, narrow, showRain, N, config.showTitle !== false, config.iconSet].join('|'),
   );
 
   const gradient = (vertical: boolean) => (
@@ -86,14 +88,14 @@ export default function WeatherTimelineView({ config, hourly, units, timezone, t
         {/* Title and chart measured together; see WeatherWeekView. */}
         <div ref={contentRef} className="h-full flex flex-col">
           {config.showTitle !== false && (
-            <ModuleTitleRow title={t('fullscreen-weather.sections.nextHours', { hours: spanHours(hrs) })} right={<RainLegend />} />
+            <ModuleTitleRow title={t('fullscreen-weather.sections.nextHours', { hours: spanHours(hrs) })} right={showRain ? <RainLegend /> : undefined} />
           )}
           {N < 2 ? (
             <WeatherEmptyState />
           ) : landscape ? (
-            <Meteogram entries={entries} units={units} boxWidth={box.width} fontSize={fontSize} iconSet={config.iconSet} tWeather={tWeather} gradient={gradient(false)} gradId={`${uid}-g`} />
+            <Meteogram entries={entries} showRain={showRain} units={units} boxWidth={box.width} fontSize={fontSize} iconSet={config.iconSet} tWeather={tWeather} gradient={gradient(false)} gradId={`${uid}-g`} />
           ) : (
-            <Rows entries={entries} units={units} axis={axis} iconSet={config.iconSet} tWeather={tWeather} gradient={gradient(true)} gradId={`${uid}-g`} narrow={narrow} />
+            <Rows entries={entries} showRain={showRain} units={units} axis={axis} iconSet={config.iconSet} tWeather={tWeather} gradient={gradient(true)} gradId={`${uid}-g`} narrow={narrow} />
           )}
         </div>
       </div>
@@ -107,6 +109,8 @@ type Entry = {
 
 interface ChartProps {
   entries: Entry[];
+  /** False when no hour carries a chance of rain; the rain band or column is then left out. */
+  showRain: boolean;
   units: 'metric' | 'imperial';
   iconSet: WeatherViewProps['config']['iconSet'];
   tWeather: (key: string) => string;
@@ -116,7 +120,7 @@ interface ChartProps {
 
 const DIVIDER = mixSafe('1px solid color-mix(in srgb, currentColor 12%, transparent)');
 
-function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, gradient, gradId }: ChartProps & { boxWidth: number; fontSize: number }) {
+function Meteogram({ entries, showRain, units, boxWidth, fontSize, iconSet, tWeather, gradient, gradId }: ChartProps & { boxWidth: number; fontSize: number }) {
   const N = entries.length;
   const gutterEm = 1.8;
   // Labels thin out when the columns get narrower than a "84°".
@@ -124,7 +128,7 @@ function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, grad
   const stride = labelStride(columnPx, fontSize * 2.2);
   const midnights = entries.map((e) => e.midnight);
   const pts = entries.map((e) => [e.i + 0.5, (1 - e.k) * 100] as [number, number]);
-  const bands = ['hour', 'icon', 'curve', 'rain', 'wind'] as const;
+  const bands = (['hour', 'icon', 'curve', 'rain', 'wind'] as const).filter((b) => b !== 'rain' || showRain);
   const bandStyle: Record<(typeof bands)[number], React.CSSProperties> = {
     hour: { height: '1.1em', flexShrink: 0 },
     icon: { height: '1.5em', flexShrink: 0 },
@@ -197,7 +201,7 @@ function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, grad
                   )}
                 </div>
               </div>
-              <div className="relative flex items-end justify-center" style={{ ...bandStyle.rain, padding: '0 18%' }}>
+              {showRain && <div className="relative flex items-end justify-center" style={{ ...bandStyle.rain, padding: '0 18%' }}>
                 {e.rain >= HOURLY_RAIN_SHOWN_PCT && (
                   <>
                     {labelled && (
@@ -206,7 +210,7 @@ function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, grad
                     <div className="w-full" style={{ height: `${e.rain}%`, minHeight: 2, background: RAIN_COLOR, borderRadius: '3px 3px 1px 1px' }} />
                   </>
                 )}
-              </div>
+              </div>}
               <div className="relative flex items-center justify-center" style={bandStyle.wind}>
                 <span style={{ fontSize: '0.68em', opacity: TEXT_OPACITY.secondary }}>{labelled && e.wind != null ? e.wind : ''}</span>
               </div>
@@ -218,7 +222,7 @@ function Meteogram({ entries, units, boxWidth, fontSize, iconSet, tWeather, grad
   );
 }
 
-function Rows({ entries, units, axis, iconSet, tWeather, gradient, gradId, narrow }: ChartProps & { axis: { min: number; max: number }; narrow: boolean }) {
+function Rows({ entries, showRain, units, axis, iconSet, tWeather, gradient, gradId, narrow }: ChartProps & { axis: { min: number; max: number }; narrow: boolean }) {
   const N = entries.length;
   // The track is never narrower than this: a row that cannot seat it runs
   // past the box, where the fit loop measures it and shrinks the type.
@@ -241,7 +245,7 @@ function Rows({ entries, units, axis, iconSet, tWeather, gradient, gradId, narro
         <span style={col.hour} />
         {!narrow && <span style={col.icon} />}
         <span className={`flex-1 ${TRACK_MIN} flex justify-between px-[0.3em] tabular-nums`} style={{ fontSize: '0.62em' }}><span>{Math.round(axis.min)}&deg;</span><span>{Math.round(axis.max)}&deg;</span></span>
-        <span className="flex justify-center" style={col.rain}><Droplet size="0.9em" strokeWidth={1.6} aria-hidden="true" /></span>
+        {showRain && <span className="flex justify-center" style={col.rain}><Droplet size="0.9em" strokeWidth={1.6} aria-hidden="true" /></span>}
         {!narrow && <span className="flex justify-center" style={col.wind}><Wind size="0.9em" strokeWidth={1.6} aria-hidden="true" /></span>}
       </div>
       <div className="flex-1 relative flex flex-col">
@@ -256,7 +260,7 @@ function Rows({ entries, units, axis, iconSet, tWeather, gradient, gradId, narro
               </svg>
             </div>
           </span>
-          <span style={col.rain} />
+          {showRain && <span style={col.rain} />}
           {!narrow && <span style={col.wind} />}
         </div>
         {entries.map((e) => {
@@ -275,14 +279,14 @@ function Rows({ entries, units, axis, iconSet, tWeather, gradient, gradId, narro
                   <span className="absolute font-medium whitespace-nowrap tabular-nums" style={{ top: '50%', left: `${e.k * 100}%`, transform: 'translate(0.45em, -50%)', fontSize: '0.82em' }}>{Math.round(e.h.temp)}&deg;</span>
                 </div>
               </span>
-              <span className="flex items-center gap-[0.3em]" style={{ ...col.rain, visibility: e.rain >= HOURLY_RAIN_SHOWN_PCT ? 'visible' : 'hidden' }}>
+              {showRain && <span className="flex items-center gap-[0.3em]" style={{ ...col.rain, visibility: e.rain >= HOURLY_RAIN_SHOWN_PCT ? 'visible' : 'hidden' }}>
                 <span className="flex-1 relative overflow-hidden rounded-full" style={{ height: '0.35em', background: mixSafe('color-mix(in srgb, currentColor 12%, transparent)') }}>
                   <span className="absolute left-0 top-0 bottom-0 rounded-full" style={{ width: `${e.rain}%`, background: RAIN_COLOR }} />
                 </span>
                 {/* Wide enough for two digits and the sign: a fixed 2em column
                     held "48%" at its width and let the sign run off the card. */}
                 <span className="text-right font-semibold tabular-nums whitespace-nowrap" style={{ minWidth: '2.6em', fontSize: '0.65em', color: RAIN_COLOR }}>{e.rain}%</span>
-              </span>
+              </span>}
               {!narrow && (
                 <span className="text-right whitespace-nowrap" style={col.wind}>
                   <span style={{ fontSize: '0.72em', opacity: TEXT_OPACITY.secondary }}>{e.wind != null ? `${e.wind} ${windUnitLabel(units)}` : ''}</span>

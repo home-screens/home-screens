@@ -7151,6 +7151,7 @@
     "liveValueLabelEditor": "Aktueller Wert:",
     "liveValueStale": "wird nicht mehr aktualisiert",
     "caseMismatchWarning": "Das Display veröffentlicht '{value}'. Der Vergleich unterscheidet Groß-/Kleinschreibung – der Wert muss exakt übereinstimmen.",
+    "noRainChance": "Deine Wetterquelle liefert für deine Gegend keine Regenwahrscheinlichkeit, deshalb zählt sie als 0 %.",
     "verdicts": {
       "met": "Erfüllt",
       "unmet": "Nicht erfüllt",

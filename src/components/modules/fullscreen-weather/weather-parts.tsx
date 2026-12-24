@@ -157,17 +157,17 @@ export function AlertBand({ p }: { p: WeatherViewProps }) {
 
 /**
  * Section header shared by the hourly charts: "Next N hours" on the left, the
- * chance-of-rain legend on the right.
+ * chance-of-rain legend on the right, when the source sends one.
  */
-export function PrecipLegendHeader({ p, hours, style }: { p: WeatherViewProps; hours: number; style?: React.CSSProperties }) {
+export function PrecipLegendHeader({ p, hours, legend, style }: { p: WeatherViewProps; hours: number; legend: boolean; style?: React.CSSProperties }) {
   const { s, u } = p.scale;
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', ...style }}>
       <Label s={s}>{p.t('fullscreen-weather.sections.nextHours', { hours })}</Label>
-      <div style={{ display: 'flex', alignItems: 'center', gap: u * .6, fontSize: s * 1.15, fontWeight: 600, letterSpacing: '.13em', textTransform: 'uppercase', color: 'var(--fsw-text-3)' }}>
+      {legend && <div style={{ display: 'flex', alignItems: 'center', gap: u * .6, fontSize: s * 1.15, fontWeight: 600, letterSpacing: '.13em', textTransform: 'uppercase', color: 'var(--fsw-text-3)' }}>
         <span style={{ width: s, height: s, borderRadius: 3, background: RAIN_COLOR, display: 'inline-block' }} />
         {p.t('fullscreen-weather.sections.chanceOfPrecip')}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -394,6 +394,8 @@ export function DayTallBands({ p }: { p: WeatherViewProps }) {
               </div>
               <div style={{
                 position: 'relative', fontSize: s * 2, fontWeight: 500, letterSpacing: '-.01em', lineHeight: 1.2,
+                // Room inside the clip for a marked capital, as in "Åska".
+                paddingTop: '.1em', marginTop: '-.1em',
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>{sky(d)}</div>
               <div style={{ position: 'relative' }}><DayDetails p={p} day={d} size={1.5} /></div>

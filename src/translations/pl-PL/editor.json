@@ -7355,6 +7355,7 @@
     "liveValueLabelEditor": "Wartość w tej chwili:",
     "liveValueStale": "już się nie aktualizuje",
     "caseMismatchWarning": "Wyświetlacz publikuje „{value}”. Wielkość liter ma znaczenie, więc wartość musi zgadzać się co do znaku.",
+    "noRainChance": "Twoje źródło pogody nie podaje szansy na deszcz dla twojej okolicy, więc liczy się ona jako 0%.",
     "verdicts": {
       "met": "Spełniony",
       "unmet": "Niespełniony",

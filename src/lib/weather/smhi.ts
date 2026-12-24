@@ -159,7 +159,7 @@ export class SMHIProvider implements WeatherProvider {
           windSpeed: d.wind_speed != null ? Math.round(msToWindUnit(d.wind_speed, isMetric)) : undefined,
           windDirection: d.wind_from_direction,
           windGust: d.wind_speed_of_gust != null ? Math.round(msToWindUnit(d.wind_speed_of_gust, isMetric)) : undefined,
-          precipProbability: d.probability_of_precipitation ?? 0,
+          precipProbability: d.probability_of_precipitation,
           pressure: d.air_pressure_at_mean_sea_level != null
             ? Math.round(d.air_pressure_at_mean_sea_level)
             : undefined,

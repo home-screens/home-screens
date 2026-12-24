@@ -66,7 +66,7 @@ describe('aggregateDaily', () => {
       lowC: 0,
       symbol: 'fog',
       precipMm: 0,
-      precipProb: 0,
+      precipProb: undefined,
       humidity: undefined,
       windSpeedMs: undefined,
     });
@@ -157,6 +157,12 @@ describe('toForecastDay', () => {
 
   it('converts to Fahrenheit, inches and mph', () => {
     expect(toForecastDay(day, false, look)).toMatchObject({ high: 51, low: 31, precipAmount: 0.1, windSpeed: 11 });
+  });
+
+  it('leaves the chance of rain out when no sample gave one, and keeps a real 0', () => {
+    expect(toForecastDay({ ...day, precipProb: undefined }, true, look).precipProbability).toBeUndefined();
+    const [dry] = aggregateDaily([{ date: '2026-07-06', precipProb: 0 }, { date: '2026-07-06' }], 7);
+    expect(dry.precipProb).toBe(0);
   });
 
   it('leaves wind out when the day had no wind samples', () => {

@@ -21,6 +21,7 @@ import type { PreviewData } from '@/lib/module-props';
 import { logger } from '@/lib/logger';
 import { readFetchError, setupError, type FetchError } from '@/lib/fetch-error';
 import { weatherProviderName } from '@/lib/weather-provider-names';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import { previewWeatherProviders } from '@/lib/weather-preview-providers';
 import { DEFAULT_WEATHER_PROVIDER, WEATHER_PROVIDER_IDS, configuredWeatherProviders } from '@/lib/weather-providers';
 
@@ -117,6 +118,7 @@ export function usePreviewData(): PreviewData {
       const byProvider: Record<string, ProviderWeatherData> = {};
       const forecastDays: Record<string, number> = {};
       const forecastHours: Record<string, number> = {};
+      const rainChance: Record<string, boolean> = {};
       for (const result of results) {
         if (result.status === 'fulfilled' && result.value) {
           byProvider[result.value.provider] = {
@@ -131,12 +133,15 @@ export function usePreviewData(): PreviewData {
           if (Array.isArray(result.value.hourly)) {
             forecastHours[result.value.provider] = result.value.hourly.length;
           }
+          const rows = [...(result.value.hourly ?? []), ...(result.value.forecast ?? [])];
+          if (rows.length > 0) rainChance[result.value.provider] = sendsRainChance(rows);
         }
       }
       setPreviewData((prev) => ({ ...prev, weatherByProvider: byProvider, weatherErrors: errors }));
       // The property panel's days and hours fields read these to say where
-      // each source stops. A failed source is left out, so its field says nothing.
-      usePreviewWeatherStore.getState().setForecastLengths({ days: forecastDays, hours: forecastHours });
+      // each source stops, and its conditions whether a chance of rain ever
+      // comes. A failed source is left out, so the panel says nothing.
+      usePreviewWeatherStore.getState().setFacts({ days: forecastDays, hours: forecastHours, rainChance });
     }
 
     return () => {

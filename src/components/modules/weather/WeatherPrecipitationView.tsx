@@ -39,17 +39,20 @@ export default function WeatherPrecipitationView({ minutely, units, scaledFontSi
         <span className="font-medium" style={{ fontSize: '1em' }}>{t('weather.next60Minutes')}</span>
       </div>
 
-      {/* Summary */}
-      <div className="mb-3" style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.heading }}>{summary}</div>
+      {/* Summary. Without minutes there is nothing to sum up: an empty list
+          counts as dry, and "no precipitation expected" would be a guess. */}
+      {data.length > 0 && (
+        <div className="mb-3" style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.heading }}>{summary}</div>
+      )}
 
       {/* Bar chart or empty state */}
-      {minutely === undefined ? (
+      {data.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">
           <p style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.tertiary }}>
             {t('weather.notAvailableForSource')}
           </p>
         </div>
-      ) : data.length > 0 ? (
+      ) : (
         <div className="flex-1 flex flex-col min-h-0">
           <div className="flex items-end gap-px flex-1 min-h-0">
             {data.map((m, i) => {
@@ -80,12 +83,6 @@ export default function WeatherPrecipitationView({ minutely, units, scaledFontSi
             <span>{t('weather.timeline.minutes45')}</span>
             <span>{t('weather.timeline.minutes60')}</span>
           </div>
-        </div>
-      ) : (
-        <div className="flex-1 flex items-center justify-center">
-          <p style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.tertiary }}>
-            {summary}
-          </p>
         </div>
       )}
     </div>

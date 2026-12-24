@@ -1,4 +1,4 @@
-import type { MinutelyPrecip } from './types';
+import type { ForecastDay, HourlyWeather, MinutelyPrecip } from './types';
 
 /**
  * Whether a minute of the next hour counts as precipitation, and what the
@@ -48,4 +48,14 @@ export function precipitationOutlook(minutes: MinutelyPrecip[], units: 'metric' 
   }
   const startsAt = wet.indexOf(true);
   return startsAt === -1 ? { kind: 'dry' } : { kind: 'starting', minutes: startsAt };
+}
+
+/**
+ * Whether any of these hours or days carries a chance of rain. Some sources
+ * never send one (Yr outside the Nordic countries), and a chart then leaves
+ * out its rain part and the "chance of rain" legend, which would otherwise
+ * read as "no rain is coming".
+ */
+export function sendsRainChance(entries: Pick<HourlyWeather | ForecastDay, 'precipProbability'>[]): boolean {
+  return entries.some((entry) => entry.precipProbability != null);
 }

@@ -7151,6 +7151,7 @@
     "liveValueLabelEditor": "Value right now:",
     "liveValueStale": "no longer updating",
     "caseMismatchWarning": "The display publishes '{value}'. Matching is case-sensitive, so the value must match exactly.",
+    "noRainChance": "Your weather source doesn't send a chance of rain for your area, so it counts as 0%.",
     "verdicts": {
       "met": "Met",
       "unmet": "Not met",

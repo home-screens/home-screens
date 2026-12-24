@@ -13,6 +13,7 @@ import {
   RAIN_COLOR,
 } from './weather-view-utils';
 import { tempColor } from '@/lib/weather/temp-ramp';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import { Card, Label, TopBar, AlertBand, DayRangeBars, DayTallBands, PrecipLegendHeader } from './weather-parts';
 import { HourlyRows } from './HourlyView';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
@@ -384,9 +385,11 @@ function TempRibbon({ p, strip = false }: { p: WeatherViewProps; strip?: boolean
 
   const TOP = 26 * r;                                    // markers + callout headroom
   const AXIS = 20 * r;                                   // hour labels
-  const PB = Math.max(PB_MIN, (VH - TOP - AXIS) * 0.24);
-  const CH = Math.max(CH_MIN, VH - TOP - AXIS - PB);
   const PAD = 10;
+  // The rain bars' band closes up when the source sends no chance of rain.
+  const showRain = sendsRainChance(hrs);
+  const PB = showRain ? Math.max(PB_MIN, (VH - TOP - AXIS) * 0.24) : PAD;
+  const CH = Math.max(CH_MIN, VH - TOP - AXIS - PB);
 
   const N = hrs.length;
   const temps = hrs.map((h) => h.temp);
@@ -450,7 +453,7 @@ function TempRibbon({ p, strip = false }: { p: WeatherViewProps; strip?: boolean
       flex: strip ? '999 1 0%' : 'none', display: 'flex', flexDirection: 'column',
       maxHeight: strip ? authoredW * 0.75 : undefined,
     }}>
-      <PrecipLegendHeader p={p} hours={spanHours(hrs)} style={{ marginBottom: u * .6, flex: 'none' }} />
+      <PrecipLegendHeader p={p} hours={spanHours(hrs)} legend={showRain} style={{ marginBottom: u * .6, flex: 'none' }} />
       {/* The chart floors at half its authored height so the fit loop can
           see a column too short to hold a chart at all. */}
       <div ref={chartRef} style={strip ? { flex: '1 1 0%', minHeight: authoredH / 2, position: 'relative' } : { flex: 'none', height: renderedH, position: 'relative' }}>

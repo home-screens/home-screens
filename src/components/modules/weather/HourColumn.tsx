@@ -15,6 +15,8 @@ interface HourColumnProps {
   hour: HourlyWeather;
   timezone?: string;
   timeFormat: TimeFormat;
+  /** Some hour in the row has a chance of rain, so one without keeps the line's room and stays level. */
+  rainRow: boolean;
 }
 
 /**
@@ -24,7 +26,7 @@ interface HourColumnProps {
  * of the column's font size, so a view that wants it smaller wraps the row
  * in a smaller font rather than drawing its own column.
  */
-export function HourColumn({ config, hour, timezone, timeFormat }: HourColumnProps) {
+export function HourColumn({ config, hour, timezone, timeFormat, rainRow }: HourColumnProps) {
   const locale = useFormattingLocale();
   const tWeather = useTranslate('weather');
   const Icon = getWeatherIcon(hour.icon, config.iconSet);
@@ -34,7 +36,9 @@ export function HourColumn({ config, hour, timezone, timeFormat }: HourColumnPro
         {formatTimeOfDay(new Date(hour.time), { timeFormat, locale, timezone, hourOnly: true })}
       </span>
       <Icon size="1.8em" strokeWidth={1.5} aria-label={getLocalizedConditionLabel(hour.icon, tWeather)} role="img" />
-      <WeatherStat icon={CloudRain} value={hour.precipProbability} unit="%" visible={config.showPrecipitation !== false} />
+      {rainRow && hour.precipProbability == null
+        ? config.showPrecipitation !== false && <span className="invisible" style={{ fontSize: '0.7em' }} aria-hidden="true">&nbsp;</span>
+        : <WeatherStat icon={CloudRain} value={hour.precipProbability} unit="%" visible={config.showPrecipitation !== false} />}
       <span className="font-medium" style={{ fontSize: '0.875em' }}>{Math.round(hour.temp)}&deg;</span>
       <WeatherStat icon={Droplets} value={hour.humidity} unit="%" visible={config.showHumidity} />
       <WeatherStat icon={Wind} value={hour.windSpeed} visible={config.showWind} />

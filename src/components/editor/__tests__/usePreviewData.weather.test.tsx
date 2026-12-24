@@ -88,6 +88,25 @@ describe('usePreviewData weather requests', () => {
 
     expect(usePreviewWeatherStore.getState().forecastDays).toEqual({ 'open-meteo': 3 });
     expect(usePreviewWeatherStore.getState().forecastHours).toEqual({ 'open-meteo': 2 });
+    // A chance of 0 is a chance.
+    expect(usePreviewWeatherStore.getState().rainChance).toEqual({ 'open-meteo': true });
+  });
+
+  it.each([
+    ['no hour or day has one', [{}], [{}], { 'open-meteo': false }],
+    ['only a day has one', [{}], [{ precipProbability: 0 }], { 'open-meteo': true }],
+    ['the answer is empty', [], [], {}],
+  ])('knows whether the source sends a chance of rain: %s', async (_, hours, days, expected) => {
+    mocks.editorFetch.mockImplementation(async () =>
+      new Response(JSON.stringify({
+        hourly: hours.map((h) => ({ time: '2026-10-18T12:00:00Z', temp: 10, description: 'Rain', icon: 'cloud-rain', ...h })),
+        forecast: days.map((d) => ({ date: '2026-10-18', ...d })),
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    renderHook(() => usePreviewData());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(usePreviewWeatherStore.getState().rainChance).toEqual(expected);
   });
 
   it('puts the household weather facts on the editor bus so the canvas can read them', async () => {

@@ -7151,6 +7151,7 @@
     "liveValueLabelEditor": "Värde just nu:",
     "liveValueStale": "uppdateras inte längre",
     "caseMismatchWarning": "Displayen publicerar '{value}'. Matchningen skiljer på stora och små bokstäver, så värdet måste stämma exakt.",
+    "noRainChance": "Din väderkälla anger inte risken för regn i ditt område, så risken räknas som 0 %.",
     "verdicts": {
       "met": "Uppfyllt",
       "unmet": "Inte uppfyllt",

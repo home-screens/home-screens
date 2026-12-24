@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NOAAProvider } from '../noaa';
 import { activeAlerts } from '../derive';
+import nwsOvernight from './fixtures/nws-guam-overnight.json';
 
 // NOAA/NWS is a multi-hop API: /points → gridpoints forecast(+hourly) and,
 // for observations, observationStations → stations/<id>/observations/latest.
@@ -203,6 +204,53 @@ describe('NOAAProvider', () => {
     const out = await new NOAAProvider().getForecast(44.71, -93.42, 'imperial');
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ date: '2026-04-18', high: 40, low: 40, icon: 'moon' });
+  });
+
+  /**
+   * A real answer for Guam at 2 am on 25 December 2026: "Overnight" first,
+   * then "Christmas Day" on the same date, then "Friday Night".
+   */
+  describe('through the night', () => {
+    type Period = (typeof nwsOvernight.properties.periods)[number];
+    const real = nwsOvernight.properties.periods;
+    const forecastFor = async (periods: Period[]) => {
+      spy = mockNoaa({ daily: { properties: { periods } } });
+      return new NOAAProvider().getForecast(13.4443, 144.7937, 'imperial');
+    };
+
+    it('joins the rest of the night to the day that follows it after midnight', async () => {
+      const out = await forecastFor(real);
+      expect(out.map((d) => d.date)).toEqual([
+        '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31',
+      ]);
+      expect(out[0]).toMatchObject({ high: 88, low: 78, precipProbability: 20, detailedForecast: real[1].detailedForecast });
+    });
+
+    it('takes the colder of the two nights as the low, and the likelier rain', async () => {
+      const [overnight, ...rest] = real;
+      const colder = { ...overnight, temperature: 61, probabilityOfPrecipitation: { unitCode: '', value: 90 } };
+      const out = await forecastFor([colder, ...rest]);
+      expect(out[0]).toMatchObject({ date: '2026-12-25', high: 88, low: 61, precipProbability: 90 });
+      expect(out[1]).toMatchObject({ date: '2026-12-26', low: 77 });
+    });
+
+    it('gives one Today by day, in the evening and up to midnight', async () => {
+      const byDay = await forecastFor(real.slice(1));
+      expect(byDay.slice(0, 2).map((d) => [d.date, d.high, d.low])).toEqual([['2026-12-25', 88, 78], ['2026-12-26', 88, 77]]);
+      for (const startTime of ['2026-12-25T18:00:00+10:00', '2026-12-25T23:00:00+10:00']) {
+        spy.mockRestore();
+        clearGridCache();
+        const evening = await forecastFor([{ ...real[2], startTime }, ...real.slice(3)]);
+        expect(evening.slice(0, 2).map((d) => [d.date, d.high, d.low])).toEqual([['2026-12-25', 78, 78], ['2026-12-26', 88, 77]]);
+      }
+    });
+
+    it('leaves the chance of rain out only when no part of the day gives one', async () => {
+      const none = { unitCode: '', value: null as unknown as number };
+      const out = await forecastFor(real.map((p, i) => (i <= 3 ? { ...p, probabilityOfPrecipitation: none } : p)));
+      expect(out[0].precipProbability).toBeUndefined();
+      expect(out[1].precipProbability).toBe(real[4].probabilityOfPrecipitation.value);
+    });
   });
 
   it('getAlerts normalizes severity and converts expiry to epoch seconds', async () => {

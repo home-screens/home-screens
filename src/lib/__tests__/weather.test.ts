@@ -522,7 +522,7 @@ describe('OpenWeatherMapProvider: data normalization', () => {
     // The source's lower-case words, with the first letter raised.
     expect(hourly[0].description).toBe('Clear sky');
     expect(hourly[0].windSpeed).toBe(8);
-    expect(hourly[0].precipProbability).toBe(0);
+    expect(hourly[0].precipProbability).toBe(25); // the next slot's
   });
 
   it('converts pop from 0-1 to 0-100 in hourly forecast', async () => {
@@ -1423,8 +1423,9 @@ describe('OpenWeatherMap: edge cases', () => {
     const provider = new OpenWeatherMapProvider('test-key');
     const hourly = await provider.getHourly(40.7, -74.0, 'imperial');
 
-    // (undefined ?? 0) * 100 = 0
-    expect(hourly[1].precipProbability).toBe(0);
+    // Missing stays missing, for the slot and for now, which reads from it
+    expect(hourly[0].precipProbability).toBeUndefined();
+    expect(hourly[1].precipProbability).toBeUndefined();
   });
 
   it('handles missing wind object in forecast entry', async () => {
@@ -1539,7 +1540,7 @@ describe('OpenMeteoProvider: edge cases', () => {
     const provider = new OpenMeteoProvider();
     const hourly = await provider.getHourly(40.7, -74.0, 'imperial');
 
-    expect(hourly[0].precipProbability).toBe(0);
+    expect(hourly[0].precipProbability).toBeUndefined();
     expect(hourly[0].pressure).toBeUndefined();
     expect(hourly[0].dewPoint).toBeUndefined();
   });
@@ -1561,7 +1562,7 @@ describe('OpenMeteoProvider: edge cases', () => {
     const forecast = await provider.getForecast(40.7, -74.0, 'imperial');
 
     expect(forecast[0].windSpeed).toBeUndefined();
-    expect(forecast[0].precipProbability).toBe(0);
+    expect(forecast[0].precipProbability).toBeUndefined();
   });
 });
 

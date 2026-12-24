@@ -57,7 +57,7 @@ export default function CountdownTimer({
   const isWords = format === 'words' || format === 'wordsTitle';
   return (
     <div
-      className={`font-semibold ${isWords ? '' : 'tabular-nums'}`}
+      className={`font-semibold text-center ${isWords ? '' : 'tabular-nums'}`}
       style={{ fontSize: `${fontSizePx}px` }}
       suppressHydrationWarning
     >

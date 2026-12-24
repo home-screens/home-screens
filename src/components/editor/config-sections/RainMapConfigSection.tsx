@@ -11,6 +11,7 @@ import LabeledSelect from '@/components/ui/LabeledSelect';
 import { useModuleConfig } from '@/hooks/useModuleConfig';
 import { useEditorStore } from '@/stores/editor-store';
 import { getLocation } from '@/lib/location';
+import { useNoRainChance } from '@/stores/preview-weather-store';
 import { hasRainLikelyCondition, withRainLikelyCondition, RAIN_LIKELY_THRESHOLD } from '@/lib/rain-map-visibility';
 import { PANEL_SECTION_CONDITIONS, revealPanelSection } from '@/components/editor/panel-section-reveal';
 import type { ModuleInstance } from '@/types/config';
@@ -23,13 +24,17 @@ import { settingsPlaceText } from '@/lib/settings-route';
  * and opens the Conditions section so the household sees where it went and
  * can tune the number there. The bus only carries the rain chance once a
  * household location is set, so without one the card says that instead of
- * adding a condition that would hide the map for good.
+ * adding a condition that would hide the map for good. The same goes for a
+ * weather source that sends no chance of rain there: it counts as 0%, so the
+ * map would never show.
  */
 function RainLikelyShortcut({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const updateModule = useEditorStore((s) => s.updateModule);
   const hasLocation = useEditorStore((s) => getLocation(s.config?.settings) !== null);
+  const noRainChance = useNoRainChance();
+  const neverComes = hasLocation && noRainChance;
   const active = hasRainLikelyCondition(mod.visibility);
 
   const openConditions = () => revealPanelSection(PANEL_SECTION_CONDITIONS);
@@ -46,11 +51,15 @@ function RainLikelyShortcut({ mod, screenId }: { mod: ModuleInstance; screenId: 
       </p>
       {active ? (
         <>
-          <FieldHint className="mt-1">{t('configSections.rain-map.rainLikely.active')}</FieldHint>
+          <FieldHint className="mt-1">
+            {t(neverComes ? 'visibilityConditions.noRainChance' : 'configSections.rain-map.rainLikely.active')}
+          </FieldHint>
           <button type="button" onClick={openConditions} className="mt-1 font-medium text-hs-accent hover:underline">
             {t('configSections.rain-map.rainLikely.edit')}
           </button>
         </>
+      ) : neverComes ? (
+        <FieldHint className="mt-1">{t('visibilityConditions.noRainChance')}</FieldHint>
       ) : hasLocation ? (
         <>
           <FieldHint className="mt-1">{t('configSections.rain-map.rainLikely.help', { percent: RAIN_LIKELY_THRESHOLD })}</FieldHint>

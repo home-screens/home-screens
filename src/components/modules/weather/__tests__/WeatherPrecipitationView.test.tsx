@@ -8,7 +8,7 @@ import type { MinutelyPrecip } from '@/lib/weather';
 import type { WeatherConfig } from '@/types/config';
 import WeatherPrecipitationView from '../WeatherPrecipitationView';
 
-function renderView(minutely: MinutelyPrecip[], units: 'imperial' | 'metric' = 'imperial') {
+function renderView(minutely: MinutelyPrecip[] | undefined, units: 'imperial' | 'metric' = 'imperial') {
   return render(
     <I18nProvider locale="en-US" blob={{ modules: enUSModules }}>
       <WeatherPrecipitationView
@@ -65,5 +65,11 @@ describe('WeatherPrecipitationView', () => {
     const heights = barHeights(container);
     expect(heights.slice(0, 12).every((h) => h !== '0%')).toBe(true);
     expect(heights.slice(12).every((h) => h === '0%')).toBe(true);
+  });
+
+  it.each([['no minutes at all', undefined], ['an empty list', []]])('says only that it does not know, from a source with %s', (_, minutely) => {
+    renderView(minutely);
+    expect(screen.getByText('Not available from your weather source')).toBeTruthy();
+    expect(screen.queryByText('No precipitation expected')).toBeNull();
   });
 });

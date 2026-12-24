@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { TEXT_OPACITY } from '@/lib/constants';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { tempColor } from '@/lib/weather/temp-ramp';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import { isNightHour } from '@/lib/weather/sun-times';
 import { HOURLY_RAIN_SHOWN_PCT, hourLabel, smoothPath, spanHours, tzHour } from '../fullscreen-weather/weather-view-utils';
 import { RAIN_COLOR, RainLegend, useSunTimes, useViewBox } from './chart-parts';
@@ -83,7 +84,7 @@ export default function WeatherRibbonView({ config, hourly, units, timezone, tim
           ) : <span />}
           <span className={`shrink-0 whitespace-nowrap inline-flex items-center gap-[0.8em] ${headerEm < 10 ? 'hidden' : ''}`} style={{ fontSize: '0.75em', opacity: TEXT_OPACITY.secondary }}>
             <span className={headerEm < 16 ? 'hidden' : undefined}>{t('fullscreen-weather.sections.nextHours', { hours: spanHours(hrs) })}</span>
-            <RainLegend />
+            {sendsRainChance(hrs) && <RainLegend />}
           </span>
         </div>
       )}
@@ -114,10 +115,11 @@ function Ribbon({ hrs, width: W, height: H, fontSize: fs, units, timezone, timeF
 
   // Bands, top to bottom: headroom for the marks and callouts, the curve,
   // the rain bars, the hour axis. The rain band takes a share of what is
-  // left after the fixed bands, floored so a bar is always visible.
+  // left after the fixed bands, floored so a bar is always visible, and
+  // closes up when the source sends no chance of rain at all.
   const TOP = fs * 1.3;
   const AXIS = fs * 1.1;
-  const PB = Math.max(fs * 0.9, (H - TOP - AXIS) * 0.22);
+  const PB = sendsRainChance(hrs) ? Math.max(fs * 0.9, (H - TOP - AXIS) * 0.22) : fs * 0.3;
   const CH = Math.max(fs * 2, H - TOP - AXIS - PB);
   const PAD = fs * 0.5;
   const baseline = TOP + CH;

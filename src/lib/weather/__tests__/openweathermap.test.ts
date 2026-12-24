@@ -59,7 +59,7 @@ describe('OpenWeatherMapProvider', () => {
       windSpeed: 12.6, // 3.5 m/s -> km/h under metric
       windDirection: 180,
       windGust: 36, // 10 m/s -> km/h, same conversion as windSpeed
-      precipProbability: 0, // current is always 0
+      precipProbability: 50, // the next slot's, the reading itself has none
       pressure: 1012,
     });
     // Forecast (index 1): pop scaled to a percentage
@@ -72,6 +72,21 @@ describe('OpenWeatherMapProvider', () => {
       windGust: 36,
       pressure: 1011,
     });
+  });
+
+  it.each([
+    ['the next slot when none is running', [[1, 0.8], [4, 0.1]], 80],
+    ['a slot still running over the next', [[-2, 0], [1, 0.8]], 0],
+    ['the next slot once the last one has ended', [[-3, 0.9], [0, 0.1]], 10],
+    ['nothing when that slot gives no chance', [[1, undefined], [4, 0.8]], undefined],
+    ['nothing without any slots', [], undefined],
+  ] as const)('getHourly gives now the chance of %s', async (_, slots, expected) => {
+    spy = mockOwm({
+      current: owmEntry(),
+      forecast: { list: slots.map(([hours, pop]) => owmEntry({ dt: T0 + hours * 3600, pop })) },
+    });
+    const out = await new OpenWeatherMapProvider('key').getHourly(44.71, -93.42, 'metric');
+    expect(out[0].precipProbability).toBe(expected);
   });
 
   it('getHourly keeps imperial wind and gust as mph and leaves a missing gust unsaid', async () => {

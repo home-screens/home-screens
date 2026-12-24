@@ -92,7 +92,7 @@ export class OpenMeteoProvider implements WeatherProvider {
         windSpeed: h.wind_speed_10m[i],
         windDirection: h.wind_direction_10m?.[i] ?? undefined,
         windGust: h.wind_gusts_10m?.[i] ?? undefined,
-        precipProbability: h.precipitation_probability[i] ?? 0,
+        precipProbability: h.precipitation_probability[i] ?? undefined,
         pressure: h.pressure_msl[i] != null ? Math.round(h.pressure_msl[i]) : undefined,
         dewPoint: h.dew_point_2m[i] != null ? Math.round(h.dew_point_2m[i]) : undefined,
         uvIndex: h.uv_index?.[i] != null ? Math.round(h.uv_index[i]) : undefined,
@@ -126,7 +126,7 @@ export class OpenMeteoProvider implements WeatherProvider {
       low: Math.round(d.temperature_2m_min[i]),
       icon: this.mapWMOCode(d.weather_code[i], true),
       ...worded(WMO_DESCRIPTIONS[d.weather_code[i]], 'Unknown'),
-      precipProbability: d.precipitation_probability_max[i] ?? 0,
+      precipProbability: d.precipitation_probability_max[i] ?? undefined,
       precipAmount: d.precipitation_sum[i] ?? 0,
       windSpeed: d.wind_speed_10m_max[i] != null ? Math.round(d.wind_speed_10m_max[i]) : undefined,
     }));

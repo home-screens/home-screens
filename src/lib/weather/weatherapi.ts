@@ -63,7 +63,8 @@ interface WAForecastResponse {
  * WeatherAPI gives rain and snow their own chance. Reading only the rain one
  * put 0% on a day of nothing but snow, so the wall shows the larger of the two.
  */
-function precipChance(rain: number | undefined, snow: number | undefined): number {
+function precipChance(rain: number | undefined, snow: number | undefined): number | undefined {
+  if (rain == null && snow == null) return undefined;
   return Math.max(rain ?? 0, snow ?? 0);
 }
 

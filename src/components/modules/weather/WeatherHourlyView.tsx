@@ -8,6 +8,7 @@ import { WeatherEmptyState } from './WeatherEmptyState';
 import { CurrentConditionsHeader } from './CurrentConditionsHeader';
 import { windChipUnit } from './CurrentWeatherStats';
 import { HourColumn } from './HourColumn';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import type { WeatherViewProps } from './types';
 import { ModuleTitleRow } from '../shared/ModuleTitleRow';
 
@@ -56,7 +57,7 @@ export default function WeatherHourlyView({ config, hourly, forecast, units, tim
           {/* Upcoming hours, as many as fit whole. */}
           <div ref={rowRef} className="flex flex-1 min-w-0 min-h-0 items-stretch justify-around gap-x-[0.35em] overflow-hidden" data-testid="weather-hours">
             {upcoming.map((hour, i) => (
-              <HourColumn key={i} config={config} hour={hour} timezone={timezone} timeFormat={timeFormat} />
+              <HourColumn key={i} config={config} hour={hour} timezone={timezone} timeFormat={timeFormat} rainRow={sendsRainChance(upcoming)} />
             ))}
           </div>
         </div>

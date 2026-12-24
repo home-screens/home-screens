@@ -66,6 +66,14 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe('the words under a centred name', () => {
+  it.each(['words', 'wordsTitle', 'units', 'unitsShort'] as const)('centres every line of %s when it wraps', (format) => {
+    const { container } = renderModule([{ id: 'a', name: 'Holiday', date: at(189, 21) }], { format, view: 'all' });
+    const time = [...container.querySelectorAll<HTMLElement>('*')].filter((el) => !el.children.length && /189/.test(el.textContent ?? ''))[0];
+    expect(time.closest('.text-center')).not.toBeNull();
+  });
+});
+
 describe('CountdownModule picture placement', () => {
   it('with no new fields the picture fills the page and nothing is painted in the card', async () => {
     const { container, getByTestId } = renderModule([{ id: 'e1', name: 'Trip', date: at(3), backgroundImage: ART }]);

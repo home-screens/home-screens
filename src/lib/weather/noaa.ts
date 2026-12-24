@@ -79,6 +79,12 @@ function humidityByDate(periods: NOAAForecastPeriod[]): Map<string, number> {
   return out;
 }
 
+/** The highest chance of rain among some periods, and undefined when none of them says. */
+function highestChance(periods: (NOAAForecastPeriod | undefined)[]): number | undefined {
+  const chances = periods.map((p) => p?.probabilityOfPrecipitation?.value).filter((v): v is number => v != null);
+  return chances.length > 0 ? Math.max(...chances) : undefined;
+}
+
 /** Enrich an hourly entry with real station observations (pressure, visibility, dewpoint, feels-like). */
 function enrichWithObservation(result: HourlyWeather, obs: NOAAObservation, isMetric: boolean): void {
   const toUnit = (c: number) => Math.round(celsiusToUnit(c, isMetric));
@@ -183,7 +189,7 @@ export class NOAAProvider implements WeatherProvider {
           // NWS gives direction only as compass text ("NW"); the hourly
           // feed carries no gust figure, so none is set here.
           windDirection: compassToDegrees(p.windDirection ?? ''),
-          precipProbability: p.probabilityOfPrecipitation?.value ?? 0,
+          precipProbability: p.probabilityOfPrecipitation?.value ?? undefined,
           dewPoint: dewPoint != null ? Math.round(dewPoint) : undefined,
         };
 
@@ -217,26 +223,30 @@ export class NOAAProvider implements WeatherProvider {
 
     // Pair daytime + nighttime periods into full days.
     // After sunset, the first period is nighttime; emit a partial
-    // "tonight" entry so forecast[0] still represents today.
-    let startIdx = 0;
-    if (periods.length > 0 && !periods[0].isDaytime) {
-      const tonight = periods[0];
+    // "tonight" entry so forecast[0] still represents today. After midnight
+    // the leading night ("Overnight") is the start of the day that follows
+    // it, so it joins that day instead of making a second Today.
+    const dateOf = (p: NOAAForecastPeriod) => p.startTime.split('T')[0];
+    const leadingNight = periods[0] && !periods[0].isDaytime ? periods[0] : undefined;
+    const firstDay = periods.find((p) => p.isDaytime);
+    const overnight = leadingNight && firstDay && dateOf(leadingNight) === dateOf(firstDay) ? leadingNight : undefined;
+    if (leadingNight && !overnight) {
+      const tonight = leadingNight;
       const low = this.convertTemp(tonight.temperature, tonight.temperatureUnit, isMetric);
       days.push({
-        date: tonight.startTime.split('T')[0],
+        date: dateOf(tonight),
         high: Math.round(low), // no daytime data available
         low: Math.round(low),
         icon: this.mapForecast(tonight.shortForecast, false),
         description: tonight.shortForecast,
         detailedForecast: tonight.detailedForecast,
-        precipProbability: tonight.probabilityOfPrecipitation?.value ?? 0,
-        humidity: humidity.get(tonight.startTime.split('T')[0]),
+        precipProbability: highestChance([tonight]),
+        humidity: humidity.get(dateOf(tonight)),
         windSpeed: this.parseWindSpeed(tonight.windSpeed, isMetric),
       });
-      startIdx = 1;
     }
 
-    for (let i = startIdx; i < periods.length; i++) {
+    for (let i = 0; i < periods.length; i++) {
       const p = periods[i];
       if (!p.isDaytime) continue;
 
@@ -244,22 +254,21 @@ export class NOAAProvider implements WeatherProvider {
       const next = periods[i + 1];
       const night = (next && !next.isDaytime) ? next : undefined;
       const high = this.convertTemp(p.temperature, p.temperatureUnit, isMetric);
-      const low = night
-        ? this.convertTemp(night.temperature, night.temperatureUnit, isMetric)
-        : high;
+      const early = p === firstDay ? overnight : undefined;
+      const lows = [night, early]
+        .filter((n) => n !== undefined)
+        .map((n) => this.convertTemp(n.temperature, n.temperatureUnit, isMetric));
+      const low = lows.length > 0 ? Math.min(...lows) : high;
 
       days.push({
-        date: p.startTime.split('T')[0],
+        date: dateOf(p),
         high: Math.round(high),
         low: Math.round(low),
         icon: this.mapForecast(p.shortForecast, true),
         description: p.shortForecast,
         detailedForecast: p.detailedForecast,
-        precipProbability: Math.max(
-          p.probabilityOfPrecipitation?.value ?? 0,
-          night?.probabilityOfPrecipitation?.value ?? 0,
-        ),
-        humidity: humidity.get(p.startTime.split('T')[0]),
+        precipProbability: highestChance([early, p, night]),
+        humidity: humidity.get(dateOf(p)),
         windSpeed: this.parseWindSpeed(p.windSpeed, isMetric),
       });
     }

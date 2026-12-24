@@ -215,7 +215,10 @@ export function Hero({ p, compact, land }: { p: WeatherViewProps; compact?: bool
       {time && (
         <div data-testid="fsw-clock" style={{ position: 'absolute', right: 0, top: 0, fontSize: s * 2.8, fontWeight: 500, opacity: .6 }}>{time}</div>
       )}
-      <div style={{ fontSize: land ? s * 4.3 : compact ? s * 5.2 : s * 6.4, fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.01em', padding: `0 ${clockClear}px`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      {/* The clip needs room above the letters for the ring on an Å; the
+          margin takes the same room back, so nothing below moves. Not where
+          the name is the first thing on the page: the page clips there too. */}
+      <div style={{ fontSize: land ? s * 4.3 : compact ? s * 5.2 : s * 6.4, fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.01em', padding: `.15em ${clockClear}px 0`, marginTop: compact && !land ? 0 : '-.15em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {p.locationLabel}
       </div>
       {compact ? (

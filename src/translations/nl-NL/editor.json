@@ -7151,6 +7151,7 @@
     "liveValueLabelEditor": "Waarde nu:",
     "liveValueStale": "wordt niet meer bijgewerkt",
     "caseMismatchWarning": "Het display publiceert '{value}'. Vergelijking is hoofdlettergevoelig: de waarde moet exact overeenkomen.",
+    "noRainChance": "Je weerbron geeft de kans op regen voor jouw omgeving niet door, dus die telt als 0%.",
     "verdicts": {
       "met": "Voldaan",
       "unmet": "Niet voldaan",

@@ -53,12 +53,15 @@ describe('deriveWeatherState', () => {
     expect(values[K.precipChanceNow]).toBe('85');
   });
 
-  it('leaves the chance keys blank when the provider sends no probability', () => {
+  it('reads 0 for the chance keys when the weather is in but carries no chance of rain', () => {
     const values = deriveWeatherState({ hourly: [hour(0), hour(1), hour(2)] }, now);
     expect(values[K.condition]).toBe('clear');
-    expect(values[K.precipChanceNow]).toBe('');
-    expect(values[K.precipChanceNextHours]).toBe('');
-    expect(values[K.precipChanceToday]).toBe('');
+    expect(values[K.precipChanceNow]).toBe('0');
+    expect(values[K.precipChanceNextHours]).toBe('0');
+    expect(values[K.precipChanceToday]).toBe('0');
+    // A day with no hours left still says 0; rows of another day say nothing.
+    expect(deriveWeatherState({ forecast: [day('2026-08-20')] }, now, { timezone: 'UTC' })[K.precipChanceToday]).toBe('0');
+    expect(deriveWeatherState({ forecast: [day('2026-08-22')] }, now, { timezone: 'UTC' })[K.precipChanceToday]).toBe('');
   });
 
   it('takes the highest chance inside the next six hours and ignores rows beyond it', () => {

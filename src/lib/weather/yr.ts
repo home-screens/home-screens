@@ -143,6 +143,31 @@ function symbolWords(symbolCode: string | undefined): { description: string; con
   return base in SYMBOL_TO_ICON ? worded(description) : { description };
 }
 
+const HOUR_MS = 3_600_000;
+
+/**
+ * The rain in the forecast, hour by hour, each hour on the household day it
+ * falls in. The first two days or so are an hour apart and carry both the
+ * next hour's amount and the next six hours', so adding up the six-hour
+ * amounts counts every hour up to six times: the six-hour one is read only
+ * where there is no hourly one. A six-hour step is spread evenly over its
+ * hours, because its start is a UTC hour and it can run past the household's
+ * midnight.
+ */
+function hourlyRain(timeseries: YrTimeseriesEntry[], timezone: string | undefined): { date: string; precipMm: number }[] {
+  return timeseries.flatMap((entry) => {
+    const start = new Date(entry.time).getTime();
+    const oneHour = entry.data.next_1_hours?.details?.precipitation_amount;
+    if (oneHour != null) return [{ date: forecastDate(new Date(start), timezone), precipMm: oneHour }];
+    const sixHours = entry.data.next_6_hours?.details?.precipitation_amount;
+    if (sixHours == null) return [];
+    return Array.from({ length: 6 }, (_, h) => ({
+      date: forecastDate(new Date(start + h * HOUR_MS), timezone),
+      precipMm: sixHours / 6,
+    }));
+  });
+}
+
 // ── MET Norway's request rules ───────────────────────────────────────
 // Their terms (revised 2026-11-05): never repeat a request before the Expires
 // header, ask again with If-Modified-Since, and slow down at once on a 429.
@@ -294,7 +319,9 @@ export class YrProvider implements WeatherProvider {
           windGust: inst.wind_speed_of_gust != null
             ? Math.round(msToWindUnit(inst.wind_speed_of_gust, isMetric))
             : undefined,
-          precipProbability: next1?.details?.probability_of_precipitation ?? 0,
+          // Only sent for the Nordic area. Left out elsewhere: a missing chance
+          // read as 0 put "0%" under a rain cloud.
+          precipProbability: next1?.details?.probability_of_precipitation,
           pressure: inst.air_pressure_at_sea_level != null
             ? Math.round(inst.air_pressure_at_sea_level)
             : undefined,
@@ -309,20 +336,25 @@ export class YrProvider implements WeatherProvider {
     // Group timeseries by date, then derive high/low temps and the most
     // common 6-hour symbol per day. The API's times are UTC and it names no
     // zone, so days are the household's, which the route passes in.
-    const days = aggregateDaily(
-      data.properties.timeseries.map((entry) => {
-        const inst = entry.data.instant.details ?? {};
-        const next6 = entry.data.next_6_hours;
-        return {
-          date: forecastDate(new Date(entry.time), timezone),
-          tempC: inst.air_temperature,
-          humidity: inst.relative_humidity,
-          windSpeedMs: inst.wind_speed,
-          symbol: next6?.summary?.symbol_code || undefined,
-          precipMm: next6?.details?.precipitation_amount,
-          precipProb: next6?.details?.probability_of_precipitation,
-        };
-      }),
+    const samples = data.properties.timeseries.map((entry) => {
+      const inst = entry.data.instant.details ?? {};
+      const next6 = entry.data.next_6_hours;
+      return {
+        date: forecastDate(new Date(entry.time), timezone),
+        tempC: inst.air_temperature,
+        humidity: inst.relative_humidity,
+        windSpeedMs: inst.wind_speed,
+        // Without its "_day" or "_night": the row stands for the whole day,
+        // which is drawn as day, and a clear night and a clear day are one sky.
+        symbol: next6?.summary?.symbol_code?.replace(/_[^_]*$/, '') || undefined,
+        precipProb: next6?.details?.probability_of_precipitation,
+      };
+    });
+    // Rain from the last step can run into a day with no reading of its own,
+    // and such a day would be drawn at 0 degrees.
+    const forecastDates = new Set(samples.map((sample) => sample.date));
+    const days = aggregateDaily<string>(
+      [...samples, ...hourlyRain(data.properties.timeseries, timezone).filter((rain) => forecastDates.has(rain.date))],
       7,
       forecastDate(new Date(Date.now()), timezone),
     );

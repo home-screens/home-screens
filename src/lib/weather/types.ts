@@ -30,6 +30,9 @@ export interface HourlyWeather {
   windDirection?: number;
   /** Gust speed in the same unit as `windSpeed` (km/h metric, mph imperial). */
   windGust?: number;
+  /** 0-100. Left out when the source did not say, never sent as 0: a missing
+   *  chance drawn as "0%" says it will stay dry. Read through
+   *  `sendsRainChance` before drawing anything that needs one. */
   precipProbability?: number;
   pressure?: number;       // hPa (from station observations)
   visibility?: number;     // km or miles depending on units
@@ -49,6 +52,7 @@ export interface ForecastDay {
   /** The day's sky in words; the same rules as an hour's `description`. */
   description: string;
   conditionKey?: string;
+  /** The day's highest chance, 0-100; the same rules as an hour's. */
   precipProbability?: number;
   precipAmount?: number;
   humidity?: number;

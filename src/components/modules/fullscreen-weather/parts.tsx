@@ -34,16 +34,21 @@ export function Card({ children, u, style, testId }: {
   );
 }
 
-/** The card's uppercase label with its icon. */
+/**
+ * The card's uppercase label with its icon. The words are cut to one line with
+ * an ellipsis, and that cut also slices off whatever stands above the line, so
+ * the line is tall enough for the ring and dots of "MÅNE" and "GEFÜHLT". The
+ * margin gives the added height back, and the card is laid out as before.
+ */
 export function CardLabel({ icon: Icon, children, s }: { icon: LucideIcon; children: React.ReactNode; s: number }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: s * 1.1, lineHeight: 1, flex: 'none',
       fontSize: s * 2.1, fontWeight: 600, letterSpacing: '.07em', textTransform: 'uppercase', opacity: .55,
-      overflow: 'hidden', whiteSpace: 'nowrap',
+      whiteSpace: 'nowrap',
     }}>
       <Icon style={{ width: s * 2.4, height: s * 2.4, flex: 'none' }} strokeWidth={2} />
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{children}</span>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.6, marginTop: '-.3em', marginBottom: '-.3em' }}>{children}</span>
     </div>
   );
 }

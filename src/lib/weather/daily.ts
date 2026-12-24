@@ -70,7 +70,8 @@ export interface DailyAggregate<S> {
   lowC: number;
   symbol: S | undefined;
   precipMm: number;
-  precipProb: number;
+  /** Undefined when no sample of the day carried a chance, which is not 0%. */
+  precipProb: number | undefined;
   /** Averaged and rounded; undefined when the day had no humidity samples. */
   humidity: number | undefined;
   /** Averaged, unrounded m/s; undefined when the day had no wind samples. */
@@ -81,7 +82,7 @@ interface DailyBucket<S> {
   temps: number[];
   symbols: Map<S, number>;
   precipMm: number;
-  precipProb: number;
+  precipProb: number | undefined;
   humidities: number[];
   windSpeedsMs: number[];
 }
@@ -120,7 +121,7 @@ export function aggregateDaily<S>(
     if (fromDate && sample.date < fromDate) continue;
     let day = byDate.get(sample.date);
     if (!day) {
-      day = { temps: [], symbols: new Map(), precipMm: 0, precipProb: 0, humidities: [], windSpeedsMs: [] };
+      day = { temps: [], symbols: new Map(), precipMm: 0, precipProb: undefined, humidities: [], windSpeedsMs: [] };
       byDate.set(sample.date, day);
     }
     if (sample.tempC != null) day.temps.push(sample.tempC);
@@ -128,9 +129,7 @@ export function aggregateDaily<S>(
     if (sample.windSpeedMs != null) day.windSpeedsMs.push(sample.windSpeedMs);
     if (sample.symbol != null) day.symbols.set(sample.symbol, (day.symbols.get(sample.symbol) ?? 0) + 1);
     if (sample.precipMm != null) day.precipMm += sample.precipMm;
-    if (sample.precipProb != null && sample.precipProb > day.precipProb) {
-      day.precipProb = sample.precipProb;
-    }
+    if (sample.precipProb != null) day.precipProb = Math.max(day.precipProb ?? 0, sample.precipProb);
   }
 
   return Array.from(byDate.entries()).slice(0, maxDays).map(([date, day]) => {
@@ -165,7 +164,7 @@ export function toForecastDay<S>(
     icon: look.icon,
     description: look.description,
     ...(look.conditionKey ? { conditionKey: look.conditionKey } : {}),
-    precipProbability: Math.round(day.precipProb),
+    precipProbability: day.precipProb != null ? Math.round(day.precipProb) : undefined,
     precipAmount: Math.round(mmToPrecipUnit(day.precipMm, isMetric) * 100) / 100,
     humidity: day.humidity,
     windSpeed: day.windSpeedMs != null ? Math.round(msToWindUnit(day.windSpeedMs, isMetric)) : undefined,

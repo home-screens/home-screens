@@ -7158,6 +7158,7 @@
     "liveValueLabelEditor": "Valeur actuelle :",
     "liveValueStale": "n’est plus mise à jour",
     "caseMismatchWarning": "L'affichage publie '{value}'. La correspondance est sensible à la casse : la valeur doit correspondre exactement.",
+    "noRainChance": "Votre source météo ne donne pas le risque de pluie pour votre région, donc il compte comme 0 %.",
     "verdicts": {
       "met": "Remplie",
       "unmet": "Non remplie",

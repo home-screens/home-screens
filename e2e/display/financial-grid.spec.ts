@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
+import { putConfig } from '../helpers/api';
 import { renderOnDisplay } from '../helpers/display';
 import { stubModuleData } from '../helpers/stubs';
 import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
@@ -163,4 +164,73 @@ test('cards view stretches a row to one height and centres each card in it', asy
   for (const card of measured) {
     expect(Math.abs(card.headroom - card.legroom)).toBeLessThanOrEqual(2);
   }
+});
+
+for (const size of [{ w: 400, h: 300 }, { w: 250, h: 300 }, { w: 700, h: 150 }, { w: 220, h: 160 }]) {
+  test(`every card shows whole in a ${size.w}x${size.h} box`, async ({ page, request }) => {
+    // Cards taller together than their box were centred over it, which cut the
+    // names off the top row.
+    await stubModuleData(page, { overrides: { stocks: FIVE_STOCKS } });
+    const display = await renderOnDisplay(page, request, baseConfig({
+      screens: [makeScreen('s1', 'S1', [{ ...cardsTicker(), size }])],
+      settings: matrixSettings(),
+    }));
+
+    const mod = display.module('stock-ticker');
+    const cards = mod.locator(CARD);
+    await expect(cards).toHaveCount(5);
+    await expect.poll(async () => {
+      const box = (await mod.boundingBox())!;
+      const inside = await cards.evaluateAll((els, b) => els.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= b.y && r.bottom <= b.y + b.height && r.left >= b.x && r.right <= b.x + b.width;
+      }).length, box);
+      return inside;
+    }).toBe(5);
+  });
+}
+
+test('cards refit when the text size changes on a running wall', async ({ page, request }) => {
+  await stubModuleData(page, { overrides: { stocks: FIVE_STOCKS } });
+  const config = (fontSize: number) => {
+    const ticker = cardsTicker();
+    return baseConfig({
+      screens: [makeScreen('s1', 'S1', [{ ...ticker, size: { w: 500, h: 380 }, style: { ...ticker.style, fontSize } }])],
+      settings: matrixSettings(),
+    });
+  };
+  const display = await renderOnDisplay(page, request, config(20));
+  const mod = display.module('stock-ticker');
+  const cards = mod.locator(CARD);
+  await expect(cards).toHaveCount(5);
+  const price = () => cards.first().locator('span.tabular-nums').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const spill = async () => {
+    const box = (await mod.boundingBox())!;
+    return Math.max(...await cards.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom))) - (box.y + box.height);
+  };
+  /** The same config on a page that has shown nothing else. */
+  const fresh = async () => {
+    await page.reload();
+    await expect(cards).toHaveCount(5);
+    return price();
+  };
+
+  // Too big for the box, so the cards have had to shrink.
+  const first = await price();
+  expect(await spill()).toBeLessThanOrEqual(0);
+
+  await putConfig(request, config(40));
+  await expect.poll(spill).toBeLessThanOrEqual(0);
+  await expect.poll(() => mod.evaluate((el) => [...el.querySelectorAll('*')].some((n) => getComputedStyle(n).fontSize === '40px'))).toBe(true);
+  expect(await spill()).toBeLessThanOrEqual(0);
+  const large = await price();
+
+  await putConfig(request, config(10));
+  await expect.poll(price).not.toBeCloseTo(large, 1);
+  const small = await price();
+  expect(await spill()).toBeLessThanOrEqual(0);
+  expect(small).toBeCloseTo(await fresh(), 1);
+
+  await putConfig(request, config(20));
+  await expect.poll(price).toBeCloseTo(first, 0);
 });

@@ -3,6 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import FinancialCard from '../FinancialCard';
 import { FinancialCardsView } from '../financial/shared';
+import { installResizeObserverStub } from './helpers/harness';
+
+installResizeObserverStub();
 
 const DAY = { changeValue: 1.5, changeLabel: '+1.50 (+1.00%)' };
 

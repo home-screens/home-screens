@@ -6,6 +6,7 @@ import { useFormattingLocale } from '@/i18n';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import FinancialCard from '../FinancialCard';
 import TickerMarquee from '../TickerMarquee';
+import { useFitFontSize } from '@/hooks/useFitFontSize';
 
 /**
  * Format a price as USD: $1,234.56
@@ -222,9 +223,20 @@ export interface FinancialItem {
   weekDayBoundaries?: number[];
 }
 
+/**
+ * The cards are sized in em, so the fit runs on this many pixels and the
+ * result is a share of the module's own text size.
+ */
+const FIT_BASE_PX = 16;
+
 /** Shared cards view: grid of FinancialCards. Equal grid tracks (not
  * flex-wrap) so cards on different rows stay column-aligned regardless
- * of how wide each card's price/change text is. */
+ * of how wide each card's price/change text is.
+ *
+ * More cards than the box holds shrink until they fit: centred at full size
+ * they ran past both ends, which cut the names off the top row. The auto
+ * margins centre a short grid and close up to nothing for a tall one, so at
+ * the smallest size it is the last row that is cut, never the first. */
 export function FinancialCardsView({
   items, scale, showSparkline, sparklineMode = 'day', sparklineTheme = 'classic', sparklineLabels,
 }: {
@@ -235,10 +247,17 @@ export function FinancialCardsView({
   sparklineTheme?: SparklineTheme;
   sparklineLabels?: SparklineLabels;
 }) {
+  const charts = showSparkline ? items.map((item) => `${item.sparkline?.length ? 1 : 0}${item.weekSparkline?.length ? 1 : 0}`).join('') : '';
+  const { boxRef, contentRef, fontSize } = useFitFontSize(
+    FIT_BASE_PX,
+    [items.map((item) => item.key).join(','), scale, charts, sparklineMode, sparklineTheme, !!sparklineLabels].join('|'),
+  );
   return (
+    <div ref={boxRef} className="h-full w-full flex flex-col overflow-hidden">
     <div
-      className="grid content-center h-full gap-3 w-full"
-      style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${9 * scale}em, 1fr))` }}
+      ref={contentRef}
+      className="grid gap-3 w-full my-auto shrink-0"
+      style={{ fontSize: `${fontSize / FIT_BASE_PX}em`, gridTemplateColumns: `repeat(auto-fit, minmax(${9 * scale}em, 1fr))` }}
     >
       {items.map((item) => (
         <FinancialCard
@@ -259,6 +278,7 @@ export function FinancialCardsView({
           scale={scale}
         />
       ))}
+    </div>
     </div>
   );
 }

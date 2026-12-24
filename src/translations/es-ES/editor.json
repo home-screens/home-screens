@@ -7170,6 +7170,7 @@
     "liveValueLabelEditor": "Valor ahora mismo:",
     "liveValueStale": "ya no se actualiza",
     "caseMismatchWarning": "El display publica «{value}». La comparación distingue mayúsculas y minúsculas: el valor debe coincidir exactamente.",
+    "noRainChance": "Tu fuente del tiempo no da la probabilidad de lluvia para tu zona, así que cuenta como 0 %.",
     "verdicts": {
       "met": "Se cumple",
       "unmet": "No se cumple",

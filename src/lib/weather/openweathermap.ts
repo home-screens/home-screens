@@ -53,7 +53,7 @@ interface OWMForecastEntry {
   main: OWMMain;
   weather: OWMWeatherEntry[];
   wind: OWMWind;
-  pop: number;
+  pop?: number;
   rain?: { '3h'?: number };
 }
 
@@ -87,7 +87,7 @@ function groupByDate(entries: OWMForecastEntry[], zone: number | string | undefi
     day.temps.push(entry.main.temp);
     day.humidity.push(entry.main.humidity);
     day.wind.push(entry.wind?.speed ?? 0);
-    day.pop.push((entry.pop ?? 0) * 100);
+    if (entry.pop != null) day.pop.push(entry.pop * 100);
     day.rain += entry.rain?.['3h'] ?? 0;
     const weather = entry.weather?.[0];
     day.icons.push(weather?.icon ?? '');
@@ -107,7 +107,7 @@ function aggregateDay(date: string, day: DayAccumulator, units: string, mapIcon:
     low: Math.round(Math.min(...day.temps)),
     icon: mapIcon(day.icons[Math.floor(day.icons.length / 2)] ?? ''),
     description: day.descs[Math.floor(day.descs.length / 2)] ?? '',
-    precipProbability: Math.round(Math.max(...day.pop)),
+    precipProbability: day.pop.length > 0 ? Math.round(Math.max(...day.pop)) : undefined,
     precipAmount: units === 'imperial' ? Math.round(mmToPrecipUnit(day.rain, false) * 100) / 100 : Math.round(day.rain * 10) / 10,
     humidity: Math.round(average(day.humidity) ?? 0),
     windSpeed: Math.round(windToUnit(average(day.wind) ?? 0, units)),
@@ -117,6 +117,14 @@ function aggregateDay(date: string, day: DayAccumulator, units: string, mapIcon:
 /** OWM wind: m/s under `metric`, mph under `imperial`. Modules expect km/h or mph. */
 function windToUnit(speed: number, units: string): number {
   return units === 'metric' ? msToWindUnit(speed, true) : speed;
+}
+
+/** How long one entry of the forecast list stands for. */
+const SLOT_SECONDS = 3 * 60 * 60;
+
+/** OWM sends the chance of rain as 0 to 1; modules expect 0 to 100. */
+function chanceOf(entry: OWMForecastEntry | undefined): number | undefined {
+  return entry?.pop != null ? entry.pop * 100 : undefined;
 }
 
 // ── OpenWeatherMap provider ──────────────────────────────────────────
@@ -192,7 +200,9 @@ export class OpenWeatherMapProvider implements WeatherProvider {
       windSpeed: wind(currentData.wind.speed),
       windDirection: currentData.wind?.deg,
       windGust: gust(currentData.wind),
-      precipProbability: 0,
+      // The current reading carries no chance of rain, only the 3-hour slots
+      // do: take it from the one still running, or else the next.
+      precipProbability: chanceOf(forecastData.list.find((h) => h.dt + SLOT_SECONDS > currentData.dt)),
       pressure: pressure(currentData.main),
     };
 
@@ -207,7 +217,7 @@ export class OpenWeatherMapProvider implements WeatherProvider {
       windSpeed: wind(h.wind.speed),
       windDirection: h.wind?.deg,
       windGust: gust(h.wind),
-      precipProbability: (h.pop ?? 0) * 100,
+      precipProbability: chanceOf(h),
       pressure: pressure(h.main),
     }));
 

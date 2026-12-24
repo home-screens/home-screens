@@ -13,6 +13,7 @@ import { WeatherEmptyState } from './WeatherEmptyState';
 import { CurrentWeatherStats } from './CurrentWeatherStats';
 import { CurrentConditionsHeader } from './CurrentConditionsHeader';
 import { HourColumn } from './HourColumn';
+import { sendsRainChance } from '@/lib/weather/precipitation';
 import { getLocalizedConditionLabel } from './condition-label';
 import { useFitFontSize } from '@/hooks/useFitFontSize';
 import type { WeatherViewProps } from './types';
@@ -65,7 +66,7 @@ export default function WeatherCombinedView({ config, hourly, forecast, units, t
           <div className="w-full h-px opacity-20 bg-current" />
           <div className="flex items-center justify-around flex-1" style={{ fontSize: '0.85em' }} data-testid="weather-hours">
             {hours.slice(1).map((hour, i) => (
-              <HourColumn key={i} config={config} hour={hour} timezone={timezone} timeFormat={timeFormat} />
+              <HourColumn key={i} config={config} hour={hour} timezone={timezone} timeFormat={timeFormat} rainRow={sendsRainChance(hours.slice(1))} />
             ))}
           </div>
         </div>

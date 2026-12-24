@@ -151,6 +151,13 @@ function Details({ config, day, mode }: { config: WeatherConfig; day: ForecastDa
   );
 }
 
+/**
+ * Room inside a clipped description for the marks on a capital, as in
+ * "Überwiegend" and "Åska". The margin takes it back, so nothing moves.
+ */
+const MARK_ROOM_EM = 0.15;
+const MARK_ROOM = { paddingTop: `${MARK_ROOM_EM}em`, marginTop: `-${MARK_ROOM_EM}em` };
+
 function DayColumn({ config, units, scale, tWeather, skyCase, name, day, today, last }: DayProps & { day: ForecastDay; today: boolean; last: boolean }) {
   const Icon = getWeatherIcon(day.icon, config.iconSet);
   const showHighLow = config.showHighLow !== false;
@@ -165,7 +172,7 @@ function DayColumn({ config, units, scale, tWeather, skyCase, name, day, today, 
       {/* Two lines at a fixed height, so "Widespread Frost Then Sunny" wraps
           instead of ending in an ellipsis and every column's high sits on
           the same line. The 8em cap still bounds the column's min-width. */}
-      <span className={`line-clamp-2 text-center max-w-[8em] ${skyCase}`} style={{ fontSize: '0.68em', lineHeight: 1.15, height: '2.3em', opacity: TEXT_OPACITY.dim }}>{conditionText(day, tWeather)}</span>
+      <span className={`line-clamp-2 text-center max-w-[8em] ${skyCase}`} style={{ fontSize: '0.68em', lineHeight: 1.15, height: `${2.3 + MARK_ROOM_EM}em`, ...MARK_ROOM, opacity: TEXT_OPACITY.dim }}>{conditionText(day, tWeather)}</span>
       {showHighLow && <span className="font-medium tabular-nums" style={{ fontSize: '0.95em' }}>{Math.round(day.high)}&deg;</span>}
       <RangeBar day={day} range={scale} today={today} units={units} vertical />
       {showHighLow && <span className="tabular-nums" style={{ fontSize: '0.85em', opacity: TEXT_OPACITY.dim }}>{Math.round(day.low)}&deg;</span>}
@@ -196,7 +203,7 @@ function DayBand({ config, units, scale, tWeather, skyCase, name, shortDate, day
       </div>
       <Icon size="1.8em" strokeWidth={1.5} aria-label={getLocalizedConditionLabel(day.icon, tWeather)} role="img" />
       <div className="flex flex-col">
-        <span className={`${skyCase} line-clamp-2 max-w-[11em]`} style={{ fontSize: '0.78em', lineHeight: 1.1, opacity: TEXT_OPACITY.secondary }}>{conditionText(day, tWeather)}</span>
+        <span className={`${skyCase} line-clamp-2 max-w-[11em]`} style={{ fontSize: '0.78em', lineHeight: 1.1, ...MARK_ROOM, opacity: TEXT_OPACITY.secondary }}>{conditionText(day, tWeather)}</span>
         <Details config={config} day={day} mode="bands" />
       </div>
       <span className="text-right tabular-nums" style={{ fontSize: '0.9em', opacity: TEXT_OPACITY.dim, visibility: showHighLow ? 'visible' : 'hidden' }}>{Math.round(day.low)}&deg;</span>

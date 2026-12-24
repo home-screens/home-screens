@@ -13,6 +13,18 @@ const TOLERANCE = 0.02;
  * TOLERANCE needs and exists only to bound pathological content.
  */
 const MAX_STEPS = 8;
+/**
+ * How much smaller the content has to measure, as a share of the size it
+ * settled at, before a fit is worth trying again for a bigger one. Letters
+ * and digits of slightly different widths must not move the size back and forth.
+ */
+const LOOSER_BY = 0.04;
+
+/** The content as it measured when the fit settled at this scale in this box. */
+interface Settled { key: string; box: string; scale: number; width: number; height: number; shape: string }
+
+/** The words with every digit alike: "9 mph" and "12 mph" differ, "11 mph" and "12 mph" do not. */
+const textShape = (el: HTMLElement) => (el.textContent ?? '').replace(/\d/g, '0');
 
 /**
  * Scales a font size down until the measured content fits its box, landing on
@@ -36,6 +48,14 @@ const MAX_STEPS = 8;
  * rather than staying shrunk after the content gets shorter. A change in the
  * box's own size restarts the search on its own: the caller has nothing to
  * pass for that.
+ *
+ * Content that changes under the same key (a forecast with wider numbers, a
+ * card's text size) starts it again as well: when it no longer fits at the
+ * size the fit settled on, and when it got smaller or reads differently, so
+ * the size may come back up. A caller that sets its own floor only ever gets
+ * the first: it shows less once it is there, which would read as smaller
+ * content, and a countdown in words would change size as its seconds go from
+ * two digits to one.
  *
  * Never scales up past `desired`: when the content already fits, `fontSize` is
  * `desired` unchanged, so views that never overflow render exactly as before.
@@ -62,6 +82,7 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
   const lo = matches ? fit.lo : 0;
   const hi = matches ? fit.hi : Infinity;
   const steps = matches ? fit.steps : 0;
+  const settledRef = useRef<Settled | null>(null);
 
   // Layout effect: measure and correct before the browser paints, so an
   // overflowing first frame never reaches the screen.
@@ -71,6 +92,10 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
     if (!box || !content) return;
 
     let cancelled = false;
+    const step = (next: typeof fit) => {
+      settledRef.current = null;
+      setFit(next);
+    };
 
     const measure = () => {
       if (cancelled) return;
@@ -105,7 +130,7 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
       // because "fits" is all a larger box can ever report.
       const boxKey = `${boxW}x${boxH}`;
       if (matches && fit.box !== boxKey) {
-        setFit({ key, box: boxKey, scale: 1, lo: 0, hi: Infinity, steps: 0 });
+        step({ key, box: boxKey, scale: 1, lo: 0, hi: Infinity, steps: 0 });
         return;
       }
 
@@ -114,6 +139,28 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
       // scale and box size, and left `current` one pixel over at 600x700 while
       // passing at every other size.
       const fits = contentH <= boxH && (!contentW || contentW <= boxW);
+      const settled: Settled = { key, box: boxKey, scale, width: contentW, height: contentH, shape: textShape(content) };
+
+      // Settled here before. The bracket is closed, so on its own it would
+      // keep this size whatever the content does now. Compared only at the
+      // scale it settled on: every other scale measures differently anyway.
+      const seen = settledRef.current;
+      if (matches && seen && seen.key === key && seen.box === boxKey && seen.scale === scale) {
+        const overflows = !fits
+          && (contentH > seen.height || contentW > seen.width)
+          && desired * scale > minFontSize * 1.001;
+        const mayGrow = minFontSize === MIN_FONT_PX
+          && (settled.shape !== seen.shape
+            || contentH < seen.height * (1 - LOOSER_BY)
+            || contentW < seen.width * (1 - LOOSER_BY));
+        // It cannot chase itself: settling draws nothing, so the next look
+        // comes from a new render or a new size, not from this one.
+        if (overflows || mayGrow) {
+          step({ key, box: boxKey, scale: 1, lo: 0, hi: Infinity, steps: 0 });
+        }
+        return;
+      }
+
       const nextLo = fits ? Math.max(lo, scale) : lo;
       const nextHi = fits ? hi : Math.min(hi, scale);
 
@@ -123,13 +170,15 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
       // (a size stepped down and straight back up) its settled bracket is
       // resumed for content that has since changed, and pins it overflowing.
       if (fits && nextHi === Infinity) {
-        if (!matches) setFit({ key, box: boxKey, scale: 1, lo: 0, hi: Infinity, steps: 0 });
+        if (!matches) step({ key, box: boxKey, scale: 1, lo: 0, hi: Infinity, steps: 0 });
         return;
       }
       // Bracket tight enough, or out of rounds: settle on a size known to fit.
       if (steps >= MAX_STEPS || nextHi - nextLo <= TOLERANCE) {
         if (!fits && nextLo > 0 && nextLo < scale) {
-          setFit({ key, box: boxKey, scale: nextLo, lo: nextLo, hi: nextHi, steps: steps + 1 });
+          step({ key, box: boxKey, scale: nextLo, lo: nextLo, hi: nextHi, steps: steps + 1 });
+        } else {
+          settledRef.current = settled;
         }
         return;
       }
@@ -147,7 +196,9 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
           );
 
       if (Math.abs(next - scale) > 0.001) {
-        setFit({ key, box: boxKey, scale: next, lo: nextLo, hi: nextHi, steps: steps + 1 });
+        step({ key, box: boxKey, scale: next, lo: nextLo, hi: nextHi, steps: steps + 1 });
+      } else {
+        settledRef.current = settled;
       }
     };
 

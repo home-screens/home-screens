@@ -10,14 +10,14 @@ import { useFitFontSize } from '@/hooks/useFitFontSize';
  * fitted size tall in a 360px box, which is all the hook measures.
  */
 const BOX = 360;
-const descriptors = ['clientHeight', 'offsetHeight', 'scrollHeight'].map((prop) => [prop, Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop)] as const);
+const descriptors = ['clientHeight', 'offsetHeight', 'scrollHeight', 'clientWidth', 'scrollWidth'].map((prop) => [prop, Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop)] as const);
 const realResizeObserver = globalThis.ResizeObserver;
 
 beforeAll(() => {
   for (const [prop] of descriptors) {
     Object.defineProperty(HTMLElement.prototype, prop, {
       configurable: true,
-      get(this: HTMLElement) { return Number(this.dataset.h ?? 0); },
+      get(this: HTMLElement) { return Number((prop.endsWith('Width') ? this.dataset.w : this.dataset.h) ?? 0); },
     });
   }
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -66,6 +66,80 @@ describe('useFitFontSize', () => {
     act(() => { rerender(<Harness desired={28} rows={4} />); });
     expect(fitted() * 20).toBeLessThanOrEqual(BOX);
     expect(fitted()).toBeGreaterThan(17);
+    cleanup();
+  });
+
+  /** Content whose size and words change under one key; it fills its box, as a table does, so it never measures narrower. */
+  function Filled({ em, text = 'x', floor, onRender }: { em: number; text?: string; floor?: number; onRender?: () => void }) {
+    onRender?.();
+    const { boxRef, contentRef, fontSize } = useFitFontSize(20, 'table', floor);
+    return (
+      <div ref={boxRef} data-h={BOX} data-w={400} data-font={fontSize}>
+        <div ref={contentRef} data-h={BOX} data-w={Math.max(400, em * fontSize)}>{text}</div>
+      </div>
+    );
+  }
+
+  it('shrinks again when later values are wider, and grows back when they are not', () => {
+    // 25em is 500px at full size, 27em 540px.
+    const { rerender } = render(<Filled em={25} text="9 mph" />);
+    expect(fitted() * 25).toBeLessThanOrEqual(400);
+    const first = fitted();
+    act(() => { rerender(<Filled em={27} text="12 mph" />); });
+    expect(fitted() * 27).toBeLessThanOrEqual(400);
+    expect(fitted() * 27).toBeGreaterThan(385);
+    act(() => { rerender(<Filled em={25} text="9 mph" />); });
+    expect(fitted()).toBe(first);
+    act(() => { rerender(<Filled em={18} text="0" />); });
+    expect(fitted()).toBe(20);
+    cleanup();
+  });
+
+  it('follows content that measures its own height, with the same words', () => {
+    const { rerender } = render(<Harness desired={28} rows={4} />);
+    act(() => { rerender(<Harness desired={28} rows={5} />); });
+    expect(fitted() * 25).toBeLessThanOrEqual(BOX);
+    act(() => { rerender(<Harness desired={28} rows={2} />); });
+    expect(fitted()).toBe(28);
+    cleanup();
+  });
+
+  it('draws once and keeps its size when the content is the same, or only its digits are', () => {
+    let renders = 0;
+    const count = () => { renders += 1; };
+    const { rerender } = render(<Filled em={25} text="11 mph" onRender={count} />);
+    const settled = fitted();
+    for (const text of ['11 mph', '12 mph', '98 mph']) {
+      renders = 0;
+      act(() => { rerender(<Filled em={25} text={text} onRender={count} />); });
+      expect(renders).toBe(1);
+      expect(fitted()).toBe(settled);
+    }
+    cleanup();
+  });
+
+  it('with a floor of its own shrinks for wider content but does not swing back', () => {
+    const { rerender } = render(<Filled em={25} text="9 seconds" floor={10} />);
+    act(() => { rerender(<Filled em={27} text="10 seconds" floor={10} />); });
+    const settled = fitted();
+    expect(settled * 27).toBeLessThanOrEqual(400);
+    act(() => { rerender(<Filled em={25} text="9 seconds" floor={10} />); });
+    expect(fitted()).toBe(settled);
+    cleanup();
+  });
+
+  it('stops on content that never reads the same twice', () => {
+    let n = 0;
+    const next = () => { n += 1; return 'x'.repeat(n); };
+    function Restless({ words }: { words: () => string }) {
+      const { boxRef, contentRef, fontSize } = useFitFontSize(20, 'restless');
+      return <div ref={boxRef} data-h={BOX} data-w={400} data-font={fontSize}><div ref={contentRef} data-h={BOX} data-w={25 * fontSize}>{words()}</div></div>;
+    }
+    const { rerender } = render(<Restless words={next} />);
+    n = 0;
+    expect(() => act(() => { rerender(<Restless words={next} />); })).not.toThrow();
+    expect(n).toBeLessThan(40);
+    expect(fitted() * 25).toBeLessThanOrEqual(400);
     cleanup();
   });
 });

@@ -7158,6 +7158,7 @@
     "liveValueLabelEditor": "Valore in questo momento:",
     "liveValueStale": "non si aggiorna più",
     "caseMismatchWarning": "Il display pubblica «{value}». Maiuscole e minuscole contano, quindi il valore deve corrispondere esattamente.",
+    "noRainChance": "La tua fonte meteo non fornisce la probabilità di pioggia per la tua zona, quindi vale 0%.",
     "verdicts": {
       "met": "Soddisfatta",
       "unmet": "Non soddisfatta",

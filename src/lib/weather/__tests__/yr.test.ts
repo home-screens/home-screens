@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { YrProvider, symbolToIcon, symbolDescription } from '../yr';
+import metNoOslo from './fixtures/met-no-oslo.json';
+import metNoSydney from './fixtures/met-no-sydney.json';
 
 // Yr.no / MET Norway returns a single timeseries in SI units (°C, m/s, mm). The
 // provider converts to the requested unit, maps symbol_code strings (e.g.
@@ -195,6 +197,135 @@ describe('YrProvider forecast days', () => {
     ]);
     const out = await new YrProvider().getForecast(52.52, 13.4, 'metric', 'Europe/Berlin');
     expect(out.map((d) => [d.date, d.high, d.low])).toEqual([['2026-09-23', 19, 11]]);
+  });
+});
+
+/**
+ * Real answers for Sydney (heavy rain, no chance of rain sent) and Oslo (a
+ * chance sent), asked at 15:00 UTC on 24 December 2026 and cut down to the
+ * fields read here. Both step by the hour until 27 December and by six hours
+ * after that.
+ */
+describe('YrProvider with real MET Norway answers', () => {
+  let spy: ReturnType<typeof vi.spyOn>;
+  let nowSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    nowSpy = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T15:10:00Z'));
+    clearCache();
+  });
+  afterEach(() => {
+    spy?.mockRestore();
+    nowSpy?.mockRestore();
+    clearCache();
+  });
+
+  type Entry = { time: string; data: { next_1_hours?: { details: { precipitation_amount?: number } } } };
+  /** The source's own hourly amounts for one local day, added up apart from the provider. */
+  const hoursOf = (answer: { properties: { timeseries: Entry[] } }, date: string, utcOffsetHours: number) =>
+    answer.properties.timeseries
+      .filter((e) => new Date(Date.parse(e.time) + utcOffsetHours * 3_600_000).toISOString().startsWith(date))
+      .map((e) => e.data.next_1_hours?.details.precipitation_amount)
+      .filter((mm): mm is number => mm != null);
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+  it("adds up to the source's own hours for each hourly day in the household's zone", async () => {
+    spy = mockYr(metNoSydney.properties.timeseries);
+    const sydney = await new YrProvider().getForecast(-33.8688, 151.2093, 'metric', 'Australia/Sydney');
+    const christmas = hoursOf(metNoSydney, '2026-12-25', 11);
+    expect(christmas).toHaveLength(22);
+    expect(sydney[0]).toMatchObject({ date: '2026-12-25' });
+    expect(sydney[0].precipAmount).toBeCloseTo(sum(christmas), 2);
+    expect(sydney[0].precipAmount).toBeCloseTo(64.5, 2);
+    const boxingDay = hoursOf(metNoSydney, '2026-12-26', 11);
+    expect(boxingDay).toHaveLength(24);
+    expect(sydney[1].precipAmount).toBeCloseTo(sum(boxingDay), 2);
+
+    clearCache();
+    spy.mockRestore();
+    spy = mockYr(metNoOslo.properties.timeseries);
+    const oslo = await new YrProvider().getForecast(59.9139, 10.7522, 'metric', 'Europe/Oslo');
+    expect(oslo[1]).toMatchObject({ date: '2026-12-25' });
+    expect(oslo[1].precipAmount).toBeCloseTo(sum(hoursOf(metNoOslo, '2026-12-25', 1)), 2);
+  });
+
+  it('counts the day the steps change from one hour to six once', async () => {
+    spy = mockYr(metNoSydney.properties.timeseries);
+    const out = await new YrProvider().getForecast(-33.8688, 151.2093, 'metric', 'Australia/Sydney');
+    // Hours until 5 pm, then 0.2 mm for the six hours from 5 to 11 pm, then one
+    // dry hour out of the step that starts at 11 pm.
+    const hours = hoursOf(metNoSydney, '2026-12-27', 11);
+    expect(hours).toHaveLength(17);
+    expect(out[2]).toMatchObject({ date: '2026-12-27' });
+    expect(out[2].precipAmount).toBeCloseTo(sum(hours) + 0.2, 2);
+  });
+
+  it('leaves the chance of rain out where the source sends none, and keeps it where it does', async () => {
+    spy = mockYr(metNoSydney.properties.timeseries);
+    const provider = new YrProvider();
+    const [hours, days] = await Promise.all([
+      provider.getHourly(-33.8688, 151.2093, 'metric'),
+      provider.getForecast(-33.8688, 151.2093, 'metric', 'Australia/Sydney'),
+    ]);
+    expect(hours[0].conditionKey).toBe('heavyRain');
+    expect(new Set(hours.map((h) => h.precipProbability))).toEqual(new Set([undefined]));
+    expect(new Set(days.map((d) => d.precipProbability))).toEqual(new Set([undefined]));
+
+    clearCache();
+    spy.mockRestore();
+    spy = mockYr(metNoOslo.properties.timeseries);
+    const oslo = await new YrProvider().getHourly(59.9139, 10.7522, 'metric');
+    expect(oslo[0].precipProbability).toBe(5.5);
+  });
+
+  it('never draws a whole day as a night', async () => {
+    for (const [answer, zone] of [[metNoSydney, 'Australia/Sydney'], [metNoOslo, 'Europe/Oslo']] as const) {
+      clearCache();
+      spy = mockYr(answer.properties.timeseries);
+      const out = await new YrProvider().getForecast(1, 1, 'metric', zone);
+      expect(out).toHaveLength(7);
+      for (const day of out) expect(day.icon).not.toMatch(/moon/);
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('YrProvider daily rain and sky', () => {
+  let spy: ReturnType<typeof vi.spyOn>;
+  let nowSpy: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => clearCache());
+  afterEach(() => {
+    spy?.mockRestore();
+    nowSpy?.mockRestore();
+    clearCache();
+  });
+
+  const step = (time: string, amount: number, symbol_code = 'rain') => ({
+    time,
+    data: {
+      instant: { details: { air_temperature: 10 } },
+      next_6_hours: { summary: { symbol_code }, details: { precipitation_amount: amount } },
+    },
+  });
+
+  it("splits a six-hour step at the household's midnight, and never makes a day out of the rest", async () => {
+    // 21:00 to 03:00 in Berlin: half of it is tomorrow's.
+    nowSpy = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-09-22T12:00:00Z'));
+    spy = mockYr([step('2026-09-22T19:00:00Z', 6), step('2026-09-23T01:00:00Z', 0), step('2026-09-23T19:00:00Z', 6)]);
+    const out = await new YrProvider().getForecast(52.52, 13.4, 'metric', 'Europe/Berlin');
+    expect(out.map((d) => [d.date, d.precipAmount])).toEqual([['2026-09-22', 3], ['2026-09-23', 6]]);
+  });
+
+  it('counts a clear night and a clear day as one sky, drawn as day', async () => {
+    nowSpy = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-09-22T00:00:00Z'));
+    spy = mockYr([
+      step('2026-09-22T00:00:00Z', 0, 'clearsky_night'),
+      step('2026-09-22T06:00:00Z', 0, 'cloudy'),
+      step('2026-09-22T12:00:00Z', 0, 'cloudy'),
+      step('2026-09-22T15:00:00Z', 0, 'clearsky_day'),
+      step('2026-09-22T18:00:00Z', 0, 'clearsky_night'),
+    ]);
+    const out = await new YrProvider().getForecast(52.52, 13.4, 'metric', 'UTC');
+    expect(out[0]).toMatchObject({ icon: 'sun', description: 'Clear sky', conditionKey: 'clearSky' });
   });
 });
 

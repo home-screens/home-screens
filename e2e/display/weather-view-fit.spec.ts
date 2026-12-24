@@ -145,3 +145,68 @@ test('compact keeps its icon, high/low and description intact in a tall box', as
   // The description truncates, but must never be squeezed out of existence.
   expect(shape.descWidth, 'description squeezed to nothing').toBeGreaterThan(shape.font * 3);
 });
+
+for (const size of [{ w: 300, h: 300 }, { w: 400, h: 300 }, { w: 520, h: 440 }]) {
+  test(`table keeps every heading over its numbers and inside a ${size.w}x${size.h} box`, async ({ page, request }) => {
+    await stubModuleData(page, { overrides: { weather: WEATHER } });
+    const mod = buildModuleInstance('weather', { view: 'table', showPrecipAmount: true, showHumidity: true, showWind: true });
+    mod.size = size;
+    await putConfig(request, baseConfig({ screens: [makeScreen('s1', 'S1', [mod])], settings: matrixSettings() }));
+    await page.goto('/display');
+    const table = page.getByTestId('weather-table');
+    await expect(table).toBeVisible();
+
+    await expect.poll(() => table.evaluate((el) => {
+      const left = (n: Element) => Math.round(n.getBoundingClientRect().left);
+      const at = (kind: string, key: string) => [...el.querySelectorAll(`[data-weather-${kind}="${key}"]`)].map(left);
+      const box = el.closest('[data-module-type]')!.getBoundingClientRect();
+      const wrong: string[] = [];
+      for (const heading of el.querySelectorAll<HTMLElement>('[data-weather-heading]')) {
+        const key = heading.dataset.weatherHeading!;
+        const cells = at('cell', key);
+        if (cells.some((x) => Math.abs(x - left(heading)) > 1)) wrong.push(`${key} at ${left(heading)}, numbers at ${cells.join()}`);
+      }
+      for (const cell of el.querySelectorAll('[data-weather-cell]')) {
+        if (cell.getBoundingClientRect().right > box.right) wrong.push(`"${cell.textContent}" past the edge`);
+      }
+      return wrong;
+    })).toEqual([]);
+  });
+}
+
+test('the table follows wider and narrower values as the forecast changes', async ({ page, request }) => {
+  const days = (windSpeed: number, precipAmount: number) => ({
+    ...WEATHER,
+    forecast: WEATHER.forecast.map((d) => ({ ...d, windSpeed, precipAmount })),
+  });
+  // Wide enough already that the text has had to shrink.
+  let answer = days(48, 1.2);
+  await stubModuleData(page);
+  await page.route('**/api/weather?**', (route) => route.fulfill({ json: answer }));
+  await page.clock.install();
+  const mod = buildModuleInstance('weather', { view: 'table', daysToShow: 5, showWind: true, showHumidity: true, showPrecipAmount: true });
+  mod.size = { w: 220, h: 420 };
+  await putConfig(request, baseConfig({ screens: [makeScreen('s1', 'S1', [mod])], settings: matrixSettings() }));
+  await page.goto('/display');
+  const root = page.locator('[data-module-type="weather"]').first();
+  const table = root.getByTestId('weather-table');
+  const size = () => table.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const spill = () => table.evaluate((el) => {
+    const box = el.closest('.overflow-hidden')!;
+    return box.scrollWidth - box.clientWidth;
+  });
+  await expect(table).toContainText('1.2 in');
+  const narrow = await size();
+  expect(await spill()).toBeLessThanOrEqual(0);
+
+  answer = days(112, 12.25);
+  await page.clock.runFor(31 * 60_000);
+  await expect(table).toContainText('12.3 in');
+  expect(await spill()).toBeLessThanOrEqual(0);
+  expect(await size()).toBeLessThan(narrow);
+
+  answer = days(48, 1.2);
+  await page.clock.runFor(31 * 60_000);
+  await expect(table).not.toContainText('12.3 in');
+  expect(await size()).toBeCloseTo(narrow, 1);
+});

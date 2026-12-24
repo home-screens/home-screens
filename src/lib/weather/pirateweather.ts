@@ -113,7 +113,7 @@ export class PirateWeatherProvider implements WeatherProvider {
         windDirection: h.windBearing,
         // Already km/h (`units=ca`) or mph (`units=us`), like windSpeed.
         windGust: h.windGust,
-        precipProbability: h.precipProbability != null ? Math.round(h.precipProbability * 100) : 0,
+        precipProbability: h.precipProbability != null ? Math.round(h.precipProbability * 100) : undefined,
         uvIndex: h.uvIndex != null ? Math.round(h.uvIndex) : undefined,
         pressure: h.pressure != null ? Math.round(h.pressure) : undefined,
         dewPoint: h.dewPoint != null ? Math.round(h.dewPoint) : undefined,
@@ -135,7 +135,7 @@ export class PirateWeatherProvider implements WeatherProvider {
       low: Math.round(d.temperatureLow ?? 0),
       icon: this.mapIcon(d.icon ?? ''),
       description: d.summary ?? '',
-      precipProbability: d.precipProbability != null ? Math.round(d.precipProbability * 100) : 0,
+      precipProbability: d.precipProbability != null ? Math.round(d.precipProbability * 100) : undefined,
       precipAmount: d.precipAccumulation ?? 0,
       humidity: d.humidity != null ? Math.round(d.humidity * 100) : undefined,
       windSpeed: d.windSpeed != null ? Math.round(d.windSpeed) : undefined,
