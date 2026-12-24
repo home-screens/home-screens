@@ -26,6 +26,7 @@ import { readRewardData, requestReward } from '@/lib/reward-data';
 import { readTodoData } from '@/lib/todo-data';
 import { startSession } from '@/lib/timer-logic';
 import { readSessionCached, updateSessionAtomic } from '@/lib/timer-data';
+import { addIsoDays } from '@/lib/iso-date';
 import { isoDateInTZ } from '@/lib/timezone';
 import { seedDataFile } from '@/test-utils';
 
@@ -108,6 +109,7 @@ describe('today', () => {
     expect(answer).toEqual({
       at: expect.any(Number), date: isoDateInTZ(new Date(), ZONE), timeZone: ZONE, hubName: 'Kitchen', language: 'en-US',
       people: [], events: [], dinner: null, shopping: null, requests: [], timer: null,
+      ahead: [1, 2, 3, 4, 5, 6].map((day) => ({ date: addIsoDays(isoDateInTZ(new Date(), ZONE), day), events: [], dinner: null })),
     });
   });
 
@@ -135,30 +137,34 @@ describe('today', () => {
     expect(list).toMatchObject({ listId: 'groceries', items: [{ text: 'Beef (1 lb)' }], more: 0 });
   });
 
-  it('has a photo of a dinner that comes from Mealie, and of no other', async () => {
-    const photo = () => dinnerPhoto.GET(ask('/api/phone/dinner-photo'));
+  it('has photos of the dinners that come from Mealie and are planned, and of nothing else', async () => {
+    const photo = (mark: string | null) => dinnerPhoto.GET(ask(`/api/phone/dinner-photo?photo=${mark}`));
     const date = isoDateInTZ(new Date(), ZONE);
     await seedDataFile('data/meals.json', { savedMeals: [{ id: 't', name: 'Tacos' }], plan: [{ date, slot: 'dinner', mealId: 't' }], groceryChecked: {}, settings: {} });
     expect((await readToday()).dinner).toMatchObject({ name: 'Tacos', photo: null });
-    await refused(await photo(), 404, 'phone.noPhoto');
+    for (const mark of [null, '', 'undefined', '0123456789abcdef']) await refused(await photo(mark), 404, 'phone.noPhoto');
 
-    const id = '0f1e2d3c-4b5a-4968-8776-655443322110';
+    const [chicken, soup, later] = ['0', '1', '2'].map((first) => `${first}f1e2d3c-4b5a-4968-8776-655443322110`);
     const served = (version: string) => mealie.block.mockResolvedValue({
-      status: 'ok', plan: [{ date, slot: 'dinner', mealId: 'chicken' }],
-      meals: [{ id: 'chicken', name: 'Fried chicken', photoUrl: `/api/mealie/image/${id}?v=${version}` }],
+      status: 'ok',
+      plan: [{ date, slot: 'dinner', mealId: chicken }, { date: addIsoDays(date, 2), slot: 'dinner', mealId: soup }, { date: addIsoDays(date, 7), slot: 'dinner', mealId: later }],
+      meals: [chicken, soup, later].map((id) => ({ id, name: `Dish ${id[0]}`, photoUrl: `/api/mealie/image/${id}?v=${version}` })),
     });
     await seedDataFile('data/meals.json', { savedMeals: [], plan: [], groceryChecked: {}, settings: { planSource: 'mealie' } });
     served('one');
-    mealie.image.mockResolvedValue(new Response(new Uint8Array([1, 2, 3])));
-    const { dinner } = await readToday();
-    expect(dinner).toMatchObject({ name: 'Fried chicken', photo: expect.stringMatching(/^[0-9a-f]{16}$/) });
-    const answer = await photo();
-    expect([answer.status, answer.headers.get('content-type'), answer.headers.get('x-photo')]).toEqual([200, 'image/webp', dinner.photo]);
-    expect(new Uint8Array(await answer.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
-    expect(mealie.image).toHaveBeenCalledWith(id, 'min-original');
+    mealie.image.mockImplementation(async (id: string) => new Response(new TextEncoder().encode(id)));
+    const { dinner, ahead } = await readToday();
+    expect(dinner).toMatchObject({ name: 'Dish 0', photo: expect.stringMatching(/^[0-9a-f]{16}$/) });
+    expect(ahead.map((day: { dinner: { name: string } | null }) => day.dinner?.name ?? null)).toEqual([null, 'Dish 1', null, null, null, null]);
+    for (const [mark, id] of [[dinner.photo, chicken], [ahead[1].dinner.photo, soup]]) {
+      const answer = await photo(mark);
+      expect([answer.status, answer.headers.get('content-type'), await answer.text()]).toEqual([200, 'image/webp', id]);
+      expect(mealie.image).toHaveBeenLastCalledWith(id, 'min-original');
+    }
     // A new photo of the same dish is one the phone has not got yet.
     served('two');
     expect((await readToday()).dinner.photo).not.toBe(dinner.photo);
+    await refused(await photo(dinner.photo), 404, 'phone.noPhoto');
   });
 
   it('shows who is asking, with everything they have', async () => {
@@ -190,6 +196,23 @@ describe('today', () => {
       const { events } = await readToday();
       expect(events.map((e: { id: string }) => e.id)).toEqual(['holiday', 'lunch', 'soccer', 'late']);
       expect(events[0]).toEqual({ id: 'holiday', title: 'holiday', start: Date.parse('2026-12-22T06:00:00Z'), end: Date.parse('2026-12-23T06:00:00Z'), allDay: true, color: '#60a5fa' });
+    });
+
+    it('of the next days are with their day, at most four of each', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+      await withCalendar();
+      const many = [5, 4, 3, 2, 1].map((hour) => event(`party ${hour}`, `2026-12-25T1${hour}:00:00Z`, `2026-12-25T1${hour}:30:00Z`));
+      icalEvents.mockResolvedValue({ results: [{ id: 's', name: 'Family', ok: true }], events: [
+        // Both go on into the 23rd at home, and only the holiday is of that day too.
+        event('late', '2026-12-23T05:30:00Z', '2026-12-23T06:30:00Z'), event('trip', '2026-12-22', '2026-12-24'),
+        event('piano', '2026-12-23T23:00:00Z', '2026-12-24T00:00:00Z'), ...many,
+        event('last', '2026-12-28', '2026-12-29'), event('too far', '2026-12-29', '2026-12-30'),
+      ] });
+      const { ahead } = await readToday();
+      const days = Object.fromEntries(ahead.map((day: { date: string; events: { id: string }[] }) => [day.date, day.events.map(({ id }) => id)]));
+      expect(days).toEqual({
+        '2026-12-23': ['trip', 'piano'], '2026-12-24': [], '2026-12-25': ['party 1', 'party 2', 'party 3', 'party 4'], '2026-12-26': [], '2026-12-27': [], '2026-12-28': ['last'],
+      });
     });
 
     it('are named as missing when no calendar answers', async () => {

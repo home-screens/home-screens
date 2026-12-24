@@ -4,11 +4,9 @@ import { RefusalError } from '@/lib/refusal';
 
 export const dynamic = 'force-dynamic';
 
-/** GET: the photo of tonight's dinner, for the widget. `X-Photo` is the mark `today` gave it. */
-export const GET = withPhoneAuth(async () => {
-  const found = await dinnerPhoto();
-  if (!found) throw new RefusalError(404, 'phone.noPhoto', 'There is no photo of tonight\'s dinner.');
-  return new Response(found.photo as BodyInit, {
-    headers: { 'Content-Type': 'image/webp', 'X-Photo': found.mark, 'Cache-Control': 'private, no-store' },
-  });
+/** GET ?photo=<name>: the photo of a dinner, by the name that `today` gave it. */
+export const GET = withPhoneAuth(async (request) => {
+  const photo = await dinnerPhoto(request.nextUrl.searchParams.get('photo') ?? '');
+  if (!photo) throw new RefusalError(404, 'phone.noPhoto', 'There is no such photo of a dinner that is planned.');
+  return new Response(photo as BodyInit, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, no-store' } });
 }, 'Failed to read the photo');

@@ -7,7 +7,7 @@
  * the last time. Most saves (next week's dinner, a wall's layout) change
  * nothing there, and then nothing is sent.
  */
-import type { CalendarEvent } from '@/types/config';
+import type { CalendarEvent, ScreenConfiguration as Config } from '@/types/config';
 import { currentSignInMark } from './auth';
 import { calendarCacheKey, calendarReads, fetchCalendars, prepareCalendarRead } from './calendar-read';
 import { googleCalendarIdList } from './calendar-sources';
@@ -16,7 +16,7 @@ import { readConfigCached } from './config-cache';
 import { logger } from './logger';
 import { deliverToday } from './phone-delivery';
 import { phonesUnder } from './phone-keys-file';
-import { dayWithoutEvents, eventsLeftToday } from './phone-today';
+import { dayWithoutEvents, eventsForPhones, phoneDaysAhead } from './phone-today';
 import { onTodayChange, todayMayHaveChanged, type CalendarsRead } from './today-changes';
 
 const log = logger('phone-widgets');
@@ -34,7 +34,7 @@ const APART_MS = 60_000;
 const APART_LATER_MS = 20 * 60_000;
 
 /** What was on the widgets when the phones were last told. A part that has not been read yet is left out. */
-interface Known { people?: string; dinner?: string; shopping?: string; events?: readonly CalendarEvent[] }
+interface Known { people?: string; dinners?: string; shopping?: string; events?: readonly CalendarEvent[] }
 
 interface WidgetsState {
   known: Known;
@@ -70,11 +70,11 @@ function lookSoon(): void {
 
 const phonesWithWidgets = async () => phonesUnder(await currentSignInMark()).filter((phone) => phone.push?.widgets);
 
-/** Whether this is all of the household's calendars, for all of today: a wall can ask for a few of them, or for another month. */
-async function isWholeDay(read: CalendarsRead, now: Date, timezone: string): Promise<boolean> {
-  const ids = googleCalendarIdList((await readConfigCached()).settings.calendar);
+/** Whether this is all of the household's calendars, for every day a phone hears about: a wall can ask for a few of them, or for another month. */
+function isWhole(read: CalendarsRead, now: Date, timezone: string, calendar: Config['settings']['calendar']): boolean {
+  const ids = googleCalendarIdList(calendar);
   return ids.length === read.calendarIds.length && ids.every((id) => read.calendarIds.includes(id))
-    && Date.parse(read.timeMin) <= now.getTime() && Date.parse(read.timeMax) >= householdDayStart(now, 1, timezone).getTime();
+    && Date.parse(read.timeMin) <= now.getTime() && Date.parse(read.timeMax) >= householdDayStart(now, phoneDaysAhead(calendar) + 1, timezone).getTime();
 }
 
 async function look(): Promise<void> {
@@ -89,16 +89,17 @@ async function look(): Promise<void> {
   const day = await dayWithoutEvents(now);
   const changed = new Set<keyof Known>();
 
-  for (const part of ['people', 'dinner', 'shopping'] as const) {
-    if (day.missing.includes(part)) continue;
+  for (const part of ['people', 'dinners', 'shopping'] as const) {
+    if (day.missing.includes(part === 'dinners' ? 'dinner' : part)) continue;
     const text = JSON.stringify(day[part]);
     if (known[part] !== undefined && known[part] !== text) changed.add(part);
     known[part] = text;
   }
   // An empty answer while a calendar is not answering is "not known", not "nothing on".
-  if (calendars && (calendars.events.length > 0 || calendars.sourcesAnswered) && await isWholeDay(calendars, now, day.timeZone)) {
+  const { calendar } = (await readConfigCached()).settings;
+  if (calendars && (calendars.events.length > 0 || calendars.sourcesAnswered) && isWhole(calendars, now, day.timeZone, calendar)) {
     // Both as of now, or every event that is over would count as a change.
-    const left = (events: readonly CalendarEvent[]) => JSON.stringify(eventsLeftToday(events, now, day.timeZone));
+    const left = (events: readonly CalendarEvent[]) => JSON.stringify(eventsForPhones(events, now, day.timeZone, phoneDaysAhead(calendar)));
     if (known.events && left(known.events) !== left(calendars.events)) {
       changed.add('events');
       await renewForPhones(calendars);

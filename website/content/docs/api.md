@@ -1556,9 +1556,11 @@ Everything the app's first page and its widgets show, in one answer that is neve
 
 `dinner` is `{ "name", "emoji", "photo", "startCookingAt" }`. `photo` names the picture of a dinner that comes from Mealie, and changes when the picture does. It is `null` when there is none.
 
+`ahead` is the next six days, each `{ "date", "events", "dinner" }` in the same form as today's, with at most four events. Events go no further ahead than the household reads its calendars. In kid view it is empty.
+
 ### GET /api/phone/dinner-photo
 
-The picture of tonight's dinner, as a small WebP image. The `X-Photo` header is the `photo` that `GET /api/phone/today` gave for it. `404` with `phone.noPhoto` when there is none, and `403` with `phone.kidView` on a phone in kid view.
+The picture of a dinner, as a small WebP image. **Query:** `photo`, the name that `GET /api/phone/today` gave for it. `404` with `phone.noPhoto` when no dinner of the next seven days has that one, and `403` with `phone.kidView` on a phone in kid view.
 
 ### POST /api/phone/requests/[id]
 

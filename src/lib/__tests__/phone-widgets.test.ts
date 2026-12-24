@@ -105,6 +105,7 @@ describe('a change on the widgets', () => {
     await begin();
     const plan = (date: string) => updateMealData((data) => ({ ...data, plan: [{ date, slot: 'dinner', mealId: 'soup' }] }));
     await plan('2027-01-08');
+    await plan('2026-12-31');
     await tick('bins');
     await untick();
     await settle();
@@ -194,14 +195,26 @@ describe('the calendars', () => {
     expect(told()).toHaveLength(1);
   });
 
-  it('are not told about when an event is over, or another day changes, or nobody answers', async () => {
+  it('are told about when one of the next days changes', async () => {
+    await addPhone('Dana');
+    answers(soccer);
+    await begin();
+    await wallReads();
+    await settle();
+    answers(soccer, event('party', '2026-12-28T19:00:00Z', '2026-12-28T20:00:00Z'));
+    await wallReads();
+    await settle();
+    expect(told()).toEqual([['Dana']]);
+  });
+
+  it('are not told about when an event is over, or a day too far off changes, or nobody answers', async () => {
     await addPhone('Dana');
     answers(soccer);
     await begin();
     await wallReads();
     await settle();
     await pass(3 * 60 * MINUTE);
-    answers(soccer, event('party', '2026-12-28T19:00:00Z', '2026-12-28T20:00:00Z'));
+    answers(soccer, event('party', '2026-12-31T19:00:00Z', '2026-12-31T20:00:00Z'));
     await wallReads();
     await settle();
     // A wall that shows only next week.
