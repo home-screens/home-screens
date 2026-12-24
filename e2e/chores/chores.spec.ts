@@ -421,13 +421,14 @@ test('the week line shows the stars, and a second finished day in a row is a str
 
   const posted = page.waitForResponse((r) => r.url().includes('/api/chores') && r.request().method() === 'POST' && r.ok());
   await page.getByRole('button', { name: 'Mark complete: Water the plants' }).click();
-  await posted;
-
+  // The sheet rises on the tap and closes by itself, so it is read and closed
+  // before the hub's answer, which may take longer than the sheet stays.
   await expect(page.getByTestId('day-complete-streak')).toContainText('2 days');
+  await page.getByTestId('day-complete-close').click();
+  await posted;
   await expect(page.getByTestId('today-streak')).toContainText('2 days');
 
   // The run ends today, so it is not shown beside yesterday.
-  await page.getByTestId('day-complete-close').click();
   await page.getByRole('tab', { name: 'Yesterday' }).click();
   await expect(line).toHaveCount(0);
 });
