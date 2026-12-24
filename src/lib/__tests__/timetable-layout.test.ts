@@ -31,6 +31,7 @@ import {
   weekLetter,
   longestSubjectLabel,
   type CardMetricsInput,
+  breakableName,
   type MeasureLabel,
   type FocusContext,
   type CareCardCell,
@@ -1389,7 +1390,7 @@ describe('a card in a wide typeface', () => {
     for (let width = 260; width < 760; width += 8) {
       const cell = drawn(width, mono);
       if (cell.labelStyle === 'name') {
-        expect(mono('Historia', 'name', 0.8 * cell.labelScale * cell.base), `at ${width}`).toBeLessThan(cell.room);
+        expect(mono('Historia', 'name', 0.8 * cell.labelScale * cell.base), `at ${width}`).toBeLessThanOrEqual(cell.room + 1 / 8);
       } else {
         expect(mono('Hist', 'code', cell.labelScale * cell.base), `at ${width}`).toBeLessThan(cell.room);
       }
@@ -1397,6 +1398,62 @@ describe('a card in a wide typeface', () => {
       if (guessed.labelStyle !== cell.labelStyle || guessed.labelScale !== cell.labelScale) changed += 1;
     }
     expect(changed).toBeGreaterThan(0);
+  });
+});
+
+describe('a long name and the height of its cell', () => {
+  // Every letter half an em, so the lines a name takes can be counted by hand.
+  const half: MeasureLabel = (text, _kind, fontPx) => text.length * 0.5 * fontPx;
+  const NAME = 'English Language Arts';
+  const drawn = (name: string, cardHeight: number, extra: { test?: boolean; bring?: string } = {}) => {
+    const subjects = [{ ...SUBJECTS[0], id: 'x', name, code: 'Code', bring: extra.bring }];
+    const lesson = { subjectId: 'x' };
+    const day = { 1: lesson, 3: lesson, 5: lesson };
+    const week: Timetable = {
+      memberId: 'leon', schoolId: 'gar', weeks: { A: { mon: day, tue: day } },
+      ...(extra.test ? { notes: [{ id: 'n', date: '2026-09-08', kind: 'test' as const, subjectId: 'x', text: 'Unit 3' }] } : {}),
+    };
+    const metrics = cardMetrics({
+      cardWidth: 1000, cardHeight, padding: 0, detail: 'some', timeFormat: '24h', baseFontSize: 30,
+      rows: buildRows(week, GAR, 'some').rows, longestLabelChars: longestSubjectLabel(week, subjects),
+    } as CardMetricsInput);
+    const focus = resolveFocus(new Date('2026-09-08T06:00:00Z'), ZONE, { school: GAR, timetable: week, subjects });
+    const card = cardModel({ member: MEMBERS.leon, timetable: week, school: GAR, subjects, detail: 'some', focus, metrics, timeFormat: '24h', measureLabel: half });
+    return { ...lessonAt(card, 'tue', 1)!, room: cellWidthPx(metrics, true) };
+  };
+
+  /** The lowest card on which the name keeps its full size. */
+  const heights = Array.from({ length: 200 }, (_, i) => 400 + i * 5);
+  const lowest = (extra: Parameters<typeof drawn>[2] = {}) =>
+    heights.find((height) => { const cell = drawn(NAME, height, extra); return cell.label === NAME && cell.labelScale === 1; })!;
+
+  it('uses a third line at full size where the cell has one, and gives way only under it', () => {
+    const full = lowest();
+    const cell = drawn(NAME, full);
+    // Three lines of 30px at this width: two would not hold it.
+    expect(NAME.length * 0.5 * 30).toBeGreaterThan(cell.room - 1.14 * 30);
+    expect(cell.labelLines).toBe(3);
+    for (const height of heights) {
+      const { label, labelScale } = drawn(NAME, height);
+      expect(label === NAME && labelScale === 1, `at ${height}`).toBe(height >= full);
+    }
+  });
+
+  it('leaves the packing chip and a test their place in the cell', () => {
+    const lines = (height: number, extra: Parameters<typeof drawn>[2] = {}) => drawn(NAME, height, extra).labelLines;
+    const chipped = heights.filter((height) => drawn(NAME, height, { bring: 'Atlas', test: true }).bring);
+    expect(chipped.length).toBeGreaterThan(0);
+    let fewer = 0;
+    for (const height of chipped) {
+      const left = lines(height, { bring: 'Atlas', test: true });
+      expect(left, `at ${height}`).toBeLessThanOrEqual(lines(height));
+      if (left < lines(height)) fewer += 1;
+    }
+    expect(fewer).toBeGreaterThan(0);
+  });
+
+  it('breaks after a slash', () => {
+    expect(breakableName('Fysik/kemi', 'da-DK')).toBe('Fysik/\u200bkemi');
   });
 });
 

@@ -29,6 +29,7 @@ import {
   FOLD_GAP_EM,
   smallPrintPx,
   LABEL_TYPE,
+  breakableName,
   type CareCardCell,
   type FoldedCardCell,
   type FreeCardCell,
@@ -38,7 +39,6 @@ import {
 import { ink } from '@/lib/constants';
 import { formatClockTime } from '@/lib/clock-time';
 import { useLocale, useTranslate } from '@/i18n';
-import { hyphenateSubjectName } from '@/lib/timetable-subjects';
 
 import { mixSafe } from '@/lib/color-mix-safe';
 /** Style object that may also carry the subject colour custom property. */
@@ -142,7 +142,7 @@ function BringChip({ text, tokens }: { text: string; tokens: CardTokens }) {
         alignItems: 'center',
         gap: '0.28em',
         marginTop: `${CARD_TEXT.chip.gapEm}em`,
-        padding: '0.12em 0.5em',
+        padding: `${CARD_TEXT.chip.padEm}em 0.5em`,
         borderRadius: 999,
         fontSize: atLeast(CARD_TEXT.chip.px, CARD_TEXT.chip.em, tokens.base),
         fontWeight: 700,
@@ -220,8 +220,8 @@ function NoteLine({ text, color, base }: { text: string; color: string; base: nu
   return (
     <div
       style={{
-        marginTop: '0.14em',
-        fontSize: atLeast(14, 0.5, base),
+        marginTop: `${CARD_TEXT.note.gapEm}em`,
+        fontSize: atLeast(CARD_TEXT.note.px, CARD_TEXT.note.em, base),
         fontWeight: 750,
         color,
         whiteSpace: 'nowrap',
@@ -270,7 +270,7 @@ function WeekBadge({ letter, base }: { letter: string; base: number }) {
  * types, comes back untouched.
  */
 function drawnLabel(label: string, labelStyleKind: 'code' | 'name', locale: string): string {
-  return labelStyleKind === 'name' ? hyphenateSubjectName(label, locale) : label;
+  return labelStyleKind === 'name' ? breakableName(label, locale) : label;
 }
 
 /** The subject label: a short code, or the name with the room under it. */

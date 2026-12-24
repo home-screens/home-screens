@@ -162,6 +162,34 @@ test('ninety seconds typed as seconds starts, and a length past the limit says s
     .toBe(90);
 });
 
+test.describe('on the narrowest phone', () => {
+  // A phone's scrollbar lies over the page; a desktop one would take 15 px of it.
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 800 } });
+
+  for (const locale of ['fr-FR', 'pl-PL']) {
+    test(`the row for a typed length stays inside its card in ${locale}`, async ({ page, request }) => {
+      const config = baseConfig();
+      await putConfig(request, { ...config, settings: { ...config.settings, locale } });
+      await page.goto('/remote?tab=timers');
+      const boxes = page.locator('input[type="number"]');
+      // The longest length there is, once in minutes and once in seconds.
+      await boxes.nth(0).fill('240');
+      await boxes.nth(1).fill('14400');
+      // The words arrive after the page does, and a longer Start moves the row.
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('button', { name: locale === 'fr-FR' ? 'Démarrer' : 'Uruchom', exact: true })).toBeVisible();
+      const past = await boxes.nth(1).evaluate((box) => {
+        const row = box.parentElement!;
+        return row.querySelector('button')!.getBoundingClientRect().right - row.getBoundingClientRect().right;
+      });
+      expect(past).toBeLessThanOrEqual(0.5);
+      for (const box of await boxes.all()) {
+        expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+});
+
 test('starting a second timer asks before replacing the running one', async ({ page, request }) => {
   await startQuick(request);
   await openTimers(page);

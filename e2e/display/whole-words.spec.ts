@@ -67,6 +67,39 @@ test('a timetable in a wide typeface breaks no subject inside a syllable', async
   await expect.poll(() => brokenWords(lessons)).toEqual([]);
 });
 
+test('a long subject name keeps its full size where its cell has a third line for it', async ({ page, request, sandboxDir }) => {
+  const seed = timetableSeed();
+  seedTimetables(sandboxDir, {
+    ...seed,
+    data: { ...seed.data, subjects: seed.data.subjects.map((subject, i) => (i === 0 ? { ...subject, name: 'English Language Arts' } : subject)) },
+  });
+  const card = buildModuleInstance('timetable');
+  await putConfig(request, baseConfig({
+    screens: [makeScreen('s1', 'S1', [{
+      ...card,
+      position: { x: 10, y: 20 },
+      size: { w: 1000, h: 1100 },
+      config: { ...card.config, memberIds: E2E_TIMETABLE_SEED_MEMBER_IDS.slice(0, 1) },
+    }])],
+    settings: matrixSettings(),
+  }));
+  await page.goto('/display');
+  const lessons = page.locator('[data-testid="timetable-cell"][data-kind="lesson"]');
+  await expect(lessons.first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // The size of every name in an ordinary column, long and short.
+  await expect.poll(() => lessons.evaluateAll((cells) => {
+    const sizes = cells.map((cell) => {
+      const label = Array.from(cell.children).find((el) => el.tagName === 'DIV' && el.textContent!.trim())!;
+      const text = label.textContent!.replace(/[\u00ad\u200b]/g, '');
+      return { text, rich: !!label.querySelector('svg'), px: getComputedStyle(label).fontSize };
+    }).filter((cell) => !cell.rich);
+    const long = sizes.filter((cell) => cell.text.startsWith('English Language'));
+    return { long: long.length > 0, sizes: new Set(sizes.map((cell) => cell.px)).size };
+  })).toEqual({ long: true, sizes: 1 });
+  expect(await brokenWords(lessons)).toEqual([]);
+});
+
 for (const [width, height] of [[1080, 1920], [1920, 1080], [800, 480]]) {
   test(`the running timer's buttons say their whole words at ${width} by ${height}`, async ({ page, request }) => {
     await page.setViewportSize({ width, height });

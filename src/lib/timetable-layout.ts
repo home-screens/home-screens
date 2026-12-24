@@ -333,7 +333,7 @@ export const CARD_TEXT = {
   /** The room under a name in a quiet column, and the folded row's start time. */
   room: { em: 0.56, px: 15, gapEm: 0.12 },
   /** What to pack, on a chip under a lit lesson. */
-  chip: { em: 0.58, px: 16, gapEm: 0.24, lines: 1.6 },
+  chip: { em: 0.58, px: 16, gapEm: 0.24, lines: 1.6, padEm: 0.12 },
   /** The break and care band labels, in the gutter. */
   band: { em: 0.55, px: 15 },
   /** The after-school care band's own cells. */
@@ -346,6 +346,8 @@ export const CARD_TEXT = {
   holiday: { em: 0.72, px: 17 },
   /** "not until 08:40", under a first-period gap. */
   late: { em: 0.6, px: 16 },
+  /** What a lesson says under its name when it is a test or cancelled. */
+  note: { em: 0.5, px: 14, gapEm: 0.14 },
   /** The course group badge beside a subject name. */
   badge: { em: 0.5, px: 15 },
   /** The A/B footnote in the footer. */
@@ -1350,6 +1352,14 @@ export function rowFacts(cards: readonly TimetableRowCard[]): TimetableRowFacts 
   };
 }
 
+/** What a lesson's cell carries besides its name. */
+interface LessonExtras {
+  room: boolean;
+  chip: boolean;
+  /** Lines saying it is a test, or cancelled. */
+  notes: number;
+}
+
 export interface CardMetrics {
   /** The size the card draws at, in CSS pixels. */
   baseFontSize: number;
@@ -1400,6 +1410,11 @@ export interface CardMetrics {
    * whether the name goes in at all.
    */
   labelClamp: { focus: number; quiet: number; fold: number };
+  /**
+   * Lines a lesson's name may use before it has to come down a size: all its
+   * cell has the height for, less what a packing chip or a note takes there.
+   */
+  nameLines: (rich: boolean, extras: LessonExtras) => number;
   /** A lit lesson has room under it for a packing chip. */
   packChip: boolean;
   /**
@@ -1517,8 +1532,25 @@ export const estimateLabelPx: MeasureLabel = (text, _kind, fontPx) => textWidthE
 const LABEL_SLACK_PX = 1 / 32;
 
 /**
+ * How far one unbroken piece may run past its line. Nothing can break inside
+ * it, so an overhang this small falls in the cell's padding unseen, while a
+ * width read off the page is rounded up: "History" measured a 60th of a pixel
+ * too wide for a column it filled exactly, and lost a size for it.
+ */
+const PIECE_OVERHANG_PX = 1 / 8;
+
+/**
+ * A subject's name with a mark everywhere it may break inside a word: the
+ * seams its language lists, and after a slash, where "Fysik/kemi" is two words
+ * and browsers do not agree that it is.
+ */
+export function breakableName(name: string, locale: string): string {
+  return hyphenateSubjectName(name, locale).replace(/\/(?=\S)/g, `/${SUBJECT_BREAK_MARKS.zeroWidth}`);
+}
+
+/**
  * How many lines a name takes in a width, broken only where it may be: at its
- * spaces, after a hyphen of its own, and at the seams its language lists.
+ * spaces, after a hyphen or slash of its own, and at the seams its language lists.
  * Infinity where one of those pieces is wider than the line, because the only
  * way to draw it then is to cut a word: browsers do not hyphenate every
  * language, nor a capitalised English word, so "Science" came out as "Scienc"
@@ -1526,7 +1558,7 @@ const LABEL_SLACK_PX = 1 / 32;
  */
 function nameLinesIn(name: string, locale: string, widthPx: number, px: (text: string) => number, hyphenPx: number): number {
   const { soft, zeroWidth } = SUBJECT_BREAK_MARKS;
-  const words = hyphenateSubjectName(name, locale).replace(/-/g, `-${zeroWidth}`).split(/\s+/);
+  const words = breakableName(name, locale).replace(/-/g, `-${zeroWidth}`).split(/\s+/);
   let lines = 1;
   let line = '';
   for (const word of words) {
@@ -1539,8 +1571,8 @@ function nameLinesIn(name: string, locale: string, widthPx: number, px: (text: s
       if (px(before + piece) + hyphen <= widthPx) {
         line = before + piece;
       } else {
-        if (px(piece) + hyphen > widthPx) return Infinity;
-        lines += 1;
+        if (px(piece) + hyphen > widthPx + PIECE_OVERHANG_PX) return Infinity;
+        if (line) lines += 1;
         line = piece;
       }
     }
@@ -2203,6 +2235,24 @@ export function cardMetrics(input: CardMetricsInput): CardMetrics {
     quiet: linesIn(rowPx - quietRoom - (quietIcon(input) ? QUIET_ICON_EM * base : 0), quietLine, QUIET_LABEL_LINES[input.detail]),
     fold: foldLabelLines(input, base, rowPx),
   };
+  // As drawn: the gap above a line of small print is in em of that small print,
+  // and a chip has padding above and below its line.
+  const under = (print: { em: number; px: number; gapEm: number }, paddingEm = 0): number =>
+    (print.gapEm + CELL_LINE + paddingEm * 2) * smallPrintPx(base, print);
+  // Never fewer than the budget the card was sized against, unless the cell
+  // cannot draw that many either.
+  const nameLines = (rich: boolean, extras: LessonExtras): number => {
+    const drawn = rich ? labelClamp.focus : labelClamp.quiet;
+    const budget = Math.min(drawn, rich ? focusLabelLines : QUIET_LABEL_LINES[input.detail]);
+    const subLines = (extras.room ? 1 : 0) + (preset.times === 'range' ? 1 : 0);
+    const taken = (rich ? subLines * under(CARD_TEXT.detail) : 0)
+      + (!rich && extras.room ? under(CARD_TEXT.room) : 0)
+      + (!rich && quietIcon(input) ? QUIET_ICON_EM * base : 0)
+      + (extras.chip ? under(CARD_TEXT.chip, CARD_TEXT.chip.padEm) : 0)
+      + extras.notes * under(CARD_TEXT.note);
+    const free = linesIn(rowPx - taken, rich ? CELL_LINE * base : quietLine, budget);
+    return Math.max(budget, Math.min(drawn, free));
+  };
 
   // A chip is the first thing to go when a lit lesson is short of height: the
   // packing line is worth less than the lesson it would be painted over.
@@ -2222,6 +2272,7 @@ export function cardMetrics(input: CardMetricsInput): CardMetrics {
     focusLabelLines,
     quietLabelLines: QUIET_LABEL_LINES[input.detail],
     labelClamp,
+    nameLines,
     packChip,
     measured: input.cardWidth > 0,
   };
@@ -2877,11 +2928,11 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
     }) ?? null;
 
   /** The largest of the code sizes that holds the whole code. */
-  const codeScale = (code: string, available: number): number => {
+  const codeScale = (code: string, available: number, drawnIn: number): number => {
     const bound = (code.length * CODE_WIDTH.perChar + CODE_WIDTH.plus) * metrics.baseFontSize;
     return CODE_STEPS.find((step) =>
       bound * step <= available
-      && measure(code, step < 1 ? 'smallCode' : 'code', step * metrics.baseFontSize) <= available - LABEL_SLACK_PX)
+      && measure(code, step < 1 ? 'smallCode' : 'code', step * metrics.baseFontSize) <= drawnIn - LABEL_SLACK_PX)
       ?? CODE_STEPS[CODE_STEPS.length - 1];
   };
 
@@ -2904,14 +2955,16 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
     kind: 'name' | 'rich' = 'name',
     /** The width the cell really has, where that is more: the lit day's, on a card too tight to treat it differently. */
     drawnIn = available,
+    /** The lines the cell can draw, where that is more than its budget. */
+    drawnLines = lines,
   ) => {
     const name = shortName(subject);
     const wanted = rich || (preset.names === 'all' && quietNameFits(name.length, available, lines));
-    const scale = wanted ? nameScale(name, drawnIn, lines, kind) : null;
+    const scale = wanted ? nameScale(name, drawnIn, drawnLines, kind) : null;
     return {
       label: scale !== null ? name : subject.code,
       labelStyle: (scale !== null ? 'name' : 'code') as 'code' | 'name',
-      labelScale: scale ?? codeScale(subject.code, available),
+      labelScale: scale ?? codeScale(subject.code, available, drawnIn),
     };
   };
 
@@ -3174,12 +3227,17 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
       if (!faded) lastLessonEnd = block.end;
 
       const showIcon = rich ? icons || detail !== 'less' : icons || (preset.names === 'all' && detail === 'more');
-      const label = rich
-        ? labelOf(block.subject, true, columnPx(true) - (showIcon ? RICH_ICON_EM * metrics.baseFontSize : 0), metrics.focusLabelLines, 'rich')
-        : labelOf(block.subject, false, undefined, undefined, undefined, foldEntryWidthPx(metrics, isFocus, 1));
+      const bring = rich && preset.pack === 'cell' && metrics.packChip ? block.subject.bring : undefined;
+      const test = onDay?.tests.has(block.subject.id) ? onDay.tests.get(block.subject.id) ?? '' : undefined;
+      const cancelled = block.off === 'cancelled';
       const showRoom = rich ? preset.rooms !== false : preset.rooms === 'all';
-      const badged = block.course !== undefined && block.course !== badgedCourse;
       const room = showRoom && block.room ? roomForm(block.room.length, rich) : 'none';
+      const nameLines = metrics.nameLines(rich, { room: room !== 'none', chip: !!bring, notes: (test !== undefined ? 1 : 0) + (cancelled ? 1 : 0) });
+      const richPx = columnPx(true) - (showIcon ? RICH_ICON_EM * metrics.baseFontSize : 0);
+      const label = rich
+        ? labelOf(block.subject, true, richPx, metrics.focusLabelLines, 'rich', richPx, nameLines)
+        : labelOf(block.subject, false, undefined, undefined, undefined, foldEntryWidthPx(metrics, isFocus, 1), nameLines);
+      const badged = block.course !== undefined && block.course !== badgedCourse;
       cells.push({
         rowStart,
         rowEnd,
@@ -3199,13 +3257,13 @@ export function cardModel(input: TimetableCardInput): TimetableCardModel {
             : {}),
           ...(rich && preset.times === 'range' ? { timeRange: { start: block.start, end: block.end } } : {}),
           rich,
-          labelLines: metrics.focusLabelLines,
-          bring: rich && preset.pack === 'cell' && metrics.packChip ? block.subject.bring : undefined,
+          labelLines: nameLines,
+          bring,
           showIcon,
           weekBadge: preset.ab && changedPeriods.has(`${day}:${block.periods[0]}`) ? week : undefined,
           double: block.double,
-          ...(onDay?.tests.has(block.subject.id) ? { test: onDay.tests.get(block.subject.id) ?? '' } : {}),
-          ...(block.off === 'cancelled' ? { cancelled: true } : {}),
+          ...(test !== undefined ? { test } : {}),
+          ...(cancelled ? { cancelled: true } : {}),
         },
       });
     }
