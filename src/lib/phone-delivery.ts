@@ -58,9 +58,20 @@ function collapseId(news: PhoneNews, id: string): string {
   return /^[\w-]{1,64}$/.test(about) ? about : id;
 }
 
-function sealed(phone: PhoneEntry, text: string, rest: Pick<PushMessage, 'collapseId' | 'urgent' | 'ttlSeconds'>): PushMessage[] {
+function sealed(phone: PhoneEntry, text: string, kind: PhoneNews['kind'], id: string): PushMessage[] {
+  if (!phone.push) return [];
+  // Somebody is waiting for these two, and a later one can take an earlier one's place. The others may wait until the phone is awake.
+  const ttlSeconds = newsTtlSeconds(kind);
+  const isPressing = kind === 'reward' || kind === 'timer';
   try {
-    return phone.push ? [{ ...phone.push, sealed: sealForPhone({ id: phone.id, sealKey: sealKeyInUse(phone) }, text), ...rest }] : [];
+    return [{
+      ...phone.push,
+      sealed: sealForPhone({ id: phone.id, sealKey: sealKeyInUse(phone) }, text),
+      // Google keeps only four messages with different ones for a phone that is off, so nothing gets one there that replaces nothing.
+      ...(isPressing || phone.push.environment !== 'android' ? { collapseId: id } : {}),
+      ...(isPressing ? { urgent: true as const } : {}),
+      ...(ttlSeconds === null ? {} : { ttlSeconds }),
+    }];
   } catch (error) {
     // One phone with a damaged key does not keep the others from hearing.
     log.error(`could not lock a notification for the phone ${phone.id}`, error);
@@ -114,17 +125,10 @@ export async function deliverNews(news: PhoneNews, request?: Request, now = new 
 
   const id = randomUUID();
   const message: PhoneMessage = { v: 1, id, kind: news.kind, ...words, sentAt: now.getTime() };
-  const ttlSeconds = newsTtlSeconds(news.kind);
-  const rest = {
-    collapseId: collapseId(news, id),
-    // Somebody is waiting for these two. The others may wait until the phone is awake.
-    ...(news.kind === 'reward' || news.kind === 'timer' ? { urgent: true as const } : {}),
-    ...(ttlSeconds === null ? {} : { ttlSeconds }),
-  };
   const text = messageText(message);
   let reached = false;
   try {
-    reached = await send(phones.flatMap((phone) => sealed(phone, text, rest)), hub);
+    reached = await send(phones.flatMap((phone) => sealed(phone, text, news.kind, collapseId(news, id))), hub);
   } finally {
     if (news.kind === 'allDone' && !reached) await giveBackAllDone(news.date);
   }

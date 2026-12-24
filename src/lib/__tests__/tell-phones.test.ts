@@ -32,7 +32,7 @@ const ZONE = 'America/Chicago';
 const at = '2026-01-01T00:00:00.000Z';
 const today = () => isoDateInTZ(new Date(), ZONE);
 
-interface Sent { token: string; environment: string; sealed: string; collapseId: string; urgent?: boolean; ttlSeconds?: number }
+interface Sent { token: string; environment: string; sealed: string; collapseId?: string; urgent?: boolean; ttlSeconds?: number }
 /** Every call the service got, and how it answers the next ones: a status and body, or "drop" the connection. */
 const calls: { path: string; key: string | undefined; agent: string | undefined; messages: Sent[] }[] = [];
 let answers: ('drop' | { status: number; body: unknown })[] = [];
@@ -319,6 +319,25 @@ describe('the service', () => {
     await deliverNews(timerNews());
     expect(calls[0].messages.map(({ environment }) => environment)).toEqual(['production', 'android']);
     expect(whoHeard()).toEqual(['Dana', 'Pixel']);
+  });
+
+  it('is told what replaces what, for an Android phone only when something can', async () => {
+    const token = `aB_c-D:${'Xy9'.repeat(40)}`;
+    await addPhone('Dana');
+    phones.set(token, await addPhone('Pixel', { push: { token, environment: 'android' } }));
+    const request = { id: 'r1', memberId: 'mia', memberName: 'Mia', rewardId: 'trip', rewardName: 'Trip', emoji: '🍦', cost: 25 };
+    const timer = timerNews() as Extract<PhoneNews, { kind: 'timer' }>;
+    await seedDataFile('data/chores.json', { chores: [{ id: 'bins', name: 'bins', emoji: '🧹', points: 1, frequency: 'daily', daysOfWeek: [0, 1, 2, 3, 4, 5, 6], timeOfDay: 'anytime', assigneeIds: ['noah'], rotation: 'fixed', createdAt: at }] });
+    await seedDataFile('data/chore-completions.json', { completions: [{ choreId: 'bins', memberId: 'noah', date: today(), completedAt: at }] });
+    await deliverNews({ kind: 'reward', request, balance: 31 } as PhoneNews);
+    await deliverNews(timer);
+    await deliverNews({ kind: 'note', note: { id: 'n', text: 'Hi', pinned: false, important: false, life: '1d', createdAt: at, updatedAt: at, expiresAt: null } });
+    await deliverNews({ kind: 'allDone', date: today() });
+    const idOf = (call: number) => heard()[call * 2].id as string;
+    expect(calls.map(({ messages }) => messages.map(({ collapseId }) => collapseId))).toEqual([
+      ['r1', 'r1'], [timer.session.id, timer.session.id], [idOf(2), undefined], [idOf(3), undefined],
+    ]);
+    expect(calls[2].messages[1]).not.toHaveProperty('collapseId');
   });
 
   it('may not reach one kind of phone yet: the address stays, and nobody waits a quarter of an hour', async () => {
