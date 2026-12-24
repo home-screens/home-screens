@@ -881,7 +881,7 @@
         "googleNotAnswering": "Google teraz nie odpowiada. Dodawanie wydarzeń do kalendarzy Google wróci, gdy tylko odpowie.",
         "signInTitle": "Jeszcze jeden krok: zaloguj się ponownie w Google",
         "signInTitleSignedOut": "Jeszcze jeden krok: zaloguj się w Google",
-        "signInBody": "Google zapyta, czy zezwolić Home Screens na „Wyświetlanie i edytowanie wydarzeń we wszystkich twoich kalendarzach”. Otworzy się karta Google, a potem automatycznie wrócisz tutaj.",
+        "signInBody": "Google zapyta, czy zezwolić Home Screens na „Wyświetlanie i edytowanie wydarzeń we wszystkich twoich kalendarzach”. Otworzy się karta Google.",
         "signInButton": "Zaloguj się przez Google",
         "signInAgain": "Zaloguj się ponownie",
         "signInFailed": "To logowanie się nie udało. Spróbuj ponownie.",
@@ -1035,6 +1035,7 @@
         "heading": "Migawki sprzed aktualizacji",
         "description": "Przed każdą aktualizacją Home Screens zapisuje migawkę twoich ustawień, żeby nieudaną aktualizację dało się cofnąć. Niczego nie trzeba konfigurować.",
         "empty": "Nie ma jeszcze kopii. Powstają automatycznie przed każdą aktualizacją.",
+        "updatedElsewhere": "Aktualizacje robi się na komputerze, na którym działa Home Screens. Przed każdą skopiuj foldery data i backgrounds, żeby móc wrócić. Gdy nowa wersja zmienia sposób zapisywania twoich ustawień, wcześniejsze ustawienia zostają tutaj.",
         "download": "Pobierz",
         "restore": "Przywróć",
         "restoreDialog": {
@@ -1484,6 +1485,7 @@
           },
           "confirm": "Wyłącz"
         },
+        "homeOnly": "Korzystasz z adresu na czas poza domem, więc to jest zablokowane. Kopie zapasowe w Home Screens Plus włącza się i wyłącza w domu, we własnej sieci Wi-Fi, i tylko tam można też zobaczyć kod odzyskiwania.",
         "get": {
           "button": "Pobierz kopię zapasową z Home Screens Plus",
           "title": "Kopie zapasowe w Home Screens Plus",
@@ -2681,6 +2683,7 @@
         "notBackLine": "Być może Docker nie ma ustawionego ponownego uruchamiania. Uruchom kontener z komputera, na którym działa Docker."
       },
       "description": "Dbaj o aktualność Home Screens i wróć do poprzedniej wersji, jeśli aktualizacja sprawi kłopoty.",
+      "updatedElsewhere": "Sprawdź, którą masz wersję. Aktualizacje robi się na komputerze, na którym działa Home Screens: najpierw skopiuj foldery data i backgrounds, żeby móc wrócić.",
       "updateElsewhere": {
         "title": "Wersja {version} jest gotowa",
         "howLink": "Jak aktualizować w Dockerze",
@@ -2976,6 +2979,12 @@
         "newPasswordPlaceholder": "Nowe hasło (min. 8 znaków)",
         "confirmPasswordPlaceholder": "Potwierdź nowe hasło",
         "disableWarning": "To usuwa hasło. Każdy w twojej domowej sieci Wi-Fi będzie wtedy mógł otworzyć edytor i Rodzinny pilot.",
+        "disablePhones": {
+          "one": "{count} telefon używa aplikacji Home Screens. On też zostanie wylogowany, a w aplikacji nie da się zalogować ponownie, dopóki nie ustawisz nowego hasła.",
+          "few": "{count} telefony używają aplikacji Home Screens. One też zostaną wylogowane, a w aplikacji nie da się zalogować ponownie, dopóki nie ustawisz nowego hasła.",
+          "many": "{count} telefonów używa aplikacji Home Screens. One też zostaną wylogowane, a w aplikacji nie da się zalogować ponownie, dopóki nie ustawisz nowego hasła.",
+          "other": "{count} telefonu używa aplikacji Home Screens. One też zostaną wylogowane, a w aplikacji nie da się zalogować ponownie, dopóki nie ustawisz nowego hasła."
+        },
         "cancel": "Anuluj",
         "setSubmit": "Włącz",
         "setting": "Ustawianie…",
@@ -3283,7 +3292,8 @@
       },
       "ended": {
         "title": "W domu nic się nie zmieniło",
-        "body": "Twoje wyświetlacze, obowiązki, obrazy i wszystko inne, co twoja rodzina trzyma w Home Screens, jest dokładnie takie, jak było. Zamknięty jest tylko adres do wchodzenia z zewnątrz.",
+        "body": "Twoje wyświetlacze, obowiązki, obrazy i wszystko inne, co twoja rodzina trzyma w Home Screens, jest dokładnie takie, jak było. Adres do wchodzenia z zewnątrz jest zamknięty.",
+        "backups": "Kopie zapasowe też nie są już wysyłane poza dom. Wysyłanie zacznie się znowu po odnowieniu subskrypcji.",
         "addressLabel": "Twój adres",
         "closed": "zamknięty",
         "renewBody": "Odnów subskrypcję na stronie internetowej, a ten sam adres otworzy się znowu w ciągu minuty. Tutaj nie trzeba nic konfigurować.",
@@ -3371,8 +3381,10 @@
         "title": "Przechowywanie kopii zapasowych",
         "on": "Wł.",
         "off": "Wył.",
+        "stopped": "Zatrzymane",
         "onBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Otworzyć ją może tylko twoja rodzina.",
         "offBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Dzięki temu zepsuta karta pamięci lub utrata urządzenia z Home Screens nie pozbawi cię ekranów, obowiązków i obrazów. To część twojej subskrypcji.",
+        "stoppedBody": "Nic nie jest wysyłane, bo twoja subskrypcja się skończyła. Odnów ją, a kopie zapasowe znowu będą wysyłane.",
         "lastSent": "Ostatnio wysłano",
         "notYet": "Jeszcze nie. Wyśle się z następną kopią zapasową.",
         "space": "Miejsce",
@@ -7465,6 +7477,15 @@
       "codes": "Kody do zeskanowania pojawią się tutaj, gdy Home Screens pozna ten adres.",
       "displayTitle": "Wyświetlacz nie może użyć tego adresu",
       "displayBody": "Edytor jest otwarty pod adresem {address}, z którego może korzystać tylko ten komputer, a Home Screens nie potrafi ustalić, jakiego adresu użyłby zamiast niego wyświetlacz. Otwórz edytor pod tamtym adresem albo wpisz go jako HS_PUBLIC_URL w pliku compose (na przykład http://192.168.1.20:3000), a polecenie do uruchomienia pojawi się tutaj."
+    },
+    "outside": {
+      "title": "Otwórz tę stronę w domu",
+      "body": "Home Screens jest otwarte pod adresem {address}, czyli adresem na czas poza domem. Stamtąd nie potrafi ustalić własnego adresu w domu. Otwórz tę stronę w domu, we własnej sieci Wi-Fi, a zobaczysz linki, kody i polecenia, które tam działają.",
+      "hint": "Korzystasz z adresu na czas poza domem. To, co tu widzisz, jest do użytku w domu i działa we własnej sieci Wi-Fi."
+    },
+    "noAnswer": {
+      "title": "Nie udało się pobrać adresu w domu",
+      "body": "Home Screens nie odpowiada na pytanie tej strony o adres w domu, więc na razie nie ma czego zeskanować ani skopiować. Strona pyta dalej i sama się uzupełni."
     }
   },
   "firstRun": {

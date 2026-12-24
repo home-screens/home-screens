@@ -822,7 +822,10 @@
       "needsPassword": "They need the Home Screens password. Tell them yourself; it is never in the code.",
       "noPasswordSet": "No password is set, so it opens straight away.",
       "choresNoPassword": "No password needed.",
-      "addressUnknown": "This page is open on the computer Home Screens runs on, so there is no address a phone can use. Open the Family remote on a phone and share it from there."
+      "addressUnknown": "This page is open on the computer Home Screens runs on, so there is no address a phone can use. Open the Family remote on a phone and share it from there.",
+      "outside": "This code and link are for home. They work on a phone that is on your own Wi-Fi.",
+      "outsideUnknown": "Home Screens can't tell its own address at home from here. Open the Family remote at home, on your own Wi-Fi, and share it from there.",
+      "noAnswer": "Home Screens didn't answer just now, so there is no code to scan yet. This page keeps asking, and the code shows up here by itself."
     },
     "thisPhone": {
       "heading": "This phone",

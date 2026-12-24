@@ -205,6 +205,12 @@ export interface AwayOverview {
   problem: AwayErrorCode | null;
 }
 
+/** What `GET /api/remote-access/backups` answers. */
+export interface AwayOverviewAnswer extends AwayOverview {
+  /** The page is open from outside the home, where turning it on or off and the recovery code are refused. */
+  fromOutside: boolean;
+}
+
 /** Everything the editor needs to draw Home Screens Plus on the backups page. Asks the service. */
 export async function awayOverview(): Promise<AwayOverview> {
   const secrets = await readAutoBackupSecrets();

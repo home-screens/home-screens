@@ -27,7 +27,7 @@ afterEach(async () => {
 
 describe('running low on room', () => {
   const room = (freeMb: number) =>
-    vi.spyOn(fs, 'statfs').mockResolvedValue({ bsize: 1024 * 1024, bavail: freeMb } as Awaited<ReturnType<typeof fs.statfs>>);
+    vi.spyOn(fs, 'statfs').mockResolvedValue({ bsize: 4096, bavail: freeMb * 256 } as Awaited<ReturnType<typeof fs.statfs>>);
 
   afterEach(() => {
     vi.restoreAllMocks();

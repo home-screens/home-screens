@@ -13,6 +13,7 @@ import { getLocalHardwareStats } from '@/lib/hardware-stats-server';
 import { readRestartNeeded } from '@/lib/restart-needed-state';
 import { servicesNeedingAttention } from '@/lib/service-attention';
 import { BACKGROUNDS_DIR } from '@/lib/constants';
+import { diskSpace } from '@/lib/disk-space';
 import type { SystemStats } from '@/lib/system-stats-types';
 import { OWN_SCREEN_CHECK_FILE, parseOwnScreenCheck } from '@/lib/own-screen-check';
 
@@ -161,14 +162,9 @@ export const GET = withAuth(async () => {
   return NextResponse.json(payload);
 }, 'Failed to gather system stats');
 
-/** Get filesystem stats using Node's fs.statfs */
+/** Room on the disk `dir` is on, or zeroes when it cannot say. */
 async function getDiskStats(dir: string): Promise<{ total: number; used: number; free: number }> {
-  try {
-    const stats = await fs.statfs(dir);
-    const total = stats.bsize * stats.blocks;
-    const free = stats.bsize * stats.bavail;
-    return { total, used: total - free, free };
-  } catch {
-    return { total: 0, used: 0, free: 0 };
-  }
+  const space = await diskSpace(dir);
+  if (!space) return { total: 0, used: 0, free: 0 };
+  return { total: space.totalBytes, used: space.totalBytes - space.freeBytes, free: space.freeBytes };
 }

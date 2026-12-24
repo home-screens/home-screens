@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { useEditorStore } from '@/stores/editor-store';
-import type { AwayOverview } from '@/lib/away-backup';
+import type { AwayOverviewAnswer } from '@/lib/away-backup';
 
 const URL = '/api/remote-access/backups';
 
@@ -12,12 +12,13 @@ export type AwayTurnOn = { ok: true; recoveryCode: string | null } | { ok: false
 
 export interface AwayBackups {
   /** Null until the hub has answered, and on a hub that does not offer Home Screens Plus. */
-  overview: AwayOverview | null;
+  overview: AwayOverviewAnswer | null;
   refresh: () => Promise<void>;
   /** Run the checks and fetch the recovery code to show. Switches nothing on. */
   prepare: () => Promise<AwayTurnOn>;
   turnOn: () => Promise<AwayTurnOn>;
-  turnOff: () => Promise<boolean>;
+  /** Null when it is off, else the hub's refusal code. */
+  turnOff: () => Promise<string | null>;
 }
 
 async function put(body: Record<string, boolean>): Promise<AwayTurnOn> {
@@ -37,7 +38,7 @@ async function put(body: Record<string, boolean>): Promise<AwayTurnOn> {
  */
 export function useAwayBackups(): AwayBackups {
   const offered = useEditorStore((s) => s.remoteAccessOffered);
-  const [overview, setOverview] = useState<AwayOverview | null>(null);
+  const [overview, setOverview] = useState<AwayOverviewAnswer | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -49,7 +50,7 @@ export function useAwayBackups(): AwayBackups {
     try {
       const res = await editorFetch(URL);
       if (!res.ok) return;
-      const next = (await res.json()) as AwayOverview;
+      const next = (await res.json()) as AwayOverviewAnswer;
       if (mounted.current) setOverview(next);
     } catch {
       // Left as it was: the tile says when Plus could not be reached, from the hub's own answer.
@@ -67,7 +68,7 @@ export function useAwayBackups(): AwayBackups {
   const turnOff = useCallback(async () => {
     const answer = await put({ on: false });
     if (answer.ok) await refresh();
-    return answer.ok;
+    return answer.ok ? null : answer.code;
   }, [refresh]);
 
   return { overview: offered ? overview : null, refresh, prepare, turnOn, turnOff };

@@ -873,7 +873,7 @@
         "googleNotAnswering": "O Google não está respondendo agora. Dá para adicionar eventos nos calendários dele de novo assim que ele responder.",
         "signInTitle": "Mais um passo: entre no Google de novo",
         "signInTitleSignedOut": "Mais um passo: entre no Google",
-        "signInBody": "O Google vai pedir para você deixar o Home Screens “Ver e editar eventos em todas as suas agendas”. Uma aba do Google se abre e, no fim, você volta para cá automaticamente.",
+        "signInBody": "O Google vai pedir para você deixar o Home Screens “Ver e editar eventos em todas as suas agendas”. Uma aba do Google se abre.",
         "signInButton": "Entrar com o Google",
         "signInAgain": "Entrar de novo",
         "signInFailed": "Esse login não funcionou. Tente de novo.",
@@ -1023,6 +1023,7 @@
         "heading": "Instantâneos antes de atualizar",
         "description": "O Home Screens guarda um instantâneo dos seus ajustes antes de cada atualização, para desfazer uma atualização ruim. Nada para configurar.",
         "empty": "Nenhum backup ainda. Backups são criados automaticamente antes de cada atualização.",
+        "updatedElsewhere": "As atualizações são feitas no computador que executa o Home Screens. Copie as pastas data e backgrounds antes de cada uma, para poder voltar atrás. Quando uma versão nova muda a forma de salvar seus ajustes, os ajustes de antes ficam guardados aqui.",
         "download": "Baixar",
         "restore": "Restaurar",
         "restoreDialog": {
@@ -1444,6 +1445,7 @@
           },
           "confirm": "Desativar"
         },
+        "homeOnly": "Você está usando o endereço para quando está fora, então isto está bloqueado. Os backups no Home Screens Plus são ativados e desativados em casa, no seu próprio Wi-Fi, e é lá também que dá para ver o código de recuperação.",
         "get": {
           "button": "Buscar um backup do Home Screens Plus",
           "title": "Backups no Home Screens Plus",
@@ -2617,6 +2619,7 @@
         "notBackLine": "Talvez o Docker não esteja configurado para iniciá-lo de novo. Inicie o contêiner pelo computador que roda o Docker."
       },
       "description": "Mantenha o Home Screens atualizado e volte atrás se uma atualização causar problemas.",
+      "updatedElsewhere": "Veja qual versão você tem. As atualizações são feitas no computador que executa o Home Screens: copie antes as pastas data e backgrounds, para poder voltar atrás.",
       "updateElsewhere": {
         "title": "A versão {version} está pronta",
         "howLink": "Como atualizar no Docker",
@@ -2906,6 +2909,10 @@
         "newPasswordPlaceholder": "Nova senha (mín. 8 caracteres)",
         "confirmPasswordPlaceholder": "Confirmar nova senha",
         "disableWarning": "Isso remove a senha. Depois, qualquer pessoa no Wi-Fi de casa pode abrir o editor e o controle da família.",
+        "disablePhones": {
+          "one": "{count} celular usa o app Home Screens. Ele também será desconectado, e o app só vai conseguir entrar de novo quando você definir uma nova senha.",
+          "other": "{count} celulares usam o app Home Screens. Eles também serão desconectados, e o app só vai conseguir entrar de novo quando você definir uma nova senha."
+        },
         "cancel": "Cancelar",
         "setSubmit": "Ativar",
         "setting": "Definindo…",
@@ -3209,7 +3216,8 @@
       },
       "ended": {
         "title": "Nada mudou em casa",
-        "body": "Seus displays, suas tarefas, suas fotos e tudo o mais que sua família guarda no Home Screens estão exatamente como estavam. Só o endereço para entrar de fora está fechado.",
+        "body": "Seus displays, suas tarefas, suas fotos e tudo o mais que sua família guarda no Home Screens estão exatamente como estavam. O endereço para entrar de fora está fechado.",
+        "backups": "Os backups também pararam de ser enviados para fora de casa. O envio volta quando você renovar.",
         "addressLabel": "Seu endereço",
         "closed": "fechado",
         "renewBody": "Renove no site e o mesmo endereço volta a abrir em menos de um minuto, sem nada para configurar aqui.",
@@ -3297,8 +3305,10 @@
         "title": "Armazenamento de backups",
         "on": "Ativado",
         "off": "Desativado",
+        "stopped": "Parado",
         "onBody": "Uma cópia trancada de cada backup, guardada fora de casa. Só a sua família consegue abrir.",
         "offBody": "Uma cópia trancada de cada backup, guardada fora de casa, para que um cartão de memória com defeito ou um Home Screens perdido nunca faça você perder suas telas, tarefas e fotos. Vem com a sua assinatura.",
+        "stoppedBody": "Nada está sendo enviado, porque sua assinatura terminou. Renove e os backups voltam a ser enviados.",
         "lastSent": "Último envio",
         "notYet": "Ainda não. Vai com o próximo backup.",
         "space": "Espaço",
@@ -7270,6 +7280,15 @@
       "codes": "Os códigos para escanear aparecem aqui quando o Home Screens souber esse endereço.",
       "displayTitle": "O display não consegue usar este endereço",
       "displayBody": "O editor está aberto em {address}, um endereço que só funciona neste computador, e o Home Screens não consegue saber qual endereço o display usaria. Abra o editor nesse endereço ou coloque-o como HS_PUBLIC_URL no seu arquivo compose (por exemplo, http://192.168.1.20:3000), e o comando aparece aqui."
+    },
+    "outside": {
+      "title": "Abra esta página em casa",
+      "body": "Você abriu o Home Screens em {address}, o endereço para quando está fora. De lá, ele não consegue saber o próprio endereço em casa. Abra esta página em casa, no seu próprio Wi-Fi, para ver links, códigos e comandos que funcionam lá.",
+      "hint": "Você está usando o endereço para quando está fora. O que aparece aqui é para casa e funciona no seu próprio Wi-Fi."
+    },
+    "noAnswer": {
+      "title": "Não foi possível obter o endereço em casa",
+      "body": "O Home Screens não respondeu quando esta página pediu o endereço em casa, então ainda não há nada para escanear ou copiar. A página continua perguntando e se completa sozinha."
     }
   },
   "firstRun": {

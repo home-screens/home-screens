@@ -21,8 +21,10 @@ const CODE_SIZE = 196;
  * a kid or a sitter. One code at a time, so a camera held up to the sheet can
  * never pick up the page with no password when the other was meant.
  *
- * The address is the one this phone reached Home Screens on, so it works for
- * a phone on the same Wi-Fi. The password is never part of it.
+ * The address is the one this phone reached Home Screens on, or the one at
+ * home when this phone is using the address for outside: Kids' chores is not
+ * open there, and a phone being set up is on the same Wi-Fi. The password is
+ * never part of it.
  */
 export default function SharePhoneSheet({ passwordSet, onClose }: {
   /** Whether Home Screens asks for a password; `null` until it has answered. */
@@ -32,9 +34,9 @@ export default function SharePhoneSheet({ passwordSet, onClose }: {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   const [surface, setSurface] = useState<PhoneSurface>('remote');
-  const { origin, addressUnknown } = useOriginStatus();
+  const { origin, addressUnknown, outside, noAnswer } = useOriginStatus();
   // An address that only works on the computer Home Screens runs on makes a
-  // code no phone can open, so none is drawn.
+  // code no phone can open, so none is drawn. From outside there may be none.
   const codeOrigin = addressUnknown ? '' : origin;
 
   const copyLink = async () => {
@@ -70,9 +72,9 @@ export default function SharePhoneSheet({ passwordSet, onClose }: {
         {t(forRemote ? 'settingsSheet.share.remoteLead' : 'settingsSheet.share.choresLead')}
       </p>
 
-      {addressUnknown ? (
+      {addressUnknown || noAnswer ? (
         <p role="status" data-testid="share-phone-address-unknown" style={{ margin: '0 0 4px', fontSize: 14, lineHeight: 1.45, color: REMOTE_ACCENT_INK }}>
-          {t('settingsSheet.share.addressUnknown')}
+          {t(noAnswer ? 'settingsSheet.share.noAnswer' : outside ? 'settingsSheet.share.outsideUnknown' : 'settingsSheet.share.addressUnknown')}
         </p>
       ) : (
         <>
@@ -85,6 +87,11 @@ export default function SharePhoneSheet({ passwordSet, onClose }: {
           >
             {codeOrigin ? phoneSurfaceLabel(surface, codeOrigin) : ''}
           </div>
+          {outside && (
+            <p data-testid="share-phone-for-home" style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 13, lineHeight: 1.45, color: 'var(--hs-text-muted)' }}>
+              {t('settingsSheet.share.outside')}
+            </p>
+          )}
           <button
             type="button"
             className="press-scale"

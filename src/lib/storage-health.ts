@@ -19,6 +19,7 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 import { BACKGROUNDS_DIR } from './constants';
 import { getDataRoot } from './data-transaction';
+import { diskSpace } from './disk-space';
 import { RefusalError } from './refusal';
 import { logger } from './logger';
 import { getHostCapabilities, getInstallType } from './host-capabilities';
@@ -202,12 +203,8 @@ async function dataIsNewer(): Promise<boolean> {
  */
 async function lowOnRoom(): Promise<boolean> {
   if (!getHostCapabilities().selfUpdate) return false;
-  try {
-    const stats = await fs.statfs(getAppDir());
-    return stats.bsize * stats.bavail < UPDATE_NEEDS_MB * 1024 * 1024;
-  } catch {
-    return false;
-  }
+  const space = await diskSpace(getAppDir());
+  return space !== null && space.freeBytes < UPDATE_NEEDS_MB * 1024 * 1024;
 }
 
 /** The current answer. Tests again only while a problem stands, and not more often than `RECHECK_MS`. */

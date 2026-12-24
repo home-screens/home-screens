@@ -81,6 +81,8 @@ const patches = () => displayFetch.mock.calls.filter(([, init]) => (init as Requ
 
 beforeEach(() => {
   displayFetch.mockReset();
+  // The form also asks where the hub is, for the code a phone scans.
+  displayFetch.mockResolvedValue(answer(200, { origin: 'http://192.168.1.20:3000' }));
   refreshWhere.mockReset();
 });
 

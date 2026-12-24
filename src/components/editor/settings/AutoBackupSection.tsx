@@ -6,12 +6,14 @@ import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
 import Toggle from '@/components/ui/Toggle';
 import HomeTimeHint from '@/components/editor/HomeTimeHint';
+import HubAddressUnknownNotice, { ForHomeHint } from '@/components/editor/HubAddressUnknownNotice';
 import BackupPasswordModal from '@/components/editor/settings/BackupPasswordModal';
 import { CloudUpload, HardDrive, Home, type LucideIcon } from 'lucide-react';
 import { useEditorStore } from '@/stores/editor-store';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
+import { useOriginStatus } from '@/hooks/useOrigin';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { formatDateInTZ, formatTimeInTZ, formatTimeOfDay, isoDateInTZ, type ClockFormat } from '@/lib/timezone';
 import { formatIconBytes } from '@/lib/custom-icons';
@@ -670,13 +672,39 @@ const KNOWN_FORM_CODES = new Set([
   'kind_invalid', 'username_required', 'password_required', 'password_too_long', 'not_set_up',
 ]);
 
+/** The link written out, with Copy. The computer that fetches it is at home, wherever this page is open. */
+function LinkAddress({ token }: { token: string }) {
+  const t = useTranslate('editor');
+  const tCore = useTranslate('core');
+  const [copied, setCopied] = useState(false);
+  const hub = useOriginStatus();
+  const url = hub.origin ? `${hub.origin}/api/backup/latest?token=${token}` : null;
+  return (
+    <>
+      {url && (
+        <div className="flex items-center gap-2">
+          <input
+            readOnly
+            value={url}
+            onFocus={(e) => e.target.select()}
+            data-testid="auto-backup-link-url"
+            className={`min-w-0 flex-1 font-mono ${SETTINGS_INPUT_SM_CLASS}`}
+          />
+          <Button variant="secondary" onClick={() => void copyText(url).then(setCopied)}>{copied ? tCore('status.copied') : t(`${K}.link.copy`)}</Button>
+        </div>
+      )}
+      {(hub.addressUnknown || hub.noAnswer) && <HubAddressUnknownNotice hub={hub} size="sm" />}
+      <ForHomeHint hub={hub} />
+    </>
+  );
+}
+
 export function LinkCard({ status, backup, when }: { status: AutoBackupStatus; backup: Backup; when: When }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const [token, setToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [working, setWorking] = useState(false);
-  const url = token ? `${window.location.origin}/api/backup/latest?token=${token}` : null;
 
   const make = async (replace: boolean) => {
     if (replace) {
@@ -690,7 +718,6 @@ export function LinkCard({ status, backup, when }: { status: AutoBackupStatus; b
     }
     setWorking(true);
     setToken(await backup.makeLink());
-    setCopied(false);
     setWorking(false);
   };
   const show = async () => {
@@ -708,10 +735,6 @@ export function LinkCard({ status, backup, when }: { status: AutoBackupStatus; b
     if (!ok) return;
     await backup.removeLink();
     setToken(null);
-  };
-  const copy = async () => {
-    if (!url) return;
-    setCopied(await copyText(url));
   };
 
   if (!status.hasLink) {
@@ -736,22 +759,13 @@ export function LinkCard({ status, backup, when }: { status: AutoBackupStatus; b
             <span>{status.lastPulledAt ? t(`${K}.link.lastFetched`, { when: when.past(status.lastPulledAt) }) : t(`${K}.link.notFetched`)}</span>
           </p>
         </div>
-        <button onClick={() => (url ? setToken(null) : void show())} disabled={working} className={`${linkButton} shrink-0`}>
-          {url ? t(`${K}.link.hide`) : t(`${K}.link.show`)}
+        <button onClick={() => (token ? setToken(null) : void show())} disabled={working} className={`${linkButton} shrink-0`}>
+          {token ? t(`${K}.link.hide`) : t(`${K}.link.show`)}
         </button>
       </div>
-      {url && (
+      {token && (
         <div className="mt-3 border-t border-hs-border pt-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <input
-              readOnly
-              value={url}
-              onFocus={(e) => e.target.select()}
-              data-testid="auto-backup-link-url"
-              className={`min-w-0 flex-1 font-mono ${SETTINGS_INPUT_SM_CLASS}`}
-            />
-            <Button variant="secondary" onClick={() => void copy()}>{copied ? tCore('status.copied') : t(`${K}.link.copy`)}</Button>
-          </div>
+          <LinkAddress key={token} token={token} />
           <FieldHint>{t(`${K}.link.warning`)}</FieldHint>
           <div className="flex items-center gap-4">
             <button onClick={() => void make(true)} disabled={working} className={linkButton}>{t(`${K}.link.makeNew`)}</button>

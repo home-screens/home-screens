@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { parseJsonBody, SMALL_BODY_BYTES } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
-import { awayOverview, prepareAwayBackups, removeAwayBackup, turnOffAwayBackups, turnOnAwayBackups } from '@/lib/away-backup';
+import { type AwayOverviewAnswer, awayOverview, prepareAwayBackups, removeAwayBackup, turnOffAwayBackups, turnOnAwayBackups } from '@/lib/away-backup';
 import { refusal } from '@/lib/backup-staged-answer';
 import { isBackupId } from '@/lib/remote-backup-service';
+import { isRemoteRequest } from '@/lib/remote-request';
 import { remoteAccessRoute } from '@/lib/route-factories';
 
 export const dynamic = 'force-dynamic';
@@ -13,11 +14,12 @@ const NO_STORE = { headers: { 'Cache-Control': 'no-store' } };
 /**
  * GET: backups kept away from home with Home Screens Plus, for Settings >
  * Backups & data: whether this hub is linked and the account subscribed,
- * whether sending is on, and what the account keeps with the room it takes.
+ * whether sending is on, what the account keeps with the room it takes, and
+ * whether the page is open from outside, where none of it can be changed.
  * Never the backup password or the recovery code.
  */
-export const GET = remoteAccessRoute(async () => {
-  return NextResponse.json(await awayOverview(), NO_STORE);
+export const GET = remoteAccessRoute(async (request) => {
+  return NextResponse.json({ ...(await awayOverview()), fromOutside: isRemoteRequest(request) } satisfies AwayOverviewAnswer, NO_STORE);
 }, 'Failed to read the backups kept away from home');
 
 const TURN_ON_REFUSALS: Record<string, [number, string]> = {

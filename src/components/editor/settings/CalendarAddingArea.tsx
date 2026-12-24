@@ -155,6 +155,8 @@ export default function CalendarAddingArea({ eventEntry, wallEntry, googleCalend
       >
         <GoogleMark />{button}
       </button>
+      {/* Known only once Google's page is asked for: from outside, and with a Google app of their own, it ends in a code to paste. */}
+      {link?.returnsToHub && <FieldHint className="mt-2.5">{t('configSections.googlePhotosImport.hosted.comesBack')}</FieldHint>}
       {link && !link.returnsToHub && (
         <div className="mt-3 flex gap-2">
           <input

@@ -96,6 +96,28 @@ describe('the command that sets up the other Pi', () => {
     expect(getByTestId('other-pi-setup').textContent).not.toMatch(/hub-address|install\.sh/);
   });
 
+  it('names the address at home, and says it is for there, with the editor open from outside', async () => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'smith.example.com', host: 'smith.example.com', origin: 'https://smith.example.com' });
+    answer({ origin: 'http://192.168.1.20:3000', outside: true });
+    const { findByText, getByTestId } = renderPage(true);
+    await findByText('install.sh --display-only --backend http://192.168.1.20:3000');
+    expect(getByTestId('other-pi-setup').contains(getByTestId('hub-address-for-home'))).toBe(true);
+    expect(getByTestId('other-pi-setup').textContent).not.toContain('smith.example.com');
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['the hub cannot tell its address at home', true, { origin: null, unknown: true, outside: true }, 'hub-address-unknown'],
+    ['the hub did not answer', false, {}, 'hub-address-no-answer'],
+  ])('gives no command from outside when %s', async (_what, ok, body, notice) => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'smith.example.com', host: 'smith.example.com', origin: 'https://smith.example.com' });
+    mocks.displayFetch.mockResolvedValue({ ok, json: async () => body });
+    const { findByTestId, getByTestId } = renderPage(true);
+    expect(await findByTestId(notice)).toBeTruthy();
+    expect(getByTestId('other-pi-command').textContent).not.toMatch(/install\.sh|smith/);
+    vi.unstubAllGlobals();
+  });
+
   it('prints no command made from localhost while the address is still being asked for', () => {
     mocks.displayFetch.mockReturnValue(new Promise(() => {}));
     const { getByTestId } = renderPage(true);

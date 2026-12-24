@@ -11,7 +11,7 @@ import { formatBytes } from '@/lib/format-bytes';
 import { settingsHref } from '@/lib/settings-route';
 import { useEditorStore } from '@/stores/editor-store';
 import { useWhen } from './AutoBackupSection';
-import { SeeCodeButton, TurnOnWindow } from './PlusBackupTile';
+import { HomeOnlyHint, SeeCodeButton, TurnOnWindow } from './PlusBackupTile';
 import { SettingsPanel, SettingsPanelPart } from './shared/SettingsPanel';
 import { useAutoBackup } from './useAutoBackup';
 import type { AwayBackups } from './useAwayBackups';
@@ -66,26 +66,37 @@ export function BackupStoragePanel({ away }: { away: AwayBackups }) {
   // With no schedule there is no tile to point at yet: the switch that makes one is where to look.
   const openData = () => router.push(settingsHref({ kind: 'defaults', page: 'data' }, { highlight: scheduleOn ? 'data.plusBackups' : 'data.autoBackupEnabled' }));
   const sendError = o.on ? status.away.lastError : null;
+  // Switched on and still not sending: the subscription ended, and "On" would
+  // leave a family thinking they are covered. Switched off it is simply off:
+  // renewing sends nothing until somebody turns it on.
+  const ended = o.subscribed === false;
+  const stands = !o.on ? 'off' : ended ? 'stopped' : 'on';
+  const canTurnOn = !o.on && scheduleOn && !ended;
 
   return (
     <SettingsPanel
       title={t(`${PAGE}.storage.title`)}
-      badge={<StatusPill tone={o.on ? (sendError ? 'warning' : 'success') : 'neutral'} size="sm">{t(`${PAGE}.storage.${o.on ? 'on' : 'off'}`)}</StatusPill>}
-      description={t(`${PAGE}.storage.${o.on ? 'onBody' : 'offBody'}`)}
+      badge={<StatusPill tone={!o.on ? 'neutral' : ended || sendError ? 'warning' : 'success'} size="sm">{t(`${PAGE}.storage.${stands}`)}</StatusPill>}
+      description={t(`${PAGE}.storage.${stands}Body`)}
       data-testid="plus-storage"
       data-field-id="remoteAccess.backupStorage"
     >
       {o.on && (
         <SettingsPanelPart>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
-            <dt className="text-hs-text-muted">{t(`${PAGE}.storage.lastSent`)}</dt>
-            <dd className={sendError ? 'text-hs-warning-ink' : 'text-hs-text-body'}>
-              {sendError
-                ? t(`${P}.tile.errors.${sendError}`)
-                : status.away.lastOkAt
-                  ? <span className="inline-block first-letter:uppercase">{when.past(status.away.lastOkAt)}</span>
-                  : t(`${PAGE}.storage.notYet`)}
-            </dd>
+            {/* "It goes with the next backup" is not so once sending has stopped. */}
+            {(!ended || sendError || status.away.lastOkAt) && (
+              <>
+                <dt className="text-hs-text-muted">{t(`${PAGE}.storage.lastSent`)}</dt>
+                <dd className={sendError ? 'text-hs-warning-ink' : 'text-hs-text-body'}>
+                  {sendError
+                    ? t(`${P}.tile.errors.${sendError}`)
+                    : status.away.lastOkAt
+                      ? <span className="inline-block first-letter:uppercase">{when.past(status.away.lastOkAt)}</span>
+                      : t(`${PAGE}.storage.notYet`)}
+                </dd>
+              </>
+            )}
             {o.kept && (
               <>
                 <dt className="text-hs-text-muted">{t(`${PAGE}.storage.space`)}</dt>
@@ -101,11 +112,12 @@ export function BackupStoragePanel({ away }: { away: AwayBackups }) {
         </SettingsPanelPart>
       )}
       <SettingsPanelPart>
-        {!o.on && !scheduleOn && <FieldHint className="mb-2.5">{t(`${PAGE}.storage.needsSchedule`, { place })}</FieldHint>}
-        {!o.on && scheduleOn
-          ? <Button variant="primary" onClick={() => setTurningOn(true)} data-testid="plus-storage-turn-on">{t(`${P}.tile.turnOn`)}</Button>
+        {!o.on && !scheduleOn && !ended && <FieldHint className="mb-2.5">{t(`${PAGE}.storage.needsSchedule`, { place })}</FieldHint>}
+        {canTurnOn
+          ? <Button variant="primary" onClick={() => setTurningOn(true)} disabled={o.fromOutside} data-testid="plus-storage-turn-on">{t(`${P}.tile.turnOn`)}</Button>
           : <Button size="sm" onClick={openData} data-testid="plus-storage-open">{t(`${PAGE}.storage.open`, { place })}</Button>}
-        {o.on && o.hasRecoveryCode && <SeeCodeButton className="mt-3" />}
+        {o.on && o.hasRecoveryCode && <SeeCodeButton className="mt-3" disabled={o.fromOutside} />}
+        {o.fromOutside && (canTurnOn || (o.on && o.hasRecoveryCode)) && <HomeOnlyHint />}
       </SettingsPanelPart>
       {turningOn && (
         <TurnOnWindow

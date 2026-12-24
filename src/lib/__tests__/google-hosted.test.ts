@@ -426,6 +426,16 @@ describe('straight back to the hub (switch on)', () => {
     expect(tokensIn(PICKER_TOKENS)).toMatchObject({ client_mode: 'hosted' });
   });
 
+  it.each(['https://smith.example.com', 'https://hub.example.com:8443', 'http://nas:3000'])(
+    'a hub opened at %s promises no return and leaves the address out, since the website would not send anybody there',
+    async (address) => {
+      enableHosted();
+      const link = await getPickerAuthUrl(address);
+      expect(link.returnsToHub).toBe(false);
+      expect(linkParams(link.url).get('state')).toMatch(/^[\w-]{43}$/);
+    },
+  );
+
   it("the household's own app gets the same return, straight to Google with its own secret", async () => {
     enableHosted();
     saveOwnPhotosApp();

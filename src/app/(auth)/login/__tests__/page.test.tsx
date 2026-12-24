@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   search: '',
   status: { status: 200, body: { authEnabled: true, authenticated: false, hasDisplayToken: false, ipRestricted: false } as unknown },
   install: 'device',
+  storage: 'ok',
 }));
 
 vi.mock('next/navigation', () => ({
@@ -25,7 +26,7 @@ vi.mock('@/lib/hub-request', () => ({
     if (url === '/api/auth/status') {
       return new Response(JSON.stringify(mocks.status.body), { status: mocks.status.status });
     }
-    if (url === '/api/health') return new Response(JSON.stringify({ install: mocks.install }), { status: 200 });
+    if (url === '/api/health') return new Response(JSON.stringify({ install: mocks.install, storage: mocks.storage }), { status: 200 });
     return new Response('{}', { status: 200 });
   }),
 }));
@@ -49,6 +50,7 @@ async function renderPage() {
 beforeEach(() => {
   mocks.search = '';
   mocks.install = 'device';
+  mocks.storage = 'ok';
   mocks.status = { status: 200, body: { authEnabled: true, authenticated: false, hasDisplayToken: false, ipRestricted: false } };
 });
 
@@ -69,6 +71,16 @@ describe('the sign-in page when the password file cannot be opened', () => {
     expect(screen.getByText(RESET_COMMAND_AS_ROOT)).toBeTruthy();
     expect(screen.queryByText(copy.checkingAuth)).toBeNull();
     expect(document.querySelector('input[type="password"]')).toBeNull();
+  });
+
+  it('says whose folder it is, not a command that cannot help, when nothing can be saved there', async () => {
+    mocks.status = { status: 507, body: { error: 'cannot write', code: 'storage.cannotWrite' } };
+    mocks.install = 'docker';
+    mocks.storage = 'cannot-write';
+    await renderPage();
+    const box = screen.getByTestId('login-auth-unreadable');
+    expect(box.textContent).toContain(enUSCore.storageProblem.dockerFix);
+    expect(box.textContent).not.toContain(DOCKER_RESET_COMMAND_AS_ROOT);
   });
 
   it('gives the Docker command in Docker', async () => {
@@ -137,6 +149,19 @@ describe('signing in for the Family remote', () => {
     mocks.status = { status: 200, body: { authEnabled: true, authenticated: false, hasDisplayToken: false, ipRestricted: true } };
     await renderPage();
     expect(screen.queryByTestId('login-remote-title')).toBeNull();
+    expect(screen.queryByTestId('login-only-chores')).toBeNull();
+  });
+});
+
+describe('the sign-in page on the way to the Family remote', () => {
+  it('offers Kids\' chores at home, and not at the address for outside, where it is not open', async () => {
+    mocks.search = 'from=%2Fremote';
+    await renderPage();
+    expect(screen.getByTestId('login-only-chores')).toBeTruthy();
+    cleanup();
+    mocks.status = { status: 200, body: { authEnabled: true, authenticated: false, ipRestricted: false, fromOutside: true } };
+    await renderPage();
+    expect(document.querySelector('input[type="password"]')).toBeTruthy();
     expect(screen.queryByTestId('login-only-chores')).toBeNull();
   });
 });

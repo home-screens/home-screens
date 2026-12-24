@@ -873,7 +873,7 @@
         "googleNotAnswering": "Google svarer ikke akkurat nå. Du kan legge til hendelser i Google-kalenderne igjen når Google svarer.",
         "signInTitle": "Ett steg til: Logg inn på Google igjen",
         "signInTitleSignedOut": "Ett steg til: Logg inn på Google",
-        "signInBody": "Google ber deg la Home Screens «Se og redigere hendelser i alle kalenderne dine». En Google-fane åpnes, og du kommer automatisk tilbake hit.",
+        "signInBody": "Google ber deg la Home Screens «Se og redigere hendelser i alle kalenderne dine». En Google-fane åpnes.",
         "signInButton": "Logg inn med Google",
         "signInAgain": "Logg inn på nytt",
         "signInFailed": "Den innloggingen virket ikke. Prøv igjen.",
@@ -1023,6 +1023,7 @@
         "heading": "Øyeblikksbilder før oppdateringer",
         "description": "Home Screens lagrer et øyeblikksbilde av innstillingene dine før hver oppdatering, så en dårlig oppdatering kan angres. Du trenger ikke sette opp noe.",
         "empty": "Ingen sikkerhetskopier ennå. De lages automatisk før hver oppdatering.",
+        "updatedElsewhere": "Oppdateringer gjøres på datamaskinen som kjører Home Screens. Kopier mappene data og backgrounds før hver oppdatering, så du kan gå tilbake. Når en ny versjon endrer hvordan innstillingene dine lagres, beholdes de tidligere innstillingene her.",
         "download": "Last ned",
         "restore": "Gjenopprett",
         "restoreDialog": {
@@ -1444,6 +1445,7 @@
           },
           "confirm": "Slå av"
         },
+        "homeOnly": "Du bruker adressen for når du ikke er hjemme, så dette er låst. Sikkerhetskopier hos Home Screens Plus slås av og på hjemme, på ditt eget Wi-Fi, og det er også der gjenopprettingskoden kan vises.",
         "get": {
           "button": "Hent en sikkerhetskopi fra Home Screens Plus",
           "title": "Sikkerhetskopier i Home Screens Plus",
@@ -2617,6 +2619,7 @@
         "notBackLine": "Docker er kanskje ikke satt til å starte den igjen. Start containeren fra datamaskinen som kjører Docker."
       },
       "description": "Hold Home Screens oppdatert, og gå tilbake hvis en oppdatering skaper trøbbel.",
+      "updatedElsewhere": "Se hvilken versjon du har. Oppdateringer gjøres på datamaskinen som kjører Home Screens: Kopier mappene data og backgrounds først, så du kan gå tilbake.",
       "updateElsewhere": {
         "title": "Versjon {version} er klar",
         "howLink": "Slik oppdaterer du i Docker",
@@ -2906,6 +2909,10 @@
         "newPasswordPlaceholder": "Nytt passord (minst 8 tegn)",
         "confirmPasswordPlaceholder": "Bekreft nytt passord",
         "disableWarning": "Dette fjerner passordet. Alle på Wi-Fi-nettverket hjemme kan da åpne editoren og familiefjernkontrollen.",
+        "disablePhones": {
+          "one": "{count} telefon bruker Home Screens-appen. Den blir også logget ut, og appen kan ikke logge inn igjen før du velger et nytt passord.",
+          "other": "{count} telefoner bruker Home Screens-appen. De blir også logget ut, og appen kan ikke logge inn igjen før du velger et nytt passord."
+        },
         "cancel": "Avbryt",
         "setSubmit": "Slå det på",
         "setting": "Lagrer…",
@@ -3209,7 +3216,8 @@
       },
       "ended": {
         "title": "Ingenting hjemme er endret",
-        "body": "Displayene, pliktene, bildene og alt annet familien har lagret i Home Screens, er akkurat som før. Bare adressen for å komme inn utenfra er stengt.",
+        "body": "Displayene, pliktene, bildene og alt annet familien har lagret i Home Screens, er akkurat som før. Adressen for å komme inn utenfra er stengt.",
+        "backups": "Sikkerhetskopier sendes heller ikke ut av hjemmet lenger. Det begynner igjen når du fornyer.",
         "addressLabel": "Adressen din",
         "closed": "stengt",
         "renewBody": "Forny på nettstedet, så åpnes den samme adressen igjen i løpet av et minutt, uten at du må sette opp noe her.",
@@ -3297,8 +3305,10 @@
         "title": "Lagring av sikkerhetskopier",
         "on": "På",
         "off": "Av",
+        "stopped": "Stoppet",
         "onBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet. Bare familien din kan åpne den.",
         "offBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet, så du aldri mister skjermene, pliktene og bildene dine om et minnekort ryker eller Home Screens blir borte. Det følger med abonnementet.",
+        "stoppedBody": "Ingenting sendes, fordi abonnementet ditt er avsluttet. Forny det, så sendes sikkerhetskopiene igjen.",
         "lastSent": "Sist sendt",
         "notYet": "Ikke ennå. Den sendes med neste sikkerhetskopi.",
         "space": "Plass",
@@ -7263,6 +7273,15 @@
       "codes": "Kodene du kan skanne, dukker opp her når Home Screens kjenner den adressen.",
       "displayTitle": "Displayet kan ikke bruke denne adressen",
       "displayBody": "Editoren er åpen på {address}, en adresse bare denne datamaskinen kan bruke, og Home Screens vet ikke hvilken adresse displayet ville brukt i stedet. Åpne editoren på den adressen, eller sett HS_PUBLIC_URL til den i compose-filen din (for eksempel http://192.168.1.20:3000), så dukker kommandoen du skal kjøre, opp her."
+    },
+    "outside": {
+      "title": "Åpne denne siden hjemme",
+      "body": "Du har åpnet Home Screens på {address}, adressen for når du ikke er hjemme. Derfra vet ikke Home Screens sin egen adresse hjemme. Åpne denne siden hjemme, på ditt eget Wi-Fi, for å få lenker, koder og kommandoer som virker der.",
+      "hint": "Du bruker adressen for når du ikke er hjemme. Det du ser her, er for hjemmet og virker på ditt eget Wi-Fi."
+    },
+    "noAnswer": {
+      "title": "Fikk ikke hentet adressen hjemme",
+      "body": "Home Screens svarte ikke da siden spurte om adressen hjemme, så det er ikke noe å skanne eller kopiere ennå. Siden fortsetter å spørre og fylles ut av seg selv."
     }
   },
   "firstRun": {

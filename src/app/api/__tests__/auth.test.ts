@@ -116,6 +116,8 @@ afterAll(() => {
 // ═══════════════════════════════════════════════
 
 describe('POST /api/auth/login', () => {
+  beforeEach(() => { vi.mocked(isAuthEnabled).mockResolvedValue(true); });
+
   it('returns session cookie on valid password', async () => {
     vi.mocked(verifyPassword).mockResolvedValue(true);
     vi.mocked(passwordSignInCookie).mockResolvedValue(
@@ -373,6 +375,8 @@ describe('POST /api/auth/login', () => {
 // ═══════════════════════════════════════════════
 
 describe('POST /api/auth/login from outside the home', () => {
+  beforeEach(() => { vi.mocked(isAuthEnabled).mockResolvedValue(true); });
+
   const outside = (ip: string) => makePostRequest('/api/auth/login', { password: 'wrong' }, { 'x-hs-remote': '1', 'x-hs-client-ip': ip });
 
   // One test, in order: the count of all outside tries is shared by the

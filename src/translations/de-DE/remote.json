@@ -822,7 +822,10 @@
       "needsPassword": "Dafür braucht man das Home-Screens-Passwort. Sag es selbst weiter, im Code steht es nie.",
       "noPasswordSet": "Es ist kein Passwort festgelegt, die Seite öffnet sich also sofort.",
       "choresNoPassword": "Kein Passwort nötig.",
-      "addressUnknown": "Diese Seite ist auf dem Computer geöffnet, auf dem Home Screens läuft. Deshalb gibt es keine Adresse, die ein Handy nutzen kann. Öffne die Familien-Fernbedienung auf einem Handy und teile sie von dort."
+      "addressUnknown": "Diese Seite ist auf dem Computer geöffnet, auf dem Home Screens läuft. Deshalb gibt es keine Adresse, die ein Handy nutzen kann. Öffne die Familien-Fernbedienung auf einem Handy und teile sie von dort.",
+      "outside": "Dieser Code und dieser Link sind für zu Hause. Sie funktionieren auf einem Handy, das im eigenen WLAN ist.",
+      "outsideUnknown": "Home Screens kennt von hier aus seine eigene Adresse zu Hause nicht. Öffne die Familien-Fernbedienung zu Hause, im eigenen WLAN, und teile sie von dort.",
+      "noAnswer": "Home Screens hat gerade nicht geantwortet, deshalb gibt es noch keinen Code zum Scannen. Die Seite fragt weiter nach, und der Code erscheint hier von selbst."
     },
     "thisPhone": {
       "heading": "Dieses Handy",

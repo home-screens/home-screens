@@ -125,7 +125,8 @@ describe('a picture whose first read was lost to a network blip', () => {
     render(<FullscreenPhotoModule config={fullscreen({ file: PICTURE })} style={DEFAULT_MODULE_STYLE} />, { wrapper: Wrapper });
     await pass(24 * HOUR);
     expect(unavailable()).toBeTruthy();
-    expect(mockDisplayFetch).toHaveBeenCalledTimes(1);
+    // The card also asks for the hub's address, and keeps asking until it is told.
+    expect(mockDisplayFetch.mock.calls.filter(([url]) => String(url).startsWith(PICTURE))).toHaveLength(1);
   });
 
   it('leaves no timer behind when the module goes away mid-wait', async () => {

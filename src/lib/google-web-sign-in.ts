@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type { NextRequest } from 'next/server';
 import { trustedForwardedHost, VIA_TRUSTED_PROXY_HEADER } from './client-ip';
+import { isHomeNetworkHost } from './home-host';
 import { safeEqual } from './signed-payload';
 import { SignInHelperUnreachableError, type GoogleClientKind, type GoogleTokenStore } from './google-token-store';
 
@@ -25,8 +26,9 @@ import { SignInHelperUnreachableError, type GoogleClientKind, type GoogleTokenSt
  * a newer sign-in means signing in again.
  *
  * `state` is `<one-time value>.<base64url(hub address)>`, or the one-time
- * value alone when the hub's address could not be confirmed. The website's
- * forwarding rule (website/src/lib/hub-return.ts) reads the same format.
+ * value alone when that address could not be confirmed or is not at home. The
+ * website's forwarding rule (website/src/lib/hub-return.ts) reads the same
+ * format.
  */
 
 /** A Google sign-in link is good for 10 minutes; so is the sign-in waiting for it. */
@@ -190,8 +192,9 @@ export interface WebSignInLink {
   /** The Google sign-in URL the editor opens in a new tab. */
   url: string;
   /**
-   * The link carries this hub's address, so homescreens.dev can send the
-   * code straight back here (when the address is on a home network).
+   * homescreens.dev will send the code straight back here: the link carries
+   * this hub's address, and it is one on a home network. False means the
+   * sign-in ends on a code to copy, so the page has to offer a box for it.
    */
   returnsToHub: boolean;
 }
@@ -222,11 +225,14 @@ export async function webSignInLink(opts: {
   });
   if (!opts.store.hostedAvailable()) return { url: `${AUTH_URL}?${params}`, returnsToHub: false };
 
-  const { state, codeChallenge } = beginSignIn(opts.hubAddress, opts.purpose);
+  // An address the website would not send anybody back to (the family's own
+  // address for outside, a public web address) is left out of the link.
+  const returnTo = opts.hubAddress && isHomeNetworkHost(new URL(opts.hubAddress).hostname) ? opts.hubAddress : null;
+  const { state, codeChallenge } = beginSignIn(returnTo, opts.purpose);
   params.set('state', state);
   params.set('code_challenge', codeChallenge);
   params.set('code_challenge_method', 'S256');
-  return { url: `${AUTH_URL}?${params}`, returnsToHub: opts.hubAddress !== null };
+  return { url: `${AUTH_URL}?${params}`, returnsToHub: returnTo !== null };
 }
 
 /** Accepts either the bare code or the full pasted redirect URL. */

@@ -192,11 +192,28 @@ describe('signing a phone in', () => {
     await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', body: { name: 'Phone', platform: 'ios' } })), 'phone.noPassword', 409);
   });
 
+  it('is told a password is missing, not wrong, on a hub with no password', async () => {
+    await password.POST(ask('/api/auth/password', { method: 'POST', cookie: await signIn(), body: { action: 'disable', currentPassword: PASSWORD } }));
+    // More often than wrong tries are allowed: none of these is one.
+    for (let i = 0; i < 12; i++) {
+      await isRefused(await login.POST(ask('/api/auth/login', { method: 'POST', body: { password: PASSWORD } })), 'phone.noPassword', 409);
+    }
+  });
+
   it('takes an Android phone too, and still knows it as one after a restart', async () => {
     const res = await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body: { name: 'Dana\'s phone', platform: 'android' } }));
     expect(res.status).toBe(200);
     expect((await getMe((await res.json() as Made).key)).status).toBe(200);
     expect((await saved()).phones).toMatchObject([{ name: 'Dana\'s phone', platform: 'android' }]);
+  });
+
+  it('is never kept as a wall from outside the home', async () => {
+    const cookie = await signIn();
+    const keep = (headers: Record<string, string>) => keepWall.POST(ask('/api/display/walls/keep', { method: 'POST', cookie, body: {}, headers }));
+    const outside = await keep({ 'x-hs-remote': '1' });
+    expect(outside.status).toBe(403);
+    expect(outside.headers.get('set-cookie')).toBeNull();
+    expect((await keep({})).status).toBe(200);
   });
 
   it('refuses a phone with no name or of another kind', async () => {

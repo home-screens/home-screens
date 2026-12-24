@@ -45,4 +45,11 @@ describe('/api/remote-access/backups', () => {
     await autoBackupSecretsStore.write({});
     expect((await (await PUT(send(BASE, 'PUT', { on: true }))).json()).code).toBe('awayBackup.noPassword');
   });
+
+  it('says the page is open from outside, where none of this can be changed', async () => {
+    expect((await (await GET(send(BASE, 'GET'))).json()).fromOutside).toBe(false);
+    const outside = send(BASE, 'GET');
+    outside.headers.set('x-hs-remote', '1');
+    expect((await (await GET(outside)).json()).fromOutside).toBe(true);
+  });
 });

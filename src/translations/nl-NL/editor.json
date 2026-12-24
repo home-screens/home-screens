@@ -873,7 +873,7 @@
         "googleNotAnswering": "Google reageert nu niet. Zodra het weer reageert, kun je weer afspraken aan die agenda's toevoegen.",
         "signInTitle": "Nog één stap: meld je opnieuw aan bij Google",
         "signInTitleSignedOut": "Nog één stap: meld je aan bij Google",
-        "signInBody": "Google vraagt of Home Screens “Afspraken in al je agenda's bekijken en bewerken” mag. Er gaat een Google-tabblad open en daarna kom je vanzelf hier terug.",
+        "signInBody": "Google vraagt of Home Screens “Afspraken in al je agenda's bekijken en bewerken” mag. Er gaat een Google-tabblad open.",
         "signInButton": "Aanmelden met Google",
         "signInAgain": "Opnieuw aanmelden",
         "signInFailed": "Aanmelden is niet gelukt. Probeer het opnieuw.",
@@ -1023,6 +1023,7 @@
         "heading": "Momentopnamen vóór updates",
         "description": "Home Screens bewaart voor elke update een momentopname van je instellingen, zodat een mislukte update ongedaan kan worden gemaakt. Niets in te stellen.",
         "empty": "Nog geen back-ups. Back-ups worden automatisch gemaakt voor elke upgrade.",
+        "updatedElsewhere": "Updates doe je op de computer waarop Home Screens draait. Kopieer voor elke update je mappen data en backgrounds, zodat je terug kunt. Als een nieuwe versie verandert hoe je instellingen worden opgeslagen, blijven de instellingen van daarvoor hier staan.",
         "download": "Downloaden",
         "restore": "Terugzetten",
         "restoreDialog": {
@@ -1444,6 +1445,7 @@
           },
           "confirm": "Uitzetten"
         },
+        "homeOnly": "Je gebruikt het adres voor onderweg, dus dit is vergrendeld. Back-ups bij Home Screens Plus zet je thuis aan en uit, op je eigen wifi, en daar is ook de herstelcode te zien.",
         "get": {
           "button": "Een back-up ophalen uit Home Screens Plus",
           "title": "Back-ups in Home Screens Plus",
@@ -2617,6 +2619,7 @@
         "notBackLine": "Misschien is Docker niet ingesteld om Home Screens opnieuw te starten. Start de container op de computer waarop Docker draait."
       },
       "description": "Houd Home Screens up-to-date en ga terug als een update problemen geeft.",
+      "updatedElsewhere": "Bekijk welke versie je hebt. Updates doe je op de computer waarop Home Screens draait: kopieer eerst je mappen data en backgrounds, zodat je terug kunt.",
       "updateElsewhere": {
         "title": "Versie {version} staat klaar",
         "howLink": "Zo werk je bij in Docker",
@@ -2906,6 +2909,10 @@
         "newPasswordPlaceholder": "Nieuw wachtwoord (min. 8 tekens)",
         "confirmPasswordPlaceholder": "Nieuw wachtwoord bevestigen",
         "disableWarning": "Hiermee verwijder je het wachtwoord. Daarna kan iedereen op je wifi thuis de editor en de gezinsafstandsbediening openen.",
+        "disablePhones": {
+          "one": "{count} telefoon gebruikt de Home Screens-app. Die wordt ook afgemeld, en de app kan zich pas weer aanmelden als je een nieuw wachtwoord instelt.",
+          "other": "{count} telefoons gebruiken de Home Screens-app. Die worden ook afgemeld, en de app kan zich pas weer aanmelden als je een nieuw wachtwoord instelt."
+        },
         "cancel": "Annuleren",
         "setSubmit": "Aanzetten",
         "setting": "Instellen…",
@@ -3209,7 +3216,8 @@
       },
       "ended": {
         "title": "Thuis is er niets veranderd",
-        "body": "Je displays, je klusjes, je afbeeldingen en al het andere dat je gezin in Home Screens bewaart, zijn precies zoals ze waren. Alleen het adres om van buitenaf binnen te komen is dicht.",
+        "body": "Je displays, je klusjes, je afbeeldingen en al het andere dat je gezin in Home Screens bewaart, zijn precies zoals ze waren. Het adres om van buitenaf binnen te komen is dicht.",
+        "backups": "Er worden ook geen back-ups meer naar buiten gestuurd. Dat begint weer zodra je verlengt.",
         "addressLabel": "Je adres",
         "closed": "gesloten",
         "renewBody": "Verleng op de website en hetzelfde adres gaat binnen een minuut weer open, zonder dat je hier iets hoeft in te stellen.",
@@ -3297,8 +3305,10 @@
         "title": "Back-upopslag",
         "on": "Aan",
         "off": "Uit",
+        "stopped": "Gestopt",
         "onBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard. Alleen jouw gezin kan hem openen.",
         "offBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard, zodat een kapotte geheugenkaart of een kwijtgeraakte Home Screens je nooit je schermen, klusjes en afbeeldingen kost. Het hoort bij je abonnement.",
+        "stoppedBody": "Er wordt niets verstuurd, omdat je abonnement is afgelopen. Verleng het en je back-ups worden weer verstuurd.",
         "lastSent": "Laatst verstuurd",
         "notYet": "Nog niet. Hij gaat mee met de volgende back-up.",
         "space": "Ruimte",
@@ -7263,6 +7273,15 @@
       "codes": "De codes om te scannen verschijnen hier zodra Home Screens dat adres kent.",
       "displayTitle": "Het display kan dit adres niet gebruiken",
       "displayBody": "De editor is geopend op {address}, een adres dat alleen op deze computer werkt, en Home Screens kan niet zien welk adres het display in plaats daarvan zou gebruiken. Open de editor op dat adres, of zet het als HS_PUBLIC_URL in je compose-bestand (bijvoorbeeld http://192.168.1.20:3000), dan verschijnt de opdracht hier."
+    },
+    "outside": {
+      "title": "Open deze pagina thuis",
+      "body": "Je hebt Home Screens geopend op {address}, het adres voor onderweg. Van daaruit kan het zijn eigen adres thuis niet zien. Open deze pagina thuis, op je eigen wifi, om links, codes en opdrachten te krijgen die daar werken.",
+      "hint": "Je gebruikt het adres voor onderweg. Wat je hier ziet is voor thuis en werkt op je eigen wifi."
+    },
+    "noAnswer": {
+      "title": "Het adres thuis ophalen is niet gelukt",
+      "body": "Home Screens gaf geen antwoord toen deze pagina om het adres thuis vroeg, dus er is nog niets om te scannen of te kopiëren. De pagina blijft het vragen en vult zich vanzelf aan."
     }
   },
   "firstRun": {

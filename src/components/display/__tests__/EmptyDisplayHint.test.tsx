@@ -46,6 +46,15 @@ describe('EmptyDisplayHint', () => {
     expect(container.querySelector('svg')).toBeNull();
   });
 
+  it('prints no address and no QR code when the hub did not answer', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({}) }) as Response));
+    const { container } = renderHint(false);
+    await waitFor(() => expect(dom.queryByText(enUSCore.emptyDisplay.body)).toBeNull());
+    expect(dom.getByText('Nothing on this screen yet')).toBeTruthy();
+    expect(container.textContent).not.toContain('localhost');
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
   it('leaves out the hide line on a true first boot', () => {
     renderHint(false);
     expect(dom.queryByText(/Want a blank screen instead/)).toBeNull();

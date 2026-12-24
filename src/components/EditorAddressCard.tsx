@@ -1,7 +1,7 @@
 'use client';
 
 import { Copy, Check } from 'lucide-react';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useEditorOrigin } from '@/hooks/useOrigin';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
 import { useTranslate } from '@/i18n';
 
@@ -14,7 +14,7 @@ import { useTranslate } from '@/i18n';
  */
 export default function EditorAddressCard({ className }: { className?: string }) {
   const t = useTranslate('core');
-  const origin = useOrigin();
+  const origin = useEditorOrigin();
   const { copied, copy: copyFlash } = useCopyFlash();
   const address = origin ? `${origin}/editor` : '';
   const shown = origin.replace(/^https?:\/\//, '');

@@ -7,9 +7,11 @@ import { useTranslate } from '@/i18n';
 import type { AuthStatus } from './types';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
+import Notice from '@/components/ui/Notice';
 import WallsStayLine from './WallsStayLine';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { refreshRemoteAccessStatus } from '../useRemoteAccessStatus';
+import type { PhonesApiResponse } from '@/lib/phones-api-types';
 
 // Status discriminants: kind drives styling/role explicitly so we never
 // sniff English prefixes from translated messages.
@@ -92,6 +94,23 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { showingCount?: number } | null) => {
         if (live && data && typeof data.showingCount === 'number') setShowingCount(data.showingCount);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [mode]);
+
+  // Phones signed in with the app, for the line that says turning the password
+  // off signs them out: the app signs in with it and cannot do without.
+  const [appPhones, setAppPhones] = useState(0);
+  useEffect(() => {
+    if (mode !== 'disable') return;
+    let live = true;
+    editorFetch('/api/phones')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Partial<PhonesApiResponse> | null) => {
+        if (live) setAppPhones(data?.phones?.length ?? 0);
       })
       .catch(() => {});
     return () => {
@@ -277,6 +296,11 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
               <FieldHint>
                 {t('settings.securityPage.modal.disableWarning')}
               </FieldHint>
+            )}
+            {mode === 'disable' && appPhones > 0 && (
+              <Notice tone="warning" size="sm" testId="disable-password-phones">
+                {t('settings.securityPage.modal.disablePhones', { count: appPhones })}
+              </Notice>
             )}
 
             {mode === 'set' && showingCount !== null && showingCount > 0 && (

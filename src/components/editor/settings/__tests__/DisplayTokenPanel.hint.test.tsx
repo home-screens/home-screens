@@ -9,7 +9,7 @@
  * been revealed and a stand-in before that.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 
@@ -159,5 +159,34 @@ describe('the display key panel', () => {
     const { findByText, queryByTestId } = renderPanel();
     await findByText(/home-screens\.local:3000\/api\/display\/sleep\?/);
     expect(queryByTestId('hub-address-unknown')).toBeNull();
+  });
+});
+
+describe('the bookmark link from outside the home', () => {
+  beforeEach(() => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'smith.example.com', host: 'smith.example.com', origin: 'https://smith.example.com' });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('carries the address at home and says that is where it works', async () => {
+    mocks.displayFetch.mockResolvedValue({ ok: true, json: async () => ({ origin: 'http://192.168.1.20:3000', outside: true }) });
+    const { findByTestId, getByTestId } = renderPanel();
+    await findByTestId('hub-address-for-home');
+    expect(getByTestId('display-key-bookmark-url').textContent).toContain('http://192.168.1.20:3000/api/display/sleep?');
+  });
+
+  it('is left out, with the reason, when the hub does not know that address', async () => {
+    mocks.displayFetch.mockResolvedValue({ ok: true, json: async () => ({ origin: null, unknown: true, outside: true }) });
+    const { findByTestId, queryByTestId } = renderPanel();
+    expect((await findByTestId('hub-address-unknown')).textContent).toContain('smith.example.com');
+    expect(queryByTestId('display-key-bookmark-url')).toBeNull();
+  });
+
+  it('is left out, never made from this address, when the hub did not answer', async () => {
+    mocks.displayFetch.mockResolvedValue({ ok: false, json: async () => ({}) });
+    const { container, findByTestId, queryByTestId } = renderPanel();
+    expect((await findByTestId('hub-address-no-answer')).textContent).toContain(enUSEditor.phoneSurfaces.noAnswer.title);
+    expect(queryByTestId('display-key-bookmark-url')).toBeNull();
+    expect(container.textContent).not.toContain('smith.example.com');
   });
 });

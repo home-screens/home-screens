@@ -10,6 +10,7 @@ import { sortVersionsDesc as appSortVersionsDesc } from '@/lib/plugin-versions';
 import { versionOfTag as appVersionOfTag } from '@/lib/update-policy';
 import { MODULE_CATEGORIES } from '@/lib/module-registry';
 import { HOSTED_CALENDAR_CLIENT_ID, HOSTED_PHOTOS_CLIENT_ID } from '@/lib/google-hosted';
+import { isHomeNetworkHost as appIsHomeNetworkHost } from '@/lib/home-host';
 import { isPrivateAddressLiteral } from '@/lib/private-address';
 import { beginSignIn, clearPendingSignIn, REDIRECT_URI as APP_REDIRECT_URI } from '@/lib/google-web-sign-in';
 import type {
@@ -202,6 +203,17 @@ describe('home network addresses on the website and in the app', () => {
     // The website is handed a host as a URL spells it, in brackets.
     const host = new URL(`http://[${address}]/`).hostname;
     expect(isHomeNetworkHost(host)).toBe(isPrivateAddressLiteral(host));
+  });
+
+  // The hub says beforehand whether a sign-in comes back by itself, so it has
+  // to answer as the website will, name for name.
+  it.each([
+    ...RANGE_EDGES_V4, ...RANGE_EDGES_V6.map((address) => `[${address}]`), '::ffff:192.168.1.5', '64:ff9b::c0a8:105',
+    'homescreens.local', 'hub.lan', 'hub.home.arpa', 'hub.internal', 'localhost', 'homescreens.local.',
+    'nas', 'hub.home', 'smith.homescreens.example', 'hub.example.com', 'local', 'evil-lan', 'hub.local.example.com',
+  ])('agree on whether a sign-in goes back to %s by itself', (written) => {
+    const host = new URL(`http://${written.includes(':') && !written.startsWith('[') ? `[${written}]` : written}/`).hostname;
+    expect(appIsHomeNetworkHost(host)).toBe(isHomeNetworkHost(host));
   });
 
   it('the table above has an address inside and outside every range', () => {

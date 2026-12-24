@@ -71,7 +71,7 @@ interface RestoreStatus {
 export default function DataSection({ onSettingsImported }: DataSectionProps) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const { config, updateSettings, saveConfig } = useEditorStore();
+  const { config, updateSettings, saveConfig, hostCapabilities } = useEditorStore();
   // The household's zone and date style, so the file name and the "Last
   // backup" date read the way the wall would say them.
   const timezone = useEditorHouseholdTimezone();
@@ -669,12 +669,14 @@ export default function DataSection({ onSettingsImported }: DataSectionProps) {
             data-field-id="data.configBackups"
             {...rowProps('update')}
           >
-            <FieldHint className="mb-3">{t('settings.dataPage.configBackups.description')}</FieldHint>
+            <FieldHint className="mb-3">{t(hostCapabilities.selfUpdate ? 'settings.dataPage.configBackups.description' : 'settings.dataPage.configBackups.updatedElsewhere')}</FieldHint>
           <div>
             {configBackups.length === 0 ? (
-              <FieldHint>
-                {t('settings.dataPage.configBackups.empty')}
-              </FieldHint>
+              hostCapabilities.selfUpdate && (
+                <FieldHint>
+                  {t('settings.dataPage.configBackups.empty')}
+                </FieldHint>
+              )
             ) : (
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {configBackups.map((b) => {

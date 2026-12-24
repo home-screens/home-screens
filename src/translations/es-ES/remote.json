@@ -822,7 +822,10 @@
       "needsPassword": "Hace falta la contraseña de Home Screens. Dísela tú; nunca va en el código.",
       "noPasswordSet": "No hay contraseña, así que se abre directamente.",
       "choresNoPassword": "No hace falta contraseña.",
-      "addressUnknown": "Esta página está abierta en el ordenador donde funciona Home Screens, así que no hay una dirección que un móvil pueda usar. Abre el Mando familiar en un móvil y compártelo desde ahí."
+      "addressUnknown": "Esta página está abierta en el ordenador donde funciona Home Screens, así que no hay una dirección que un móvil pueda usar. Abre el Mando familiar en un móvil y compártelo desde ahí.",
+      "outside": "Este código y este enlace son para casa. Funcionan en un móvil conectado a tu propia Wi-Fi.",
+      "outsideUnknown": "Desde aquí, Home Screens no puede saber cuál es su propia dirección en casa. Abre el Mando familiar en casa, con tu propia Wi-Fi, y compártelo desde ahí.",
+      "noAnswer": "Home Screens no ha respondido ahora mismo, así que todavía no hay ningún código que escanear. La página sigue preguntando y el código aparecerá aquí solo."
     },
     "thisPhone": {
       "heading": "Este móvil",

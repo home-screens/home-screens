@@ -30,7 +30,10 @@ export async function GET(request: NextRequest) {
       ipRestricted = !isIpAllowed(callerIp, ipConfig.allowlist);
     }
 
-    return NextResponse.json({ authEnabled, authenticated, byPhoneKey, hasDisplayToken, ipRestricted });
+    // The sign-in page offers the kids' chores with no password, which only
+    // holds at home.
+    const fromOutside = isRemoteRequest(request);
+    return NextResponse.json({ authEnabled, authenticated, byPhoneKey, hasDisplayToken, ipRestricted, fromOutside });
   } catch (error) {
     return publicErrorResponse(error, 'Failed to check auth status');
   }

@@ -822,7 +822,10 @@
       "needsPassword": "Il faut le mot de passe de Home Screens. Donne-le toi-même ; il n'est jamais dans le code.",
       "noPasswordSet": "Aucun mot de passe n'est défini, la page s'ouvre donc tout de suite.",
       "choresNoPassword": "Aucun mot de passe nécessaire.",
-      "addressUnknown": "Cette page est ouverte sur l'ordinateur où tourne Home Screens, il n'y a donc pas d'adresse qu'un téléphone puisse utiliser. Ouvre la Télécommande familiale sur un téléphone et partage-la depuis là."
+      "addressUnknown": "Cette page est ouverte sur l'ordinateur où tourne Home Screens, il n'y a donc pas d'adresse qu'un téléphone puisse utiliser. Ouvre la Télécommande familiale sur un téléphone et partage-la depuis là.",
+      "outside": "Ce code et ce lien sont pour la maison. Ils fonctionnent sur un téléphone connecté à ton propre Wi-Fi.",
+      "outsideUnknown": "D’ici, Home Screens ne peut pas connaître sa propre adresse à la maison. Ouvre la Télécommande familiale à la maison, sur ton propre Wi-Fi, et partage-la depuis là.",
+      "noAnswer": "Home Screens n’a pas répondu à l’instant. Il n’y a donc pas encore de code à scanner. La page continue de demander, et le code apparaîtra ici tout seul."
     },
     "thisPhone": {
       "heading": "Ce téléphone",

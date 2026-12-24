@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const mocks = vi.hoisted(() => ({ editorFetch: vi.fn() }));
@@ -67,6 +67,25 @@ describe('CalendarAddingArea', () => {
     await waitFor(() => expect(screen.getByTestId('calendar-adding-sign-in')).toBeTruthy());
     expect(screen.getByText(copy.signInTitle)).toBeTruthy();
     expect(screen.queryByText(FAMILY)).toBeNull();
+  });
+
+  it.each([
+    ['comes back by itself', true],
+    ['ends in a code to paste', false],
+  ])('promises to come back only when the sign-in does: one that %s', async (_how, returnsToHub) => {
+    vi.stubGlobal('open', vi.fn());
+    answer('needsSignIn');
+    renderArea([]);
+    const step = await screen.findByTestId('calendar-adding-sign-in');
+    const comesBack = enUSEditor.configSections.googlePhotosImport.hosted.comesBack;
+    // Not known before the button is pressed, so nothing is said about it.
+    expect(step.textContent).not.toMatch(/come back/);
+    mocks.editorFetch.mockResolvedValueOnce(new Response(JSON.stringify({ url: 'https://accounts.example.com/', returnsToHub })));
+    fireEvent.click(screen.getByRole('button', { name: copy.signInButton }));
+    await waitFor(() => expect(window.open).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText(comesBack) !== null).toBe(returnsToHub));
+    expect(screen.queryByPlaceholderText(copy.pastePlaceholder) !== null).toBe(!returnsToHub);
+    vi.unstubAllGlobals();
   });
 
   it('shows the sign-in step as soon as the switch is turned on, before the hub has the change saved', async () => {

@@ -37,7 +37,7 @@ import FieldHint from '@/components/ui/FieldHint';
 import { formatClientAddress } from '@/lib/client-address';
 import Notice from '@/components/ui/Notice';
 import { useOriginStatus } from '@/hooks/useOrigin';
-import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
+import HubAddressUnknownNotice, { ForHomeHint } from '@/components/editor/HubAddressUnknownNotice';
 import { useSettingsSaveFailedText } from '@/hooks/useSettingsAutosave';
 import { canGoBackToOneWall, isOneWallHome, mainDisplayHasOwnSettings } from '@/lib/one-wall-home';
 import { useConfirmStore } from '@/stores/confirm-store';
@@ -425,7 +425,8 @@ export default function DisplaysIndexPage() {
   // or the hub's address on the home network when that is this computer's own
   // name for itself. Until one is known there is no command to give, and a
   // made-up address in one copies cleanly and then fails.
-  const { origin, addressUnknown } = useOriginStatus();
+  const hub = useOriginStatus();
+  const { origin, addressUnknown } = hub;
   const hubOrigin = displaySetupOrigin(origin);
   // A hub that shows a display itself becomes the hub when a second Pi is
   // added; one with no screen of its own (a container, a Pi in a cupboard)
@@ -681,9 +682,10 @@ export default function DisplaysIndexPage() {
                 </p>
                 {/* A hub in a container that was never told its address: say
                     why there is no command and how to give it one. */}
-                {!hubOrigin && addressUnknown && (
-                  <HubAddressUnknownNotice origin={origin} audience="display" size="sm" />
+                {!hubOrigin && (addressUnknown || hub.noAnswer) && (
+                  <HubAddressUnknownNotice hub={hub} audience="display" size="sm" />
                 )}
+                <ForHomeHint hub={hub} />
               </div>
             </details>
           </div>

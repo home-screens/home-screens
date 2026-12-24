@@ -873,7 +873,7 @@
         "googleNotAnswering": "Google ne répond pas pour le moment. L'ajout d'événements à ses calendriers reviendra dès qu'il répondra.",
         "signInTitle": "Encore une étape : reconnectez-vous à Google",
         "signInTitleSignedOut": "Encore une étape : connectez-vous à Google",
-        "signInBody": "Google vous demandera d'autoriser Home Screens à « Afficher et modifier les événements de tous vos agendas ». Un onglet Google s'ouvre, puis vous revenez ici automatiquement.",
+        "signInBody": "Google vous demandera d'autoriser Home Screens à « Afficher et modifier les événements de tous vos agendas ». Un onglet Google s'ouvre.",
         "signInButton": "Se connecter avec Google",
         "signInAgain": "Se reconnecter",
         "signInFailed": "Cette connexion n'a pas marché. Réessayez.",
@@ -1023,6 +1023,7 @@
         "heading": "Instantanés avant mise à jour",
         "description": "Home Screens enregistre un instantané de vos réglages avant chaque mise à jour, pour pouvoir annuler une mise à jour ratée. Rien à configurer.",
         "empty": "Aucune sauvegarde pour l'instant. Les sauvegardes sont créées automatiquement avant chaque mise à niveau.",
+        "updatedElsewhere": "Les mises à jour se font sur l'ordinateur où tourne Home Screens. Copiez vos dossiers data et backgrounds avant chacune, pour pouvoir revenir en arrière. Quand une nouvelle version change la façon d'enregistrer vos réglages, les réglages d'avant sont gardés ici.",
         "download": "Télécharger",
         "restore": "Restaurer",
         "restoreDialog": {
@@ -1444,6 +1445,7 @@
           },
           "confirm": "Désactiver"
         },
+        "homeOnly": "Vous utilisez l’adresse qui sert quand vous n’êtes pas à la maison, donc ceci est verrouillé. Les sauvegardes dans Home Screens Plus s’activent et se désactivent à la maison, sur votre propre Wi-Fi, et c’est aussi là que le code de récupération peut être affiché.",
         "get": {
           "button": "Récupérer une sauvegarde depuis Home Screens Plus",
           "title": "Sauvegardes dans Home Screens Plus",
@@ -2617,6 +2619,7 @@
         "notBackLine": "Docker n'est peut-être pas réglé pour le relancer. Démarrez le conteneur depuis l'ordinateur qui fait tourner Docker."
       },
       "description": "Gardez Home Screens à jour, et revenez en arrière si une mise à jour pose problème.",
+      "updatedElsewhere": "Vérifiez quelle version vous avez. Les mises à jour se font sur l'ordinateur où tourne Home Screens : copiez d'abord vos dossiers data et backgrounds, pour pouvoir revenir en arrière.",
       "updateElsewhere": {
         "title": "La version {version} est prête",
         "howLink": "Comment mettre à jour dans Docker",
@@ -2906,6 +2909,10 @@
         "newPasswordPlaceholder": "Nouveau mot de passe (min. 8 caractères)",
         "confirmPasswordPlaceholder": "Confirmer le nouveau mot de passe",
         "disableWarning": "Cela supprime le mot de passe. N'importe qui sur votre Wi-Fi pourra alors ouvrir l'éditeur et la télécommande familiale.",
+        "disablePhones": {
+          "one": "{count} téléphone utilise l’application Home Screens. Il sera déconnecté lui aussi, et l’application ne pourra pas se reconnecter tant que vous n’aurez pas choisi un nouveau mot de passe.",
+          "other": "{count} téléphones utilisent l’application Home Screens. Ils seront déconnectés eux aussi, et l’application ne pourra pas se reconnecter tant que vous n’aurez pas choisi un nouveau mot de passe."
+        },
         "cancel": "Annuler",
         "setSubmit": "Activer",
         "setting": "Définition…",
@@ -3209,7 +3216,8 @@
       },
       "ended": {
         "title": "Rien n’a changé à la maison",
-        "body": "Vos affichages, vos tâches, vos photos et tout ce que votre famille garde dans Home Screens sont exactement comme avant. Seule l’adresse pour entrer de l’extérieur est fermée.",
+        "body": "Vos affichages, vos tâches, vos photos et tout ce que votre famille garde dans Home Screens sont exactement comme avant. L’adresse pour entrer de l’extérieur est fermée.",
+        "backups": "L’envoi des sauvegardes hors de la maison s’est arrêté lui aussi. Il reprendra quand vous aurez renouvelé votre abonnement.",
         "addressLabel": "Votre adresse",
         "closed": "fermée",
         "renewBody": "Renouvelez sur le site web et la même adresse s’ouvre de nouveau en moins d’une minute, sans rien à mettre en place ici.",
@@ -3297,8 +3305,10 @@
         "title": "Stockage des sauvegardes",
         "on": "Activé",
         "off": "Désactivé",
+        "stopped": "Arrêté",
         "onBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison. Seule votre famille peut l’ouvrir.",
         "offBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison, pour qu’une carte mémoire abîmée ou un Home Screens perdu ne vous coûte jamais vos écrans, vos tâches et vos photos. C’est inclus dans votre abonnement.",
+        "stoppedBody": "Rien n’est envoyé, car votre abonnement est terminé. Renouvelez-le et les sauvegardes seront de nouveau envoyées.",
         "lastSent": "Dernier envoi",
         "notYet": "Pas encore. Elle partira avec la prochaine sauvegarde.",
         "space": "Espace",
@@ -7270,6 +7280,15 @@
       "codes": "Les codes à scanner apparaîtront ici dès que Home Screens connaîtra cette adresse.",
       "displayTitle": "L'affichage ne peut pas utiliser cette adresse",
       "displayBody": "L'éditeur est ouvert à l'adresse {address}, qui ne fonctionne que sur cet ordinateur, et Home Screens ne peut pas savoir quelle adresse l'affichage utiliserait à la place. Ouvrez l'éditeur à cette adresse, ou indiquez-la dans HS_PUBLIC_URL dans votre fichier compose (par exemple http://192.168.1.20:3000), et la commande apparaîtra ici."
+    },
+    "outside": {
+      "title": "Ouvrez cette page à la maison",
+      "body": "Vous avez ouvert Home Screens à l’adresse {address}, celle qui sert quand vous n’êtes pas à la maison. De là, il ne peut pas connaître sa propre adresse à la maison. Ouvrez cette page à la maison, sur votre propre Wi-Fi, pour avoir des liens, des codes et des commandes qui y fonctionnent.",
+      "hint": "Vous utilisez l’adresse qui sert quand vous n’êtes pas à la maison. Ce que vous voyez ici est pour la maison et fonctionne sur votre propre Wi-Fi."
+    },
+    "noAnswer": {
+      "title": "Impossible d’obtenir l’adresse à la maison",
+      "body": "Home Screens n’a pas répondu quand cette page a demandé son adresse à la maison. Il n’y a donc encore rien à scanner ni à copier. La page continue de demander et se complétera toute seule."
     }
   },
   "firstRun": {

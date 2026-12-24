@@ -5,6 +5,7 @@ import { getClientIP, parseJsonBody, withPasswordAuth } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
 import { isValidDisplayId } from '@/lib/display-filter';
 import { buildWallCookie, createWall, letWallIn } from '@/lib/display-walls';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,11 @@ export const POST = withPasswordAuth(async (request: NextRequest) => {
     // `withPasswordAuth` passes everyone on a hub with no password; this needs a real sign-in.
     if (!(await hasSignedInSession(request))) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    }
+    // Nothing outside the home is made a wall. The remote door ignores a
+    // wall's cookie, so the promise would end at the next sign-out.
+    if (isRemoteRequest(request)) {
+      return NextResponse.json({ error: 'A display can only be set up on the home network' }, { status: 403 });
     }
     const body = await parseJsonBody<{ displayId?: unknown; width?: unknown; height?: unknown }>(request);
     if (body instanceof NextResponse) return body;

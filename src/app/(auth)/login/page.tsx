@@ -16,6 +16,7 @@ import {
 import { settingsPlaceText } from '@/lib/settings-route';
 import { publicFetch } from '@/lib/hub-request';
 import { isWallPagePath } from '@/lib/wall-page-path';
+import { storageProblemText } from '@/hooks/useStorageProblem';
 
 /**
  * Turn a login failure into a sentence in the reader's language.
@@ -96,6 +97,9 @@ function LoginForm() {
   // Home Screens answered that it cannot open its own password file, so
   // nobody can sign in until someone fixes it on the computer it runs on.
   const [authUnreadable, setAuthUnreadable] = useState(false);
+  // Opened from outside the home, where Kids' chores is not open to anybody
+  // without the password.
+  const [fromOutside, setFromOutside] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // If already authenticated or auth is disabled, redirect immediately.
@@ -104,10 +108,16 @@ function LoginForm() {
   // between /editor and /login.
   // The reset advice differs in Docker, where the reset command is not installed.
   const [inDocker, setInDocker] = useState(false);
+  // The whole data folder belongs to another account, not only that file:
+  // clearing the password would not help, since nothing could be saved.
+  const [cannotWrite, setCannotWrite] = useState(false);
   useEffect(() => {
     publicFetch('/api/health', { timeoutMs: STATUS_TIMEOUT_MS })
       .then((res) => (res.ok ? res.json() : null))
-      .then((body: { install?: string } | null) => setInDocker(body?.install === 'docker'))
+      .then((body: { install?: string; storage?: string } | null) => {
+        setInDocker(body?.install === 'docker');
+        setCannotWrite(body?.storage === 'cannot-write');
+      })
       .catch(() => {});
   }, []);
 
@@ -125,6 +135,7 @@ function LoginForm() {
           if (body && typeof (body as { error?: unknown }).error === 'string') setAuthUnreadable(true);
         } else {
           const data = await res.json();
+          setFromOutside(data.fromOutside === true);
           if (data.ipRestricted) {
             setIpRestricted(true);
           } else if (!data.authEnabled || (data.authenticated && !(needsPassword && data.byPhoneKey))) {
@@ -192,6 +203,11 @@ function LoginForm() {
       }
 
       const data = await res.json();
+      // Turned off since this page opened: there is nothing left to sign in to.
+      if (data.code === 'phone.noPassword') {
+        window.location.href = from;
+        return;
+      }
       setError(messageForFailure(data, t));
       setPassword('');
     } catch {
@@ -246,15 +262,23 @@ function LoginForm() {
             className="rounded-lg bg-hs-danger/10 border border-hs-danger/30 px-4 py-3 mb-4 space-y-2"
           >
             <p className="text-sm font-medium text-hs-danger">{t('login.unreadable.title')}</p>
-            <p className="text-xs text-hs-text-muted">
-              {inDocker ? t('login.unreadable.dockerBody') : t('login.unreadable.body')}
-            </p>
-            <code className="block text-xs text-hs-text-body bg-hs-input rounded px-2 py-1.5 break-all">
-              {inDocker ? DOCKER_RESET_COMMAND_AS_ROOT : RESET_COMMAND_AS_ROOT}
-            </code>
-            <p className="text-xs text-hs-text-faint">
-              {t('login.unreadable.after', { place: settingsPlaceText(t, 'security') })}
-            </p>
+            {cannotWrite ? (
+              <p className="text-xs text-hs-text-muted">
+                {storageProblemText({ problem: 'cannot-write', install: inDocker ? 'docker' : 'device' }, t)}
+              </p>
+            ) : (
+              <>
+                <p className="text-xs text-hs-text-muted">
+                  {inDocker ? t('login.unreadable.dockerBody') : t('login.unreadable.body')}
+                </p>
+                <code className="block text-xs text-hs-text-body bg-hs-input rounded px-2 py-1.5 break-all">
+                  {inDocker ? DOCKER_RESET_COMMAND_AS_ROOT : RESET_COMMAND_AS_ROOT}
+                </code>
+                <p className="text-xs text-hs-text-faint">
+                  {t('login.unreadable.after', { place: settingsPlaceText(t, 'security') })}
+                </p>
+              </>
+            )}
           </div>
         )}
 
@@ -339,7 +363,7 @@ function LoginForm() {
           </details>
         )}
 
-        {fromRemote && !needsPassword && !ipRestricted && !authUnreadable && (
+        {fromRemote && !needsPassword && !fromOutside && !ipRestricted && !authUnreadable && (
           <div className="mt-6 pt-5 border-t border-hs-border text-center" data-testid="login-only-chores">
             <p className="text-sm text-hs-text-muted">{t('login.onlyChores')}</p>
             {/* A plain link: Kids' chores is another page, loaded fresh. */}

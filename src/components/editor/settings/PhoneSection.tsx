@@ -17,7 +17,7 @@ import PhoneSurfaceQrCode from '@/components/phone-surfaces/PhoneSurfaceQrCode';
 import PasswordModal from '@/components/editor/settings/SecuritySection/PasswordModal';
 import { CopyLinkButton } from '@/components/editor/PhoneSurfaceLinks';
 import FieldHint from '@/components/ui/FieldHint';
-import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
+import HubAddressUnknownNotice, { ForHomeHint } from '@/components/editor/HubAddressUnknownNotice';
 
 const log = logger('phone-settings');
 
@@ -32,7 +32,8 @@ const log = logger('phone-settings');
 export default function PhoneSection() {
   const t = useTranslate('editor');
   const router = useRouter();
-  const { origin, addressUnknown } = useOriginStatus();
+  const hub = useOriginStatus();
+  const { origin, addressUnknown, outside } = hub;
   // A code made from this computer's own address scans to nothing on a
   // phone, so none is drawn while the hub cannot tell its home address.
   const codeOrigin = addressUnknown ? '' : origin;
@@ -59,12 +60,14 @@ export default function PhoneSection() {
 
   return (
     <>
-      {addressUnknown && <HubAddressUnknownNotice origin={origin} codesHidden className="mb-3" />}
+      {(addressUnknown || hub.noAnswer) && <HubAddressUnknownNotice hub={hub} codesHidden className="mb-3" />}
+      <ForHomeHint hub={hub} className="mb-3" />
       <div className="rounded-lg border border-hs-border bg-hs-panel p-3.5">
         <SurfaceRow
           surface="chores"
           origin={origin}
           codeOrigin={codeOrigin}
+          outside={outside}
           // The kids' page falls back to ChoresEmptyState until a chore module
           // exists somewhere, so its card greys out rather than disappearing.
           // Hiding it would recreate the discoverability problem this page is
@@ -72,7 +75,7 @@ export default function PhoneSection() {
           disabled={!hasChoreChart}
           disabledNote={t('settings.phonePage.chores.needsChoreChart')}
         />
-        <SurfaceRow surface="remote" origin={origin} codeOrigin={codeOrigin} />
+        <SurfaceRow surface="remote" origin={origin} codeOrigin={codeOrigin} outside={outside} />
 
         <div className="mt-1 flex items-center justify-between gap-4 border-t border-hs-border pt-3">
           <div>
@@ -139,6 +142,7 @@ function SurfaceRow({
   surface,
   origin,
   codeOrigin,
+  outside,
   disabled = false,
   disabledNote,
 }: {
@@ -146,6 +150,8 @@ function SurfaceRow({
   origin: string;
   /** The origin to draw the scan code from, or `''` for no code. */
   codeOrigin: string;
+  /** Open from outside the home, where the address at home does not answer. */
+  outside: boolean;
   disabled?: boolean;
   disabledNote?: string;
 }) {
@@ -204,7 +210,7 @@ function SurfaceRow({
           <div className="flex gap-1.5">
             <CopyLinkButton surface={surface} origin={origin} />
             <a
-              href={phoneSurfaceUrl(surface, origin)}
+              href={phoneSurfaceUrl(surface, outside ? '' : origin)}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-md border border-hs-border-strong bg-hs-card px-2 py-1 text-xs text-hs-text-body transition-colors hover:bg-hs-hover"

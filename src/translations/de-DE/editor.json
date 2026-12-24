@@ -873,7 +873,7 @@
         "googleNotAnswering": "Google antwortet gerade nicht. Sobald es wieder antwortet, kannst du wieder Termine in seine Kalender eintragen.",
         "signInTitle": "Noch ein Schritt: noch einmal bei Google anmelden",
         "signInTitleSignedOut": "Noch ein Schritt: bei Google anmelden",
-        "signInBody": "Google fragt dich, ob Home Screens „Termine in allen Ihren Kalendern ansehen und bearbeiten“ darf. Ein Google-Tab öffnet sich, und danach kommst du von selbst hierher zurück.",
+        "signInBody": "Google fragt dich, ob Home Screens „Termine in allen Ihren Kalendern ansehen und bearbeiten“ darf. Ein Google-Tab öffnet sich.",
         "signInButton": "Mit Google anmelden",
         "signInAgain": "Noch einmal anmelden",
         "signInFailed": "Diese Anmeldung hat nicht geklappt. Versuch es noch einmal.",
@@ -1023,6 +1023,7 @@
         "heading": "Schnappschüsse vor Updates",
         "description": "Home Screens sichert vor jedem Update einen Schnappschuss deiner Einstellungen, damit ein misslungenes Update rückgängig gemacht werden kann. Nichts einzurichten.",
         "empty": "Noch keine Backups. Backups werden automatisch vor jeder Aktualisierung erstellt.",
+        "updatedElsewhere": "Updates machst du auf dem Computer, auf dem Home Screens läuft. Kopiere vor jedem Update die Ordner data und backgrounds, damit du zurückgehen kannst. Wenn eine neue Version ändert, wie deine Einstellungen gespeichert werden, bleiben die vorherigen Einstellungen hier erhalten.",
         "download": "Herunterladen",
         "restore": "Wiederherstellen",
         "restoreDialog": {
@@ -1444,6 +1445,7 @@
           },
           "confirm": "Ausschalten"
         },
+        "homeOnly": "Du nutzt gerade die Adresse für unterwegs, deshalb ist das hier gesperrt. Backups bei Home Screens Plus lassen sich nur zu Hause ein- und ausschalten, im eigenen WLAN, und nur dort ist auch der Wiederherstellungscode zu sehen.",
         "get": {
           "button": "Backup aus Home Screens Plus holen",
           "title": "Deine Backups in Home Screens Plus",
@@ -2617,6 +2619,7 @@
         "notBackLine": "Vielleicht ist Docker nicht so eingestellt, dass es Home Screens wieder startet. Starte den Container auf dem Computer, auf dem Docker läuft."
       },
       "description": "Home Screens aktuell halten und zurückgehen, wenn ein Update Ärger macht.",
+      "updatedElsewhere": "Hier siehst du, welche Version du hast. Updates machst du auf dem Computer, auf dem Home Screens läuft: Kopiere vorher die Ordner data und backgrounds, damit du zurückgehen kannst.",
       "updateElsewhere": {
         "title": "Version {version} ist bereit",
         "howLink": "So aktualisierst du in Docker",
@@ -2784,7 +2787,7 @@
       },
       "phones": {
         "heading": "Handys",
-        "hint": "Handys, die mit der Home Screens-App angemeldet sind. Entferne die, die du nicht mehr nutzt oder nicht kennst.",
+        "hint": "Handys, die mit der Home-Screens-App angemeldet sind. Entferne die, die du nicht mehr nutzt oder nicht kennst.",
         "lastUsed": "zuletzt benutzt {time}",
         "removeConsequence": "Dieses Handy wird sofort abgemeldet. Um es wieder zu benutzen, melde dich dort neu an.",
         "removeFailed": "Das Handy konnte nicht abgemeldet werden. Versuch es noch einmal.",
@@ -2906,6 +2909,10 @@
         "newPasswordPlaceholder": "Neues Passwort (mind. 8 Zeichen)",
         "confirmPasswordPlaceholder": "Neues Passwort bestätigen",
         "disableWarning": "Damit wird das Passwort entfernt. Danach kann jeder in deinem WLAN den Editor und die Familien-Fernbedienung öffnen.",
+        "disablePhones": {
+          "one": "{count} Handy nutzt die Home-Screens-App. Es wird auch abgemeldet, und die App kann sich erst wieder anmelden, wenn du ein neues Passwort festlegst.",
+          "other": "{count} Handys nutzen die Home-Screens-App. Sie werden auch abgemeldet, und die App kann sich erst wieder anmelden, wenn du ein neues Passwort festlegst."
+        },
         "cancel": "Abbrechen",
         "setSubmit": "Einschalten",
         "setting": "Wird festgelegt…",
@@ -3209,7 +3216,8 @@
       },
       "ended": {
         "title": "Zu Hause hat sich nichts geändert",
-        "body": "Eure Displays, eure Aufgaben, eure Bilder und alles andere, was eure Familie in Home Screens aufbewahrt, sind genau wie vorher. Nur die Adresse für den Zugang von außen ist geschlossen.",
+        "body": "Eure Displays, eure Aufgaben, eure Bilder und alles andere, was eure Familie in Home Screens aufbewahrt, sind genau wie vorher. Die Adresse für den Zugang von außen ist geschlossen.",
+        "backups": "Auch Backups werden nicht mehr außer Haus geschickt. Nach dem Verlängern geht es damit weiter.",
         "addressLabel": "Eure Adresse",
         "closed": "geschlossen",
         "renewBody": "Verlängere auf der Website, und dieselbe Adresse öffnet sich innerhalb einer Minute wieder, ohne dass hier etwas einzurichten ist.",
@@ -3297,8 +3305,10 @@
         "title": "Backup-Speicher",
         "on": "An",
         "off": "Aus",
+        "stopped": "Angehalten",
         "onBody": "Eine gesperrte Kopie jedes Backups, außer Haus aufbewahrt. Nur deine Familie kann sie öffnen.",
         "offBody": "Eine gesperrte Kopie jedes Backups, außer Haus aufbewahrt, damit eine kaputte Speicherkarte oder ein verlorenes Home Screens dich nie deine Bildschirme, Aufgaben und Bilder kostet. Gehört zu deinem Abo.",
+        "stoppedBody": "Es wird nichts geschickt, weil dein Abo abgelaufen ist. Verlängere es, dann werden wieder Backups geschickt.",
         "lastSent": "Zuletzt gesendet",
         "notYet": "Noch nicht. Es geht mit dem nächsten Backup raus.",
         "space": "Platz",
@@ -7263,6 +7273,15 @@
       "codes": "Die Codes zum Scannen erscheinen hier, sobald Home Screens diese Adresse kennt.",
       "displayTitle": "Das Display kann diese Adresse nicht nutzen",
       "displayBody": "Der Editor ist unter {address} geöffnet, einer Adresse, die nur dieser Computer nutzen kann, und Home Screens kann nicht erkennen, welche Adresse das Display stattdessen braucht. Öffne den Editor unter dieser Adresse oder trage sie in deiner Compose-Datei als HS_PUBLIC_URL ein (zum Beispiel http://192.168.1.20:3000), dann erscheint der Befehl hier."
+    },
+    "outside": {
+      "title": "Öffne diese Seite zu Hause",
+      "body": "Du hast Home Screens unter {address} geöffnet, der Adresse für unterwegs. Von dort aus kennt es seine eigene Adresse zu Hause nicht. Öffne diese Seite zu Hause, im eigenen WLAN, um Links, Codes und Befehle zu bekommen, die dort funktionieren.",
+      "hint": "Du nutzt gerade die Adresse für unterwegs. Was du hier siehst, ist für zu Hause und funktioniert im eigenen WLAN."
+    },
+    "noAnswer": {
+      "title": "Die Adresse zu Hause fehlt noch",
+      "body": "Home Screens hat nicht geantwortet, als diese Seite nach der Adresse zu Hause gefragt hat. Deshalb gibt es noch nichts zum Scannen oder Kopieren. Die Seite fragt weiter nach und füllt sich von selbst."
     }
   },
   "firstRun": {

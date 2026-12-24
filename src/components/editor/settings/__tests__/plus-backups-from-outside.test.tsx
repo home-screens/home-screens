@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+
+/**
+ * Backups kept with Home Screens Plus, as the two places that show them say
+ * it: locked before a password is typed when the page is open from outside,
+ * and never "On" once the subscription has ended and nothing is sent.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import React from 'react';
+import { I18nProvider } from '@/i18n/provider';
+import enUSEditor from '@/translations/en-US/editor.json';
+import enUSCore from '@/translations/en-US/core.json';
+import type { AutoBackupStatus } from '@/lib/auto-backup-types';
+
+const mocks = vi.hoisted(() => ({ status: null as unknown }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('../useAutoBackup', () => ({ useAutoBackup: () => ({ status: mocks.status, saveSecrets: vi.fn() }) }));
+vi.mock('@/stores/editor-store', () => {
+  const state = { config: { settings: { autoBackup: { enabled: true } } } };
+  const useEditorStore = (selector?: (s: unknown) => unknown) => (selector ? selector(state) : state);
+  useEditorStore.getState = () => state;
+  return { useEditorStore };
+});
+
+import PlusBackupTile, { TurnOnWindow } from '../PlusBackupTile';
+import { BackupStoragePanel } from '../PlusPageParts';
+import type { AwayBackups } from '../useAwayBackups';
+
+const plus = enUSEditor.settings.dataPage.plus;
+const storage = enUSEditor.settings.remoteAccessPage.storage;
+const status = { away: { on: true, lastOkAt: null, lastError: null }, today: '2026-01-10', hasBackupPassword: true, editorPasswordSet: true } as unknown as AutoBackupStatus;
+mocks.status = status;
+
+const awayWith = (overview: Partial<NonNullable<AwayBackups['overview']>>) => ({
+  overview: { linked: true, subscribed: true, on: false, hasRecoveryCode: false, kept: null, problem: null, fromOutside: false, ...overview },
+  refresh: vi.fn(),
+  prepare: vi.fn(async () => ({ ok: false, code: 'remoteAccess.homeOnly' })),
+  turnOn: vi.fn(),
+  turnOff: vi.fn(),
+}) as unknown as AwayBackups;
+
+const show = (node: React.ReactNode) => render(<I18nProvider locale="en-US" blob={{ editor: enUSEditor, core: enUSCore }}>{node}</I18nProvider>);
+const tile = (away: AwayBackups) => <PlusBackupTile away={away} status={status} backup={{ saveSecrets: vi.fn() } as never} when={{ past: () => 'today' } as never} />;
+const disabled = (id: string) => (screen.getByTestId(id) as HTMLButtonElement).disabled;
+
+afterEach(cleanup);
+
+describe('from outside the home', () => {
+  it('locks turning on, on both pages, and says where it is done', () => {
+    for (const [node, id] of [[tile(awayWith({ fromOutside: true })), 'plus-turn-on'], [<BackupStoragePanel key="p" away={awayWith({ fromOutside: true })} />, 'plus-storage-turn-on']] as const) {
+      show(node);
+      expect(disabled(id)).toBe(true);
+      expect(screen.getByTestId('plus-home-only').textContent).toBe(plus.homeOnly);
+      cleanup();
+    }
+  });
+
+  it('locks turning off and the recovery code', () => {
+    show(tile(awayWith({ fromOutside: true, on: true, hasRecoveryCode: true })));
+    expect((screen.getByText(plus.tile.turnOff) as HTMLButtonElement).disabled).toBe(true);
+    expect(disabled('plus-see-code')).toBe(true);
+  });
+
+  it('leaves all of it alone at home', () => {
+    show(tile(awayWith({ on: true, hasRecoveryCode: true })));
+    expect((screen.getByText(plus.tile.turnOff) as HTMLButtonElement).disabled).toBe(false);
+    expect(disabled('plus-see-code')).toBe(false);
+    expect(screen.queryByTestId('plus-home-only')).toBeNull();
+  });
+
+  it('says why when the hub refuses anyway', async () => {
+    show(<TurnOnWindow away={awayWith({})} needsPassword={false} editorPasswordSet savePassword={async () => null} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: plus.turnOn.next }));
+    expect((await screen.findByRole('alert')).textContent).toBe(enUSEditor.refusals.remoteAccess.homeOnly);
+  });
+});
+
+describe('once the subscription has ended', () => {
+  it('says sending has stopped, and never "On"', () => {
+    show(<BackupStoragePanel away={awayWith({ on: true, subscribed: false })} />);
+    const panel = screen.getByTestId('plus-storage').textContent;
+    expect(panel).toContain(storage.stopped);
+    expect(panel).toContain(storage.stoppedBody);
+    expect(panel).not.toContain(storage.onBody);
+    expect(panel).not.toContain(storage.notYet);
+  });
+
+  it('says off, and promises nothing, where it was never on or was turned off', () => {
+    show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} />);
+    const panel = screen.getByTestId('plus-storage').textContent;
+    expect(panel).toContain(storage.off);
+    expect(panel).not.toContain(storage.stopped);
+    expect(panel).not.toContain(storage.stoppedBody);
+  });
+
+  it('does not offer to turn on what would be refused', () => {
+    show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} />);
+    expect(screen.queryByTestId('plus-storage-turn-on')).toBeNull();
+    expect(screen.getByTestId('plus-storage-open')).toBeTruthy();
+  });
+});

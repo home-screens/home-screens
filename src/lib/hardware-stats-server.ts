@@ -14,6 +14,7 @@ import path from 'path';
 import { promises as fs } from 'fs';
 import { spawn } from 'child_process';
 import { getDataRoot } from './data-root';
+import { diskSpace } from './disk-space';
 import type { HardwareStats, ThrottledInfo } from './hardware-stats';
 
 /** The programs the kiosk runs whose versions the Stats page shows. */
@@ -108,12 +109,8 @@ async function readThrottled(): Promise<ThrottledInfo | null> {
 }
 
 async function readDiskRoot(): Promise<{ total: number; free: number }> {
-  try {
-    const s = await fs.statfs('/');
-    return { total: s.bsize * s.blocks, free: s.bsize * s.bavail };
-  } catch {
-    return { total: 0, free: 0 };
-  }
+  const space = await diskSpace('/');
+  return { total: space?.totalBytes ?? 0, free: space?.freeBytes ?? 0 };
 }
 
 /**

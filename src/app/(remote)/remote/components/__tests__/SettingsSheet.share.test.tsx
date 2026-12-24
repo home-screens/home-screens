@@ -14,7 +14,7 @@ import React from 'react';
 const mocks = vi.hoisted(() => ({
   editorFetch: vi.fn(),
   authEnabled: true as boolean | 'unreachable',
-  origin: { origin: 'http://homescreens.local:3000', offNetwork: false, addressUnknown: false },
+  origin: { origin: 'http://homescreens.local:3000', offNetwork: false, addressUnknown: false, outside: false, noAnswer: false },
   share: vi.fn(async (_text: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> => 'copied'),
   toast: vi.fn(),
 }));
@@ -87,7 +87,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('localStorage', makeLocalStorage());
   mocks.authEnabled = true;
-  mocks.origin = { origin: 'http://homescreens.local:3000', offNetwork: false, addressUnknown: false };
+  mocks.origin = { origin: 'http://homescreens.local:3000', offNetwork: false, addressUnknown: false, outside: false, noAnswer: false };
   mocks.share.mockResolvedValue('copied');
   mocks.editorFetch.mockImplementation(async (url: string) => json(url === '/api/system/stats' ? STATS : { ok: true }));
 });
@@ -150,9 +150,29 @@ describe('Add another phone', () => {
   });
 
   it('draws no code from an address only the hub\'s own computer can open', async () => {
-    mocks.origin = { origin: 'http://localhost:3000', offNetwork: false, addressUnknown: true };
+    mocks.origin = { origin: 'http://localhost:3000', offNetwork: false, addressUnknown: true, outside: false, noAnswer: false };
     await openShare();
     expect(screen.getByTestId('share-phone-address-unknown').textContent).toBe(share.addressUnknown);
+    expect(screen.queryByTestId('share-phone-code')).toBeNull();
+    expect(screen.queryByTestId('share-phone-copy')).toBeNull();
+  });
+
+  it('shares the address at home from outside, says so, and draws none when it is not known', async () => {
+    mocks.origin = { origin: 'http://192.168.1.20:3000', offNetwork: false, addressUnknown: false, outside: true, noAnswer: false };
+    await openShare();
+    expect(screen.getByTestId('share-phone-address').textContent).toBe('192.168.1.20:3000/remote');
+    expect(screen.getByTestId('share-phone-for-home').textContent).toBe(share.outside);
+    cleanup();
+    mocks.origin = { origin: '', offNetwork: false, addressUnknown: true, outside: true, noAnswer: false };
+    await openShare();
+    expect(screen.getByTestId('share-phone-address-unknown').textContent).toBe(share.outsideUnknown);
+    expect(screen.queryByTestId('share-phone-code')).toBeNull();
+  });
+
+  it('draws no code while the hub has not said its address, and says it keeps asking', async () => {
+    mocks.origin = { origin: '', offNetwork: false, addressUnknown: false, outside: false, noAnswer: true };
+    await openShare();
+    expect(screen.getByTestId('share-phone-address-unknown').textContent).toBe(share.noAnswer);
     expect(screen.queryByTestId('share-phone-code')).toBeNull();
     expect(screen.queryByTestId('share-phone-copy')).toBeNull();
   });

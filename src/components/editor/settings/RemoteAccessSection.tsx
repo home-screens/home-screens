@@ -430,6 +430,9 @@ export default function RemoteAccessSection() {
             </SettingsPanelPart>
           )}
           <SettingsPanelPart>
+            {away.overview?.on && (
+              <p className="mb-2 text-[13px] leading-relaxed text-hs-text-body" data-testid="remote-access-ended-backups">{t(`${PAGE}.ended.backups`)}</p>
+            )}
             <p className="text-[13px] leading-relaxed text-hs-text-body">{t(`${PAGE}.ended.renewBody`)}</p>
             {status.linked.website && (
               <div className="mt-3">

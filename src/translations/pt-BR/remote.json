@@ -822,7 +822,10 @@
       "needsPassword": "É preciso a senha do Home Screens. Diga você mesmo; ela nunca vai no código.",
       "noPasswordSet": "Não há senha definida, então abre direto.",
       "choresNoPassword": "Não precisa de senha.",
-      "addressUnknown": "Esta página está aberta no computador onde o Home Screens funciona, então não há um endereço que um celular possa usar. Abra o Controle da família em um celular e compartilhe de lá."
+      "addressUnknown": "Esta página está aberta no computador onde o Home Screens funciona, então não há um endereço que um celular possa usar. Abra o Controle da família em um celular e compartilhe de lá.",
+      "outside": "Este código e este link são para casa. Eles funcionam em um celular conectado ao seu próprio Wi-Fi.",
+      "outsideUnknown": "Daqui, o Home Screens não consegue saber o próprio endereço em casa. Abra o Controle da família em casa, no seu próprio Wi-Fi, e compartilhe de lá.",
+      "noAnswer": "O Home Screens não respondeu agora, então ainda não há código para escanear. A página continua perguntando, e o código aparece aqui sozinho."
     },
     "thisPhone": {
       "heading": "Este celular",

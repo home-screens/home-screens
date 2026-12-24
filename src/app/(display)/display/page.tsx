@@ -60,7 +60,7 @@ export default async function DisplayPage({
           initialDisplays={availableDisplays}
           {...preview}
         />
-        {access.onSignInOnly && !preview.preview && <KeepAsWallLine displayId={target.id} />}
+        {access.offerKeep && !preview.preview && <KeepAsWallLine displayId={target.id} />}
       </div>
     );
   }
@@ -77,7 +77,7 @@ export default async function DisplayPage({
         initialDisplays={availableDisplays}
         {...preview}
       />
-      {access.onSignInOnly && !preview.preview && <KeepAsWallLine />}
+      {access.offerKeep && !preview.preview && <KeepAsWallLine />}
     </div>
   );
 }

@@ -822,7 +822,10 @@
       "needsPassword": "De skal bruge adgangskoden til Home Screens. Sig den selv til dem. Den står aldrig i koden.",
       "noPasswordSet": "Der er ikke sat en adgangskode, så siden åbner med det samme.",
       "choresNoPassword": "Ingen adgangskode nødvendig.",
-      "addressUnknown": "Denne side er åben på den computer, Home Screens kører på, så der er ingen adresse, en telefon kan bruge. Åbn Familiefjernbetjening på en telefon, og del den derfra."
+      "addressUnknown": "Denne side er åben på den computer, Home Screens kører på, så der er ingen adresse, en telefon kan bruge. Åbn Familiefjernbetjening på en telefon, og del den derfra.",
+      "outside": "Koden og linket er til hjemmet. De virker på en telefon, der er på jeres eget Wi-Fi.",
+      "outsideUnknown": "Herfra kan Home Screens ikke se sin egen adresse derhjemme. Åbn Familiefjernbetjening derhjemme, på jeres eget Wi-Fi, og del den derfra.",
+      "noAnswer": "Home Screens svarede ikke lige nu, så der er ingen kode at scanne endnu. Siden bliver ved med at spørge, og koden dukker op her af sig selv."
     },
     "thisPhone": {
       "heading": "Denne telefon",

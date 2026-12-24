@@ -10,23 +10,25 @@
  */
 import { headers } from 'next/headers';
 import { headersHoldSignIn, isAuthEnabled, wallFromCookies } from './auth';
+import { isRemoteRequest } from './remote-request';
 
 export interface WallPageAccess {
   /** Render the wall. False means render the gate instead. */
   show: boolean;
   /**
-   * Shown on a sign-in alone, with no wall cookie: a grown-up looking at
-   * the wall in a browser. It stops when they sign out, unless they choose
-   * to keep the browser as a wall.
+   * Offer to keep this browser as a wall. Set when it is shown on a sign-in
+   * alone, with no wall cookie: a grown-up looking at the wall in a browser,
+   * which stops when they sign out. Never from outside the home, where a
+   * wall's cookie opens nothing.
    */
-  onSignInOnly: boolean;
+  offerKeep: boolean;
 }
 
 export async function wallPageAccess(): Promise<WallPageAccess> {
-  if (!(await isAuthEnabled())) return { show: true, onSignInOnly: false };
+  if (!(await isAuthEnabled())) return { show: true, offerKeep: false };
   const asked = await headers();
   const wall = await wallFromCookies(asked.get('cookie') ?? '');
-  if (wall?.status === 'in') return { show: true, onSignInOnly: false };
-  if (await headersHoldSignIn(asked)) return { show: true, onSignInOnly: true };
-  return { show: false, onSignInOnly: false };
+  if (wall?.status === 'in') return { show: true, offerKeep: false };
+  if (await headersHoldSignIn(asked)) return { show: true, offerKeep: !isRemoteRequest({ headers: asked }) };
+  return { show: false, offerKeep: false };
 }

@@ -822,7 +822,10 @@
       "needsPassword": "Het wachtwoord van Home Screens is nodig. Vertel het zelf; het staat nooit in de code.",
       "noPasswordSet": "Er is geen wachtwoord ingesteld, dus de pagina opent meteen.",
       "choresNoPassword": "Geen wachtwoord nodig.",
-      "addressUnknown": "Deze pagina is geopend op de computer waarop Home Screens draait, dus er is geen adres dat een telefoon kan gebruiken. Open de Gezinsafstandsbediening op een telefoon en deel die van daaruit."
+      "addressUnknown": "Deze pagina is geopend op de computer waarop Home Screens draait, dus er is geen adres dat een telefoon kan gebruiken. Open de Gezinsafstandsbediening op een telefoon en deel die van daaruit.",
+      "outside": "Deze code en link zijn voor thuis. Ze werken op een telefoon die op je eigen wifi zit.",
+      "outsideUnknown": "Van hieruit kan Home Screens zijn eigen adres thuis niet zien. Open de Gezinsafstandsbediening thuis, op je eigen wifi, en deel die van daaruit.",
+      "noAnswer": "Home Screens gaf zojuist geen antwoord, dus er is nog geen code om te scannen. De pagina blijft het vragen en de code verschijnt hier vanzelf."
     },
     "thisPhone": {
       "heading": "Deze telefoon",

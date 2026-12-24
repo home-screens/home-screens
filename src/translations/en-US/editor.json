@@ -873,7 +873,7 @@
         "googleNotAnswering": "Google isn't answering right now. Adding events to its calendars comes back once it does.",
         "signInTitle": "One more step: sign in to Google again",
         "signInTitleSignedOut": "One more step: sign in to Google",
-        "signInBody": "Google will ask you to let Home Screens “View and edit events on all your calendars”. A Google tab opens, and you'll come back here on your own.",
+        "signInBody": "Google will ask you to let Home Screens “View and edit events on all your calendars”. A Google tab opens.",
         "signInButton": "Sign in with Google",
         "signInAgain": "Sign in again",
         "signInFailed": "That sign-in didn't work. Try again.",
@@ -1023,6 +1023,7 @@
         "heading": "Snapshots before updates",
         "description": "Home Screens saves a snapshot of your settings before every update, so a bad update can be undone. Nothing to set up.",
         "empty": "No backups yet. Backups are created automatically before each upgrade.",
+        "updatedElsewhere": "Updates are done on the computer that runs Home Screens. Copy your data and backgrounds folders before each one, so you can go back. When a new version changes how your settings are saved, the settings from before are kept here.",
         "download": "Download",
         "restore": "Restore",
         "restoreDialog": {
@@ -1444,6 +1445,7 @@
           },
           "confirm": "Turn off"
         },
+        "homeOnly": "You are using the address for when you are away, so this is locked. Backups with Home Screens Plus are turned on and off at home, on your own Wi-Fi, and that is where you can see the recovery code too.",
         "get": {
           "button": "Get a backup from Home Screens Plus",
           "title": "Backups in Home Screens Plus",
@@ -2617,6 +2619,7 @@
         "notBackLine": "Docker may not be set to start it again. Start the container from the computer running Docker."
       },
       "description": "Keep Home Screens up to date, and go back if an update causes trouble.",
+      "updatedElsewhere": "See which version you have. Updates are done on the computer that runs Home Screens: copy your data and backgrounds folders first, so you can go back.",
       "updateElsewhere": {
         "title": "Version {version} is ready",
         "howLink": "How to update in Docker",
@@ -2906,6 +2909,10 @@
         "newPasswordPlaceholder": "New password (min 8 characters)",
         "confirmPasswordPlaceholder": "Confirm new password",
         "disableWarning": "This removes the password. Anyone on your home Wi-Fi can then open the editor and the family remote.",
+        "disablePhones": {
+          "one": "{count} phone uses the Home Screens app. It is signed out too, and the app can't sign in again until you set a new password.",
+          "other": "{count} phones use the Home Screens app. They are signed out too, and the app can't sign in again until you set a new password."
+        },
         "cancel": "Cancel",
         "setSubmit": "Turn it on",
         "setting": "Setting…",
@@ -3209,7 +3216,8 @@
       },
       "ended": {
         "title": "Nothing at home has changed",
-        "body": "Your displays, your chores, your pictures and everything else your family keeps in Home Screens are exactly as they were. Only the address for getting in from outside is closed.",
+        "body": "Your displays, your chores, your pictures and everything else your family keeps in Home Screens are exactly as they were. The address for getting in from outside is closed.",
+        "backups": "Backups have stopped being sent away from home too. They start again once you renew.",
         "addressLabel": "Your address",
         "closed": "closed",
         "renewBody": "Renew on the website and the same address opens again within a minute, with nothing to set up here.",
@@ -3297,8 +3305,10 @@
         "title": "Backup storage",
         "on": "On",
         "off": "Off",
+        "stopped": "Stopped",
         "onBody": "A locked copy of each backup, kept away from home. Only your family can open it.",
         "offBody": "A locked copy of each backup, kept away from home, so a broken memory card or a lost Home Screens never costs you your screens, chores and pictures. It comes with your subscription.",
+        "stoppedBody": "Nothing is being sent, because your subscription has ended. Renew it and backups are sent again.",
         "lastSent": "Last sent",
         "notYet": "Not yet. It goes with the next backup.",
         "space": "Space",
@@ -7263,6 +7273,15 @@
       "codes": "The codes to scan show up here once Home Screens knows that address.",
       "displayTitle": "The display can't use this address",
       "displayBody": "The editor is open at {address}, an address only this computer can use, and Home Screens can't tell which address the display would use instead. Open the editor at that address, or set HS_PUBLIC_URL in your compose file to it (for example http://192.168.1.20:3000), and the command to run shows up here."
+    },
+    "outside": {
+      "title": "Open this page at home",
+      "body": "You opened Home Screens at {address}, the address for when you are away. From there it can't tell its own address at home. Open this page at home, on your own Wi-Fi, to get links, codes and commands that work there.",
+      "hint": "You are using the address for when you are away. What you see here is for home and works on your own Wi-Fi."
+    },
+    "noAnswer": {
+      "title": "Couldn't get the address at home",
+      "body": "Home Screens didn't answer when this page asked for its address at home, so there is nothing to scan or copy yet. This page keeps asking and fills in by itself."
     }
   },
   "firstRun": {

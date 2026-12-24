@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createRateLimiter, getClientIP } from './api-utils';
 import { audit } from './audit';
-import { verifyPassword } from './auth';
+import { isAuthEnabled, noPhonePassword, verifyPassword } from './auth';
 import { guessKey } from './guess-key';
 import { createGuessLine } from './guess-line';
 import { countWrongTryFromOutside, outsideSignInPausedUntil, SIGN_IN_WINDOW_MS as LOCKOUT_WINDOW_MS } from './outside-sign-in';
@@ -86,13 +86,27 @@ export function passwordTriesUsedUp(request: NextRequest): NextResponse | null {
   return limited() ? tooMany(waitMs()) : null;
 }
 
-/** Check a typed password. Null when it is right, else the answer to send. A wrong one is counted and noted. */
+/**
+ * Check a typed password. Null when it is right, else the answer to send: 401
+ * `invalid_password` for a wrong one, which is counted and noted, 409
+ * `phone.noPassword` on a hub with no password, 400 `password_required`, and
+ * 429 `rate_limited` with the wait. The phone app reads these codes, so they
+ * do not change.
+ */
 export async function refuseWrongPassword(request: NextRequest, password: unknown): Promise<NextResponse | null> {
   const { remote, key, byAddress, limited, waitMs } = counting(request);
   if (limited()) return tooMany(waitMs());
 
   if (!password || typeof password !== 'string') {
     return NextResponse.json({ error: 'Password is required', code: 'password_required' }, { status: 400 });
+  }
+
+  // With no password set there is nothing to be right about, and "wrong
+  // password" sent a parent looking for a typo. Said with the code the phone
+  // app already knows from `/api/phone/keys`. Not counted as a try.
+  if (!(await isAuthEnabled())) {
+    const { status, code, message } = noPhonePassword();
+    return NextResponse.json({ error: message, code }, { status });
   }
 
   // Checked again inside the line: the tries ahead of this one may have

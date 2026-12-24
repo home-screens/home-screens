@@ -24,6 +24,10 @@ import type { AwayBackups } from './useAwayBackups';
 
 const P = 'settings.dataPage.plus';
 
+/** What the hub answers when any of this is asked for from outside the home. */
+const HOME_ONLY = 'remoteAccess.homeOnly';
+const HOME_ONLY_WORDS = `refusals.${HOME_ONLY}`;
+
 /** Whether the Backups page shows anything of Home Screens Plus: only for a linked hub with a subscription, or one that still has backups kept there. */
 export function plusTileShown(away: AwayBackups): boolean {
   const o = away.overview;
@@ -51,7 +55,9 @@ export default function PlusBackupTile({ away, status, backup, when }: { away: A
       confirmLabel: t(`${P}.turnOff.confirm`),
       variant: 'danger',
     });
-    if (ok && !(await away.turnOff())) useConfirmStore.getState().alert(t(`${P}.tile.unreachable`));
+    if (!ok) return;
+    const refused = await away.turnOff();
+    if (refused) useConfirmStore.getState().alert(t(refused === HOME_ONLY ? HOME_ONLY_WORDS : `${P}.tile.unreachable`));
   };
 
   const line = (() => {
@@ -67,7 +73,7 @@ export default function PlusBackupTile({ away, status, backup, when }: { away: A
       <div className="flex items-start justify-between gap-2">
         <TileIcon icon={CloudUpload} />
         {o.on && (
-          <button type="button" onClick={() => void turnOff()} className="text-xs text-hs-text-muted transition-colors hover:text-hs-accent-hover">
+          <button type="button" onClick={() => void turnOff()} disabled={o.fromOutside} className="text-xs text-hs-text-muted transition-colors hover:text-hs-accent-hover disabled:pointer-events-none disabled:opacity-50">
             {t(`${P}.tile.turnOff`)}
           </button>
         )}
@@ -89,12 +95,13 @@ export default function PlusBackupTile({ away, status, backup, when }: { away: A
         </div>
       )}
       {!kept && o.problem && <p className="mt-2 text-[11.5px] text-hs-text-muted">{t(`${P}.tile.unreachable`)}</p>}
-      {o.hasRecoveryCode && o.on && <SeeCodeButton className="mt-2" />}
+      {o.hasRecoveryCode && o.on && <SeeCodeButton className="mt-2" disabled={o.fromOutside} />}
       {!o.on && !ended && (
-        <Button variant="primary" size="sm" className="mt-3" onClick={() => setTurningOn(true)} data-testid="plus-turn-on">
+        <Button variant="primary" size="sm" className="mt-3" onClick={() => setTurningOn(true)} disabled={o.fromOutside} data-testid="plus-turn-on">
           {t(`${P}.tile.turnOn`)}
         </Button>
       )}
+      {o.fromOutside && (o.on || !ended) && <HomeOnlyHint />}
       {turningOn && (
         <TurnOnWindow
           away={away}
@@ -106,6 +113,12 @@ export default function PlusBackupTile({ away, status, backup, when }: { away: A
       )}
     </div>
   );
+}
+
+/** Beside the buttons that are locked while the page is open from outside, so nobody types a password for nothing. */
+export function HomeOnlyHint() {
+  const t = useTranslate('editor');
+  return <FieldHint className="mt-2" data-testid="plus-home-only">{t(`${P}.homeOnly`)}</FieldHint>;
 }
 
 /** Refusal codes the window has its own words for; anything else gets the general line. */
@@ -137,9 +150,9 @@ export function TurnOnWindow({ away, needsPassword, editorPasswordSet, savePassw
   const [saved, setSaved] = useState(false);
 
   const passwordReady = !needsPassword || (password.length >= MIN_PASSPHRASE_LENGTH && password === again);
-  const say = (refusal: string) => setProblem(
-    t(`${P}.turnOn.problems.${PROBLEMS.includes(refusal) ? refusal.slice('awayBackup.'.length) : 'failed'}`, { place }),
-  );
+  const say = (refusal: string) => setProblem(refusal === HOME_ONLY
+    ? t(HOME_ONLY_WORDS)
+    : t(`${P}.turnOn.problems.${PROBLEMS.includes(refusal) ? refusal.slice('awayBackup.'.length) : 'failed'}`, { place }));
 
   const next = async () => {
     setBusy(true);
@@ -216,7 +229,7 @@ export function TurnOnWindow({ away, needsPassword, editorPasswordSet, savePassw
 }
 
 /** "Recovery code", and the window that shows it again once the sign-in password has been typed. */
-export function SeeCodeButton({ className = '' }: { className?: string }) {
+export function SeeCodeButton({ className = '', disabled = false }: { className?: string; disabled?: boolean }) {
   const t = useTranslate('editor');
   const [open, setOpen] = useState(false);
   return (
@@ -224,7 +237,8 @@ export function SeeCodeButton({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`block text-xs text-hs-text-muted underline-offset-2 transition-colors hover:text-hs-accent-hover hover:underline ${className}`}
+        disabled={disabled}
+        className={`block text-xs text-hs-text-muted underline-offset-2 transition-colors hover:text-hs-accent-hover hover:underline disabled:pointer-events-none disabled:opacity-50 ${className}`}
         data-testid="plus-see-code"
       >
         {t(`${P}.seeCode.button`)}
@@ -254,6 +268,7 @@ function SeeCodeWindow({ onClose }: { onClose: () => void }) {
       const data = await res.json().catch(() => ({}));
       if (res.ok && typeof data.recoveryCode === 'string') setCode(data.recoveryCode);
       else if (res.status === 429) setProblem(tCore('login.errors.tooManyTries', { count: Number(data.retryAfterMinutes) || 15 }));
+      else if (data.code === HOME_ONLY) setProblem(t(HOME_ONLY_WORDS));
       else setProblem(data.code === 'wrong_password' ? tCore('login.errors.wrongPassword') : t(`${P}.seeCode.failed`));
     } catch (error) {
       if (!isSessionExpired(error)) setProblem(t(`${P}.seeCode.failed`));

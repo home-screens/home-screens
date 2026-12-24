@@ -2,7 +2,7 @@
 
 import { CalendarDays, Images, ListChecks, MessageSquareText, UtensilsCrossed } from 'lucide-react';
 import { useTranslate } from '@/i18n';
-import { useOrigin } from '@/hooks/useOrigin';
+import { useEditorOrigin } from '@/hooks/useOrigin';
 import EmptyState from './EmptyState';
 
 /** The tabs (and the Notes tab's Calendar page) that depend on a module existing somewhere in the config. */
@@ -26,7 +26,7 @@ const ICONS = {
  */
 export default function TabNotSetUp({ kind }: { kind: GatedTab }) {
   const t = useTranslate('remote');
-  const origin = useOrigin();
+  const origin = useEditorOrigin();
   // Scheme stripped: this is an address someone types on another device, and
   // "http://" is noise in front of the part that matters.
   const editorUrl = `${origin.replace(/^https?:\/\//, '')}/editor`;

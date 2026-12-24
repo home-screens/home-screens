@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ChevronRight, Copy, ListChecks, ListTodo, Check, Images, MessageSquareText, Smartphone, UtensilsCrossed } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslate } from '@/i18n';
-import { useOrigin, useOriginStatus } from '@/hooks/useOrigin';
+import { useOriginStatus } from '@/hooks/useOrigin';
 import ModalFrame, { ModalBody, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
 import {
@@ -16,7 +16,7 @@ import {
 } from '@/lib/phone-surfaces';
 import PhoneSurfaceQrCode from '@/components/phone-surfaces/PhoneSurfaceQrCode';
 import FieldHint from '@/components/ui/FieldHint';
-import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
+import HubAddressUnknownNotice, { ForHomeHint } from '@/components/editor/HubAddressUnknownNotice';
 import { settingsPlaceText } from '@/lib/settings-route';
 
 /** Icon per context+surface pairing, so the chip reads as its feature. */
@@ -43,7 +43,7 @@ interface PhoneSurfaceLinksProps {
  */
 export default function PhoneSurfaceLinks({ context }: PhoneSurfaceLinksProps) {
   const t = useTranslate('editor');
-  const origin = useOrigin();
+  const { origin, outside } = useOriginStatus();
   const [open, setOpen] = useState(false);
   const surfaces = SURFACES_BY_CONTEXT[context];
 
@@ -55,7 +55,8 @@ export default function PhoneSurfaceLinks({ context }: PhoneSurfaceLinksProps) {
           return (
             <a
               key={surface}
-              href={phoneSurfaceUrl(surface, origin, context)}
+              // The address at home does not open from outside, so the link stays on this one.
+              href={phoneSurfaceUrl(surface, outside ? '' : origin, context)}
               target="_blank"
               rel="noopener noreferrer"
               // A plain left click opens the code: the useful thing on the
@@ -106,7 +107,8 @@ export default function PhoneSurfaceLinks({ context }: PhoneSurfaceLinksProps) {
 function PhoneSurfaceDialog({ context, onClose }: { context: PhoneContext; onClose: () => void }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
-  const { origin, addressUnknown } = useOriginStatus();
+  const hub = useOriginStatus();
+  const { origin, addressUnknown } = hub;
   const surfaces = SURFACES_BY_CONTEXT[context];
 
   return (
@@ -121,7 +123,8 @@ function PhoneSurfaceDialog({ context, onClose }: { context: PhoneContext; onClo
         <ModalHeader titleId="phone-surface-dialog-title" title={t(`phoneSurfaces.dialog.title.${context}`)} onClose={onClose} />
         <ModalBody>
           <p className="mb-3 text-xs text-hs-text-muted">{t('phoneSurfaces.dialog.lede')}</p>
-          {addressUnknown && <HubAddressUnknownNotice origin={origin} codesHidden size="sm" className="mb-3" />}
+          {(addressUnknown || hub.noAnswer) && <HubAddressUnknownNotice hub={hub} codesHidden size="sm" className="mb-3" />}
+          <ForHomeHint hub={hub} className="mb-3" />
 
           <div className={`grid gap-2.5 ${surfaces.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {surfaces.map((surface) => (

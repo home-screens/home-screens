@@ -334,6 +334,35 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
   return server;
 }
 
+/**
+ * How long what is under way through the door gets to finish once the hub is
+ * told to stop. Docker ends a container ten seconds after asking, and systemd
+ * ends the hub after fifteen.
+ */
+const STOPPING_MS = 3_000;
+
+/**
+ * Close the door when the hub is told to stop. Next waits for every request
+ * it is answering before it exits, however long that takes, and a visitor's
+ * open stream or half-sent upload is one of those: the hub would sit there,
+ * holding this port too, until something killed it. The listener Next has
+ * for the same signals is what ends the process.
+ *
+ * @internal Exported for its tests.
+ */
+export function closeWhenHubStops(server: http.Server, signals: Pick<NodeJS.EventEmitter, 'once' | 'off'> = process): void {
+  const stop = () => {
+    server.close();
+    setTimeout(() => server.closeAllConnections(), STOPPING_MS).unref();
+  };
+  signals.once('SIGTERM', stop);
+  signals.once('SIGINT', stop);
+  server.once('close', () => {
+    signals.off('SIGTERM', stop);
+    signals.off('SIGINT', stop);
+  });
+}
+
 /** Who opened the door: the `HS_REMOTE_DOOR` switch at start-up, or remote access when it was turned on. */
 type DoorOpener = 'switch' | 'remoteAccess';
 
@@ -461,6 +490,7 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
       state.server = server;
       state.openedBy = opener;
       state.port = port;
+      closeWhenHubStops(server);
       setDoorSecret(secret);
       log.info(`The remote door is open on ${host}:${port}.`);
       audit({ action: 'remote_door_opened', port });

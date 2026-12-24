@@ -10,6 +10,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { getDataRoot } from './data-transaction';
+import { diskSpace } from './disk-space';
 import { describeAutoBackupName, isAutoBackupName } from './auto-backup-policy';
 
 const AUTO_BACKUP_DIR = 'data/auto-backups';
@@ -86,8 +87,7 @@ export async function sweepPartialBackups(): Promise<void> {
 export async function autoBackupFreeBytes(): Promise<number | undefined> {
   try {
     await fs.mkdir(autoBackupRoot(), { recursive: true });
-    const stats = await fs.statfs(autoBackupRoot());
-    return stats.bsize * stats.bavail;
+    return (await diskSpace(autoBackupRoot()))?.freeBytes;
   } catch {
     return undefined;
   }

@@ -53,7 +53,7 @@ export default function EmptyDisplayHint({ deliberatelyEmpty = false }: EmptyDis
   // of the display route, where the origin is not knowable. Rendering the pill
   // only once the origin is in hand costs a frame and avoids a hydration
   // mismatch.
-  const { origin, offNetwork } = useOriginStatus();
+  const { origin, offNetwork, noAnswer } = useOriginStatus();
   // A hub with no cable and no Wi-Fi has only `localhost` to offer, which no
   // phone can open. The wall says what is wrong and what to do instead, and
   // prints where the help is in place of the address. No QR code: there is
@@ -95,9 +95,12 @@ export default function EmptyDisplayHint({ deliberatelyEmpty = false }: EmptyDis
         {t(offNetwork ? 'emptyDisplay.offNetworkHeadline' : 'emptyDisplay.headline')}
       </div>
 
-      <div style={{ fontSize: 'clamp(14px, 2.8vmin, 32px)', fontWeight: 300, lineHeight: 1.4, opacity: 0.4, maxWidth: '24em' }}>
-        {t(offNetwork ? 'emptyDisplay.offNetworkBody' : 'emptyDisplay.body')}
-      </div>
+      {/* It ends on the address below it, so it waits for one with it. */}
+      {!noAnswer && (
+        <div style={{ fontSize: 'clamp(14px, 2.8vmin, 32px)', fontWeight: 300, lineHeight: 1.4, opacity: 0.4, maxWidth: '24em' }}>
+          {t(offNetwork ? 'emptyDisplay.offNetworkBody' : 'emptyDisplay.body')}
+        </div>
+      )}
 
       {shown && (
         <>

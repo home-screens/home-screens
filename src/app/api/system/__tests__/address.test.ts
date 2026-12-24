@@ -51,4 +51,30 @@ describe('GET /api/system/address', () => {
     const res = await GET(new NextRequest('http://localhost:3000/api/system/address'));
     expect(await res.json()).toEqual({ origin: null, unknown: true });
   });
+
+  describe('asked from outside the home', () => {
+    const outside = () => new NextRequest('http://127.0.0.1:3001/api/system/address', {
+      headers: { 'x-hs-remote': '1', host: 'smith.example.com', 'x-forwarded-proto': 'https' },
+    });
+
+    it('answers plain http on the hub\'s own port at home, never the address outside', async () => {
+      vi.stubEnv('PORT', '4000');
+      mockPick.mockReturnValue('192.168.1.20');
+      expect(await (await GET(outside())).json()).toEqual({ origin: 'http://192.168.1.20:4000', outside: true });
+    });
+
+    it('answers the address the household set, unless that is the one outside', async () => {
+      mockPick.mockReturnValue(null);
+      vi.stubEnv('HS_PUBLIC_URL', 'http://192.168.1.20:8080');
+      expect(await (await GET(outside())).json()).toEqual({ origin: 'http://192.168.1.20:8080', outside: true });
+      vi.stubEnv('HS_PUBLIC_URL', 'https://smith.example.com');
+      expect(await (await GET(outside())).json()).toEqual({ origin: null, unknown: true, outside: true });
+    });
+
+    it('says it cannot tell from inside a container, and does not guess', async () => {
+      vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+      mockPick.mockReturnValue('172.17.0.2');
+      expect(await (await GET(outside())).json()).toEqual({ origin: null, unknown: true, outside: true });
+    });
+  });
 });

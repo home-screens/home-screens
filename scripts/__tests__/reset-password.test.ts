@@ -131,4 +131,58 @@ describe('reset-password.sh', () => {
     expect(readFileSync(path.join(data, 'auth.json'), 'utf-8')).toBe(before);
     expect(readdirSync(data)).toEqual(['auth.json']);
   });
+
+  describe('in a container', () => {
+    /** A stand-in for the first process, running as `uid`. */
+    function inContainer(uid: number, command = ['/usr/bin/tini', '--', 'node', 'server.js']): Record<string, string> {
+      const proc = path.join(root, 'proc');
+      mkdirSync(path.join(proc, '1'), { recursive: true });
+      const gid = process.getgid!();
+      writeFileSync(path.join(proc, '1', 'status'), `Name:\ttini\nUid:\t${uid}\t${uid}\t${uid}\t${uid}\nGid:\t${gid}\t${gid}\t${gid}\t${gid}\n`);
+      writeFileSync(path.join(proc, '1', 'cmdline'), command.map((word) => `${word}\0`).join(''));
+      return { HS_INSTALL_TYPE: 'docker', HS_PROC_DIR: proc };
+    }
+
+    // Root may write in any folder, so a folder closed to it cannot be made.
+    it.skipIf(process.getuid!() === 0)('changes nothing and says whose folder it is when Home Screens cannot save there', () => {
+      const before = readFileSync(path.join(data, 'auth.json'), 'utf-8');
+      chmodSync(data, 0o555);
+      const result = runScript(inContainer(process.getuid!()));
+      chmodSync(data, 0o755);
+      expect(result.status).toBe(1);
+      expect(result.stdout).not.toContain('Done');
+      expect(result.stderr).toContain(`make the data and backgrounds folders belong to user ${process.getuid!()}`);
+      expect(result.stderr).toContain('set user: in your compose file');
+      expect(readFileSync(path.join(data, 'auth.json'), 'utf-8')).toBe(before);
+    });
+
+    it('hands the new file to the account Home Screens runs as, whoever owns the folder', () => {
+      const calls = standInChown(0);
+      const result = runScript({ ...inContainer(4321), PATH: `${bin}:${process.env.PATH}` });
+      expect(result.status, result.stderr).toBe(0);
+      expect(readFileSync(calls, 'utf-8')).toMatch(/^4321:\d+ /);
+    });
+
+    it.each([
+      ['an init the container was started with', ['/sbin/docker-init', '--', '/usr/bin/tini', '--', 'node', 'server.js']],
+      ['nothing in front of it', ['node', 'server.js']],
+      ['the name Next gives its own process', ['next-server (v16.0.0)']],
+    ])('knows Home Screens as the first process with %s', (_what, command) => {
+      const calls = standInChown(0);
+      expect(runScript({ ...inContainer(4321, command), PATH: `${bin}:${process.env.PATH}` }).status).toBe(0);
+      expect(readFileSync(calls, 'utf-8')).toMatch(/^4321:/);
+    });
+
+    it.each([
+      ['the computer\'s own first process', ['/sbin/init', 'splash']],
+      ['another container\'s', ['/catatonit', '-P']],
+      ['another container\'s init', ['/usr/bin/tini', '--', 'postgres']],
+    ])('goes by the folder\'s owner where the first process is %s', (_what, command) => {
+      const calls = standInChown(0);
+      const result = runScript({ ...inContainer(0, command), PATH: `${bin}:${process.env.PATH}` });
+      expect(result.status, result.stderr).toBe(0);
+      const folder = statSync(data);
+      expect(readFileSync(calls, 'utf-8')).toMatch(new RegExp(`^${folder.uid}:${folder.gid} `));
+    });
+  });
 });

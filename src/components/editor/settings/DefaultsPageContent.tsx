@@ -69,7 +69,7 @@ interface DefaultsPageContentProps {
  */
 const PAGE_HEADERS: Record<
   DefaultPageId,
-  { descriptionKey: string; oneWallDescriptionKey?: string; savesAutomatically?: boolean } | null
+  { descriptionKey: string; oneWallDescriptionKey?: string; updatedElsewhereKey?: string; savesAutomatically?: boolean } | null
 > = {
   screen: null,
   location: { descriptionKey: 'settings.locationAndLanguagePage.description', savesAutomatically: true },
@@ -91,7 +91,11 @@ const PAGE_HEADERS: Record<
   security: { descriptionKey: 'settings.securityPage.description' },
   remoteAccess: { descriptionKey: 'settings.remoteAccessPage.description' },
   network: { descriptionKey: 'settings.networkPage.description' },
-  system: { descriptionKey: 'settings.systemPage.description' },
+  system: {
+    descriptionKey: 'settings.systemPage.description',
+    // Nothing on the page updates or goes back where the computer around it does that.
+    updatedElsewhereKey: 'settings.systemPage.updatedElsewhere',
+  },
   data: { descriptionKey: 'settings.dataPage.description' },
   stats: { descriptionKey: 'settings.statsSection.description' },
 };
@@ -228,6 +232,10 @@ export default function DefaultsPageContent({
   };
 
   const chrome = PAGE_HEADERS[page];
+  const canSelfUpdate = useEditorStore((s) => s.hostCapabilities.selfUpdate);
+  const descriptionKey = !canSelfUpdate && chrome?.updatedElsewhereKey
+    ? chrome.updatedElsewhereKey
+    : isOneWallHome(config?.displays) ? chrome?.oneWallDescriptionKey ?? chrome?.descriptionKey : chrome?.descriptionKey;
 
   return (
     <div className={`mx-auto px-6 py-6 ${
@@ -242,10 +250,10 @@ export default function DefaultsPageContent({
           branch used to render a silently empty pane; now a missing entry
           is a compile error, which matters because this list churned twice
           during the settings reorg. */}
-      {chrome ? (
+      {chrome && descriptionKey ? (
         <DefaultsPageShell
           {...header}
-          description={t(isOneWallHome(config?.displays) ? chrome.oneWallDescriptionKey ?? chrome.descriptionKey : chrome.descriptionKey)}
+          description={t(descriptionKey)}
           savesAutomatically={chrome.savesAutomatically}
         >
           {PAGE_CONTENT[page]}

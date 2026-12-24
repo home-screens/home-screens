@@ -850,7 +850,10 @@
       "needsPassword": "Potrzebne będzie hasło Home Screens. Podaj je osobiście, bo w kodzie nigdy go nie ma.",
       "noPasswordSet": "Hasło nie jest ustawione, więc strona otworzy się od razu.",
       "choresNoPassword": "Hasło nie jest potrzebne.",
-      "addressUnknown": "Ta strona jest otwarta na komputerze, na którym działa Home Screens, więc nie ma adresu, którego mógłby użyć telefon. Otwórz Rodzinny pilot na telefonie i udostępnij go stamtąd."
+      "addressUnknown": "Ta strona jest otwarta na komputerze, na którym działa Home Screens, więc nie ma adresu, którego mógłby użyć telefon. Otwórz Rodzinny pilot na telefonie i udostępnij go stamtąd.",
+      "outside": "Ten kod i link są do użytku w domu. Działają na telefonie połączonym z twoją domową siecią Wi-Fi.",
+      "outsideUnknown": "Stąd Home Screens nie potrafi ustalić własnego adresu w domu. Otwórz Rodzinny pilot w domu, we własnej sieci Wi-Fi, i udostępnij go stamtąd.",
+      "noAnswer": "Home Screens w tej chwili nie odpowiada, więc nie ma jeszcze kodu do zeskanowania. Strona pyta dalej, a kod sam się tu pojawi."
     },
     "thisPhone": {
       "heading": "Ten telefon",

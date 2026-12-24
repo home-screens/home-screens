@@ -4,6 +4,7 @@ import { Readable, Transform } from 'stream';
 import { pipeline } from 'stream/promises';
 import path from 'path';
 import { BACKGROUNDS_DIR } from './constants';
+import { diskSpace } from './disk-space';
 import { PICTURE_HEAD_BYTES, extensionForContentType, mediaKindOf, pictureContentType } from './media-formats';
 import { isRotationFile } from './media-paths';
 import { readImageDimensions } from './image-dimensions';
@@ -318,12 +319,7 @@ export async function walkLibrary(): Promise<LibraryWalk> {
 }
 
 /** Free space on the volume holding the library; absent when the platform
- *  cannot say (statfs is best-effort, never a reason to fail the page). */
+ *  cannot say (best-effort, never a reason to fail the page). */
 export async function volumeSpace(): Promise<Pick<MediaInventoryStorage, 'freeBytes' | 'totalBytes'>> {
-  try {
-    const stats = await fs.statfs(libraryRoot());
-    return { freeBytes: stats.bsize * stats.bavail, totalBytes: stats.bsize * stats.blocks };
-  } catch {
-    return {};
-  }
+  return (await diskSpace(libraryRoot())) ?? {};
 }

@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { EventEmitter } from 'node:events';
 import http from 'node:http';
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import {
   createRemoteDoor, cameFromTunnel, tunnelCheckFrom, RemoteDoorPortClash, startRemoteDoor, type RemoteDoorOptions,
-  closeRemoteDoorForAccess, doorIsWhereServiceSends, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
+  closeRemoteDoorForAccess, closeWhenHubStops, doorIsWhereServiceSends, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from '../remote-door';
 import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret, isRemoteRequest, setDoorSecret } from '../remote-request';
 import { CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER, remoteVisitorIp } from '../client-ip';
@@ -700,5 +701,47 @@ describe('tunnelCheckFrom', () => {
     expect(await isTunnel('172.18.0.3')).toBe(true);
     expect(await isTunnel('192.168.1.50')).toBe(false);
     expect(asked).toBe(2);
+  });
+});
+
+describe('the hub being told to stop', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('ends a stream still open through the door, so the hub is not kept running by it', async () => {
+    // Next waits for every request it is answering before it exits; this one never ends by itself.
+    let hubSideClosed: () => void = () => {};
+    const letGo = new Promise<void>((resolve) => { hubSideClosed = resolve; });
+    const streaming = http.createServer((_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      res.write(': hello\n\n');
+      res.on('close', hubSideClosed);
+    });
+    const appPort = await listen(streaming);
+    const ours = createRemoteDoor({ appPort, secret: SECRET, password: async () => 'ok', signedIn: async () => 'password' });
+    const port = await listen(ours);
+    const signals = new EventEmitter();
+    closeWhenHubStops(ours, signals);
+
+    const visitorCutOff = new Promise<void>((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port, path: '/api/system/status', headers: { cookie: 'hs-session=x' }, agent: false }, (res) => {
+        res.once('data', () => {
+          vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+          signals.emit('SIGTERM');
+          // What is under way gets a moment first, and well under the ten seconds Docker allows.
+          expect(res.destroyed).toBe(false);
+          vi.advanceTimersByTime(5_000);
+          vi.useRealTimers();
+        });
+        res.on('error', () => {});
+        res.on('close', resolve);
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    await visitorCutOff;
+    await letGo;
+    expect(ours.listening).toBe(false);
+    expect(signals.listenerCount('SIGTERM') + signals.listenerCount('SIGINT')).toBe(0);
+    await new Promise((resolve) => streaming.close(resolve));
   });
 });

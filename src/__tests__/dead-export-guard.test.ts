@@ -69,11 +69,12 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
     exports: ['src/lib/phone-contract.ts'],
   },
   {
-    reason: 'the remote door: the server is built apart from its start-up so a test can stand a made-up hub behind it, the stamp that marks a request as remote is tested without patching the real server, and the rule for who counts as the tunnel is tested without a second computer to connect from',
+    reason: 'the remote door: the server is built apart from its start-up so a test can stand a made-up hub behind it, the stamp that marks a request as remote is tested without patching the real server, and the rule for who counts as the tunnel is tested without a second computer to connect from, and closing as the hub stops is tested without stopping the test run',
     exports: [
       'src/lib/server-ip-patch.ts#stampClientIp',
       'src/lib/remote-door.ts#createRemoteDoor',
       'src/lib/remote-door.ts#cameFromTunnel',
+      'src/lib/remote-door.ts#closeWhenHubStops',
       'src/lib/remote-door.ts#tunnelCheckFrom',
     ],
   },

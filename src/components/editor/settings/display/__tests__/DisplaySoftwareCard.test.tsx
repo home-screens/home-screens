@@ -70,6 +70,28 @@ describe('the display software setup command', () => {
     expect(getByTestId('display-software-ssh').textContent).toBe('ssh hs@192.168.1.41');
   });
 
+  it('carries the address at home, and says it is for there, with the editor open from outside', async () => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'smith.example.com', host: 'smith.example.com', origin: 'https://smith.example.com' });
+    answer({ origin: 'http://192.168.1.20:3000', outside: true });
+    const { container, findByTestId } = renderCard();
+    expect((await findByTestId('display-software-command')).textContent).toContain('http://192.168.1.20:3000/api/display/kiosk-bootstrap');
+    expect(await findByTestId('hub-address-for-home')).toBeTruthy();
+    expect(container.textContent).not.toContain('smith.example.com');
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['the hub cannot tell its address at home', true, { origin: null, unknown: true, outside: true }, 'hub-address-unknown'],
+    ['the hub did not answer', false, {}, 'hub-address-no-answer'],
+  ])('gives no command from outside when %s', async (_what, ok, body, notice) => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'smith.example.com', host: 'smith.example.com', origin: 'https://smith.example.com' });
+    mocks.displayFetch.mockResolvedValue({ ok, json: async () => body });
+    const { findByTestId, queryByTestId } = renderCard();
+    expect(await findByTestId(notice)).toBeTruthy();
+    expect(queryByTestId('display-software-command')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('prints no command made from localhost while the address is still being asked for', () => {
     mocks.displayFetch.mockReturnValue(new Promise(() => {}));
     const { queryByTestId } = renderCard();

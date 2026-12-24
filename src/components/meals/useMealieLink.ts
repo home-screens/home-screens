@@ -14,6 +14,9 @@ import { isMealieMeal } from '@/lib/meal-dish-rules';
  * link takes the address the hub is reached at instead (`mealieLinkFor`).
  * That is this browser's own host, or, on the hub's own kiosk, the hub's
  * address on the home network, where a QR code's phone can reach it too.
+ * From outside the home it is the address at home as well: the way in from
+ * outside leads to Home Screens and to nothing else running beside it, so
+ * the link opens once the phone is back on the home network.
  * Until that is known (a tick after mount) links read as saved.
  */
 export function useMealieLink(): (url: string) => string {

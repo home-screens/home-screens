@@ -885,7 +885,7 @@
         "googleNotAnswering": "Google no responde ahora mismo. Podrás volver a añadir eventos a sus calendarios en cuanto responda.",
         "signInTitle": "Un paso más: vuelve a iniciar sesión en Google",
         "signInTitleSignedOut": "Un paso más: inicia sesión en Google",
-        "signInBody": "Google te preguntará si Home Screens puede «Ver y editar eventos de todos tus calendarios». Se abrirá una pestaña de Google y después volverás aquí automáticamente.",
+        "signInBody": "Google te preguntará si Home Screens puede «Ver y editar eventos de todos tus calendarios». Se abrirá una pestaña de Google.",
         "signInButton": "Iniciar sesión con Google",
         "signInAgain": "Volver a iniciar sesión",
         "signInFailed": "Ese inicio de sesión no ha funcionado. Inténtalo de nuevo.",
@@ -1035,6 +1035,7 @@
         "heading": "Instantáneas antes de actualizar",
         "description": "Home Screens guarda una instantánea de tus ajustes antes de cada actualización, para poder deshacer una actualización fallida. No hay que configurar nada.",
         "empty": "Aún no hay copias. Las copias se crean automáticamente antes de cada actualización.",
+        "updatedElsewhere": "Las actualizaciones se hacen en el ordenador donde funciona Home Screens. Antes de cada una, copia tus carpetas data y backgrounds, para poder volver atrás. Cuando una versión nueva cambia la forma de guardar tus ajustes, los ajustes anteriores se conservan aquí.",
         "download": "Descargar",
         "restore": "Restaurar",
         "restoreDialog": {
@@ -1456,6 +1457,7 @@
           },
           "confirm": "Desactivar"
         },
+        "homeOnly": "Estás usando la dirección para cuando estás fuera, así que esto está bloqueado. Las copias en Home Screens Plus se activan y desactivan en casa, con tu propia Wi-Fi, y ahí es también donde se puede ver el código de recuperación.",
         "get": {
           "button": "Traer una copia de Home Screens Plus",
           "title": "Copias en Home Screens Plus",
@@ -2629,6 +2631,7 @@
         "notBackLine": "Puede que Docker no esté configurado para iniciarlo otra vez. Inicia el contenedor desde el ordenador donde funciona Docker."
       },
       "description": "Mantén Home Screens al día y vuelve atrás si una actualización da problemas.",
+      "updatedElsewhere": "Mira qué versión tienes. Las actualizaciones se hacen en el ordenador donde funciona Home Screens: copia antes tus carpetas data y backgrounds, para poder volver atrás.",
       "updateElsewhere": {
         "title": "La versión {version} está lista",
         "howLink": "Cómo actualizar en Docker",
@@ -2918,6 +2921,10 @@
         "newPasswordPlaceholder": "Nueva contraseña (mín. 8 caracteres)",
         "confirmPasswordPlaceholder": "Confirma la nueva contraseña",
         "disableWarning": "Esto quita la contraseña. Después, cualquiera en la Wi-Fi de casa podrá abrir el editor y el mando familiar.",
+        "disablePhones": {
+          "one": "{count} teléfono usa la app Home Screens. También se cerrará su sesión, y la app no podrá volver a iniciarla hasta que pongas una contraseña nueva.",
+          "other": "{count} teléfonos usan la app Home Screens. También se cerrará su sesión, y la app no podrá volver a iniciarla hasta que pongas una contraseña nueva."
+        },
         "cancel": "Cancelar",
         "setSubmit": "Activarla",
         "setting": "Definiendo…",
@@ -3221,7 +3228,8 @@
       },
       "ended": {
         "title": "En casa no ha cambiado nada",
-        "body": "Tus monitores, tus tareas, tus imágenes y todo lo demás que tu familia guarda en Home Screens están exactamente como estaban. Solo se ha cerrado la dirección para entrar desde fuera.",
+        "body": "Tus monitores, tus tareas, tus imágenes y todo lo demás que tu familia guarda en Home Screens están exactamente como estaban. La dirección para entrar desde fuera está cerrada.",
+        "backups": "Tampoco se envían ya copias de seguridad fuera de casa. Volverán a enviarse cuando renueves.",
         "addressLabel": "Tu dirección",
         "closed": "cerrada",
         "renewBody": "Renueva en el sitio web y la misma dirección vuelve a abrirse en menos de un minuto, sin configurar nada aquí.",
@@ -3309,8 +3317,10 @@
         "title": "Almacenamiento de copias",
         "on": "Activado",
         "off": "Desactivado",
+        "stopped": "Parado",
         "onBody": "Una copia bloqueada de cada copia de seguridad, guardada fuera de casa. Solo tu familia puede abrirla.",
         "offBody": "Una copia bloqueada de cada copia de seguridad, guardada fuera de casa, para que una tarjeta de memoria rota o un Home Screens perdido nunca te hagan perder tus pantallas, tareas e imágenes. Viene con tu suscripción.",
+        "stoppedBody": "No se envía nada porque tu suscripción ha terminado. Renuévala y las copias de seguridad volverán a enviarse.",
         "lastSent": "Último envío",
         "notYet": "Todavía no. Sale con la próxima copia.",
         "space": "Espacio",
@@ -7282,6 +7292,15 @@
       "codes": "Los códigos para escanear aparecerán aquí cuando Home Screens conozca esa dirección.",
       "displayTitle": "El display no puede usar esta dirección",
       "displayBody": "El editor está abierto en {address}, una dirección que solo sirve en este ordenador, y Home Screens no puede saber qué dirección usaría el display. Abre el editor con esa dirección o ponla como HS_PUBLIC_URL en tu archivo compose (por ejemplo, http://192.168.1.20:3000) y el comando aparecerá aquí."
+    },
+    "outside": {
+      "title": "Abre esta página en casa",
+      "body": "Has abierto Home Screens en {address}, la dirección para cuando estás fuera. Desde ahí no puede saber cuál es su propia dirección en casa. Abre esta página en casa, con tu propia Wi-Fi, para ver enlaces, códigos y comandos que funcionen allí.",
+      "hint": "Estás usando la dirección para cuando estás fuera. Lo que ves aquí es para casa y funciona con tu propia Wi-Fi."
+    },
+    "noAnswer": {
+      "title": "No se ha podido obtener la dirección de Home Screens en casa",
+      "body": "Home Screens no ha respondido cuando esta página le ha pedido su dirección en casa, así que todavía no hay nada que escanear ni copiar. La página sigue preguntando y se completará sola."
     }
   },
   "firstRun": {

@@ -15,7 +15,7 @@ import { useWalls } from '@/hooks/useWalls';
 import type { DisplayNode } from '@/types/config';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
-import HubAddressUnknownNotice from '@/components/editor/HubAddressUnknownNotice';
+import HubAddressUnknownNotice, { ForHomeHint } from '@/components/editor/HubAddressUnknownNotice';
 import type { RefusedKey } from '@/lib/display-key-refusals';
 import { SettingsSubHeading } from '@/components/editor/settings/shared/SettingsPanel';
 import { wallsShowing } from '@/components/editor/settings/display/WallsPanels';
@@ -64,7 +64,10 @@ export default function DisplayTokenPanel({ token, onTokenChange, passwordOn, la
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
-  const { origin, addressUnknown } = useOriginStatus();
+  const hub = useOriginStatus();
+  const { origin, addressUnknown } = hub;
+  // Without an address at home to give, there is no link to bookmark.
+  const noLink = !origin;
   const displays = useEditorStore((s) => s.config?.displays);
   const exampleTarget = findMainDisplay(displays);
 
@@ -215,22 +218,29 @@ export default function DisplayTokenPanel({ token, onTokenChange, passwordOn, la
         )}
       </div>
       <div className="mt-3 space-y-1.5">
-        <FieldHint>
-          {t('settings.securityPage.displayToken.phoneHintIntro')}
-        </FieldHint>
-        <code
-          data-testid="display-key-bookmark-url"
-          className="block text-[11px] bg-hs-card border border-hs-border-strong rounded px-2 py-1.5 text-hs-text-secondary font-mono break-all select-all"
-        >
-          {displayCommandExample(origin, tokenRevealed ? token : KEY_PLACEHOLDER, displays)}
-        </code>
-        {addressUnknown && <HubAddressUnknownNotice origin={origin} size="sm" />}
-        <FieldHint>
-          {t('settings.securityPage.displayToken.phoneHintOutro')}
-        </FieldHint>
+        {!noLink && (
+          <>
+            <FieldHint>
+              {t('settings.securityPage.displayToken.phoneHintIntro')}
+            </FieldHint>
+            <code
+              data-testid="display-key-bookmark-url"
+              className="block text-[11px] bg-hs-card border border-hs-border-strong rounded px-2 py-1.5 text-hs-text-secondary font-mono break-all select-all"
+            >
+              {displayCommandExample(origin, tokenRevealed ? token : KEY_PLACEHOLDER, displays)}
+            </code>
+          </>
+        )}
+        {(addressUnknown || hub.noAnswer) && <HubAddressUnknownNotice hub={hub} size="sm" />}
+        <ForHomeHint hub={hub} />
+        {!noLink && (
+          <FieldHint>
+            {t('settings.securityPage.displayToken.phoneHintOutro')}
+          </FieldHint>
+        )}
         {/* Only worth saying once there is more than one display to aim at:
             the link can only name one of them. */}
-        {exampleTarget && (displays?.length ?? 0) > 1 && (
+        {!noLink && exampleTarget && (displays?.length ?? 0) > 1 && (
           <FieldHint>
             {t('settings.securityPage.displayToken.phoneHintDisplayNote', {
               name: exampleTarget.name,
