@@ -69,7 +69,11 @@ test('its key does each of the app\'s jobs from outside', async () => {
   const headers = withKey(key);
   const today = await outside.get('/api/phone/today', { headers });
   expect(today.status()).toBe(200);
-  expect(await today.json()).toMatchObject({ people: [], events: [], requests: [], timer: null });
+  const day = await today.json();
+  expect(day).toMatchObject({ people: [], events: [], requests: [], timer: null });
+  expect(day.ahead).toHaveLength(6);
+  const photo = await outside.get('/api/phone/dinner-photo?photo=0123456789abcdef', { headers });
+  expect([photo.status(), (await photo.json()).code]).toEqual([404, 'phone.noPhoto']);
   const { walls, albums } = await (await outside.get('/api/phone/walls', { headers })).json();
   expect([walls.length, albums[0].path]).toEqual([1, '']);
 
