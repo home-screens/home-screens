@@ -53,9 +53,9 @@ const textShape = (el: HTMLElement) => (el.textContent ?? '').replace(/\d/g, '0'
  * card's text size) starts it again as well: when it no longer fits at the
  * size the fit settled on, and when it got smaller or reads differently, so
  * the size may come back up. A caller that sets its own floor only ever gets
- * the first: it shows less once it is there, which would read as smaller
- * content, and a countdown in words would change size as its seconds go from
- * two digits to one.
+ * the first once the fit has settled: a countdown in words would change size
+ * as its seconds go from two digits to one. Reaching the floor is not settling:
+ * the caller shows less there, and the rest grows back into the room it left.
  *
  * Never scales up past `desired`: when the content already fits, `fontSize` is
  * `desired` unchanged, so views that never overflow render exactly as before.
@@ -197,9 +197,11 @@ export function useFitFontSize(desired: number, resetKey: string, minFontSize = 
 
       if (Math.abs(next - scale) > 0.001) {
         step({ key, box: boxKey, scale: next, lo: nextLo, hi: nextHi, steps: steps + 1 });
-      } else {
+      } else if (minFontSize === MIN_FONT_PX) {
         settledRef.current = settled;
       }
+      // At a floor of the caller's own nothing is settled yet: the caller now
+      // shows less, and what is left grows back into the room that makes.
     };
 
     const ro = new ResizeObserver(measure);

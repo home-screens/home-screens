@@ -289,6 +289,7 @@ export default function FullscreenWeatherModule({
   };
 
   const { u } = scale;
+  const markRoom = Math.ceil(scale.s);
 
   return (
     <div
@@ -325,7 +326,10 @@ export default function FullscreenWeatherModule({
         // the layout it is reading belongs to. See useFitScale.
         {...{ [FIT_FACTOR_ATTR]: String(fit), [FIT_SETTLED_ATTR]: String(fitSettled) }}
         style={{
-        height: '100%',
+        // Reaches a little way up into the canvas padding, so the clip leaves
+        // room for the ring on an Å in a place name on the first line. The
+        // content area, and so every measurement, stays where it was.
+        height: `calc(100% + ${markRoom}px)`, marginTop: -markRoom, paddingTop: markRoom,
         display: 'flex', flexDirection: 'column',
         gap: u * 2,
         // The fit loop reads scrollHeight against this box, so the box must be

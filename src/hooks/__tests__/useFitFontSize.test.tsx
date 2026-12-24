@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { useLayoutEffect, useState } from 'react';
 import { render, act, cleanup } from '@testing-library/react';
 import { useFitFontSize } from '@/hooks/useFitFontSize';
 
@@ -125,6 +126,23 @@ describe('useFitFontSize', () => {
     expect(settled * 27).toBeLessThanOrEqual(400);
     act(() => { rerender(<Filled em={25} text="9 seconds" floor={10} />); });
     expect(fitted()).toBe(settled);
+    cleanup();
+  });
+
+  it('with a floor of its own grows back into the room the caller makes there', () => {
+    // As the countdown list does: at the floor it drops the rows that do not fit.
+    function Limited() {
+      const { boxRef, contentRef, fontSize } = useFitFontSize(28, 'list', 20);
+      const [rows, setRows] = useState(6);
+      useLayoutEffect(() => {
+        if (fontSize <= 20 && rows > 3) setRows(3);
+      }, [fontSize, rows]);
+      return <div ref={boxRef} data-h={BOX} data-font={fontSize}><div ref={contentRef} data-h={rows * 5 * fontSize} /></div>;
+    }
+    render(<Limited />);
+    // Three rows are 15 lines: 24px at most in 360px.
+    expect(fitted()).toBeGreaterThan(23);
+    expect(fitted()).toBeLessThanOrEqual(24);
     cleanup();
   });
 

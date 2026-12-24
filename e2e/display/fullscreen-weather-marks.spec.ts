@@ -48,9 +48,12 @@ function cutMarks(root: Locator) {
   });
 }
 
-async function openView(page: Page, request: APIRequestContext, view: string, settings: Record<string, unknown>) {
+async function openView(page: Page, request: APIRequestContext, view: string, settings: Record<string, unknown>, config: Record<string, unknown> = {}) {
+  const mod = buildModuleInstance('fullscreen-weather', { view, locationLabel: 'Århus', ...config });
+  // The card covers the display it is on, so its shape is the display's.
+  if (settings.displayWidth) mod.size = { w: Number(settings.displayWidth), h: Number(settings.displayHeight) };
   await putConfig(request, baseConfig({
-    screens: [makeScreen('s1', 'S1', [buildModuleInstance('fullscreen-weather', { view, locationLabel: 'Århus' })])],
+    screens: [makeScreen('s1', 'S1', [mod])],
     settings: { ...matrixSettings(), ...settings },
   }));
   await page.goto('/display');
@@ -69,6 +72,20 @@ for (const { locale, heading } of CASES) {
       const { cut, checked } = await cutMarks(root);
       expect(checked).toBeGreaterThan(1);
       expect(cut).toEqual([]);
+    });
+  }
+}
+
+// The place name is the first line on the page, and grows with the text size.
+for (const [width, height] of [[1920, 1080], [800, 480]]) {
+  for (const typographySize of ['medium', 'large', '4x-large']) {
+    test(`the place name keeps its ring in landscape at ${width}x${height}, text ${typographySize}`, async ({ page, request }) => {
+      await stubModuleData(page);
+      await page.setViewportSize({ width, height });
+      for (const view of ['conditions', 'forecast']) for (const locale of ['sv-SE', 'de-DE']) {
+        const root = await openView(page, request, view, { locale, displayWidth: width, displayHeight: height, displayTransform: 'normal' }, { typographySize });
+        expect((await cutMarks(root)).cut, `${view} ${locale}`).toEqual([]);
+      }
     });
   }
 }
