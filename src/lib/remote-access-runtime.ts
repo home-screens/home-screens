@@ -204,7 +204,7 @@ export function remoteAccess(): RemoteAccessController {
       // service set, and a retry in between would break that pace. The
       // service never sends the hub elsewhere, so being sent elsewhere is
       // not an answer.
-      ? createRemoteService(serviceUrl, (url, { timeoutMs, ...init }) => askService(url, init, timeoutMs ?? SERVICE_TIMEOUT_MS))
+      ? createRemoteService(serviceUrl, (url, { timeoutMs, signal, ...init }) => askService(url, init, timeoutMs ?? SERVICE_TIMEOUT_MS, signal))
       : null,
     siteFallback: remoteSiteFallback(),
     now: () => Date.now(),

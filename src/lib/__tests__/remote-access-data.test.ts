@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import {
-  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, readRemoteAccess, saveHubLink, savePendingLink,
+  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, keyRefusedAgain, noteKeyStanding, readRemoteAccess, saveHubLink, savePendingLink,
   updateAccess,
-  type PendingLink,
+  type KeyRefusal, type PendingLink,
 } from '../remote-access-data';
 
 const FILE = () => path.join(process.cwd(), 'data', 'remote-access.json');
@@ -27,27 +27,56 @@ beforeEach(async () => {
 describe('a key the service says it does not know', () => {
   const DAY = 24 * 60 * 60_000;
 
-  it('is kept for a day from the first refusal, and given up after it', () => {
-    expect(keyRefusalNow(null, 1000)).toBe('keep');
-    expect(keyRefusalNow(1000, 1000)).toBe('keep');
-    expect(keyRefusalNow(1000, 1000 + DAY - 1)).toBe('keep');
-    expect(keyRefusalNow(1000, 1000 + DAY)).toBe('forget');
+  const QUARTER = 15 * 60_000;
+  /** Refused at each of these times, one after the other. */
+  const refusedAt = (...times: number[]) => times.reduce<KeyRefusal | null>((so, now) => keyRefusedAgain(so, now), null);
+  const everyQuarterFor = (ms: number, from = 1000) => Array.from({ length: ms / QUARTER + 1 }, (_, at) => from + at * QUARTER);
+
+  it('is kept for a day of refusals this hub saw, and given up after it', () => {
+    expect(keyRefusalNow(null)).toBe('keep');
+    expect(keyRefusalNow(refusedAt(1000))).toBe('keep');
+    expect(keyRefusalNow(refusedAt(...everyQuarterFor(DAY - QUARTER)))).toBe('keep');
+    expect(refusedAt(...everyQuarterFor(DAY))).toEqual({ since: 1000, seenMs: DAY, lastAt: 1000 + DAY });
+    expect(keyRefusalNow(refusedAt(...everyQuarterFor(DAY)))).toBe('forget');
   });
 
-  it('is not given up on the word of a clock that was wrong: a refusal noted in the future counts from now', () => {
-    expect(keyRefusalNow(10 * DAY, 1000)).toBe('keep');
+  it('is not given up because the clock jumped: a day that passed between two refusals counts as an hour', () => {
+    // A Pi that started at the time it was last turned off, refused once, and then learned the real time.
+    const jumped = refusedAt(1000, 1000 + 3 * DAY);
+    expect(jumped).toEqual({ since: 1000, seenMs: 60 * 60_000, lastAt: 1000 + 3 * DAY });
+    expect(keyRefusalNow(jumped)).toBe('keep');
+    // And still needs most of a day of being refused from there.
+    expect(keyRefusalNow(refusedAt(1000, ...everyQuarterFor(DAY - 2 * 60 * 60_000, 1000 + 3 * DAY)))).toBe('keep');
+    expect(keyRefusalNow(refusedAt(1000, ...everyQuarterFor(DAY - 60 * 60_000, 1000 + 3 * DAY)))).toBe('forget');
   });
 
-  it('remembers the first refusal until the service knows the key again, for that key only', async () => {
+  it('moves a first refusal that was noted in the future to now, and counts nothing for a clock that went back', () => {
+    const back = refusedAt(10 * DAY, 1000);
+    expect(back).toEqual({ since: 1000, seenMs: 0, lastAt: 1000 });
+    expect(keyRefusalNow(back)).toBe('keep');
+    // From there the day is counted as any other: not ten days and one, and not never.
+    expect(keyRefusalNow(refusedAt(10 * DAY, ...everyQuarterFor(DAY - QUARTER)))).toBe('keep');
+    expect(keyRefusalNow(refusedAt(10 * DAY, ...everyQuarterFor(DAY)))).toBe('forget');
+  });
+
+  it('remembers its refusals until the service knows the key again, for that key only', async () => {
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
-    expect(await noteKeyStanding(HUB_KEY, 100)).toBe(100);
-    expect(await noteKeyStanding(HUB_KEY, 900)).toBe(100);
-    expect((await readRemoteAccess()).linked?.refusedSince).toBe(100);
+    expect(await noteKeyStanding(HUB_KEY, 100)).toEqual({ since: 100, seenMs: 0, lastAt: 100 });
+    expect(await noteKeyStanding(HUB_KEY, 900)).toEqual({ since: 100, seenMs: 800, lastAt: 900 });
+    expect((await readRemoteAccess()).linked).toMatchObject({ refusedSince: 100, refusedSeenMs: 800, refusedLastAt: 900 });
     expect(await noteKeyStanding(`hsk_${'x'.repeat(40)}`, null)).toBeNull();
     expect((await readRemoteAccess()).linked?.refusedSince).toBe(100);
     expect(await noteKeyStanding(HUB_KEY, null)).toBeNull();
-    expect((await readRemoteAccess()).linked?.refusedSince).toBeNull();
-    expect(await noteKeyStanding(HUB_KEY, 2000)).toBe(2000);
+    expect((await readRemoteAccess()).linked).toMatchObject({ refusedSince: null, refusedSeenMs: 0, refusedLastAt: null });
+    // Known again and then refused again starts a new day.
+    expect(await noteKeyStanding(HUB_KEY, 2000)).toEqual({ since: 2000, seenMs: 0, lastAt: 2000 });
+  });
+
+  it('rewrites a first refusal from the future in the file', async () => {
+    await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
+    await noteKeyStanding(HUB_KEY, 10 * DAY);
+    await noteKeyStanding(HUB_KEY, 5000);
+    expect((await readRemoteAccess()).linked).toMatchObject({ refusedSince: 5000, refusedSeenMs: 0, refusedLastAt: 5000 });
   });
 });
 
@@ -93,7 +122,7 @@ describe('data/remote-access.json', () => {
   it('a key always wins: it replaces a code, and an ending', async () => {
     await savePendingLink(PENDING);
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5, refusedSince: null }, ended: null, access: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null }, ended: null, access: null });
     // The long code is gone from the file once it has done its job.
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(PENDING.deviceCode);
   });

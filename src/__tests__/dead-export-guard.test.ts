@@ -17,6 +17,10 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'rules the tests ask by themselves: which code an answer without one gets, how long an earlier key lasts, what a key is worth without using it, and how a day of refusals is added up',
+    exports: ['src/lib/phone-answer.ts#bodyWithCode', 'src/lib/phone-keys-file.ts#EARLIER_KEY_LIFE_MS', 'src/lib/phone-keys.ts#phoneWithKey', 'src/lib/remote-access-data.ts#keyRefusedAgain'],
+  },
+  {
     reason: 'asking the account which phones are still signed in: a hub does it by the clock, the tests one ask at a time',
     exports: ['src/lib/phone-sign-in-check.ts#checkPhoneSignIns'],
   },

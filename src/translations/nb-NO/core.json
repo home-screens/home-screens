@@ -178,7 +178,6 @@
       "unknown": "Denne telefonen er ikke logget inn lenger. Logg inn igjen i Home Screens-appen.",
       "badRequest": "Home Screens forsto ikke det. Prøv igjen, og oppdater appen hvis det fortsetter.",
       "nameMissing": "Gi denne telefonen et navn.",
-      "nameTooLong": "Navnet på en telefon kan ha maks {max} tegn.",
       "textMissing": "Skriv noe først.",
       "textTooLong": "Det kan ha maks {max} tegn.",
       "personUnknown": "Den personen er ikke med i familien lenger.",
@@ -198,6 +197,7 @@
       "accountUnreachable": "Home Screens kan ikke sjekke kontoen din akkurat nå. Prøv igjen om noen minutter.",
       "shoppingUnreachable": "Får ikke kontakt med handlelisten akkurat nå. Prøv igjen om litt.",
       "unreadable": "Home Screens kan ikke lese listen over innloggede telefoner akkurat nå. Be en voksen se på Home Screens hjemme.",
+      "tooLarge": "Det er for mye å sende på én gang. Prøv noe mindre.",
       "tooManyTries": "For mange forsøk. Prøv igjen senere."
     },
     "auth": {

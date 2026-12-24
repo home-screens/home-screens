@@ -18,7 +18,7 @@
  * few seconds: making or closing a line is several steps on the service's
  * side. Whoever hands the fetch in keeps to it.
  */
-export type ServiceFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string; timeoutMs?: number }) => Promise<Response>;
+export type ServiceFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string; timeoutMs?: number; signal?: AbortSignal }) => Promise<Response>;
 
 /** How long the hub waits for the service to make a line, hand over a new secret for it, or close it. */
 const LINE_CALL_TIMEOUT_MS = 30_000;
@@ -121,8 +121,11 @@ export interface RemoteService {
   /** Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`. */
   setUp(hubKey: string): Promise<LineSetUp | ServiceFailure | ServiceNeedsNewerHub>;
   rotate(hubKey: string): Promise<LineRotated | ServiceFailure | ServiceNeedsNewerHub>;
-  /** Tells the service this hub closed its address itself, so the line is taken down. The hub stays linked. Safe to repeat. */
-  cutOff(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
+  /**
+   * Tells the service this hub closed its address itself, so the line is taken down. The hub stays linked. Safe to repeat.
+   * `giveUp` ends the ask early: the line stops waiting on it when the address is turned on again or removed.
+   */
+  cutOff(hubKey: string, giveUp?: AbortSignal): Promise<{ ok: true } | ServiceFailure>;
   /**
    * Whether the account vouches for this pass on this hub, which uses it up.
    * Answers the id of the account sign-in it was made with, and how long ago
@@ -216,7 +219,7 @@ async function readObject(res: Response): Promise<Json | null> {
 }
 
 export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): RemoteService {
-  async function ask(method: 'GET' | 'POST', path: string, options: { body?: Json; hubKey?: string; timeoutMs?: number } = {}): Promise<{ ok: true; json: Json } | ServiceFailure> {
+  async function ask(method: 'GET' | 'POST', path: string, options: { body?: Json; hubKey?: string; timeoutMs?: number; signal?: AbortSignal } = {}): Promise<{ ok: true; json: Json } | ServiceFailure> {
     let res: Response;
     try {
       res = await fetchImpl(`${baseUrl}${path}`, {
@@ -228,6 +231,7 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
         },
         ...(options.body ? { body: JSON.stringify(options.body) } : {}),
         ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+        ...(options.signal ? { signal: options.signal } : {}),
       });
     } catch {
       return UNREACHABLE;
@@ -318,8 +322,8 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
       return typeof secret === 'string' ? { ok: true, secret } : secret;
     },
 
-    async cutOff(hubKey) {
-      const answer = await ask('POST', '/v1/hub/cut-off', { hubKey, timeoutMs: LINE_CALL_TIMEOUT_MS });
+    async cutOff(hubKey, giveUp) {
+      const answer = await ask('POST', '/v1/hub/cut-off', { hubKey, timeoutMs: LINE_CALL_TIMEOUT_MS, signal: giveUp });
       return answer.ok ? { ok: true } : answer;
     },
 

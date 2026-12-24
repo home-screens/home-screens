@@ -1389,6 +1389,7 @@
           "errors": {
             "unreachable": "Das letzte Backup konnte nicht gesendet werden. Home Screens Plus war nicht erreichbar. Es wird noch einmal versucht.",
             "no-room": "Für ein neues Backup ist kein Platz mehr. Lösche einige auf der Website.",
+            "wait-for-room": "Für ein neues Backup ist noch kein Platz. Es wird gerade Platz gemacht, und das nächste Backup wird versucht, wenn es an der Reihe ist. Du musst nichts löschen.",
             "too-big": "Das letzte Backup ist zu groß für Home Screens Plus.",
             "plus-needed": "Das letzte Backup wurde nicht gesendet. Dein Abo ist abgelaufen.",
             "not-linked": "Das letzte Backup wurde nicht gesendet. Dieser Hub ist nicht mehr mit deinem Konto verknüpft.",
@@ -3021,7 +3022,10 @@
         },
         "keyRefused": {
           "title": "Der Fernzugriffsdienst kennt dieses Home Screens gerade nicht",
-          "body": "Eure Adresse ist vorerst geschlossen, und Home Screens fragt von selbst weiter nach. Wenn der Dienst nur kurz den Überblick verloren hat, kommt alles zurück, ohne dass du etwas tun musst. Wenn er dieses Home Screens nach einem Tag immer noch nicht kennt, wird die Verknüpfung hier entfernt, und du kannst es neu verknüpfen."
+          "body": "Eure Adresse ist vorerst geschlossen, und Home Screens fragt von selbst weiter nach. Wenn der Dienst nur kurz den Überblick verloren hat, kommt alles zurück, ohne dass du etwas tun musst. Wenn er dieses Home Screens nach einem Tag immer noch nicht kennt, wird die Verknüpfung hier entfernt, und du kannst es neu verknüpfen.",
+          "bodyClosed": "Eure Adresse ist geschlossen und bleibt es. Home Screens fragt von selbst weiter nach, und sobald der Dienst dieses Home Screens wieder kennt, kannst du den Fernzugriff hier wieder einschalten. Wenn er dieses Home Screens nach einem Tag immer noch nicht kennt, wird die Verknüpfung hier entfernt, und du kannst es neu verknüpfen.",
+          "keepClosed": "Adresse geschlossen lassen",
+          "keepClosedHint": "Eure Adresse ist jetzt geschlossen. Sie öffnet sich von selbst wieder, sobald der Dienst dieses Home Screens wieder kennt, außer du lässt sie geschlossen."
         }
       },
       "notices": {

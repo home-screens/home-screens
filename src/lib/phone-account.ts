@@ -11,7 +11,7 @@ import type { NextRequest } from 'next/server';
 import { currentSignInMark, noPhonePassword, phonesSignedOutSince } from './auth';
 import { countPassTry, passWaitMs } from './pass-tries';
 import { waitAnswer } from './phone-auth';
-import { createPhone, phoneWithKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
+import { createPhone, phoneUsingKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
 import { phonesUnder, phonesUnreadable, type PhonePlatform } from './phone-keys-file';
 import { RefusalError } from './refusal';
 import { linkedService } from './remote-access-link';
@@ -44,14 +44,20 @@ async function hubLink(): Promise<{ serviceUrl: string; hubKey: string }> {
 
 /** The account sign-in the service vouches for, and how old it is. Wrong passes are counted. */
 async function signInOf(request: NextRequest, pass: string): Promise<{ signIn: string; ageMs: number }> {
+  // Something that is not a pass is counted and refused before anything is said about this hub: whether it is
+  // linked to an account is told only to a phone that came with a pass.
+  if (!PASS.test(pass)) {
+    const waitMs = passWaitMs(request);
+    if (waitMs > 0) throw waitAnswer(waitMs);
+    await countPassTry(request, async () => ({ wrong: true }));
+    throw passRefused();
+  }
   const { serviceUrl, hubKey } = await hubLink();
   const waitMs = passWaitMs(request);
   if (waitMs > 0) throw waitAnswer(waitMs);
   let answer: { ok: true; signIn: string; ageMs: number } | ServiceFailure | undefined;
   await countPassTry(request, async () => {
-    answer = PASS.test(pass)
-      ? await createRemoteService(serviceUrl, realFetch).checkPass(hubKey, pass)
-      : { ok: false, reason: 'refused', status: 404, code: 'pass.notGood' };
+    answer = await createRemoteService(serviceUrl, realFetch).checkPass(hubKey, pass);
     return { wrong: !answer.ok && answer.reason === 'refused' && answer.code === 'pass.notGood' };
   });
   if (answer?.ok) return answer;
@@ -76,7 +82,8 @@ async function signInOf(request: NextRequest, pass: string): Promise<{ signIn: s
 export async function issuePhoneKeyForPass(request: NextRequest, pass: string, name: string | null, platform: PhonePlatform): Promise<NewPhone> {
   const mark = await currentSignInMark();
   if (mark === null) throw noPhonePassword();
-  const known = phoneWithKey(request.headers.get('authorization'), mark)?.id ?? null;
+  // Sending a key along is using it: a new one that arrives here ends the one before, and that is saved.
+  const known = (await phoneUsingKey(request.headers.get('authorization'), mark))?.id ?? null;
   refuseBeforeAsking(mark, known !== null);
   const { signIn, ageMs } = await signInOf(request, pass);
   await refuseWhenChanged(mark, signIn);

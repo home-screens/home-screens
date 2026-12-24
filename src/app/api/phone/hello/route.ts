@@ -4,7 +4,7 @@ import { errorResponse, parseJsonBody, SMALL_BODY_BYTES, withoutDetail } from '@
 import { currentSignInMark, phoneUnknown } from '@/lib/auth';
 import { PHONE_APP_VERSION } from '@/lib/phone-app';
 import { answerPhoneApp } from '@/lib/phone-answer';
-import { phonesUnder } from '@/lib/phone-keys-file';
+import { earlierKeys, phonesUnder } from '@/lib/phone-keys-file';
 import { isProofNonce, proofForPhone } from '@/lib/phone-proof';
 import { RefusalError } from '@/lib/refusal';
 import { isRemoteRequest } from '@/lib/remote-request';
@@ -51,11 +51,12 @@ async function prove(request: NextRequest): Promise<Response> {
     if (typeof body?.phone !== 'string' || !isProofNonce(body.nonce) || !host) throw new RefusalError(400, 'phone.badRequest', 'This question makes no sense here.');
     const phone = phonesUnder(await currentSignInMark()).find(({ id }) => id === body.phone);
     if (!phone) throw phoneUnknown();
+    const earlier = earlierKeys(phone);
     return NextResponse.json({
       app: PHONE_APP_VERSION,
       proof: proofForPhone(phone, body.nonce, host),
-      // The phone may still hold the keys from before the account gave it new ones (`PhoneEntry.previous`).
-      ...(phone.previous ? { previousProof: proofForPhone({ id: phone.id, sealKey: phone.previous.sealKey }, body.nonce, host) } : {}),
+      // The phone may still hold the keys from before the account gave it new ones, while those have not had their time.
+      ...(earlier ? { previousProof: proofForPhone({ id: phone.id, sealKey: earlier.sealKey }, body.nonce, host) } : {}),
     }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return withoutDetail(errorResponse(error, 'Failed to answer the phone'));

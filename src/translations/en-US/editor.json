@@ -1389,6 +1389,7 @@
           "errors": {
             "unreachable": "The last backup could not be sent. Home Screens Plus could not be reached. It will be tried again.",
             "no-room": "There is no room left for a new backup. Delete some on the website.",
+            "wait-for-room": "There is no room for a new backup yet. Room is being made, and the next backup will be tried when its turn comes. You do not need to delete anything.",
             "too-big": "The last backup is too big to keep in Home Screens Plus.",
             "plus-needed": "The last backup was not sent. Your subscription has ended.",
             "not-linked": "The last backup was not sent. This hub is no longer linked to your account.",
@@ -3021,7 +3022,10 @@
         },
         "keyRefused": {
           "title": "The remote access service doesn't know this Home Screens right now",
-          "body": "Your address is closed for now, and Home Screens keeps asking by itself. If the service only lost track for a moment, everything comes back without you doing anything. If it still doesn't know this Home Screens after a day, the link is taken off here and you can link again."
+          "body": "Your address is closed for now, and Home Screens keeps asking by itself. If the service only lost track for a moment, everything comes back without you doing anything. If it still doesn't know this Home Screens after a day, the link is taken off here and you can link again.",
+          "bodyClosed": "Your address is closed and stays closed. Home Screens keeps asking by itself, and once the service knows this Home Screens again you can turn remote access back on here. If it still doesn't know this Home Screens after a day, the link is taken off here and you can link again.",
+          "keepClosed": "Keep my address closed",
+          "keepClosedHint": "Your address is closed now. It opens again by itself once the service knows this Home Screens again, unless you choose to keep it closed."
         }
       },
       "notices": {

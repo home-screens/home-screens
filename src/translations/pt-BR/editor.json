@@ -1389,6 +1389,7 @@
           "errors": {
             "unreachable": "O último backup não pôde ser enviado. Não foi possível acessar o Home Screens Plus. O Home Screens vai tentar de novo.",
             "no-room": "Não há espaço para um novo backup. Exclua alguns no site.",
+            "wait-for-room": "Ainda não há espaço para um novo backup. O espaço está sendo liberado, e o próximo backup será tentado quando chegar a vez dele. Você não precisa excluir nada.",
             "too-big": "O último backup é grande demais para o Home Screens Plus.",
             "plus-needed": "O último backup não foi enviado. Sua assinatura terminou.",
             "not-linked": "O último backup não foi enviado. Este hub não está mais vinculado à sua conta.",
@@ -3021,7 +3022,10 @@
         },
         "keyRefused": {
           "title": "O serviço de acesso remoto não está reconhecendo este Home Screens agora",
-          "body": "Seu endereço está fechado por enquanto, e o Home Screens continua perguntando sozinho. Se o serviço só se perdeu por um momento, tudo volta sem você precisar fazer nada. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo."
+          "body": "Seu endereço está fechado por enquanto, e o Home Screens continua perguntando sozinho. Se o serviço só se perdeu por um momento, tudo volta sem você precisar fazer nada. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo.",
+          "bodyClosed": "Seu endereço está fechado e continua fechado. O Home Screens continua perguntando sozinho e, quando o serviço voltar a reconhecer este Home Screens, você pode ativar o acesso remoto de novo aqui. Se depois de um dia ele ainda não reconhecer este Home Screens, o vínculo é removido daqui e você pode vincular de novo.",
+          "keepClosed": "Manter meu endereço fechado",
+          "keepClosedHint": "Seu endereço está fechado agora. Ele abre de novo sozinho quando o serviço voltar a reconhecer este Home Screens, a não ser que você escolha manter fechado."
         }
       },
       "notices": {

@@ -1389,6 +1389,7 @@
           "errors": {
             "unreachable": "Non è stato possibile inviare l'ultimo backup, perché Home Screens Plus non era raggiungibile. Home Screens riproverà.",
             "no-room": "Non c'è più spazio per un nuovo backup. Eliminane qualcuno sul sito.",
+            "wait-for-room": "Non c'è ancora spazio per un nuovo backup. Lo spazio si sta liberando, e il prossimo backup verrà provato quando sarà il suo turno. Non devi eliminare nulla.",
             "too-big": "L'ultimo backup è troppo grande per Home Screens Plus.",
             "plus-needed": "L'ultimo backup non è stato inviato. Il tuo abbonamento è terminato.",
             "not-linked": "L'ultimo backup non è stato inviato. Questo hub non è più collegato al tuo account.",
@@ -3021,7 +3022,10 @@
         },
         "keyRefused": {
           "title": "In questo momento il servizio di accesso da remoto non riconosce questo Home Screens",
-          "body": "Per ora il tuo indirizzo è chiuso, e Home Screens continua a chiedere automaticamente. Se il servizio ha solo perso il filo per un momento, tutto torna come prima senza che tu debba fare nulla. Se dopo un giorno non riconosce ancora questo Home Screens, il collegamento viene tolto da qui e potrai collegarlo di nuovo."
+          "body": "Per ora il tuo indirizzo è chiuso, e Home Screens continua a chiedere automaticamente. Se il servizio ha solo perso il filo per un momento, tutto torna come prima senza che tu debba fare nulla. Se dopo un giorno non riconosce ancora questo Home Screens, il collegamento viene tolto da qui e potrai collegarlo di nuovo.",
+          "bodyClosed": "Il tuo indirizzo è chiuso e resta chiuso. Home Screens continua a chiedere automaticamente e, quando il servizio riconoscerà di nuovo questo Home Screens, potrai riattivare qui l'accesso da remoto. Se dopo un giorno non riconosce ancora questo Home Screens, il collegamento viene tolto da qui e potrai collegarlo di nuovo.",
+          "keepClosed": "Tieni chiuso il mio indirizzo",
+          "keepClosedHint": "Ora il tuo indirizzo è chiuso. Si riapre da solo quando il servizio riconosce di nuovo questo Home Screens, a meno che tu non scelga di tenerlo chiuso."
         }
       },
       "notices": {

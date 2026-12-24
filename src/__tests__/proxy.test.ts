@@ -57,6 +57,7 @@ function makeRequest(
     xRealIp?: string;
     /** What a browser says of the page that made the request. */
     origin?: string;
+    userAgent?: string;
   },
 ) {
   const method = opts?.method ?? 'GET';
@@ -90,6 +91,7 @@ function makeRequest(
         if (lower === 'x-forwarded-for') return xForwardedFor;
         if (lower === 'x-real-ip') return xRealIp;
         if (lower === 'origin') return opts?.origin ?? null;
+        if (lower === 'user-agent') return opts?.userAgent ?? null;
         if (lower === 'host') return 'localhost:3000';
         return null;
       },
@@ -410,6 +412,39 @@ describe('proxy: a write from another website\'s page', () => {
       expect((result as Response).status).toBe(403);
       expect(await (result as Response).json()).toEqual({ error: 'Access denied', reason: 'cross_origin', code: 'access.crossOrigin' });
     }
+  });
+});
+
+describe('proxy: an app too old for this hub', () => {
+  const OLD = 'HomeScreensApp/0 (0.9; build 3; iOS)';
+  const tooOld = async (result: unknown) => {
+    expect(result).toBeInstanceOf(Response);
+    return [(result as Response).status, await (result as Response).json()];
+  };
+  const TOLD = [426, { error: expect.any(String), code: 'app.tooOld', params: { min: 1 } }];
+
+  it('is told to update in place of each refusal the proxy gives on the app\'s own routes', async () => {
+    const proxy = await loadProxyWithAuth('enabled');
+    // No credential at all, a write from another page, and a sign-in that is not for this route.
+    expect(await tooOld(proxy(makeRequest('/api/phone/me', { userAgent: OLD })))).toEqual(TOLD);
+    expect(await tooOld(proxy(makeRequest('/api/phone/me', { method: 'PUT', origin: 'https://elsewhere.example', authorization: 'Bearer hsp_x', userAgent: OLD })))).toEqual(TOLD);
+    expect(await tooOld(proxy(makeRequest('/api/phone/keys', { method: 'DELETE', cookie: signedIn({ setup: true }), userAgent: OLD })))).toEqual(TOLD);
+    expect((proxy(makeRequest('/api/phone/keys', { method: 'DELETE', cookie: signedIn({ setup: true }) })) as Response).status).toBe(403);
+  });
+
+  it('is told to update even from an address the household does not let in', async () => {
+    const proxy = await loadProxyWithConfig({ passwordHash: null, ipAllowlist: ['192.168.1.0/24'], ipRestrictAccess: true });
+    expect(await tooOld(proxy(makeRequest('/api/phone/hello', { clientIp: '10.0.0.1', userAgent: OLD })))).toEqual(TOLD);
+    expect(await is403IpRestricted(proxy(makeRequest('/api/phone/hello', { clientIp: '10.0.0.1', userAgent: 'HomeScreensApp/1' })))).toBe(true);
+    expect(await is403IpRestricted(proxy(makeRequest('/api/weather', { clientIp: '10.0.0.1', userAgent: OLD })))).toBe(true);
+  });
+
+  it('is left to the route when the proxy lets the request through, and changes nothing off the app\'s routes or for a newer app', async () => {
+    const proxy = await loadProxyWithAuth('enabled');
+    expect(isPassThrough(proxy(makeRequest('/api/phone/me', { authorization: 'Bearer hsp_x', userAgent: OLD })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/api/phone/hello', { userAgent: OLD })))).toBe(true);
+    expect(await is401(proxy(makeRequest('/api/config', { method: 'PUT', userAgent: OLD })))).toBe(true);
+    expect(await is401(proxy(makeRequest('/api/phone/me', { userAgent: 'HomeScreensApp/1' })))).toBe(true);
   });
 });
 

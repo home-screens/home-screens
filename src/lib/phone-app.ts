@@ -35,6 +35,21 @@ export function appTooOld(userAgent: string | null | undefined, min: number = MI
 }
 
 /**
+ * What an app too old for this hub is told, with `426`. The hub's routes,
+ * the remote door and the proxy all say this one, and say it before any
+ * other refusal: an old app told its key is unknown would forget a good key.
+ */
+export function appTooOldBody(): { error: string; code: 'app.tooOld'; params: { min: number } } {
+  return { error: 'This version of the Home Screens app is too old for this Home Screens. Update the app.', code: 'app.tooOld', params: { min: MIN_APP } };
+}
+export const APP_TOO_OLD_STATUS = 426;
+
+/** Whether a request is one an app too old for this hub made to the app's own routes: the one case where too old is the answer whatever else is wrong. */
+export function tooOldForPhoneRoutes(pathname: string, userAgent: string | null | undefined): boolean {
+  return pathname.startsWith('/api/phone/') && appTooOld(userAgent);
+}
+
+/**
  * Whether the app has more than one Home Screens on this phone: its web view
  * then adds `HomeScreensSeveral/1`. Never said on a phone in kid view.
  */

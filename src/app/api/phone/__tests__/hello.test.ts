@@ -1,5 +1,5 @@
 /** A phone asks a hub to show who it is before it sends its key. */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
@@ -9,8 +9,8 @@ import * as hello from '../hello/route';
 import * as keys from '../keys/route';
 import { clearAuthCache, clearPassword, setPassword } from '@/lib/auth';
 import { currentSignInMark } from '@/lib/auth';
-import { createPhone, phoneWithKey } from '@/lib/phone-keys';
-import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
+import { createPhone, phoneUsingKey, phoneWithKey } from '@/lib/phone-keys';
+import { EARLIER_KEY_LIFE_MS, __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { proofForPhone } from '@/lib/phone-proof';
 import { REMOTE_HEADER } from '@/lib/remote-request';
 
@@ -66,8 +66,29 @@ describe('POST /api/phone/hello', () => {
     // Asking proves nothing and uses nothing up: the old keys are still good afterwards.
     expect(phoneWithKey(`Bearer ${first.key}`, mark)).not.toBeNull();
     // Once the new key has been used there is one proof again.
+    // Looking a key up changes nothing either: only a request that acts on the new key ends the one before.
     expect(phoneWithKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toHaveProperty('previousProof');
+    // Once the new key has been used there is one proof again.
+    expect(await phoneUsingKey(`Bearer ${again.key}`, mark)).not.toBeNull();
     expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone({ id, sealKey: again.sealKey }, NONCE, HOST) });
+  });
+
+  it('no longer proves itself with the keys from before once they have had their three days', async () => {
+    const mark = (await currentSignInMark())!;
+    const first = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
+    const again = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
+    const id = first.phone.id;
+    const kept = Date.now();
+    const clock = vi.spyOn(Date, 'now');
+    try {
+      clock.mockReturnValue(kept + EARLIER_KEY_LIFE_MS - 60_000);
+      expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toHaveProperty('previousProof', proofForPhone({ id, sealKey: first.sealKey }, NONCE, HOST));
+      clock.mockReturnValue(kept + EARLIER_KEY_LIFE_MS + 60_000);
+      expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone({ id, sealKey: again.sealKey }, NONCE, HOST) });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('names the address the request came to, not one it carries along', async () => {

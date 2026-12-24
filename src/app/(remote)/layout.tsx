@@ -1,4 +1,5 @@
 import type { Viewport } from 'next';
+import { headers } from 'next/headers';
 import '@/app/globals.css';
 import { readConfig } from '@/lib/config';
 import { I18nProvider, resolveShippedLocale } from '@/i18n';
@@ -9,20 +10,19 @@ import { hubTimezone } from '@/lib/household-day';
 import { settingsTimeFormat } from '@/lib/clock-time';
 import { HouseholdClockProvider } from './remote/household-clock';
 import { GrownUpSheetLayer } from './remote/components/GrownUpSheet';
-import { PHONE_THEME_COLOR, installablePageMetadata } from '@/lib/page-title';
+import { installablePageMetadata, phonePageViewport } from '@/lib/page-title';
+import { isPhoneApp } from '@/lib/phone-app';
 
 // The kids' page (/chores) shares this layout and names itself.
 export function generateMetadata() {
   return installablePageMetadata('remote');
 }
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: PHONE_THEME_COLOR,
-};
+// Inside the Home Screens app the page runs to the edges of the screen and
+// keeps clear of the phone's own bar itself; the app adds nothing to the tag.
+export async function generateViewport(): Promise<Viewport> {
+  return phonePageViewport(isPhoneApp((await headers()).get('user-agent')));
+}
 
 // Reads `data/config.json` to pick up the current `config.settings.locale`,
 // which is mutable at runtime, so the layout must opt out of static

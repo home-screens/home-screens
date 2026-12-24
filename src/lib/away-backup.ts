@@ -113,9 +113,20 @@ async function awaySourceForCopy(name: string): Promise<AwaySource | null> {
 
 type AwayRecord = AutoBackupState['away'];
 
-/** The most old backups one run deletes to make room, so a confused answer cannot empty an account. */
-const MAX_ROOM_REMOVALS = 30;
+/**
+ * The most old backups one run deletes to make room. A full account is one
+ * backup short of room, or two when the new one has grown, so a run that
+ * has deleted three and still hears "no room" is being told something this
+ * hub does not understand, and stops before it costs the family more.
+ */
+const MAX_ROOM_REMOVALS = 3;
 
+/**
+ * Sends, making room with this hub's own oldest when the account is full.
+ * `wait-for-room` is the service saying that deleting will not help: what
+ * is in the way is already given up and not yet removed there. Nothing is
+ * deleted for it, and the run ends.
+ */
 async function sendWithRoom(access: AwayAccess, send: () => Promise<SendAwayOutcome>): Promise<SendAwayOutcome> {
   let outcome = await send();
   for (let removed = 0; !outcome.ok && outcome.code === 'no-room' && removed < MAX_ROOM_REMOVALS; removed++) {
@@ -135,7 +146,8 @@ export async function sendCopyAway(name: string, keep: number, previous: AwayRec
   const failed = (code: AwayErrorCode, detail?: string): AwayRecord => {
     log.warn(`Could not send ${name} to Home Screens Plus (${code})${detail ? `: ${detail}` : ''}`);
     audit({ action: 'auto_backup_away', result: 'failed', code });
-    return { ...previous, lastAttemptAt: at, lastError: { code, ...(detail ? { detail } : {}) }, pendingFile: name };
+    // Waiting for room is not tried again within the hour: the next backup goes when its own turn comes.
+    return { ...previous, lastAttemptAt: at, lastError: { code, ...(detail ? { detail } : {}) }, pendingFile: code === 'wait-for-room' ? null : name };
   };
   try {
     const access = await awayAccess();

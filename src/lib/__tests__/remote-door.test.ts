@@ -94,14 +94,16 @@ describe('what the door says itself to the phone app', () => {
   let german: http.Server;
   let port = 0;
   let wait = 0;
-  const askGerman = (path: string) => new Promise<Answer>((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path, headers: { authorization: 'Bearer not-a-good-key' }, agent: false }, (res) => {
+  let good = false;
+  const askGerman = (path: string, init: { method?: string; agent?: string; body?: Buffer } = {}) => new Promise<Answer>((resolve, reject) => {
+    const headers = { authorization: 'Bearer not-a-good-key', ...(init.agent ? { 'user-agent': init.agent } : {}) };
+    const req = http.request({ host: '127.0.0.1', port, path, method: init.method ?? 'GET', headers, agent: false }, (res) => {
       const chunks: Buffer[] = [];
       res.on('data', (chunk: Buffer) => chunks.push(chunk));
       res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
     });
     req.on('error', reject);
-    req.end();
+    req.end(init.body);
   });
   beforeAll(async () => {
     german = createRemoteDoor({
@@ -109,7 +111,7 @@ describe('what the door says itself to the phone app', () => {
       secret: SECRET,
       password: async () => 'ok',
       signedIn: async () => null,
-      phoneKey: async () => ({ ok: false, waitMs: wait }),
+      phoneKey: async () => (good ? { ok: true } : { ok: false, waitMs: wait }),
       phoneWords: async (body) => (body.code === 'broken' ? Promise.reject(new Error('no words')) : { ...body, error: `auf Deutsch: ${String(body.code)}` }),
     });
     port = await listen(german);
@@ -118,7 +120,7 @@ describe('what the door says itself to the phone app', () => {
     german.closeAllConnections();
     await new Promise((r) => german.close(r));
   });
-  afterEach(() => { wait = 0; });
+  afterEach(() => { wait = 0; good = false; });
 
   it('is in the household\'s language on the app\'s own routes, with the code and the rest unchanged', async () => {
     const unknown = await askGerman('/api/phone/me');
@@ -130,6 +132,25 @@ describe('what the door says itself to the phone app', () => {
 
   it('stays as it was anywhere else', async () => {
     expect(JSON.parse((await askGerman('/api/config')).body)).toEqual({ error: 'Authentication required' });
+    expect(JSON.parse((await askGerman('/api/config', { agent: 'HomeScreensApp/0' })).body)).toEqual({ error: 'Authentication required' });
+  });
+
+  it('tells an app too old for this hub to update, and not that its key is unknown or that it has to wait', async () => {
+    const tooOld = [426, { error: 'auf Deutsch: app.tooOld', code: 'app.tooOld', params: { min: 1 } }];
+    const unknown = await askGerman('/api/phone/me', { agent: 'HomeScreensApp/0' });
+    expect([unknown.status, JSON.parse(unknown.body)]).toEqual(tooOld);
+    expect(unknown.headers['cache-control']).toBe('private, no-store');
+    wait = 90_000;
+    const later = await askGerman('/api/phone/me', { agent: 'HomeScreensApp/0 HomeScreensSeveral/1' });
+    expect([later.status, later.headers['retry-after'], JSON.parse(later.body)]).toEqual([...tooOld.slice(0, 1), undefined, tooOld[1]]);
+    wait = 0;
+    expect((await askGerman('/api/phone/me', { agent: 'HomeScreensApp/1' })).status).toBe(401);
+  });
+
+  it('gives too much sent on the app\'s own routes the code the route gives it, in the household\'s language', async () => {
+    good = true;
+    const answer = await askGerman('/api/phone/me', { method: 'PUT', body: Buffer.alloc(9 * 1024, 'a') });
+    expect([answer.status, JSON.parse(answer.body)]).toEqual([413, { error: 'auf Deutsch: phone.tooLarge', code: 'phone.tooLarge' }]);
   });
 });
 
@@ -353,6 +374,8 @@ describe('what a stranger may send', () => {
   it('turns away a body that says it is too big, and the hub never hears of it', async () => {
     const answer = await ask('/api/auth/login', { method: 'POST', body: Buffer.alloc(9 * 1024, 'a') });
     expect(answer.status).toBe(413);
+    // Only the phone app's own routes are given a code for it.
+    expect(JSON.parse(answer.body)).toEqual({ error: 'That is too much to send.' });
     expect(seen).toHaveLength(0);
   });
 

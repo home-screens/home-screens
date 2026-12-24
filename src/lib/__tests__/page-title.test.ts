@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const readConfig = vi.fn();
 vi.mock('@/lib/config', () => ({ readConfig: () => readConfig() }));
 
-import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle } from '@/lib/page-title';
+import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle, phonePageViewport } from '@/lib/page-title';
 
 describe('pageTitle', () => {
   beforeEach(() => {
@@ -62,5 +62,15 @@ describe('adding a phone page to the home screen', () => {
     expect(isInstallablePage('remote')).toBe(true);
     expect(isInstallablePage('editor')).toBe(false);
     expect(isInstallablePage('constructor')).toBe(false);
+  });
+});
+
+describe('the viewport of the phone pages', () => {
+  it('lets the page run to the edges of the screen inside the app, so the app has no tag to rewrite', () => {
+    expect(phonePageViewport(true)).toMatchObject({ width: 'device-width', initialScale: 1, viewportFit: 'cover' });
+  });
+
+  it('is as it was in a browser', () => {
+    expect(phonePageViewport(false)).toEqual({ width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#0a0a0a' });
   });
 });

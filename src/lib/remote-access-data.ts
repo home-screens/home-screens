@@ -37,23 +37,59 @@ export interface HubLink {
   linkedAt: number;
   /**
    * When the service first said it does not know this key, or null while it
-   * knows it. The key is kept for a day from then (`keyRefusalNow`), in case
-   * the service only lost track of this hub for a while.
+   * knows it. While it is set nothing is started for this key, and the page
+   * says so.
    */
   refusedSince: number | null;
+  /**
+   * How long the service has gone on not knowing the key, as this hub saw it
+   * happen, and when it last said so. The key is given up once that adds up
+   * to a day (`keyRefusedAgain`, `keyRefusalNow`). Both are nothing while
+   * the service knows the key.
+   */
+  refusedSeenMs: number;
+  refusedLastAt: number | null;
 }
 
 /** How long a key the service says it does not know is kept, and asked about again, before the hub gives the link up. */
 const KEY_REFUSED_FORGET_MS = 24 * 60 * 60_000;
+/**
+ * The most one refusal adds to that day, however long the clock says it has
+ * been since the one before. The hub asks every quarter of an hour, so an
+ * honest gap is well under this.
+ */
+const KEY_REFUSED_STEP_MS = 60 * 60_000;
+
+/** A key's refusals so far: when the first was noted, how long they have been seen to last, and when the last one was. */
+export interface KeyRefusal {
+  since: number;
+  seenMs: number;
+  lastAt: number;
+}
 
 /**
- * What to do with a key the service has just refused again: go on keeping
- * it, or give the link up. A first refusal noted in the future was noted
- * while this computer's clock was wrong (a Pi has none of its own), and
- * counts from now.
+ * A key's refusals with one more, at `now`. The day a refused key is kept is
+ * counted in refusals this hub saw, never as the difference between two
+ * readings of the clock: a Pi has no clock of its own, and starts at the time
+ * it was last turned off until the network tells it better. So a clock that
+ * jumps forward a day adds an hour at most and not the whole day, one that
+ * goes back adds nothing, and a first refusal stamped in the future is moved
+ * to now. A hub that was off for a week has not seen a week of refusals
+ * either: the service has to say no for a day of this hub running.
  */
-export function keyRefusalNow(refusedSince: number | null, now: number): 'keep' | 'forget' {
-  return refusedSince !== null && refusedSince <= now && now - refusedSince >= KEY_REFUSED_FORGET_MS ? 'forget' : 'keep';
+export function keyRefusedAgain(before: KeyRefusal | null, now: number): KeyRefusal {
+  if (!before) return { since: now, seenMs: 0, lastAt: now };
+  const gap = now - before.lastAt;
+  return {
+    since: Math.min(before.since, now),
+    seenMs: before.seenMs + Math.max(0, Math.min(gap, KEY_REFUSED_STEP_MS)),
+    lastAt: now,
+  };
+}
+
+/** What to do with a key the service has just refused again: go on keeping it, or give the link up. */
+export function keyRefusalNow(refusal: KeyRefusal | null): 'keep' | 'forget' {
+  return refusal !== null && refusal.seenMs >= KEY_REFUSED_FORGET_MS ? 'forget' : 'keep';
 }
 
 /**
@@ -198,6 +234,8 @@ function clean(raw: unknown): RemoteAccessFile {
         label: isText(file.linked.label) ? file.linked.label : '',
         linkedAt: isTime(file.linked.linkedAt) ? file.linked.linkedAt : 0,
         refusedSince: isTime(file.linked.refusedSince) ? file.linked.refusedSince : null,
+        refusedSeenMs: isTime(file.linked.refusedSince) && isTime(file.linked.refusedSeenMs) ? file.linked.refusedSeenMs : 0,
+        refusedLastAt: isTime(file.linked.refusedSince) && isTime(file.linked.refusedLastAt) ? file.linked.refusedLastAt : null,
       }
     : null;
   const ended = file.ended === 'expired' || file.ended === 'refused' || file.ended === 'unlinkedElsewhere' ? file.ended : null;
@@ -218,8 +256,8 @@ export async function savePendingLink(linking: PendingLink): Promise<void> {
  * The website said yes: keep the key. A key always wins, whatever else the
  * file held, since the service hands it over once and never again.
  */
-export async function saveHubLink(linked: Omit<HubLink, 'refusedSince'>): Promise<void> {
-  await store.updateAtomic(() => ({ linking: null, linked: { ...linked, refusedSince: null }, ended: null, access: null }));
+export async function saveHubLink(linked: Omit<HubLink, 'refusedSince' | 'refusedSeenMs' | 'refusedLastAt'>): Promise<void> {
+  await store.updateAtomic(() => ({ linking: null, linked: { ...linked, ...KEY_KNOWN }, ended: null, access: null }));
 }
 
 /**
@@ -262,22 +300,25 @@ export async function forgetHubLink(hubKey: string, ended: LinkEnding | null): P
   return was;
 }
 
+const KEY_KNOWN = { refusedSince: null, refusedSeenMs: 0, refusedLastAt: null } as const;
+
 /**
  * Notes what the service just said about this key: `refusedAt` when it did
- * not know it, null when it did. Answers when it was first refused (null
- * once it is known again, or when that key is no longer the hub's). The
- * first refusal stands until the service knows the key again.
+ * not know it, null when it did. Answers its refusals so far (null once it
+ * is known again, or when that key is no longer the hub's), which
+ * `keyRefusalNow` reads. Every refusal is written, since each one counts.
  */
-export async function noteKeyStanding(hubKey: string, refusedAt: number | null): Promise<number | null> {
-  let since: number | null = null;
+export async function noteKeyStanding(hubKey: string, refusedAt: number | null): Promise<KeyRefusal | null> {
+  let refusal: KeyRefusal | null = null;
   await store.updateAtomic((before) => {
     const file = clean(before);
     if (file.linked?.hubKey !== hubKey) return before;
-    since = refusedAt === null ? null : file.linked.refusedSince ?? refusedAt;
-    if (since === file.linked.refusedSince) return before;
-    return { ...file, linked: { ...file.linked, refusedSince: since } };
+    const { refusedSince, refusedSeenMs, refusedLastAt } = file.linked;
+    if (refusedAt === null) return refusedSince === null ? before : { ...file, linked: { ...file.linked, ...KEY_KNOWN } };
+    refusal = keyRefusedAgain(refusedSince === null ? null : { since: refusedSince, seenMs: refusedSeenMs, lastAt: refusedLastAt ?? refusedSince }, refusedAt);
+    return { ...file, linked: { ...file.linked, refusedSince: refusal.since, refusedSeenMs: refusal.seenMs, refusedLastAt: refusal.lastAt } };
   });
-  return since;
+  return refusal;
 }
 
 /**

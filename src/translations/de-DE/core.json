@@ -178,7 +178,6 @@
       "unknown": "Dieses Handy ist nicht mehr angemeldet. Melde dich in der Home Screens-App wieder an.",
       "badRequest": "Home Screens konnte damit nichts anfangen. Versuch es noch einmal, und aktualisiere die App, wenn es wieder passiert.",
       "nameMissing": "Gib diesem Handy einen Namen.",
-      "nameTooLong": "Der Name eines Handys darf höchstens {max} Zeichen lang sein.",
       "textMissing": "Schreib zuerst etwas.",
       "textTooLong": "Das darf höchstens {max} Zeichen lang sein.",
       "personUnknown": "Diese Person gehört nicht mehr zur Familie.",
@@ -191,13 +190,14 @@
       "listGone": "Diese Einkaufsliste gibt es nicht mehr.",
       "hubNotLinked": "Dieses Home Screens ist nicht mehr mit deinem Konto verknüpft. Ein Erwachsener kann es zu Hause in den Einstellungen von Home Screens wieder verknüpfen.",
       "noPassword": "Home Screens braucht ein Passwort, bevor sich ein Handy anmelden kann. Ein Erwachsener kann in den Einstellungen von Home Screens eins festlegen.",
-      "noShoppingList": "Es gibt noch keine Einkaufsliste, auf die etwas kommen kann. Wähle eine in den Essenseinstellungen eures Home Screens aus und versuch es dann noch einmal.",
+      "noShoppingList": "Es gibt noch keine Einkaufsliste, auf die etwas kommen kann. Wähle eine in den Mahlzeiten-Einstellungen von Home Screens aus und versuch es dann noch einmal.",
       "timerChanged": "Jetzt läuft ein anderer Timer.",
       "tooMany": "Es sind schon {max} Handys angemeldet, mehr passen nicht. Ein Erwachsener kann in den Einstellungen von Home Screens eins entfernen.",
       "usePassword": "Dieses Handy kann sich hier nicht mehr über das Konto anmelden. Melde dich stattdessen mit dem Passwort von Home Screens an.",
       "accountUnreachable": "Home Screens kann dein Konto gerade nicht prüfen. Versuch es in ein paar Minuten noch einmal.",
       "shoppingUnreachable": "Die Einkaufsliste ist gerade nicht erreichbar. Versuch es gleich noch einmal.",
       "unreadable": "Home Screens kann seine Liste der angemeldeten Handys gerade nicht lesen. Bitte einen Erwachsenen, zu Hause nach Home Screens zu sehen.",
+      "tooLarge": "Das ist zu viel auf einmal. Versuch es mit etwas Kleinerem.",
       "tooManyTries": "Zu viele Versuche. Versuch es später noch einmal."
     },
     "auth": {

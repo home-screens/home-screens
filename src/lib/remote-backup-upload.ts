@@ -31,6 +31,8 @@ export type AwayErrorCode =
   | 'unreachable'
   /** The account's room is full. */
   | 'no-room'
+  /** No room until backups the account already gave up are finally removed there. Deleting more would not help. */
+  | 'wait-for-room'
   /** Bigger than an account may ever keep. */
   | 'too-big'
   /** The subscription has ended. */
@@ -55,6 +57,7 @@ export function awayErrorFor(failure: BackupServiceFailure): { code: AwayErrorCo
   if (failure.reason === 'unreachable') return { code: 'unreachable' };
   switch (failure.code) {
     case 'backup.noRoom': return { code: 'no-room' };
+    case 'backup.waitForRoom': return { code: 'wait-for-room' };
     case 'backup.tooBig': return { code: 'too-big' };
     case 'backup.plusNeeded': return { code: 'plus-needed' };
     case 'hub.notRecognised': return { code: 'not-linked' };

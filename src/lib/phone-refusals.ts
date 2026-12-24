@@ -29,7 +29,6 @@ export const PHONE_REFUSALS: Readonly<Record<string, PhoneRefusal>> = Object.fro
   phone('unknown', 401),
   phone('badRequest', 400),
   phone('nameMissing', 400),
-  phone('nameTooLong', 400),
   phone('textMissing', 400),
   phone('textTooLong', 400),
   phone('personUnknown', 400),
@@ -53,12 +52,30 @@ export const PHONE_REFUSALS: Readonly<Record<string, PhoneRefusal>> = Object.fro
   phone('accountUnreachable', 503),
   phone('shoppingUnreachable', 503),
   phone('unreadable', 503),
+  // The three an answer with no code of its own is given (`codeForBareAnswer`).
+  phone('tooLarge', 413),
+  // Every surface says this one already, in the same words.
+  ['phone.failed', { status: 500, words: 'refusals.failed' }],
   ['app.tooOld', { status: 426, words: 'refusals.app.tooOld' }],
   ['auth.signInNeeded', { status: 401, words: 'refusals.auth.signInNeeded' }],
   ['auth.passwordSignInNeeded', { status: 403, words: 'refusals.auth.passwordSignInNeeded' }],
   // Older than the dotted names, and the apps know it by this one.
   ['rate_limited', { status: 429, words: 'refusals.phone.tooManyTries' }],
 ]);
+
+/**
+ * The code for an answer that left a phone route with none: a body that could
+ * not be read, one that was too large, or something going wrong inside. The
+ * app decides by the code and shows the sentence, so an answer with neither
+ * was English it could only call "something went wrong". Null for any other
+ * status, which is passed on as it is.
+ */
+export function codeForBareAnswer(status: number): string | null {
+  if (status === 400) return 'phone.badRequest';
+  if (status === 413) return 'phone.tooLarge';
+  if (status === 500) return 'phone.failed';
+  return null;
+}
 
 /** Where a code's sentence is: its own entry, or `refusals.<code>` like every other refusal. */
 export function phoneRefusalWords(code: string): string {

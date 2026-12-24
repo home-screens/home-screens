@@ -178,7 +178,7 @@ describe('linking a hub', () => {
     state.polls = [{ ok: true, status: 'pending', interval: 5 }, { ok: true, status: 'linked', hubKey: HUB_KEY }];
     await controller.startLinking();
     await pass(10);
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000, refusedSince: null }, ended: null, access: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null }, ended: null, access: null });
     expect(state.notes).toEqual(['linked']);
     expect(waiting()).toBe(0);
     await pass(60);
@@ -425,7 +425,7 @@ describe('a linked hub', () => {
     const asks = state.standingAsks;
     await pass(60 * 60);
     expect(state.standingAsks).toBe(asks);
-  });
+  }, 20_000);
 
   it('keeps the link when the service knows the key again within the day', async () => {
     const { controller, state, pass } = await linkedRig();
@@ -447,12 +447,26 @@ describe('a linked hub', () => {
     const first = await linkedRig();
     first.state.standing = NOT_KNOWN;
     await first.controller.facts();
-    const second = rig({ now: () => 5000 + 25 * 60 * 60_000 });
+    await first.pass(23 * 60 * 60 + 10 * 60);
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+    const second = rig({ now: () => 5000 + 24.5 * 60 * 60_000 });
     second.state.standing = NOT_KNOWN;
     await second.controller.resume();
     expect(second.state.standingAsks).toBe(0);
     expect((await second.controller.facts()).linked).toBeNull();
     expect((await readRemoteAccess()).ended).toBe('unlinkedElsewhere');
+  }, 20_000);
+
+  it('does not give the link up because a day went by on the clock with the hub turned off, or because the clock was wrong', async () => {
+    const first = await linkedRig();
+    first.state.standing = NOT_KNOWN;
+    await first.controller.facts();
+    // One refusal, then nothing seen for three days: off, or a clock that was set while it ran.
+    const second = rig({ now: () => 5000 + 3 * 24 * 60 * 60_000 });
+    second.state.standing = NOT_KNOWN;
+    await second.controller.resume();
+    expect((await second.controller.facts()).linked).toMatchObject({ keyRefused: true });
+    expect((await readRemoteAccess()).linked).toMatchObject({ hubKey: HUB_KEY, refusedSince: 5000, refusedSeenMs: 60 * 60_000 });
   });
 
   it('does not take a refusal that is not about the key for the service not knowing it', async () => {
@@ -706,6 +720,28 @@ describe('opening a linked hub\'s address', () => {
     expect((await controller.facts()).linked).toMatchObject({ keyRefused: false });
   });
 
+  it('stays closed when a grown-up turns it off while the service does not know the hub, and does not open by itself afterwards', async () => {
+    const { controller, state, world, pass } = await linkedRig();
+    await controller.turnOn();
+    await until(async () => await stateOf(controller) === 'on');
+    const known = state.standing;
+    state.standing = NOT_KNOWN;
+    await pass(11);
+    // Still meant to be open: it would come back by itself.
+    expect((await controller.facts()).linked).toMatchObject({ keyRefused: true });
+    expect(await stateOf(controller)).not.toBe('off');
+    await controller.turnOff();
+    expect(await stateOf(controller)).toBe('off');
+    expect((await readRemoteAccess()).access).toMatchObject({ wanted: false });
+    world.did.length = 0;
+    state.standing = known;
+    await pass(16 * 60);
+    expect((await controller.facts()).linked).toMatchObject({ keyRefused: false });
+    expect(await stateOf(controller)).toBe('off');
+    expect(world.did).not.toContain('helper.start');
+    expect(world.doorOpen).toBe(false);
+  });
+
   it('forgets the link, with everything stopped, once the service has not known the hub for a day', async () => {
     const { controller, state, world, pass } = await linkedRig();
     await controller.turnOn();
@@ -719,5 +755,5 @@ describe('opening a linked hub\'s address', () => {
     expect(world.process.running).toBe(false);
     expect(world.doorOpen).toBe(false);
     expect(world.disk.secret).toBeNull();
-  });
+  }, 20_000);
 });

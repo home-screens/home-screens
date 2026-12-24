@@ -199,13 +199,23 @@ describe('signing a phone in', () => {
     expect((await saved()).phones).toMatchObject([{ name: 'Dana\'s phone', platform: 'android' }]);
   });
 
-  it('refuses a phone with no name, a long one, or of another kind', async () => {
+  it('refuses a phone with no name or of another kind', async () => {
     const cookie = await signIn();
     const add = (body: unknown) => keys.POST(ask('/api/phone/keys', { method: 'POST', cookie, body }));
     await isRefused(await add({ platform: 'ios', name: ' ' }), 'phone.nameMissing', 400);
-    await isRefused(await add({ platform: 'ios', name: 'x'.repeat(61) }), 'phone.nameTooLong', 400);
+    await isRefused(await add({ platform: 'ios', name: 7 }), 'phone.nameMissing', 400);
     await isRefused(await add({ platform: 'toaster', name: 'x' }), 'phone.badRequest', 400);
     await isRefused(await add(null), 'phone.badRequest', 400);
+  });
+
+  it('cuts a name too long for the list where the account cuts it, and never refuses it', async () => {
+    const made = await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await signIn(), body: { platform: 'ios', name: `${'x'.repeat(59)}\u{1F600} and more` } }));
+    expect(made.status).toBe(200);
+    const { key } = await made.json() as Made;
+    // Sixty would end in half of the face, so it ends before it.
+    expect((await (await getMe(key)).json()).name).toBe('x'.repeat(59));
+    const renamed = await me.PUT(ask('/api/phone/me', { method: 'PUT', key, body: { name: `  ${'y'.repeat(70)}  ` } }));
+    expect([renamed.status, (await renamed.json()).name]).toEqual([200, 'y'.repeat(60)]);
   });
 
   it('keeps every phone when several sign in at the same moment, and stops at fifty', async () => {

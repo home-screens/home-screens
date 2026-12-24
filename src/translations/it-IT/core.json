@@ -175,17 +175,16 @@
     },
     "phone": {
       "kidView": "Questo telefono è nella vista bambini. Un grande può farlo tornare come prima con la password.",
-      "unknown": "Questo telefono non è più collegato. Accedi di nuovo nell'app Home Screens.",
-      "badRequest": "Home Screens non ha capito la richiesta. Riprova e, se succede ancora, aggiorna l'app.",
+      "unknown": "Questo telefono non ha più l'accesso. Accedi di nuovo nell'app Home Screens.",
+      "badRequest": "Home Screens non ha capito. Riprova e, se succede ancora, aggiorna l'app.",
       "nameMissing": "Dai un nome a questo telefono.",
-      "nameTooLong": "Il nome di un telefono può avere al massimo {max} caratteri.",
       "textMissing": "Prima scrivi qualcosa.",
       "textTooLong": "Può avere al massimo {max} caratteri.",
       "personUnknown": "Questa persona non fa più parte della famiglia.",
       "photoKind": "Non è stato possibile usare questa immagine. Provane un'altra.",
       "onlyFromOutside": "Funziona solo all'indirizzo che la tua casa ha su internet.",
       "passRefused": "Questo accesso ha richiesto troppo tempo o è già stato usato. Riprova.",
-      "signInAgain": "Questo telefono è stato scollegato da questo Home Screens. Accedi di nuovo al tuo account.",
+      "signInAgain": "Questo telefono è stato fatto uscire da questo Home Screens. Accedi di nuovo al tuo account.",
       "albumGone": "Questo album non c'è più. Scegline un altro.",
       "itemGone": "Non è più nella lista della spesa.",
       "listGone": "Questa lista della spesa non c'è più.",
@@ -197,7 +196,8 @@
       "usePassword": "Questo telefono non può più accedere qui con l'account. Accedi invece con la password di Home Screens.",
       "accountUnreachable": "Home Screens non riesce a controllare il tuo account in questo momento. Riprova tra qualche minuto.",
       "shoppingUnreachable": "La lista della spesa non è raggiungibile in questo momento. Riprova tra un attimo.",
-      "unreadable": "In questo momento Home Screens non riesce a leggere il suo elenco dei telefoni collegati. Chiedi a un grande di controllare Home Screens a casa.",
+      "unreadable": "In questo momento Home Screens non riesce a leggere il suo elenco dei telefoni che hanno fatto l'accesso. Chiedi a un grande di controllare Home Screens a casa.",
+      "tooLarge": "È troppo da inviare in una volta. Prova con qualcosa di più piccolo.",
       "tooManyTries": "Troppi tentativi. Riprova più tardi."
     },
     "auth": {
@@ -209,7 +209,7 @@
     },
     "access": {
       "addressNotAllowed": "Home Screens fa entrare solo alcune reti, e quella su cui ti trovi non è nel suo elenco.",
-      "crossOrigin": "La richiesta veniva da un altro sito web, quindi Home Screens non l'ha eseguita."
+      "crossOrigin": "Arrivava da un altro sito web, quindi Home Screens non l'ha fatto."
     }
   },
   "today": "Oggi",

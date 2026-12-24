@@ -178,7 +178,6 @@
       "unknown": "This phone is not signed in any more. Sign in again in the Home Screens app.",
       "badRequest": "Home Screens couldn't make sense of that. Try again, and update the app if it keeps happening.",
       "nameMissing": "Give this phone a name.",
-      "nameTooLong": "A phone's name can be at most {max} characters.",
       "textMissing": "Type something first.",
       "textTooLong": "That can be at most {max} characters.",
       "personUnknown": "That person is not in the family any more.",
@@ -198,6 +197,7 @@
       "accountUnreachable": "Home Screens can't check your account right now. Try again in a few minutes.",
       "shoppingUnreachable": "The shopping list can't be reached right now. Try again in a moment.",
       "unreadable": "Home Screens can't read its list of signed-in phones right now. Ask a grown-up to look at Home Screens at home.",
+      "tooLarge": "That is too much to send at once. Try something smaller.",
       "tooManyTries": "Too many tries. Try again later."
     },
     "auth": {

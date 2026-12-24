@@ -1401,6 +1401,7 @@
           "errors": {
             "unreachable": "No se pudo enviar la última copia. No se pudo conectar con Home Screens Plus. Se volverá a intentar.",
             "no-room": "No queda sitio para una copia nueva. Elimina algunas en el sitio web.",
+            "wait-for-room": "Todavía no hay sitio para una copia nueva. Se está haciendo sitio, y la próxima copia se intentará cuando le toque. No hace falta que elimines nada.",
             "too-big": "La última copia es demasiado grande para Home Screens Plus.",
             "plus-needed": "La última copia no se envió. Tu suscripción ha terminado.",
             "not-linked": "La última copia no se envió. Este hub ya no está vinculado a tu cuenta.",
@@ -3033,7 +3034,10 @@
         },
         "keyRefused": {
           "title": "Ahora mismo el servicio de acceso remoto no reconoce este Home Screens",
-          "body": "Tu dirección está cerrada por ahora, y Home Screens sigue preguntando solo. Si el servicio solo se despistó un momento, todo vuelve sin que tengas que hacer nada. Si pasado un día sigue sin reconocer este Home Screens, el vínculo se quita aquí y puedes volver a vincularlo."
+          "body": "Tu dirección está cerrada por ahora, y Home Screens sigue preguntando solo. Si el servicio solo se despistó un momento, todo vuelve sin que tengas que hacer nada. Si pasado un día sigue sin reconocer este Home Screens, el vínculo se quita aquí y puedes volver a vincularlo.",
+          "bodyClosed": "Tu dirección está cerrada y seguirá cerrada. Home Screens sigue preguntando solo, y cuando el servicio vuelva a reconocer este Home Screens podrás activar de nuevo el acceso remoto aquí. Si pasado un día sigue sin reconocer este Home Screens, el vínculo se quita aquí y puedes volver a vincularlo.",
+          "keepClosed": "Mantener cerrada mi dirección",
+          "keepClosedHint": "Tu dirección está cerrada ahora. Se vuelve a abrir sola cuando el servicio reconozca de nuevo este Home Screens, a menos que elijas mantenerla cerrada."
         }
       },
       "notices": {

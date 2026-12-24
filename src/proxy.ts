@@ -7,6 +7,7 @@ import { authPosture } from '@/lib/auth-posture';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { getDataRoot } from '@/lib/data-root';
 import { isIpAllowed } from '@/lib/ip-allowlist';
+import { APP_TOO_OLD_STATUS, appTooOldBody, tooOldForPhoneRoutes } from '@/lib/phone-app';
 import { limitedAnswer, limitedPage, provenByKey, sessionMay } from '@/lib/phone-session-policy';
 import { addressAsked, readSession } from '@/lib/session-cookie';
 import { statSignature } from '@/lib/stat-signature';
@@ -258,6 +259,13 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const method = request.method;
 
+  // An app too old for this hub is told that in place of any refusal below:
+  // "sign in again" or "not on the list" would send somebody looking for a
+  // fault that an update mends. What passes is told the same by the route.
+  const refuse = (body: object, status: number) => (tooOldForPhoneRoutes(pathname, request.headers.get('user-agent'))
+    ? Response.json(appTooOldBody(), { status: APP_TOO_OLD_STATUS })
+    : Response.json(body, { status }));
+
   const config = getAuthConfig();
 
   // ─── IP access restriction ─────────────────
@@ -274,7 +282,7 @@ export function proxy(request: NextRequest) {
       const clientIp = extractIp(request);
       if (!isIpAllowed(clientIp, config.ipAllowlist)) {
         if (pathname.startsWith('/api/')) {
-          return Response.json(ADDRESS_NOT_ALLOWED, { status: 403 });
+          return refuse(ADDRESS_NOT_ALLOWED, 403);
         }
         // Page routes → redirect to /login (where the note explains the
         // situation), remembering the page so it can go back by itself once
@@ -303,7 +311,7 @@ export function proxy(request: NextRequest) {
       allowedOrigins,
     })
   ) {
-    return Response.json(CROSS_ORIGIN, { status: 403 });
+    return refuse(CROSS_ORIGIN, 403);
   }
 
   // ─── Auth cookie gate ───────────────────────
@@ -318,7 +326,7 @@ export function proxy(request: NextRequest) {
   // guard, is not on it until somebody puts it there.
   if (session && !provenByKey(pathname) && !sessionMay(session.kind, method, pathname)) {
     return pathname.startsWith('/api/')
-      ? Response.json(limitedAnswer(session.kind), { status: 403 })
+      ? refuse(limitedAnswer(session.kind), 403)
       : NextResponse.redirect(new URL(limitedPage(session.kind, pathname + request.nextUrl.search), request.url));
   }
 
@@ -331,7 +339,7 @@ export function proxy(request: NextRequest) {
     if (sessionCookie || bearer || request.cookies.get('hs-display')?.value || request.nextUrl.searchParams.has('token')) {
       return NextResponse.next();
     }
-    return Response.json({ error: 'Authentication required' }, { status: 401 });
+    return refuse({ error: 'Authentication required' }, 401);
   }
 
   // A page has no guard behind this one, and /remote carries the family's

@@ -28,7 +28,7 @@ import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetPassTriesForTests } from '@/lib/pass-tries';
 import { checkPhoneKey } from '@/lib/phone-auth';
 import { checkPhoneSignIns } from '@/lib/phone-sign-in-check';
-import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
+import { EARLIER_KEY_LIFE_MS, __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { createRemoteDoor } from '@/lib/remote-door';
 import { DOOR_SECRET_HEADER } from '@/lib/remote-request';
 import { seedDataFile } from '@/test-utils';
@@ -39,7 +39,7 @@ const DANA = 'sign-in-of-dana-1';
 const DANA_AGAIN = 'sign-in-of-dana-2';
 const SAM = 'sign-in-of-sam-1';
 const data = (name: string) => path.join(process.cwd(), 'data', name);
-interface SavedPhone { id: string; name: string; signIn: string | null; view: unknown; platform: string; sealKey: string }
+interface SavedPhone { id: string; name: string; signIn: string | null; view: unknown; platform: string; sealKey: string; previous: { sealKey: string; since: number } | null }
 const saved = async () => JSON.parse(await fs.readFile(data('phone-keys.json'), 'utf8')) as { signedInWith: string | null; phones: SavedPhone[]; turnedAway: string[] };
 
 /* ─── The made-up service ─────────────────────── */
@@ -190,6 +190,9 @@ describe('what is refused before the service is asked', () => {
     await seedDataFile('data/remote-access.json', { linking: null, linked: null, ended: null, access: null });
     // Said as what it is: trying again brings no link back, so the app must not say "try again in a few minutes".
     await isRefused(await sendPass(passFor(DANA)), 'phone.hubNotLinked', 409);
+    // Only to something that came with a pass: anything else learns nothing about this hub's link.
+    await isRefused(await sendPass('hst_'), 'phone.passRefused', 403);
+    await isRefused(await sendPass(`hsp_${'a'.repeat(40)}`), 'phone.passRefused', 403);
     expect(asked).toEqual([]);
     const log = [vi.spyOn(console, 'error').mockImplementation(() => {}), vi.spyOn(console, 'warn').mockImplementation(() => {})];
     await fs.writeFile(data('remote-access.json'), `{"hubKey":"${HUB_KEY}" broken`);
@@ -335,6 +338,65 @@ describe('the same account sign-in', () => {
     __resetPhoneKeysForTests();
     await isRefused(await getMe(first.key), 'phone.unknown', 401);
     expect((await getMe(second.key)).status).toBe(200);
+  });
+
+  it('ends the old key after three days whether or not the new one was ever used, and takes it off the file at the next save', async () => {
+    const first = await comeIn(DANA);
+    const kept = Date.now();
+    const lost = await comeIn(DANA);
+    const cookie = await phoneCookie(first.key);
+    const clock = vi.spyOn(Date, 'now');
+    try {
+      // Nearly three days on, and asked for once more meanwhile: the time counts from when the key was first kept.
+      clock.mockReturnValue(kept + EARLIER_KEY_LIFE_MS - 3_600_000);
+      expect((await getMe(first.key)).status).toBe(200);
+      await comeIn(DANA, { key: first.key });
+      expect((await saved()).phones[0].previous?.since).toBeLessThanOrEqual(kept + 1000);
+      clock.mockReturnValue(kept + EARLIER_KEY_LIFE_MS + 3_600_000);
+      await isRefused(await getMe(first.key), 'phone.unknown', 401);
+      // A restart does not bring it back: the file's own time says it is over.
+      __resetPhoneKeysForTests();
+      await isRefused(await getMe(first.key), 'phone.unknown', 401);
+      await isRefused(await getMe(lost.key), 'phone.unknown', 401);
+      expect((await saved()).phones[0].previous).not.toBeNull();
+      // The next save of anything takes it off, with what the old key had opened.
+      const fresh = await comeIn(DANA);
+      const now = (await saved()).phones[0];
+      expect(now.previous?.since).toBeGreaterThan(kept + EARLIER_KEY_LIFE_MS);
+      expect(await sessionIn(new Headers({ cookie }))).toBeNull();
+      expect((await getMe(fresh.key)).status).toBe(200);
+      expect((await saved()).phones[0].previous).toBeNull();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('is swept by a save that has nothing to do with it, and never outlives a clock that was set back', async () => {
+    const first = await comeIn(DANA);
+    const kept = Date.now();
+    await comeIn(DANA);
+    const other = await byPassword('Kitchen');
+    const clock = vi.spyOn(Date, 'now');
+    try {
+      // The clock went back past when the key was kept: it cannot be told to be young, so it is over.
+      clock.mockReturnValue(kept - 3_600_000);
+      await isRefused(await getMe(first.key), 'phone.unknown', 401);
+      clock.mockReturnValue(kept + EARLIER_KEY_LIFE_MS + 60_000);
+      expect((await me.PUT(ask('/api/phone/me', { method: 'PUT', key: other.key, body: { name: 'Hall' } }))).status).toBe(200);
+      expect((await saved()).phones.find(({ id }) => id === first.id)?.previous).toBeNull();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('saves that the new key arrived when it comes along with a pass that is then refused', async () => {
+    const first = await comeIn(DANA);
+    const again = await comeIn(DANA);
+    expect((await saved()).phones[0].previous).not.toBeNull();
+    await isRefused(await sendPass(`hst_${'n'.repeat(40)}`, { key: again.key }), 'phone.passRefused', 403);
+    expect((await saved()).phones[0].previous).toBeNull();
+    __resetPhoneKeysForTests();
+    await isRefused(await getMe(first.key), 'phone.unknown', 401);
   });
 
   it('goes with the phone when it is removed, old key and all', async () => {

@@ -248,6 +248,36 @@ describe('a phone\'s own sign-in at the door', () => {
   });
 });
 
+describe('an app too old for this hub, at the door', () => {
+  const OLD = 'HomeScreensApp/0 (0.9; build 3; iOS)';
+  const old = (over: Partial<DoorRequest>) => decideAtDoor(stranger({ accept: '*/*', userAgent: OLD, ...over }));
+
+  it('is told that in place of every refusal on the app\'s own routes: a key the hub does not know, too many tries, no key, a sign-in that is not for this', () => {
+    expect(old({ rawUrl: '/api/phone/me', phoneKey: { waitMs: 0 } })).toEqual({ action: 'app-too-old' });
+    expect(old({ rawUrl: '/api/phone/me', phoneKey: { waitMs: 60_000 } })).toEqual({ action: 'app-too-old' });
+    expect(old({ rawUrl: '/api/phone/me' })).toEqual({ action: 'app-too-old' });
+    expect(old({ method: 'POST', rawUrl: '/api/phone/keys' })).toEqual({ action: 'app-too-old' });
+    expect(old({ rawUrl: '/api/phone/walls', signedIn: 'kid' })).toEqual({ action: 'app-too-old' });
+    // A hub with no password closes everything, and still says what an update would mend.
+    expect(old({ rawUrl: '/api/phone/hello', password: 'none' })).toEqual({ action: 'app-too-old' });
+    expect(old({ rawUrl: '/api/phone/hello', password: 'weak' })).toEqual({ action: 'app-too-old' });
+  });
+
+  it('is left to the route when the door lets the request through', () => {
+    expect(old({ rawUrl: '/api/phone/hello' })).toEqual({ action: 'pass', maxBodyBytes: 8 * 1024 });
+    expect(old({ rawUrl: '/api/phone/me', phoneKey: 'good' })).toEqual({ action: 'pass', maxBodyBytes: 8 * 1024 });
+  });
+
+  it('changes nothing anywhere else, or for an app that is new enough or anything that is not the app', () => {
+    expect(old({ rawUrl: '/api/chores' })).toEqual({ action: 'refuse', status: 401 });
+    expect(old({ rawUrl: '/api/phone/../chores' })).toEqual({ action: 'refuse', status: 401 });
+    expect(old({ rawUrl: '/remote', accept: 'text/html' })).toEqual({ action: 'sign-in', location: '/login?from=%2Fremote' });
+    for (const userAgent of ['HomeScreensApp/1', 'curl/8.4.0', undefined]) {
+      expect(decideAtDoor(stranger({ accept: '*/*', rawUrl: '/api/phone/me', phoneKey: { waitMs: 0 }, userAgent })), String(userAgent)).toEqual({ action: 'phone-unknown' });
+    }
+  });
+});
+
 describe('parseTarget', () => {
   it('reads the path and the query apart', () => {
     expect(parseTarget('/editor?section=security')).toEqual({ pathname: '/editor', search: '?section=security', rawPath: '/editor' });

@@ -153,14 +153,9 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
   async function keyRefused(hubKey: string): Promise<'kept' | 'forgotten'> {
     await line.shutDown();
     const now = deps.now();
-    let since: number | null;
-    try {
-      since = await noteKeyStanding(hubKey, now);
-    } catch {
-      // The file could not be written this once. Kept, and asked again.
-      since = now;
-    }
-    if (keyRefusalNow(since, now) === 'forget') {
+    // A file that could not be written this once counts nothing: kept, and asked again.
+    const refusal = await noteKeyStanding(hubKey, now).catch(() => null);
+    if (keyRefusalNow(refusal) === 'forget') {
       stopAskingAgain();
       if (await forgetHubLink(hubKey, 'unlinkedElsewhere')) deps.note?.('unlinkedElsewhere');
       standing = null;

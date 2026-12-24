@@ -28,6 +28,7 @@ import { createJsonStore } from './json-store';
 import { logger } from './logger';
 import {
   PHONE_KEYS_PATH,
+  earlierKeys,
   hasUnsavedPhones,
   notePhonesChanged,
   notePhonesSaved,
@@ -61,9 +62,25 @@ const store = createJsonStore<PhoneKeysFile | null>({
 
 let lastFlushAt = 0;
 
+/**
+ * Earlier keys that have had their time are taken off, with every sign-in
+ * made with them: counting a change of view ends those (`session-cookie.ts`).
+ * They stopped being good the moment their time was up (`earlierKeys`); this
+ * only stops the file carrying them.
+ */
+function dropEarlierKeysThatAreOver(file: PhoneKeysFile, now: number): void {
+  for (const phone of file.phones) {
+    if (!phone.previous || earlierKeys(phone, now)) continue;
+    phone.previous = null;
+    phone.viewChanges += 1;
+    notePhonesChanged();
+  }
+}
+
 /** Write the working copy to the file. Throws when it could not be saved; memory stays the working copy. */
 async function save(): Promise<void> {
   const file = phoneKeysFile();
+  dropEarlierKeysThatAreOver(file, Date.now());
   const upTo = phoneChanges();
   lastFlushAt = Date.now();
   await store.write(file);
@@ -81,36 +98,50 @@ export function looksLikePhoneKey(authorization: string | null | undefined): boo
   return PHONE_BEARER.test(authorization ?? '');
 }
 
-/** The phone whose key this `Authorization` header holds, among those signed in under `mark`. */
-export function phoneWithKey(authorization: string | null | undefined, mark: string | null): PhoneEntry | null {
+/** Which of a phone's keys a header holds: the one it has now, or the one from before the account gave it a new one. */
+function phoneAndKey(authorization: string | null | undefined, mark: string | null): { phone: PhoneEntry; key: 'now' | 'earlier' } | null {
   const match = PHONE_BEARER.exec(authorization ?? '');
   if (!match) return null;
   const phone = phonesUnder(mark).find((entry) => entry.id === match[1]);
   if (!phone) return null;
   const hash = hashSecret(match[2]);
-  if (safeEqual(hash, phone.secretHash)) {
-    if (phone.previous) {
-      // The phone has used its new key, so it got it. The one before is over at once, and so is every sign-in
-      // made with it meanwhile: counting a change of view ends those (`session-cookie.ts`).
-      phone.previous = null;
-      phone.viewChanges += 1;
-      notePhonesChanged();
-    }
-    return phone;
-  }
-  // The key from before the account gave it a new one, while nobody has used the new one.
-  return phone.previous && safeEqual(hash, phone.previous.secretHash) ? phone : null;
+  if (safeEqual(hash, phone.secretHash)) return { phone, key: 'now' };
+  // The key from before the account gave it a new one, while nobody has used the new one and its time is not up.
+  const earlier = earlierKeys(phone);
+  return earlier && safeEqual(hash, earlier.secretHash) ? { phone, key: 'earlier' } : null;
 }
 
 /**
- * Puts in the file that a phone has used its new key (`phoneWithKey` notes it
- * in memory, where it is true at once). Never throws: if this fails the worst
- * is that the old key is good again after a restart, until the new one is
- * used once more.
+ * The phone whose key this `Authorization` header holds, among those signed
+ * in under `mark`. Only looks: nothing is changed by asking. A request that
+ * acts on the key goes through `phoneUsingKey`.
  */
-export async function saveKeysThatArrived(): Promise<void> {
-  if (!hasUnsavedPhones()) return;
-  await save().catch((error) => log.error('could not save that a phone has its new key; carrying on from memory', error));
+export function phoneWithKey(authorization: string | null | undefined, mark: string | null): PhoneEntry | null {
+  return phoneAndKey(authorization, mark)?.phone ?? null;
+}
+
+/**
+ * The phone a request comes from, by its key, and the one place where using
+ * a new key ends the one before. A phone that sends its new key got it, so
+ * the earlier key is over at once, and so is every sign-in made with it
+ * meanwhile: counting a change of view ends those (`session-cookie.ts`).
+ * That is true in memory before this returns, and saved before it returns.
+ *
+ * A save that fails is logged and not thrown: the worst is that the old key
+ * is good again after a restart, until the new one is used once more or its
+ * time is up (`EARLIER_KEY_LIFE_MS`).
+ */
+export async function phoneUsingKey(authorization: string | null | undefined, mark: string | null): Promise<PhoneEntry | null> {
+  const found = phoneAndKey(authorization, mark);
+  if (!found) return null;
+  const { phone } = found;
+  if (found.key === 'now' && phone.previous) {
+    phone.previous = null;
+    phone.viewChanges += 1;
+    notePhonesChanged();
+  }
+  if (hasUnsavedPhones()) await save().catch((error) => log.error('could not save that a phone has its new key; carrying on from memory', error));
+  return phone;
 }
 
 export interface NewPhone {
@@ -287,7 +318,9 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
  * The answer carrying the new key can get lost on the way, and the phone would
  * be left holding a dead key and a hub it can no longer prove, with widgets
  * and notifications dead until somebody opens the app. Asked twice with
- * neither answer arriving, the oldest of them is the one the phone holds.
+ * neither answer arriving, the oldest of them is the one the phone holds, and
+ * its time goes on counting from when it was first kept: the old key is over
+ * after `EARLIER_KEY_LIFE_MS` whether or not the new one is ever used.
  */
 async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name: string | null; platform: PhonePlatform; signIn: string }): Promise<NewPhone> {
   const { secret, ...secrets } = newSecrets();
@@ -302,7 +335,7 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name:
 
   const before = { secretHash: phone.secretHash, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
   Object.assign(phone, secrets, {
-    previous: phone.previous ?? { secretHash: phone.secretHash, sealKey: phone.sealKey }, name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
+    previous: earlierKeys(phone) ?? { secretHash: phone.secretHash, sealKey: phone.sealKey, since: Date.now() }, name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
   notePhonesChanged();
   try {
     await save();

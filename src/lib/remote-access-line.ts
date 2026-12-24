@@ -171,6 +171,9 @@ type Secret =
   | { ok: false; stop: AccessStop }
   | { ok: false; unlinked: true };
 
+/** The service still has to be told the address was closed. `stop` ends whatever that is doing now: the ask itself, or the wait for the next one. */
+interface Owed { hubKey: string; stop: () => void }
+
 export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): RemoteLine {
   /** Counts every start and stop. Steps under way check it and give up when it has moved on. */
   let run = 0;
@@ -184,7 +187,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
   /** Off because the subscription ended: the wait between one ask of the service and the next. */
   let renewal: { hubKey: string; stop: () => void } | null = null;
   /** The service is being told the address was closed, or the wait until it is told again. */
-  let owed: { hubKey: string; stop: () => void } | null = null;
+  let owed: Owed | null = null;
   /** Ends the download of the turn-on under way. */
   let download: AbortController | null = null;
   /** The helper is being fetched, or a step is waiting to be tried again. */
@@ -290,41 +293,63 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     }
   }
 
-  /** One try at telling the service. `done` covers there being nothing to tell any more. */
-  async function tellClosed(hubKey: string): Promise<'done' | 'notHeard' | 'refused'> {
+  /**
+   * One try at telling the service the address was closed, in three parts.
+   * Looking at what there is to tell and writing down what came of it each
+   * take a turn in the queue. The ask in between does not: the service may
+   * take half a minute to answer and is asked again and again, and a grown-up
+   * pressing Turn on, or the page reading how things stand, must never wait
+   * behind that. `done` covers there being nothing to tell any more.
+   *
+   * Whatever ends the owing meanwhile (the address turned on again, the hub
+   * unlinked) calls `mine.stop`, which gives the ask up, and the last part
+   * then changes nothing: a secret made since is not this try's to remove.
+   */
+  async function tellClosed(mine: Owed): Promise<'done' | 'notHeard' | 'refused'> {
     const service = deps.service;
     if (!service) return 'done';
-    const file = await readRemoteAccess();
-    // Turned on again, or no longer linked, before this got its turn.
-    if (file.linked?.hubKey !== hubKey || step !== null || up) return 'done';
-    const noteOwed = async (cutOffOwed: boolean) => {
-      if ((file.access?.cutOffOwed ?? false) !== cutOffOwed) await updateAccess(hubKey, (access) => ({ ...access, cutOffOwed }));
-    };
-    // No secret is no line: the service never made one, or has been told already.
-    if (!(await deps.files.hasSecret())) {
+    const { hubKey } = mine;
+    const stillMine = () => owed === mine && step === null && !up;
+    const noteOwed = (cutOffOwed: boolean) => updateAccess(hubKey, (access) => (access.cutOffOwed === cutOffOwed ? access : { ...access, cutOffOwed }));
+
+    const toTell = await inTurn(async () => {
+      if (!stillMine()) return false;
+      const file = await readRemoteAccess();
+      // No longer linked before this got its turn.
+      if (file.linked?.hubKey !== hubKey) return false;
+      // No secret is no line: the service never made one, or has been told already.
+      if (await deps.files.hasSecret()) return true;
       await noteOwed(false);
-      return 'done';
-    }
-    const answer = await service.cutOff(hubKey);
-    // A service that does not know this hub holds no line for it either.
-    if (answer.ok || (answer.reason === 'refused' && answer.code === 'hub.notRecognised')) {
-      // The line is gone, and its secret is no use any more.
-      if (answer.ok) await deps.files.removeSecret();
-      await noteOwed(false);
-      return 'done';
-    }
-    // A service that could not be told keeps the line, and the secret still opens it. Kept in the file, so a restart goes on trying.
-    await noteOwed(true).catch(() => {});
-    return answer.reason === 'refused' ? 'refused' : 'notHeard';
+      return false;
+    });
+    if (!toTell) return 'done';
+
+    const giveUp = new AbortController();
+    mine.stop = () => giveUp.abort();
+    const answer = await service.cutOff(hubKey, giveUp.signal);
+    mine.stop = () => {};
+
+    return inTurn(async () => {
+      if (!stillMine()) return 'done';
+      // A service that does not know this hub holds no line for it either.
+      if (answer.ok || (answer.reason === 'refused' && answer.code === 'hub.notRecognised')) {
+        // The line is gone, and its secret is no use any more.
+        if (answer.ok) await deps.files.removeSecret();
+        await noteOwed(false);
+        return 'done';
+      }
+      // A service that could not be told keeps the line, and the secret still opens it. Kept in the file, so a restart goes on trying.
+      await noteOwed(true).catch(() => {});
+      return answer.reason === 'refused' ? 'refused' : 'notHeard';
+    });
   }
 
   function letGo(hubKey: string, tries = 0): void {
     stopOwing();
-    const mine = { hubKey, stop: () => {} };
+    const mine: Owed = { hubKey, stop: () => {} };
     owed = mine;
-    void inTurn(async () => {
-      if (owed !== mine) return;
-      const told = await tellClosed(hubKey).catch(() => 'notHeard' as const);
+    void (async () => {
+      const told = await tellClosed(mine).catch(() => 'notHeard' as const);
       if (owed !== mine) return;
       if (told === 'done') {
         owed = null;
@@ -335,9 +360,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
       mine.stop = deps.later(soon ? CUT_OFF_RETRY_MS : CUT_OFF_RETRY_LATER_MS, async () => {
         if (owed === mine) letGo(hubKey, tries + 1);
       });
-    }).catch(() => {
-      if (owed === mine) owed = null;
-    });
+    })();
   }
 
   /** A step of run `mine` failed. Nothing happens if that run has been overtaken since. */

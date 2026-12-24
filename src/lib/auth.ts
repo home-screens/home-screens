@@ -8,7 +8,7 @@ import { statSignature } from './stat-signature';
 import { addressAsked, readSession, SESSION_COOKIE, sessionCookieIn, type Session, type SessionPayload } from './session-cookie';
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
-import { createPhone, phoneWithKey, removeAllPhones, removePhone, saveKeysThatArrived, type NewPhone } from './phone-keys';
+import { createPhone, phoneUsingKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
 import { signInMark, type PhoneEntry, type PhonePlatform } from './phone-keys-file';
 import { isPhoneApp } from './phone-app';
 import { kidMayActFor, limitedAnswer, PHONE_UNKNOWN, sessionMay, type SessionKind } from './phone-session-policy';
@@ -409,9 +409,7 @@ export async function currentSignInMark(): Promise<string | null> {
  */
 export async function phoneFromKey(authorization: string | null | undefined): Promise<PhoneEntry | null> {
   if (!authorization) return null;
-  const phone = phoneWithKey(authorization, await currentSignInMark());
-  if (phone) await saveKeysThatArrived();
-  return phone;
+  return phoneUsingKey(authorization, await currentSignInMark());
 }
 
 /**

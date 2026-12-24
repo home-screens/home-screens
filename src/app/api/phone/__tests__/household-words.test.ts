@@ -15,9 +15,10 @@ import { clearAuthCache, setPassword } from '@/lib/auth';
 import { __resetConfigReadCacheForTests } from '@/lib/config-cache';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetPassTriesForTests } from '@/lib/pass-tries';
-import { bodyInHouseholdWords } from '@/lib/phone-answer';
+import { bodyInHouseholdWords, bodyWithCode } from '@/lib/phone-answer';
 import { appTooOld, MIN_APP } from '@/lib/phone-app';
 import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
+import { codeForBareAnswer } from '@/lib/phone-refusals';
 import { seedDataFile } from '@/test-utils';
 
 const PASSWORD = 'a-long-password-for-tests';
@@ -58,8 +59,12 @@ describe('a refusal on the phone app\'s routes', () => {
     expect([status, body.code]).toEqual([401, 'phone.unknown']);
     expect(body.error).toBe('Dieses Handy ist nicht mehr angemeldet. Melde dich in der Home Screens-App wieder an.');
 
-    const tooLong = await said(await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await grownUp(), body: { name: 'x'.repeat(61), platform: 'ios' } })));
-    expect(tooLong).toEqual([400, { error: 'Der Name eines Handys darf höchstens 60 Zeichen lang sein.', code: 'phone.nameTooLong', params: { max: 60 } }]);
+    await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await grownUp(), body: { name: 'Küche', platform: 'ios' } }));
+    const { phones } = JSON.parse(await fs.readFile(path.join(process.cwd(), 'data', 'phone-keys.json'), 'utf8')) as { phones: unknown[] };
+    await fs.writeFile(path.join(process.cwd(), 'data', 'phone-keys.json'), JSON.stringify({ ...JSON.parse(await fs.readFile(path.join(process.cwd(), 'data', 'phone-keys.json'), 'utf8')), phones: Array.from({ length: 50 }, (_, at) => ({ ...(phones[0] as object), id: at.toString(16).padStart(24, '0') })) }));
+    __resetPhoneKeysForTests();
+    const full = await said(await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await grownUp(), body: { name: 'Flur', platform: 'ios' } })));
+    expect(full).toEqual([409, { error: 'Es sind schon 50 Handys angemeldet, mehr passen nicht. Ein Erwachsener kann in den Einstellungen von Home Screens eins entfernen.', code: 'phone.tooMany', params: { max: 50 } }]);
   });
 
   it('is said that way on the routes that are open before anybody is signed in too', async () => {
@@ -85,6 +90,52 @@ describe('a refusal on the phone app\'s routes', () => {
     expect((await bodyInHouseholdWords({ error: 'Full.', code: 'storage.full' })).error).toMatch(/^Home Screens kann/);
     const fine = await hello.GET(ask('/api/phone/hello'));
     expect([fine.status, await fine.json()]).toEqual([200, { app: 1 }]);
+  });
+});
+
+describe('an answer that left a phone route with no code', () => {
+  it('is given the code its status stands for, and nothing when the status stands for none', () => {
+    expect([400, 413, 500].map(codeForBareAnswer)).toEqual(['phone.badRequest', 'phone.tooLarge', 'phone.failed']);
+    expect([401, 403, 404, 409, 429, 502, 503].map(codeForBareAnswer)).toEqual(Array(7).fill(null));
+    expect(bodyWithCode({ error: 'Invalid JSON body' }, 400)).toEqual({ error: 'Invalid JSON body', code: 'phone.badRequest' });
+    // One that has a code keeps it, whatever its status.
+    expect(bodyWithCode({ error: 'Full.', code: 'storage.full' }, 500)).toEqual({ error: 'Full.', code: 'storage.full' });
+    expect(bodyWithCode({ error: 'Not here.' }, 404)).toEqual({ error: 'Not here.' });
+  });
+
+  const raw = (url: string, body: string, init: { cookie?: string; key?: string } = {}) => new NextRequest(`http://localhost${url}`, {
+    method: 'POST',
+    headers: { [CLIENT_IP_HEADER]: `192.168.9.${visitor}`, ...(init.cookie ? { cookie: init.cookie } : {}), ...(init.key ? { authorization: `Bearer ${init.key}` } : {}) },
+    body,
+  });
+
+  it('says a body that is not JSON was not understood, in the household\'s language', async () => {
+    const answers = [
+      await keys.POST(raw('/api/phone/keys', '{ not json', { cookie: await grownUp() })),
+      await signInRoute.POST(raw('/api/phone/sign-in', 'pass=1')),
+    ];
+    for (const answer of answers) {
+      const [status, body] = await said(answer);
+      expect([status, body.code, body.error]).toEqual([400, 'phone.badRequest', 'Home Screens konnte damit nichts anfangen. Versuch es noch einmal, und aktualisiere die App, wenn es wieder passiert.']);
+    }
+  });
+
+  it('says a body that is too large is too much, with a code of its own', async () => {
+    const [status, body] = await said(await signInRoute.POST(raw('/api/phone/sign-in', JSON.stringify({ pass: 'x'.repeat(200_000) }))));
+    expect([status, body]).toEqual([413, { error: 'Das ist zu viel auf einmal. Versuch es mit etwas Kleinerem.', code: 'phone.tooLarge' }]);
+  });
+
+  it('says something went wrong for a failure nobody planned for, and nothing about what it was', async () => {
+    const made = await (await keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: await grownUp(), body: { name: 'Küche', platform: 'ios' } }))).json() as { key: string };
+    // The family file is a folder: reading it fails in a way no route expects.
+    await fs.rm(path.join(process.cwd(), 'data', 'family.json'), { force: true });
+    await fs.mkdir(path.join(process.cwd(), 'data', 'family.json'));
+    try {
+      const [status, body] = await said(await me.GET(ask('/api/phone/me', { key: made.key })));
+      expect([status, body]).toEqual([500, { error: 'Etwas ist schiefgelaufen. Versuch es noch einmal.', code: 'phone.failed' }]);
+    } finally {
+      await fs.rm(path.join(process.cwd(), 'data', 'family.json'), { recursive: true, force: true });
+    }
   });
 });
 

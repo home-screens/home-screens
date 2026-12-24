@@ -176,28 +176,28 @@
     "phone": {
       "kidView": "Ten telefon jest w widoku dla dzieci. Dorosły może to zmienić hasłem.",
       "unknown": "Ten telefon nie jest już zalogowany. Zaloguj się ponownie w aplikacji Home Screens.",
-      "badRequest": "Home Screens nie zrozumiał tej prośby. Spróbuj ponownie, a jeśli to się powtarza, zaktualizuj aplikację.",
+      "badRequest": "Home Screens tego nie rozumie. Spróbuj ponownie, a jeśli to się powtarza, zaktualizuj aplikację.",
       "nameMissing": "Nadaj temu telefonowi nazwę.",
-      "nameTooLong": "Nazwa telefonu może mieć najwyżej {max} znaków.",
       "textMissing": "Najpierw coś wpisz.",
       "textTooLong": "To może mieć najwyżej {max} znaków.",
       "personUnknown": "Tej osoby nie ma już w rodzinie.",
       "photoKind": "Nie udało się użyć tego zdjęcia. Spróbuj z innym.",
       "onlyFromOutside": "To działa tylko pod adresem, który twój dom ma w internecie.",
       "passRefused": "To logowanie trwało za długo albo zostało już wykorzystane. Spróbuj ponownie.",
-      "signInAgain": "Ten telefon został wylogowany z tego Home Screens. Zaloguj się ponownie na swoje konto.",
+      "signInAgain": "Ten telefon został wylogowany z tej kopii Home Screens. Zaloguj się ponownie na swoje konto.",
       "albumGone": "Tego albumu już nie ma. Wybierz inny.",
       "itemGone": "Tego nie ma już na liście zakupów.",
       "listGone": "Tej listy zakupów już nie ma.",
-      "hubNotLinked": "Ten Home Screens nie jest już powiązany z twoim kontem. Dorosły może powiązać go ponownie w domu, w ustawieniach Home Screens.",
-      "noPassword": "Home Screens potrzebuje hasła, zanim telefon będzie mógł się zalogować. Dorosły może je ustawić w ustawieniach Home Screens.",
+      "hubNotLinked": "Ta kopia Home Screens nie jest już powiązana z twoim kontem. Ktoś dorosły może powiązać ją ponownie w domu, w ustawieniach Home Screens.",
+      "noPassword": "Home Screens potrzebuje hasła, zanim telefon będzie mógł się zalogować. Ktoś dorosły może je ustawić w ustawieniach Home Screens.",
       "noShoppingList": "Nie ma jeszcze listy zakupów, do której można coś dodać. Wybierz ją w ustawieniach posiłków w swoim Home Screens, a potem spróbuj ponownie.",
       "timerChanged": "Teraz działa inny minutnik.",
-      "tooMany": "Zalogowanych jest już {max} telefonów i więcej się nie zmieści. Dorosły może usunąć jeden w ustawieniach Home Screens.",
+      "tooMany": "Zalogowanych jest już {max} telefonów i więcej się nie zmieści. Ktoś dorosły może usunąć jeden w ustawieniach Home Screens.",
       "usePassword": "Ten telefon nie może się tu już logować przez konto. Zaloguj się hasłem do Home Screens.",
       "accountUnreachable": "Home Screens nie może teraz sprawdzić twojego konta. Spróbuj ponownie za kilka minut.",
       "shoppingUnreachable": "Lista zakupów jest teraz niedostępna. Spróbuj ponownie za chwilę.",
-      "unreadable": "Home Screens nie może teraz odczytać swojej listy zalogowanych telefonów. Poproś dorosłego, żeby zajrzał do Home Screens w domu.",
+      "unreadable": "Home Screens nie może teraz odczytać swojej listy zalogowanych telefonów. Poproś kogoś dorosłego, żeby zajrzał do Home Screens w domu.",
+      "tooLarge": "To za dużo, żeby wysłać naraz. Spróbuj z czymś mniejszym.",
       "tooManyTries": "Za dużo prób. Spróbuj ponownie później."
     },
     "auth": {
@@ -209,7 +209,7 @@
     },
     "access": {
       "addressNotAllowed": "Home Screens wpuszcza tylko wybrane sieci, a tej, z której korzystasz, nie ma na liście.",
-      "crossOrigin": "To przyszło z innej strony internetowej, więc Home Screens tego nie zrobił."
+      "crossOrigin": "To przyszło z innej strony internetowej, więc nie zostało wykonane."
     }
   },
   "today": "Dzisiaj",

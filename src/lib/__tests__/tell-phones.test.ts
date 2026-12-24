@@ -18,7 +18,7 @@ import { clearAuthCache, currentSignInMark, phoneSessionCookie, setPassword } fr
 import { CLIENT_IP_HEADER } from '../client-ip';
 import { __resetConfigReadCacheForTests } from '../config-cache';
 import { deliverNews } from '../phone-delivery';
-import { changePhone, createPhone, phoneWithKey } from '../phone-keys';
+import { changePhone, createPhone, phoneUsingKey } from '../phone-keys';
 import { __resetPhoneKeysForTests, phoneKeysFile, type PhoneEntry } from '../phone-keys-file';
 import type { PhoneNews } from '../phone-news';
 import { saveHubLink } from '../remote-access-data';
@@ -281,7 +281,7 @@ describe('the service', () => {
     await deliverNews(timerNews());
     expect(JSON.parse(openSealed(firstSealKey, first.phone.id, calls[0].messages[0].sealed))).toMatchObject({ kind: 'timer' });
     // It uses the new key, so it has it.
-    expect(phoneWithKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    expect(await phoneUsingKey(`Bearer ${again.key}`, mark)).not.toBeNull();
     await deliverNews(timerNews());
     expect(JSON.parse(openSealed(again.sealKey, first.phone.id, calls[1].messages[0].sealed))).toMatchObject({ kind: 'timer' });
     expect(() => openSealed(firstSealKey, first.phone.id, calls[1].messages[0].sealed)).toThrow();

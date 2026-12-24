@@ -79,9 +79,12 @@ export interface PhoneEntry {
   /**
    * The key this phone held before the account gave it a new one, good until
    * the new one is first used. The answer that carried the new key may never
-   * have arrived, and the phone then still holds this one. Never answered.
+   * have arrived, and the phone then still holds this one. `since` is when it
+   * was kept: it is good for `EARLIER_KEY_LIFE_MS` and no longer, so a new
+   * key that is never used cannot leave the old one good for ever. Read it
+   * through `earlierKeys`, which knows that. Never answered.
    */
-  previous: { secretHash: string; sealKey: string } | null;
+  previous: { secretHash: string; sealKey: string; since: number } | null;
   /**
    * What the app calls this copy of itself, when it said so while signing in
    * with the password. Asking again from the same copy takes the earlier
@@ -96,8 +99,30 @@ export interface PhoneEntry {
  * the new ones uses them within moments, and one that never got them would
  * otherwise be sent what it cannot open for as long as the old key lasts.
  */
-export function sealKeyInUse(phone: Pick<PhoneEntry, 'sealKey' | 'previous'>): string {
-  return phone.previous?.sealKey ?? phone.sealKey;
+export function sealKeyInUse(phone: Pick<PhoneEntry, 'sealKey' | 'previous'>, now: number = Date.now()): string {
+  return earlierKeys(phone, now)?.sealKey ?? phone.sealKey;
+}
+
+/**
+ * How long the keys from before stay good when the new ones are never used.
+ * Long enough for an answer that got lost to be asked for again (the app does
+ * that the next time it is opened), short enough that a phone handed on, or a
+ * copy of its keys, is not good for as long as nobody looks.
+ */
+export const EARLIER_KEY_LIFE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * The keys this phone had before, while they are still good: kept less than
+ * `EARLIER_KEY_LIFE_MS` ago. One stamped in the future is over too, since a
+ * clock that was wrong must not make it last longer. The one place that
+ * decides this, for the key itself, the proof and what notifications are
+ * locked with. The next save drops one that is over (`phone-keys.ts`).
+ */
+export function earlierKeys(phone: Pick<PhoneEntry, 'previous'>, now: number = Date.now()): PhoneEntry['previous'] {
+  const { previous } = phone;
+  if (!previous) return null;
+  const age = now - previous.since;
+  return age >= 0 && age < EARLIER_KEY_LIFE_MS ? previous : null;
 }
 
 export interface PhoneKeysFile {
@@ -167,8 +192,9 @@ function cleanPhone(value: unknown): PhoneEntry | null {
     view: cleanPhoneView(phone.view),
     viewChanges: Number.isSafeInteger(phone.viewChanges) ? phone.viewChanges! : 0,
     signIn: isText(phone.signIn) ? phone.signIn : null,
-    previous: phone.previous && isText(phone.previous.secretHash) && isText(phone.previous.sealKey)
-      ? { secretHash: phone.previous.secretHash, sealKey: phone.previous.sealKey }
+    // One with no time on it cannot be told to be young, so it is not kept.
+    previous: phone.previous && isText(phone.previous.secretHash) && isText(phone.previous.sealKey) && Number.isSafeInteger(phone.previous.since)
+      ? { secretHash: phone.previous.secretHash, sealKey: phone.previous.sealKey, since: phone.previous.since }
       : null,
     installId: isText(phone.installId) ? phone.installId : null,
   };

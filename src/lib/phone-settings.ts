@@ -3,7 +3,7 @@ import type { PhoneChange } from './phone-keys';
 import type { PhoneChoices, PhoneEntry, PushAddress, QuietTime } from './phone-keys-file';
 import { isRecord } from './member-references/contract';
 import { limitedAnswer, type PhoneView } from './phone-session-policy';
-import { RefusalError, requiredText } from './refusal';
+import { RefusalError } from './refusal';
 
 export const MAX_PHONE_NAME = 60;
 const CLOCK_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -12,23 +12,15 @@ export const PUSH_TOKEN = /^(?:[0-9a-f]{2}){16,128}$/i;
 
 const bad = (message: string) => new RefusalError(400, 'phone.badRequest', message);
 
-/** A phone's name as it is listed: one plain line, not too long. */
-export function cleanPhoneName(raw: unknown): string {
-  return requiredText(
-    typeof raw === 'string' ? raw.replaceAll(/[\p{Cc}\p{Cf}]/gu, ' ').replaceAll(/\s+/g, ' ') : raw,
-    MAX_PHONE_NAME,
-    () => new RefusalError(400, 'phone.nameMissing', 'Give this phone a name.'),
-    () => new RefusalError(400, 'phone.nameTooLong', `A phone's name can be at most ${MAX_PHONE_NAME} characters.`, { params: { max: MAX_PHONE_NAME } }),
-  );
-}
-
 /**
- * A phone's name as the phone itself sends it when it signs in through the
- * account: the same one plain line, and a longer one is cut where the account
- * cuts it. Nobody typed this name into a box that could say "too long"; it is
- * what the phone calls itself, and refusing it would refuse the sign-in.
+ * A phone's name as it is listed: one plain line, and a longer one is cut to
+ * what fits, never in the middle of a character. The one rule for every way a
+ * phone gets its name (the password's sign-in, the account's, a rename), and
+ * what the account's service does as well. A name is never refused for its
+ * length: half of them are what the phone calls itself, and refusing one
+ * would refuse the sign-in.
  */
-export function cutPhoneName(raw: unknown): string {
+export function cleanPhoneName(raw: unknown): string {
   const missing = () => new RefusalError(400, 'phone.nameMissing', 'Give this phone a name.');
   if (typeof raw !== 'string') throw missing();
   let name = raw.replaceAll(/[\p{Cc}\p{Cf}]/gu, ' ').replaceAll(/\s+/g, ' ').trim();

@@ -156,6 +156,42 @@ describe('a backup that is also kept away from home', () => {
     expect(plus.kept().length).toBeGreaterThanOrEqual(1);
   });
 
+  it('deletes nothing when the service says room is on its way, and leaves it to the next backup', async () => {
+    await configure(5);
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    await runAutoBackup({ reason: 'schedule', now: day(15) });
+    const before = plus.kept().map((backup) => backup.id);
+    plus.limit = plus.kept()[0].size * 2 + 100;
+    plus.roomOnItsWay = true;
+    plus.calls.length = 0;
+    await runAutoBackup({ reason: 'schedule', now: day(16) });
+    expect(plus.kept().map((backup) => backup.id)).toEqual(before);
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toEqual([]);
+    const { away, lastOkAt } = await readAutoBackupState();
+    expect(away).toMatchObject({ lastError: { code: 'wait-for-room' }, pendingFile: null });
+    expect(lastOkAt).toBe(day(16).toISOString());
+    // Not asked again within the hour, as a send that failed is: the next backup tries when its turn comes.
+    plus.calls.length = 0;
+    await retryPendingUpload(new Date(day(16).getTime() + 61 * 60_000));
+    expect(plus.calls).toEqual([]);
+    plus.roomOnItsWay = false;
+    plus.limit = 64 * 1024 * 1024;
+    await runAutoBackup({ reason: 'schedule', now: day(17) });
+    expect((await readAutoBackupState()).away).toMatchObject({ lastError: null, pendingFile: null });
+  });
+
+  it('stops making room after three backups in one run', async () => {
+    await configure(9);
+    for (const n of [8, 9, 10, 11, 12, 13]) await runAutoBackup({ reason: 'schedule', now: day(n) });
+    expect(plus.kept()).toHaveLength(6);
+    plus.neverRoom = true;
+    plus.calls.length = 0;
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toHaveLength(3);
+    expect(plus.kept()).toHaveLength(3);
+    expect((await readAutoBackupState()).away.lastError).toMatchObject({ code: 'no-room' });
+  });
+
   it('tries again an hour after a send that failed, with the newest copy', async () => {
     plus.down = true;
     await runAutoBackup({ reason: 'schedule', now: day(14) });

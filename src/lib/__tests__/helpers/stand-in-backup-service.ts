@@ -35,6 +35,10 @@ export interface StandInBackupService {
   keepFromAnotherHub(file: Uint8Array, madeAt: number): string;
   subscribed: boolean;
   limit: number;
+  /** Say that room is on its way and deleting will not help, in place of plain "no room". */
+  roomOnItsWay: boolean;
+  /** Say "no room" whatever is deleted, as a service this hub does not understand. */
+  neverRoom: boolean;
   /** How many of the next piece requests fail as a dropped connection. */
   dropPieces: number;
   /** Answer nothing at all, as a service that is down. */
@@ -53,6 +57,8 @@ export function standInBackupService(): StandInBackupService {
     calls: [],
     subscribed: true,
     limit: 64 * PART_BYTES,
+    roomOnItsWay: false,
+    neverRoom: false,
     dropPieces: 0,
     down: false,
     kept: () => [...backups.values()]
@@ -93,7 +99,11 @@ export function standInBackupService(): StandInBackupService {
         for (const earlier of [...backups.values()]) {
           if (earlier.hub === hub && earlier.state === 'uploading') backups.delete(earlier.id);
         }
-        if (used() + said.size > service.limit) return refuse(409, 'backup.noRoom');
+        if (service.neverRoom) return refuse(409, 'backup.noRoom');
+        if (used() + said.size > service.limit) {
+          if (!service.roomOnItsWay) return refuse(409, 'backup.noRoom');
+          return new Response(JSON.stringify({ error: { code: 'backup.waitForRoom', message: 'backup.waitForRoom' } }), { status: 409, headers: { 'Content-Type': 'application/json', 'Retry-After': '86400' } });
+        }
         const id = newId();
         backups.set(id, { id, hub, size: said.size, pictures: said.pictures, madeAt: said.madeAt, state: 'uploading', parts: new Map(), file: null });
         return json(200, { id, partBytes: PART_BYTES, parts: Math.ceil(said.size / PART_BYTES) });

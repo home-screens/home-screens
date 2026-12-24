@@ -178,7 +178,6 @@
       "unknown": "Este móvil ya no tiene la sesión iniciada. Vuelve a iniciar sesión en la app de Home Screens.",
       "badRequest": "Home Screens no ha entendido eso. Inténtalo de nuevo y, si sigue pasando, actualiza la app.",
       "nameMissing": "Ponle un nombre a este móvil.",
-      "nameTooLong": "El nombre de un móvil puede tener como máximo {max} caracteres.",
       "textMissing": "Escribe algo primero.",
       "textTooLong": "Eso puede tener como máximo {max} caracteres.",
       "personUnknown": "Esa persona ya no está en la familia.",
@@ -198,6 +197,7 @@
       "accountUnreachable": "Home Screens no puede comprobar tu cuenta ahora mismo. Inténtalo de nuevo dentro de unos minutos.",
       "shoppingUnreachable": "Ahora mismo no se puede acceder a la lista de la compra. Inténtalo de nuevo en un momento.",
       "unreadable": "Home Screens no puede leer ahora mismo su lista de móviles con la sesión iniciada. Pide a una persona mayor que mire Home Screens en casa.",
+      "tooLarge": "Eso es demasiado para enviarlo de una vez. Prueba con algo más pequeño.",
       "tooManyTries": "Demasiados intentos. Inténtalo de nuevo más tarde."
     },
     "auth": {

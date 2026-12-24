@@ -22,6 +22,7 @@ import { pipeline } from 'node:stream';
 import net, { type Socket } from 'node:net';
 import { promises as dns } from 'node:dns';
 import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, phoneRouteFor, type DoorDecision, type PhoneKeyFound } from './remote-door-policy';
+import { APP_TOO_OLD_STATUS, appTooOldBody } from './phone-app';
 import { PHONE_UNKNOWN, type SessionKind } from './phone-session-policy';
 import { setDoorSecret } from './remote-request';
 import { normalizeIp } from './ip-allowlist';
@@ -124,6 +125,7 @@ function codedRefusal(decision: Refused): { status: number; body: Record<string,
     const retryAfterSeconds = Math.max(1, Math.ceil(decision.waitMs / 1000));
     return { status: 429, body: { error: 'Too many tries. Try again later.', code: 'rate_limited', retryAfterSeconds }, headers: { 'retry-after': String(retryAfterSeconds) } };
   }
+  if (decision.action === 'app-too-old') return { status: APP_TOO_OLD_STATUS, body: appTooOldBody() };
   if (decision.action === 'phone-unknown') return { status: 401, body: { ...PHONE_UNKNOWN } };
   if (decision.action === 'limited') return { status: 403, body: { ...decision.body } };
   return null;
@@ -161,9 +163,18 @@ async function answerAtDoor(res: http.ServerResponse, decision: Refused, say?: R
   res.end(JSON.stringify(body));
 }
 
-function tooMuch(res: http.ServerResponse): void {
+/**
+ * More was sent than the route takes. On the phone app's own routes the
+ * answer carries the code the route itself would give and `say` puts its
+ * sentence into the household's language.
+ */
+async function tooMuch(res: http.ServerResponse, say?: RemoteDoorOptions['phoneWords']): Promise<void> {
+  const plain = { error: 'That is too much to send.' };
+  const coded = { ...plain, code: 'phone.tooLarge' };
+  const body = say ? await say(coded).catch(() => coded) : plain;
+  if (res.headersSent) return;
   res.writeHead(413, { 'cache-control': 'private, no-store', 'content-type': 'application/json', connection: 'close' });
-  res.end(JSON.stringify({ error: 'That is too much to send.' }));
+  res.end(JSON.stringify(body));
 }
 
 interface Passing {
@@ -175,9 +186,10 @@ interface Passing {
 
 function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options: RemoteDoorOptions, passing: Passing): void {
   const { maxBodyBytes } = passing;
+  const say = passing.pathname.startsWith('/api/phone/') ? options.phoneWords : undefined;
   // A body that says up front it is too big is never sent anywhere.
   if (maxBodyBytes !== undefined && Number(req.headers['content-length'] ?? 0) > maxBodyBytes) {
-    tooMuch(res);
+    void tooMuch(res, say);
     req.resume();
     return;
   }
@@ -205,7 +217,7 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
       if (sent <= maxBodyBytes || answered) return;
       answered = true;
       upstream.destroy();
-      if (!res.headersSent) tooMuch(res);
+      if (!res.headersSent) void tooMuch(res, say);
     });
   }
 
@@ -262,6 +274,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
         password,
         signedIn,
         phoneKey,
+        userAgent: req.headers['user-agent'],
       });
       if (decision.action !== 'pass') {
         // Whatever body came with a refused request is not read.

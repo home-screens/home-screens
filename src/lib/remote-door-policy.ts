@@ -12,6 +12,7 @@
  */
 import type { IncomingHttpHeaders, OutgoingHttpHeaders } from 'node:http';
 import { limitedAnswer, limitedPage, sessionMay, type SessionKind } from './phone-session-policy';
+import { tooOldForPhoneRoutes } from './phone-app';
 import { DOOR_SECRET_HEADER } from './remote-request';
 import { DEVIOUS_PATH, matchesRoute } from './route-patterns';
 
@@ -132,6 +133,8 @@ export type DoorDecision =
   | { action: 'weak-password' }
   /** A page asked for with no sign-in: send the browser to the sign-in page. */
   | { action: 'sign-in'; location: string }
+  /** An app too old for this hub, on the app's own routes, that the door would have refused for anything else. */
+  | { action: 'app-too-old' }
   /** A phone's key that is not good any more, on a route of its own: the app is told to forget it. */
   | { action: 'phone-unknown' }
   /** Too many of those from one visitor. */
@@ -173,6 +176,8 @@ export interface DoorRequest {
   signedIn: SessionKind | null;
   /** What the `Authorization` header holds, as the hub sees it: a phone's key that checks out, one that does not, or nothing. */
   phoneKey: PhoneKeyFound;
+  /** The `User-Agent` header, which is where the phone app says which version it is. */
+  userAgent?: string | undefined;
 }
 
 export type PhoneKeyFound = 'none' | 'good' | { waitMs: number };
@@ -188,8 +193,21 @@ export type PhoneKeyFound = 'none' | 'good' | { waitMs: number };
  * A wall's cookie, the display key and a media token are not asked about on
  * purpose. Outside the home only a grown-up's sign-in counts, or a phone one
  * of them signed in.
+ *
+ * One thing comes before every refusal: an app too old for this hub, on the
+ * app's own routes, is told that and nothing else. Its key may be perfectly
+ * good, and "this phone is not signed in" would make it throw the key away
+ * when all it needs is an update. A request that passes is told the same by
+ * the route (`phone-answer.ts`).
  */
 export function decideAtDoor(request: DoorRequest): DoorDecision {
+  const decision = decideWhoeverAsks(request);
+  if (decision.action === 'pass') return decision;
+  const target = parseTarget(request.rawUrl);
+  return target && tooOldForPhoneRoutes(target.pathname, request.userAgent) ? { action: 'app-too-old' } : decision;
+}
+
+function decideWhoeverAsks(request: DoorRequest): DoorDecision {
   const target = parseTarget(request.rawUrl);
   if (!target) return { action: 'refuse', status: 400 };
   if (request.password === 'none') return { action: 'no-password' };

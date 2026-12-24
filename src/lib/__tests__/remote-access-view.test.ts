@@ -276,13 +276,20 @@ describe('what the page shows once the hub is linked and the website is done', (
     expect(on.notices).toMatchObject([{ id: 'updateNeeded' }]);
   });
 
-  it('a key the service says it does not know: says so in place of everything else, with only the way out', () => {
-    for (const access of [ON, NEVER_ON, { ...NEVER_ON, state: 'failed' as const, step: 'setUp' as const, problem: 'unreachable' as const }]) {
+  it('a key the service says it does not know: says so in place of everything else, with only the ways out', () => {
+    const LEAD = 'settings.remoteAccessPage.lead.keyRefused';
+    // An address that was open, or on its way, opens again by itself: that can be turned off.
+    for (const access of [ON, { ...NEVER_ON, state: 'settingUp' as const }, { ...NEVER_ON, state: 'failed' as const, step: 'setUp' as const, problem: 'unreachable' as const }]) {
       const view = remoteAccessView(linked({ keyRefused: true, helperStopsOn: '2027-02-02' }, access));
-      expect(view).toMatchObject({ body: 'waiting', notices: [], canTurnOn: false, canTurnOff: false, canRemove: true, needsAttention: true });
-      expect(view.lead).toEqual({ tone: 'warning', titleKey: 'settings.remoteAccessPage.lead.keyRefused.title', bodyKey: 'settings.remoteAccessPage.lead.keyRefused.body' });
+      expect(view).toMatchObject({ body: 'waiting', notices: [], canTurnOn: false, canTurnOff: true, canRemove: true, needsAttention: true });
+      expect(view.lead).toEqual({ tone: 'warning', titleKey: `${LEAD}.title`, bodyKey: `${LEAD}.body` });
     }
-    expect(remoteAccessView({ ...linked({ keyRefused: true }), fromOutside: true }).canRemove).toBe(false);
+    // One that is off stays closed, and the page says that.
+    const closed = remoteAccessView(linked({ keyRefused: true }, NEVER_ON));
+    expect(closed).toMatchObject({ body: 'waiting', canTurnOn: false, canTurnOff: false, canRemove: true, needsAttention: true });
+    expect(closed.lead.bodyKey).toBe(`${LEAD}.bodyClosed`);
+    // Somebody away from home changes nothing.
+    expect(remoteAccessView({ ...linked({ keyRefused: true }, ON), fromOutside: true })).toMatchObject({ canRemove: false, canTurnOff: false });
   });
 
   it('a step failed, read from outside: no "Try again"', () => {

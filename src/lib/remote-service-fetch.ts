@@ -30,9 +30,10 @@ function hubUserAgent(): Promise<string> {
 
 /**
  * One try, with no retry of its own: each caller knows whether its request
- * is safe to send twice. Rejects with a `TimeoutError` once `timeoutMs` is up.
+ * is safe to send twice. Rejects with a `TimeoutError` once `timeoutMs` is up,
+ * and as soon as `giveUp` says the caller has stopped waiting.
  */
-export async function askService(url: string, init: ServiceRequest, timeoutMs: number): Promise<Response> {
+export async function askService(url: string, init: ServiceRequest, timeoutMs: number, giveUp?: AbortSignal): Promise<Response> {
   return fetch(url, {
     method: init.method,
     headers: { ...init.headers, 'User-Agent': await hubUserAgent() },
@@ -40,6 +41,7 @@ export async function askService(url: string, init: ServiceRequest, timeoutMs: n
     cache: 'no-store',
     // The service answers where it is asked; anything else is not the service.
     redirect: 'error',
-    signal: AbortSignal.timeout(timeoutMs),
+    // `giveUp` is the caller no longer wanting the answer: the ask ends then, deadline or not.
+    signal: giveUp ? AbortSignal.any([AbortSignal.timeout(timeoutMs), giveUp]) : AbortSignal.timeout(timeoutMs),
   });
 }

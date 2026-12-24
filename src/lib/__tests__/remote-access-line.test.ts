@@ -51,6 +51,10 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
     /** What the service says when asked where this hub stands. */
     standing: UNREACHABLE as Awaited<ReturnType<RemoteService['hubStanding']>>,
     asked: [] as string[],
+    /** The service takes the cut-off and does not answer, until `answerNow` or the line gives the ask up. */
+    hangs: false,
+    answerNow: () => {},
+    gaveUp: 0,
   };
   const next = <T,>(list: T[]): T => (list.length > 1 ? list.shift()! : list[0]);
   const hooks = { unlinked: [] as string[], asks: 0 };
@@ -69,7 +73,16 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
       unlink: async () => ({ ok: true }),
       async setUp() { service.asked.push('setUp'); return next(service.setUp); },
       async rotate() { service.asked.push('rotate'); return next(service.rotate); },
-      async cutOff() { service.asked.push('cutOff'); return service.cutOff; },
+      async cutOff(_hubKey, giveUp) {
+        service.asked.push('cutOff');
+        if (service.hangs) {
+          await new Promise<void>((resolve) => {
+            service.answerNow = resolve;
+            giveUp?.addEventListener('abort', () => { service.gaveUp += 1; resolve(); });
+          });
+        }
+        return service.cutOff;
+      },
       checkPass: async () => UNREACHABLE,
       endedSignIns: async () => UNREACHABLE,
     },
@@ -90,7 +103,7 @@ async function turnedOn(over: Parameters<typeof rig>[0] = {}) {
 
 beforeEach(() => {
   kept.fullDisk = false;
-  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1, refusedSince: null }, ended: null, access: null } satisfies RemoteAccessFile;
+  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null }, ended: null, access: null } satisfies RemoteAccessFile;
 });
 
 describe('turning remote access on', () => {
@@ -340,6 +353,43 @@ describe('a service that never heard the address was closed', () => {
     expect(service.asked).toEqual(['cutOff']);
     expect(await access()).toMatchObject({ cutOffOwed: false });
     expect(world.disk.secret).toBeNull();
+  });
+
+  it('keeps nobody waiting while it takes its time to answer: the page still reads, and Turn on goes ahead and gives the ask up', async () => {
+    const { line, world, service, clock, facts, access } = await closed();
+    service.hangs = true;
+    line.letGo(HUB_KEY);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['cutOff']);
+    // The ask is still out. Reading how things stand does not wait for it.
+    expect((await facts()).state).toBe('off');
+    // Neither does turning on again, which ends the ask: its answer is no longer wanted.
+    expect(await line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: true });
+    expect(service.gaveUp).toBe(1);
+    service.hangs = false;
+    await clock.pass(1);
+    expect((await facts()).state).toBe('on');
+    // The secret of the line made since is not the old ask's to remove, and nothing is owed.
+    expect(world.disk.secret).not.toBeNull();
+    expect(await access()).toMatchObject({ wanted: true, cutOffOwed: false });
+    service.asked.length = 0;
+    await clock.pass(3600);
+    expect(service.asked).not.toContain('cutOff');
+  });
+
+  it('does not let an answer that comes after the address was turned on again touch the new line', async () => {
+    const { line, world, service, clock, access } = await closed();
+    service.hangs = true;
+    line.letGo(HUB_KEY);
+    await clock.pass(1);
+    const answer = service.answerNow;
+    service.hangs = false;
+    expect(await line.turnOn(HUB_KEY, ADDRESS)).toEqual({ ok: true });
+    await clock.pass(1);
+    answer();
+    await clock.pass(1);
+    expect(world.disk.secret).not.toBeNull();
+    expect(await access()).toMatchObject({ wanted: true, cutOffOwed: false });
   });
 
   it('is not told anything once the address is turned on again', async () => {

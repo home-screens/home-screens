@@ -336,6 +336,19 @@ export default function RemoteAccessSection() {
         </SettingsPanel>
       )}
 
+      {view.body === 'waiting' && status.linked?.keyRefused && view.canTurnOff && (
+        <SettingsPanel title={t(`${PAGE}.lead.keyRefused.keepClosed`)} description={t(`${PAGE}.lead.keyRefused.keepClosedHint`)}>
+          <SettingsPanelPart>
+            <div className="flex items-center gap-2">
+              <Button size="sm" disabled={busy !== null} onClick={() => void run('off', actions.turnOff)} data-testid="remote-access-keep-closed">
+                {t(`${PAGE}.lead.keyRefused.keepClosed`)}
+              </Button>
+              {busy === 'off' && <Spinner className="text-hs-text-muted" />}
+            </div>
+          </SettingsPanelPart>
+        </SettingsPanel>
+      )}
+
       {view.body === 'code' && status.linking && (
         <>
           <CodePanel

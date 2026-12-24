@@ -9,7 +9,7 @@
  * carry the same names the launcher shows on their cards.
  */
 
-import type { Metadata, MetadataRoute } from 'next';
+import type { Metadata, MetadataRoute, Viewport } from 'next';
 import { householdWords } from '@/lib/household-words';
 
 /** The product's own name: the wall's tab and the pages that have no name of their own. */
@@ -57,7 +57,30 @@ export function isInstallablePage(page: string): page is InstallablePage {
 }
 
 /** The phone pages' own dark background, so the bar above an installed page matches it. */
-export const PHONE_THEME_COLOR = '#0a0a0a';
+const PHONE_THEME_COLOR = '#0a0a0a';
+
+/**
+ * The viewport of the phone pages (`/remote`, `/chores`).
+ *
+ * Inside the Home Screens app the page is told it may run to the very edges
+ * of the screen (`viewport-fit=cover`): the app lays the page out under the
+ * phone's own bar at the bottom, and the page's tab bar and sheets leave room
+ * for it themselves (`env(safe-area-inset-bottom)`), which reads as nothing
+ * until the page is told this. The apps used to write it into the tag with a
+ * script of their own after every load; it is the page's to say. A browser is
+ * left as it was, where turning the phone on its side would otherwise slide
+ * the page under the camera.
+ */
+export function phonePageViewport(inApp: boolean): Viewport {
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    themeColor: PHONE_THEME_COLOR,
+    ...(inApp ? { viewportFit: 'cover' as const } : {}),
+  };
+}
 
 /**
  * `generateMetadata` for a phone page that can be added to a home screen: its

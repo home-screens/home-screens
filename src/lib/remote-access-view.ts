@@ -281,14 +281,17 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
     const notices: ViewNotice[] = [];
     if (status.linked.keyRefused) {
       // Nothing here can be turned on or tried again until the service knows this hub, or the link is removed.
+      // The address is closed already. One that was open opens again by itself when the service knows the hub
+      // again, and a grown-up can always say no to that: turning it off keeps it closed.
+      const opensAgain = access.state !== 'off';
       return {
         body: 'waiting',
-        lead: lead('warning', 'keyRefused.title', 'keyRefused.body'),
+        lead: lead('warning', 'keyRefused.title', opensAgain ? 'keyRefused.body' : 'keyRefused.bodyClosed'),
         notices,
         canStart: false,
         canRemove: atHome,
         canTurnOn: false,
-        canTurnOff: false,
+        canTurnOff: atHome && opensAgain,
         needsAttention: true,
       };
     }

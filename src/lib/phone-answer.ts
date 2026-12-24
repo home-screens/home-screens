@@ -7,21 +7,21 @@
  * - A refusal's `error` sentence is said in the household's language. The
  *   app shows that sentence as it arrives, and a German family read English
  *   off it. `code`, `params` and everything else stay as they are.
+ * - A refusal that left the route with no code (a body that is not JSON, one
+ *   too large, something going wrong inside) is given one
+ *   (`codeForBareAnswer`), and with it a sentence in that language.
  */
 import { NextResponse } from 'next/server';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { serverTranslate } from '@/i18n/server-translate';
 import { readConfigCached } from './config-cache';
-import { appTooOld, MIN_APP } from './phone-app';
-import { phoneRefusalWords } from './phone-refusals';
+import { APP_TOO_OLD_STATUS, appTooOld, appTooOldBody } from './phone-app';
+import { codeForBareAnswer, phoneRefusalWords } from './phone-refusals';
 
 /** The refusal for an app too old for this hub, or null for one that is not, and for anything that is not the app. */
 function tooOldAnswer(request: Request): Response | null {
   if (!appTooOld(request.headers.get('user-agent'))) return null;
-  return NextResponse.json(
-    { error: 'This version of the Home Screens app is too old for this Home Screens. Update the app.', code: 'app.tooOld', params: { min: MIN_APP } },
-    { status: 426, headers: { 'Cache-Control': 'no-store' } },
-  );
+  return NextResponse.json(appTooOldBody(), { status: APP_TOO_OLD_STATUS, headers: { 'Cache-Control': 'no-store' } });
 }
 
 type Params = Record<string, string | number>;
@@ -45,12 +45,23 @@ export async function bodyInHouseholdWords<T extends Record<string, unknown>>(bo
   }
 }
 
-/** A refusal with its `error` in the household's language. Anything else is passed on untouched. */
+/**
+ * A refusal's body with a code, for one that came without: the code its
+ * status stands for on the phone app's routes, or the body as it was.
+ */
+export function bodyWithCode<T extends Record<string, unknown>>(body: T, status: number): T {
+  if (typeof body.code === 'string') return body;
+  const code = codeForBareAnswer(status);
+  return code ? { ...body, code } : body;
+}
+
+/** A refusal with a code and its `error` in the household's language. Anything else is passed on untouched. */
 async function inHouseholdWords(answer: Response): Promise<Response> {
   if (answer.ok || !(answer.headers.get('content-type') ?? '').includes('application/json')) return answer;
   const body = await answer.clone().json().catch(() => null) as Record<string, unknown> | null;
-  if (!body || typeof body !== 'object') return answer;
-  const said = await bodyInHouseholdWords(body);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return answer;
+  const coded = bodyWithCode(body, answer.status);
+  const said = await bodyInHouseholdWords(coded);
   if (said === body) return answer;
   const headers = new Headers(answer.headers);
   headers.delete('content-length');

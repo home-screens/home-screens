@@ -1389,6 +1389,7 @@
           "errors": {
             "unreachable": "La dernière sauvegarde n'a pas pu être envoyée. Home Screens Plus était injoignable. Un nouvel essai sera fait.",
             "no-room": "Il n'y a plus de place pour une nouvelle sauvegarde. Supprimez-en quelques-unes sur le site web.",
+            "wait-for-room": "Il n'y a pas encore de place pour une nouvelle sauvegarde. De la place se libère, et la prochaine sauvegarde sera tentée à son tour. Vous n'avez rien à supprimer.",
             "too-big": "La dernière sauvegarde est trop grosse pour Home Screens Plus.",
             "plus-needed": "La dernière sauvegarde n'a pas été envoyée. Votre abonnement est terminé.",
             "not-linked": "La dernière sauvegarde n'a pas été envoyée. Ce hub n'est plus relié à votre compte.",
@@ -3021,7 +3022,10 @@
         },
         "keyRefused": {
           "title": "Le service d’accès à distance ne reconnaît pas ce Home Screens pour le moment",
-          "body": "Votre adresse est fermée pour l’instant, et Home Screens continue de demander tout seul. Si le service s’est seulement emmêlé un moment, tout revient sans que vous ayez rien à faire. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau."
+          "body": "Votre adresse est fermée pour l’instant, et Home Screens continue de demander tout seul. Si le service a seulement perdu le fil un instant, tout revient sans que vous ayez rien à faire. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau.",
+          "bodyClosed": "Votre adresse est fermée et le reste. Home Screens continue de demander tout seul, et dès que le service reconnaît de nouveau ce Home Screens, vous pourrez réactiver l’accès à distance ici. S’il ne reconnaît toujours pas ce Home Screens au bout d’une journée, le lien est retiré ici et vous pourrez le relier de nouveau.",
+          "keepClosed": "Garder mon adresse fermée",
+          "keepClosedHint": "Votre adresse est fermée pour l’instant. Elle se rouvre toute seule dès que le service reconnaît de nouveau ce Home Screens, sauf si vous choisissez de la garder fermée."
         }
       },
       "notices": {

@@ -1389,6 +1389,7 @@
           "errors": {
             "unreachable": "De laatste back-up kon niet worden verstuurd. Home Screens Plus was niet bereikbaar. Het wordt opnieuw geprobeerd.",
             "no-room": "Er is geen ruimte meer voor een nieuwe back-up. Verwijder er een paar op de website.",
+            "wait-for-room": "Er is nog geen ruimte voor een nieuwe back-up. Er wordt ruimte gemaakt, en de volgende back-up wordt geprobeerd wanneer die aan de beurt is. Je hoeft niets te verwijderen.",
             "too-big": "De laatste back-up is te groot voor Home Screens Plus.",
             "plus-needed": "De laatste back-up is niet verstuurd. Je abonnement is afgelopen.",
             "not-linked": "De laatste back-up is niet verstuurd. Deze hub is niet meer aan je account gekoppeld.",
@@ -3021,7 +3022,10 @@
         },
         "keyRefused": {
           "title": "De dienst voor toegang op afstand kent deze Home Screens nu niet",
-          "body": "Je adres is voorlopig dicht, en Home Screens blijft het vanzelf vragen. Als de dienst alleen even de draad kwijt was, komt alles terug zonder dat je iets hoeft te doen. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen."
+          "body": "Je adres is voorlopig dicht, en Home Screens blijft het vanzelf vragen. Als de dienst alleen even de draad kwijt was, komt alles terug zonder dat je iets hoeft te doen. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
+          "bodyClosed": "Je adres is dicht en blijft dicht. Home Screens blijft het vanzelf vragen, en zodra de dienst deze Home Screens weer kent, kun je toegang op afstand hier weer aanzetten. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
+          "keepClosed": "Mijn adres dicht houden",
+          "keepClosedHint": "Je adres is nu dicht. Het gaat vanzelf weer open zodra de dienst deze Home Screens weer kent, tenzij je ervoor kiest het dicht te houden."
         }
       },
       "notices": {

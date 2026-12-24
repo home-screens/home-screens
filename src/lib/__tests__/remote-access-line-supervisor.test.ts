@@ -103,7 +103,7 @@ function rig() {
 }
 
 beforeEach(() => {
-  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1, refusedSince: null }, ended: null, access: null } satisfies RemoteAccessFile;
+  kept.file = { linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 1, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null }, ended: null, access: null } satisfies RemoteAccessFile;
 });
 
 describe('turning on with the real keeper of the helper', () => {

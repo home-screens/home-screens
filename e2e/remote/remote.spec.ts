@@ -463,3 +463,57 @@ test('the disconnected banner clears once the status poll recovers', async ({ pa
   blocked = false;
   await expect(page.getByTestId('connection-banner')).toBeHidden({ timeout: 15000 });
 });
+
+test.describe('the page fills the whole screen inside the app, with no script from the app', () => {
+  const PHONE = { width: 390, height: 844 };
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  const viewportOf = (page: import('@playwright/test').Page) => page.locator('meta[name="viewport"]').getAttribute('content');
+
+  /** Each phone page, with what the hub said about its viewport. `HS_SHOTS` names a folder to leave pictures of the top and the bottom in. */
+  async function eachPage(page: import('@playwright/test').Page, who: string, check: (content: string | null, path: string) => void): Promise<void> {
+    for (const path of ['/remote', '/chores']) {
+      await page.goto(path);
+      check(await viewportOf(page), path);
+      // Nothing wider than the phone.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(PHONE.width);
+      const dir = process.env.HS_SHOTS;
+      if (!dir) continue;
+      const name = `${dir}/${path.slice(1)}-${who}`;
+      await page.waitForLoadState('networkidle');
+      await page.screenshot({ path: `${name}.png` });
+      await page.evaluate(() => {
+        const scrollers = [document.scrollingElement, ...document.querySelectorAll('*')].filter((el): el is Element => !!el && el.scrollHeight > el.clientHeight + 1);
+        for (const el of scrollers) el.scrollTop = el.scrollHeight;
+      });
+      await page.screenshot({ path: `${name}-bottom.png` });
+    }
+  }
+
+  test('a desktop browser gets the plain viewport', async ({ page }) => {
+    for (const path of ['/remote', '/chores']) {
+      await page.goto(path);
+      const content = await viewportOf(page);
+      expect(content, path).toContain('width=device-width');
+      expect(content, path).not.toContain('viewport-fit');
+    }
+  });
+
+  test.describe('in a phone browser', () => {
+    test.use({ userAgent: `${IPHONE} Version/18.0 Mobile/15E148 Safari/604.1`, viewport: PHONE });
+
+    test('the viewport is the plain one too', async ({ page }) => {
+      await eachPage(page, 'browser', (content, path) => {
+        expect(content, path).toContain('width=device-width');
+        expect(content, path).not.toContain('viewport-fit');
+      });
+    });
+  });
+
+  test.describe('in the app', () => {
+    test.use({ userAgent: `${IPHONE} HomeScreensApp/1.0 (ios)`, viewport: PHONE });
+
+    test('the hub says viewport-fit=cover itself', async ({ page }) => {
+      await eachPage(page, 'app', (content, path) => expect(content, path).toContain('viewport-fit=cover'));
+    });
+  });
+});
