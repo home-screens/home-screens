@@ -6,6 +6,7 @@ import {
   getActiveScreens,
   buildBootstrapMain,
   buildNewDisplay,
+  takesOverHome,
 } from '@/lib/editor-multi-display';
 import { backToOneWall, canGoBackToOneWall } from '@/lib/one-wall-home';
 import { COALESCE_KEYS } from '@/stores/editor-save';
@@ -18,41 +19,28 @@ export function createDisplaySlice(
 ): DisplayActions {
   return {
     addDisplay: (display, mainName) => {
-      // Multi-display bootstrap has two paths, both handled below via
-      // `buildBootstrapMain` / `buildNewDisplay`:
-      //   1. First display added is non-main → auto-seed a sibling `main` from
-      //      the existing global screens + profiles so the hub's kiosk keeps
-      //      showing what it was showing before multi-display turned on.
-      //   2. First display added IS `main` without its own screens → that new
-      //      display itself inherits global screens/profiles (can't sibling-seed
-      //      because there can only be one `main`).
+      // The home's own wall becomes the display `main` when the first display
+      // is added, and goes on showing what it showed: made beside a first
+      // display of any other name, or the added display itself when that one
+      // is called `main` (there can only be one). Such a `main` takes the
+      // home's size too, whatever size it was added with: the home's screens
+      // are laid out for it.
       //
       // Profiles are per-display in multi-display mode; we deep-clone the
-      // shared pool only onto the bootstrapped main, and every subsequent display
-      // starts with an empty profile list alongside its empty screens list.
+      // shared pool only onto that main, and every other display starts with
+      // an empty profile list alongside its empty screens list.
       mutateConfig((config) => {
         const existingDisplays = config.displays ?? [];
-        const isFirstDisplay = existingDisplays.length === 0;
-
-        // Path 1: the first display the user adds is NOT `main`. Seed a sibling
-        // `main` from the globals so the hub kiosk keeps rendering its
-        // existing layout. (An empty display list means there is no `main` yet,
-        // so `isFirstDisplay` alone is a sufficient trigger.)
-        const seedSiblingMain = isFirstDisplay && !isMainDisplay(display.id);
-
-        // Path 2: the first display added IS `main` and brings no screens of its
-        // own. It can't sibling-seed (there is only one `main`), so it inherits
-        // the global screens/profiles/activeProfile directly.
-        const mainInheritsGlobals =
-          isFirstDisplay && isMainDisplay(display.id) && !display.screens;
+        // A second display under a name that is taken would be refused on save.
+        if (existingDisplays.some((d) => d.id === display.id)) return {};
 
         const nextDisplays = [...existingDisplays];
-
-        if (seedSiblingMain) {
-          nextDisplays.push(buildBootstrapMain(config, mainName));
+        if (takesOverHome(config, display.id)) {
+          nextDisplays.push(buildBootstrapMain(config, display.name));
+        } else {
+          if (existingDisplays.length === 0) nextDisplays.push(buildBootstrapMain(config, mainName));
+          nextDisplays.push(buildNewDisplay(display));
         }
-
-        nextDisplays.push(buildNewDisplay(display, config, mainInheritsGlobals));
 
         // Keep the editor focused on "main" so the user's existing screens stay
         // visible until they explicitly switch to the newly-added display.

@@ -1,5 +1,6 @@
 import type { DisplayNode, DisplayNodeSettings, GlobalSettings, ScreenConfiguration } from '@/types/config';
-import { filterConfigForDisplay, isMainDisplay } from '@/lib/display-filter';
+import { filterConfigForDisplay, isMainDisplay, isScreenEmpty } from '@/lib/display-filter';
+import { buildBootstrapMain } from '@/lib/editor-multi-display';
 import { DISPLAY_NODE_SETTINGS_KEYS } from '@/lib/display-override-fields';
 import { stableStringify } from '@/lib/stable-stringify';
 
@@ -46,17 +47,56 @@ export function mainDisplayHasOwnSettings(config: ScreenConfiguration): boolean 
 }
 
 /**
+ * What going back does to the home's screens, for the question before it.
+ *
+ * - `main`: the main display's screens stay. `older` counts the ones the home
+ *   had before it had displays, when none of them is among the main display's:
+ *   nothing shows them any more, and going back drops them. The usual home has
+ *   none, since its main display began with those very screens.
+ * - `home`: the main display has no screens, and the ones the home had before
+ *   come back.
+ */
+export function screensAfterGoingBack(config: ScreenConfiguration): { from: 'main' | 'home'; count: number; older: number } {
+  const main = config.displays?.[0]?.screens ?? [];
+  if (main.length === 0 && config.screens.length > 0) return { from: 'home', count: config.screens.length, older: 0 };
+  const kept = new Set(main.map((s) => s.id));
+  const older = config.screens.some((s) => kept.has(s.id)) ? [] : config.screens.filter((s) => !isScreenEmpty(s));
+  return { from: 'main', count: main.length, older: older.length };
+}
+
+/**
+ * The main display going back turns into the home. One with no screens would
+ * leave a home without any, so the home's own come back in its place, with the
+ * profiles, rules, size and rotation that belong to them. What it had set for
+ * itself otherwise stays.
+ */
+function mainToKeep(config: ScreenConfiguration): DisplayNode {
+  const main = config.displays![0];
+  if (screensAfterGoingBack(config).from === 'main') return main;
+  const before = buildBootstrapMain(config, main.name);
+  const { displayWidth: _w, displayHeight: _h, displayTransform: _t, ...own } = main.settings ?? {};
+  return {
+    ...before,
+    settings: own,
+    ...(main.touchMatrix ? { touchMatrix: main.touchMatrix } : {}),
+    ...(main.newCardsTouchOff !== undefined ? { newCardsTouchOff: main.newCardsTouchOff } : {}),
+  };
+}
+
+/**
  * The config of a home with one wall that shows what the main display shows
  * now: the reverse of the step that made a main display when the first
  * display was added. The main display's screens, profiles and rules become
  * the home's, and what it runs on (the shared settings with its own on top,
  * read through the same `filterConfigForDisplay` its wall uses) becomes the
- * settings. Returns the config unchanged when the home cannot go back.
+ * settings. A main display with no screens gives the home back the ones it
+ * had before (`mainToKeep`). Returns the config unchanged when the home cannot
+ * go back.
  */
 export function backToOneWall(config: ScreenConfiguration): ScreenConfiguration {
   if (!canGoBackToOneWall(config.displays)) return config;
-  const main = config.displays![0];
-  const view = filterConfigForDisplay(config, main.id);
+  const main = mainToKeep(config);
+  const view = filterConfigForDisplay({ ...config, displays: [main] }, main.id);
   if (!view) return config;
 
   const settings: GlobalSettings = { ...view.settings };

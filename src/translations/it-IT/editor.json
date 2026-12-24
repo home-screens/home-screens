@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (capovolto)",
       "formRotation270": "270° in senso orario (verticale)",
       "formRotationHint": "Sceglie come è girato il display. La larghezza e l'altezza qui sopra si scambiano da sole, così il lato più lungo corrisponde alla rotazione scelta.",
+      "formOwnWall": "È la parete che hai già. Conserva le sue schermate, la dimensione, la rotazione e le impostazioni.",
       "formCancel": "Annulla",
       "formAddDisplay": "Aggiungi display",
       "formErrorName": "Il nome è obbligatorio.",
@@ -3781,6 +3782,15 @@
           "other": "Le tue {count} schermate restano come sono."
         },
         "confirmRest": "La parete conserva dimensione e rotazione. Le Impostazioni tornano a essere un unico elenco, senza Predefinite e Per display.",
+        "confirmBack": {
+          "one": "Il display {name} non ha schermate, quindi torna quella che avevi prima, con la sua dimensione e rotazione.",
+          "other": "Il display {name} non ha schermate, quindi tornano le {count} schermate che avevi prima, con la loro dimensione e rotazione."
+        },
+        "confirmList": "Le Impostazioni tornano a essere un unico elenco, senza Predefinite e Per display.",
+        "confirmOlder": {
+          "one": "Una vecchia schermata che nessun display mostra più viene eliminata.",
+          "other": "{count} vecchie schermate che nessun display mostra più vengono eliminate."
+        },
         "confirmOwn": "Dove il display {name} aveva una sua impostazione, resta quella.",
         "confirmLater": "Puoi aggiungere di nuovo un display quando vuoi.",
         "done": "Questa casa ha di nuovo una sola parete."

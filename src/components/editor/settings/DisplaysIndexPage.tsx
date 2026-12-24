@@ -39,7 +39,8 @@ import Notice from '@/components/ui/Notice';
 import { useOriginStatus } from '@/hooks/useOrigin';
 import HubAddressUnknownNotice, { ForHomeHint } from '@/components/editor/HubAddressUnknownNotice';
 import { useSettingsSaveFailedText } from '@/hooks/useSettingsAutosave';
-import { canGoBackToOneWall, isOneWallHome, mainDisplayHasOwnSettings } from '@/lib/one-wall-home';
+import { canGoBackToOneWall, isOneWallHome, mainDisplayHasOwnSettings, screensAfterGoingBack } from '@/lib/one-wall-home';
+import { takesOverHome } from '@/lib/editor-multi-display';
 import { useConfirmStore } from '@/stores/confirm-store';
 import StatusPill from '@/components/ui/StatusPill';
 
@@ -223,6 +224,10 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
   const [height, setHeight] = useState<number>(initialOriented.height);
   const [transform, setTransform] = useState<'normal' | '90' | '180' | '270'>(initialTransform);
 
+  // Called `main` before the home has one, this is the wall it already has, so
+  // its size is not a question: `addDisplay` keeps the home's.
+  const isOwnWall = !initial && takesOverHome(config, id);
+
   const [error, setError] = useState<{ field: DisplayFormField; message: string } | null>(null);
 
   /**
@@ -247,9 +252,15 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
   const handleSubmit = () => {
     setError(null);
     const trimmedName = name.trim();
-    const problem = displayFormProblem({ name, id, width, height, isEdit: !!initial, takenIds });
+    const size = isOwnWall ? { width: DEFAULT_DISPLAY_WIDTH, height: DEFAULT_DISPLAY_HEIGHT } : { width, height };
+    const problem = displayFormProblem({ name, id, ...size, isEdit: !!initial, takenIds });
     if (problem) {
       setError({ field: problem.field, message: t(problem.messageKey, problem.params) });
+      return;
+    }
+
+    if (isOwnWall) {
+      onSubmit({ id, name: trimmedName, screens: [] });
       return;
     }
 
@@ -332,6 +343,9 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
         )}
       </label>
 
+      {isOwnWall ? (
+        <FieldHint>{t('settings.displaysIndex.formOwnWall')}</FieldHint>
+      ) : (<>
       {/* Per-display dimensions */}
       <div>
         <span className="text-xs text-hs-text-muted block mb-2">
@@ -391,6 +405,7 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
           {t('settings.displaysIndex.formRotationHint')}
         </FieldHint>
       </label>
+      </>)}
 
       {error && (
         <Notice tone="danger" role="alert">{error.message}</Notice>
@@ -521,16 +536,24 @@ export default function DisplaysIndexPage({ addAsked = false, onAddOpened }: {
     await mutateAndSave(() => addDisplay(display, t('settings.displaysIndex.mainDisplayName')));
   };
 
+  // A main display with no screens gives the home back the ones it had before.
+  const goingBack = screensAfterGoingBack(config);
+  const screensComeBack = () => t('settings.displaysIndex.oneWall.confirmBack', { count: goingBack.count, name: displays[0].name });
+
   /**
-   * Fold the main display back into a home with one wall. Nothing is thrown
-   * away, so the question has the plain button and not the red one.
+   * Fold the main display back into a home with one wall. No screen that a
+   * wall shows is thrown away, so the question has the plain button and not
+   * the red one.
    */
   const handleGoBack = async () => {
     const main = displays[0];
     const ok = await useConfirmStore.getState().confirm({
       title: t('settings.displaysIndex.oneWall.confirmTitle'),
       message: [
-        `${t('settings.displaysIndex.oneWall.confirmScreens', { count: displayScreenCount(main) })} ${t('settings.displaysIndex.oneWall.confirmRest')}`,
+        goingBack.from === 'home'
+          ? `${screensComeBack()} ${t('settings.displaysIndex.oneWall.confirmList')}`
+          : `${t('settings.displaysIndex.oneWall.confirmScreens', { count: goingBack.count })} ${t('settings.displaysIndex.oneWall.confirmRest')}`,
+        ...(goingBack.older > 0 ? [t('settings.displaysIndex.oneWall.confirmOlder', { count: goingBack.older })] : []),
         [
           ...(mainDisplayHasOwnSettings(config) ? [t('settings.displaysIndex.oneWall.confirmOwn', { name: main.name })] : []),
           t('settings.displaysIndex.oneWall.confirmLater'),
@@ -721,7 +744,7 @@ export default function DisplaysIndexPage({ addAsked = false, onAddOpened }: {
         >
           <div className="flex-1 min-w-0">
             <div className="text-sm font-medium text-hs-text-body mb-1">{t('settings.displaysIndex.oneWall.title')}</div>
-            <p className="text-[13px] text-hs-text-muted leading-relaxed">{t('settings.displaysIndex.oneWall.body')}</p>
+            <p className="text-[13px] text-hs-text-muted leading-relaxed">{goingBack.from === 'home' ? screensComeBack() : t('settings.displaysIndex.oneWall.body')}</p>
           </div>
           <Button variant="secondary" className="shrink-0" disabled={saving} onClick={handleGoBack}>
             {t('settings.displaysIndex.oneWall.button')}

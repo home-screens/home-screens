@@ -11,6 +11,7 @@ import {
   MAIN_DISPLAY_ID,
   orientDimensions,
   getDisplayScreens,
+  isMainDisplay,
 } from '@/lib/display-filter';
 
 /**
@@ -309,10 +310,9 @@ export function updateScreenModulesInConfig(
 }
 
 /**
- * When the first display added is NOT `main`, promote the pre-multi-display
- * global screens/profiles/dimensions into a sibling `main` display so the hub
- * kiosk keeps rendering what it rendered before the user turned multi-display
- * on. The shared profile pool is deep-cloned; in multi-display mode
+ * Promote the pre-multi-display global screens/profiles/dimensions into the
+ * `main` display so the hub kiosk keeps rendering what it rendered before the
+ * user turned multi-display on. The shared profile pool is deep-cloned; in multi-display mode
  * profiles are per-display.
  */
 export function buildBootstrapMain(config: ScreenConfiguration, name = 'Main Display'): DisplayNode {
@@ -339,54 +339,32 @@ export function buildBootstrapMain(config: ScreenConfiguration, name = 'Main Dis
 }
 
 /**
- * Assemble the DisplayNode for a brand-new display. `inheritFromGlobal` is
- * true only for the "add main as the very first display" bootstrap path;
- * that display then inherits the single-display screens/profiles/activeProfile,
- * since there can only be one `main` and we can't seed a sibling.
- *
- * Everyone else starts with an empty screens list (fresh display designed at
- * its own resolution) and an empty profiles list.
+ * Whether a display added under `id` is the wall the home already has. The
+ * main display is that wall, so until the list holds one, the display that
+ * takes the name takes over the home's screens, size and settings.
+ */
+export function takesOverHome(config: ScreenConfiguration | null | undefined, id: string): boolean {
+  return isMainDisplay(id) && !(config?.displays ?? []).some((d) => isMainDisplay(d.id));
+}
+
+/**
+ * Assemble the DisplayNode for a brand-new display that is not the home's own
+ * wall: an empty screens list (a fresh display designed at its own
+ * resolution) unless it brings screens, and an empty profiles list.
  */
 export function buildNewDisplay(
   display: { id: string; name: string } & Partial<Omit<DisplayNode, 'id' | 'name' | 'screens'>> & { screens?: Screen[] },
-  config: ScreenConfiguration,
-  inheritFromGlobal: boolean,
 ): DisplayNode {
-  const initialProfiles: Profile[] = inheritFromGlobal
-    ? structuredClone(config.profiles ?? [])
-    : [];
-  const inheritedActiveProfile = inheritFromGlobal
-    ? config.settings.activeProfile
-    : undefined;
-
-  const screens: Screen[] = inheritFromGlobal
-    ? structuredClone(config.screens)
-    : display.screens ?? [];
-
-  const inheritedRules: DisplayRule[] | undefined =
-    inheritFromGlobal && config.rules && config.rules.length > 0
-      ? structuredClone(config.rules)
-      : undefined;
-
   return {
     id: display.id,
     name: display.name,
-    screens,
-    profiles: initialProfiles,
-    ...(inheritedRules ? { rules: inheritedRules } : {}),
+    screens: display.screens ?? [],
+    profiles: [],
     ...(display.displayWidth != null ? { displayWidth: display.displayWidth } : {}),
     ...(display.displayHeight != null ? { displayHeight: display.displayHeight } : {}),
     ...(display.displayTransform ? { displayTransform: display.displayTransform } : {}),
-    // The hub's touch matrix moves onto main with everything else: once a
-    // displays list exists the global one is no longer read.
-    ...(display.touchMatrix ?? (inheritFromGlobal ? config.settings.touchMatrix : undefined)
-      ? { touchMatrix: display.touchMatrix ?? config.settings.touchMatrix }
-      : {}),
-    ...(display.activeProfile
-      ? { activeProfile: display.activeProfile }
-      : inheritedActiveProfile
-        ? { activeProfile: inheritedActiveProfile }
-        : {}),
+    ...(display.touchMatrix ? { touchMatrix: display.touchMatrix } : {}),
+    ...(display.activeProfile ? { activeProfile: display.activeProfile } : {}),
     ...(display.settings ? { settings: display.settings } : {}),
   };
 }

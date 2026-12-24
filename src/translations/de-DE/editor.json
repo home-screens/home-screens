@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (umgekehrt)",
       "formRotation270": "270° im Uhrzeigersinn (Hochformat)",
       "formRotationHint": "Legt fest, wie das Display ausgerichtet ist. Breite und Höhe oben werden automatisch getauscht, sodass die längere Kante zur gewählten Drehung passt.",
+      "formOwnWall": "Das ist die Wand, die du jetzt hast. Sie behält ihre Bildschirme, Größe, Drehung und Einstellungen.",
       "formCancel": "Abbrechen",
       "formAddDisplay": "Display hinzufügen",
       "formErrorName": "Name ist erforderlich.",
@@ -3781,6 +3782,15 @@
           "other": "Deine {count} Bildschirme bleiben, wie sie sind."
         },
         "confirmRest": "Die Wand behält Größe und Drehung. Die Einstellungen werden wieder eine Liste, ohne Standardwerte und Pro Display.",
+        "confirmBack": {
+          "one": "{name} hat keine Bildschirme. Deshalb kommt der Bildschirm zurück, den du vorher hattest, mit seiner Größe und Drehung.",
+          "other": "{name} hat keine Bildschirme. Deshalb kommen die {count} Bildschirme zurück, die du vorher hattest, mit ihrer Größe und Drehung."
+        },
+        "confirmList": "Die Einstellungen werden wieder eine Liste, ohne Standardwerte und Pro Display.",
+        "confirmOlder": {
+          "one": "{count} älterer Bildschirm, den kein Display mehr zeigt, fällt weg.",
+          "other": "{count} ältere Bildschirme, die kein Display mehr zeigt, fallen weg."
+        },
         "confirmOwn": "Wo {name} eine eigene Einstellung hatte, bleibt diese erhalten.",
         "confirmLater": "Du kannst jederzeit wieder ein Display hinzufügen.",
         "done": "Dieses Zuhause hat wieder eine Wand."

@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (opp ned)",
       "formRotation270": "270° med klokken (stående)",
       "formRotationHint": "Velger hvilken vei displayet står. Bredden og høyden ovenfor bytter plass automatisk, slik at den lengste kanten passer med rotasjonen du valgte.",
+      "formOwnWall": "Dette er veggen du har nå. Den beholder skjermene, størrelsen, rotasjonen og innstillingene sine.",
       "formCancel": "Avbryt",
       "formAddDisplay": "Legg til display",
       "formErrorName": "Du må skrive inn et navn.",
@@ -3781,6 +3782,15 @@
           "other": "De {count} skjermene dine blir som de er."
         },
         "confirmRest": "Veggen beholder størrelsen og rotasjonen sin. Innstillinger blir én liste igjen, uten Standardvalg og Per display.",
+        "confirmBack": {
+          "one": "{name} har ingen skjermer, så skjermen du hadde før, kommer tilbake med størrelsen og rotasjonen sin.",
+          "other": "{name} har ingen skjermer, så de {count} skjermene du hadde før, kommer tilbake med størrelsen og rotasjonen sin."
+        },
+        "confirmList": "Innstillinger blir én liste igjen, uten Standardvalg og Per display.",
+        "confirmOlder": {
+          "one": "{count} eldre skjerm som ikke vises på noe display lenger, forsvinner.",
+          "other": "{count} eldre skjermer som ikke vises på noe display lenger, forsvinner."
+        },
         "confirmOwn": "Der {name} hadde en egen innstilling, er det den som beholdes.",
         "confirmLater": "Du kan legge til et display igjen når som helst.",
         "done": "Dette hjemmet har én vegg igjen."

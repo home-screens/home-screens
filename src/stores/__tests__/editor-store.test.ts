@@ -3049,11 +3049,19 @@ describe('editor store', () => {
       config.settings.activeProfile = 'day';
       store.setState({ config });
 
+      config.settings.displayWidth = 1080;
+      config.settings.displayHeight = 1920;
+      config.settings.displayTransform = '90';
+      config.settings.screensaver = { mode: 'screen', screenId: 's2' } as never;
+
+      // What the add form sends: an empty list of screens, and a size of its own.
       store.getState().addDisplay({
         id: 'main',
         name: 'Main',
+        screens: [],
         displayWidth: 1920,
         displayHeight: 1080,
+        displayTransform: 'normal',
       });
 
       const displays = store.getState().config!.displays!;
@@ -3064,11 +3072,41 @@ describe('editor store', () => {
       // deep-cloned copy of the root pool.
       expect(displays[0].profiles?.map((p) => p.id)).toEqual(['day']);
       expect(displays[0].activeProfile).toBe('day');
-      // Rules inherit on the explicit-main path too (buildNewDisplay).
+      // Rules inherit on the explicit-main path too.
       expect(displays[0].rules?.map((r) => r.id)).toEqual(['r1']);
-      // User-provided dims are still respected (not overwritten by global).
-      expect(displays[0].displayWidth).toBe(1920);
-      expect(displays[0].displayHeight).toBe(1080);
+      // The home's size, whatever the form said: its screens are laid out for it.
+      expect(displays[0]).toMatchObject({ name: 'Main', displayWidth: 1080, displayHeight: 1920, displayTransform: '90' });
+      // The screensaver's screen is among them under the id it is known by.
+      const { screenId } = store.getState().config!.settings.screensaver as { screenId: string };
+      expect(displays[0].screens.some((s) => s.id === screenId)).toBe(true);
+      expect(store.getState().selectedDisplayId).toBe('main');
+    });
+
+    it('is the same main as the one made beside a first display of another name', () => {
+      const store = useEditorStore;
+      const config = makeConfig({ screens: [{ id: 's1', name: 'A', backgroundImage: '', modules: [] }] });
+      store.setState({ config, selectedDisplayId: null });
+      store.getState().addDisplay({ id: 'main', name: 'Main display', screens: [] });
+      const added = store.getState().config!.displays![0];
+
+      store.setState({ config, selectedDisplayId: null });
+      store.getState().addDisplay({ id: 'kitchen', name: 'Kitchen', screens: [] }, 'Main display');
+      expect(added).toEqual(store.getState().config!.displays![0]);
+    });
+
+    it('takes the home over in a list that holds no main yet, and leaves a main that exists alone', () => {
+      const store = useEditorStore;
+      const config = makeConfig({
+        screens: [{ id: 's1', name: 'A', backgroundImage: '', modules: [] }],
+        displays: [{ id: 'kitchen', name: 'Kitchen', screens: [] }],
+      });
+      store.setState({ config });
+      store.getState().addDisplay({ id: 'main', name: 'Main', screens: [] });
+      const after = store.getState().config!;
+      expect(after.displays!.map((d) => [d.id, d.screens.length])).toEqual([['kitchen', 0], ['main', 1]]);
+
+      store.getState().addDisplay({ id: 'main', name: 'Main again', screens: [] });
+      expect(store.getState().config).toBe(after);
     });
   });
 

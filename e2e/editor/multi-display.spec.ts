@@ -154,6 +154,42 @@ test.describe('multi-display bootstrap', () => {
       return displays.map((d) => d.id);
     }).toEqual(['main']);
   });
+
+  test('a first display called Main keeps the wall as it is, there and back', async ({ page, request, context }) => {
+    const home = baseConfig({
+      screens: [
+        makeScreen('home', 'Home', [textModule('HELLO WORLD', { id: 'home-text' })]),
+        makeScreen('second', 'Second', [textModule('SECOND SCREEN', { id: 'second-text' })]),
+      ],
+      settings: { displayWidth: 1080, displayHeight: 1920, displayTransform: '90' },
+    });
+    await putConfig(request, home);
+    const wall = await context.newPage();
+    await wall.goto('/display');
+    await expect(wall.getByText('HELLO WORLD')).toBeVisible();
+
+    await page.goto('/editor/settings?section=displays');
+    await page.getByRole('button', { name: 'Add display' }).click();
+    await page.getByPlaceholder('Kitchen touchscreen').fill('Main');
+    await expect(page.getByText('This is the wall you have now.')).toBeVisible();
+    await page.getByRole('button', { name: 'Add display' }).click();
+    await expect.poll(async () => (await readDisplays(request)).map((d) => [d.id, d.screens.map((s) => s.id), d.displayWidth, d.displayTransform]))
+      .toEqual([['main', ['home', 'second'], 1080, '90']]);
+    await wall.waitForRequest((r) => r.url().includes('/api/display/commands?display=main'), { timeout: 30_000 });
+    await expect(wall.getByText('HELLO WORLD')).toBeVisible();
+
+    const back = page.getByTestId('back-to-one-wall');
+    await back.getByRole('button').click();
+    const ask = page.getByRole('dialog', { name: 'Go back to one wall?' });
+    await expect(ask).toContainText('Your 2 screens stay as they are.');
+    await expect(ask).not.toContainText('older');
+    await ask.getByRole('button', { name: 'Go back to one wall' }).click();
+    await expect(page.getByTestId('displays-save-status')).toHaveText('This home has one wall again.');
+    const cfg = await getConfig(request);
+    expect(cfg.screens.map((s) => s.id)).toEqual(['home', 'second']);
+    expect(cfg.settings.displayWidth).toBe(1080);
+    await wall.close();
+  });
 });
 
 /* ─── Reserved display ids ────────────────────────────────────────────────── */
@@ -350,6 +386,30 @@ test.describe('going back to one wall', () => {
     await page.goto('/editor');
     await expect(page.locator('[data-module-id="main-text"]')).toBeVisible();
     await expect(page.getByTestId('display-switcher')).toHaveCount(0);
+  });
+
+  test('brings back the screens of a home whose main display has none', async ({ page, request }) => {
+    await putConfig(request, baseConfig({
+      screens: [
+        makeScreen('home', 'Home', [textModule('HELLO WORLD', { id: 'home-text' })]),
+        makeScreen('second', 'Second', [textModule('SECOND SCREEN', { id: 'second-text' })]),
+      ],
+      settings: { displayWidth: 1080, displayHeight: 1920, displayTransform: '90' },
+      displays: [{ id: 'main', name: 'Main', screens: [], profiles: [], displayWidth: 1920, displayHeight: 1080, displayTransform: 'normal' }],
+    }));
+    await page.goto('/editor/settings?section=displays');
+    const said = 'Main has no screens, so the 2 screens you had before come back, with their size and rotation.';
+    const box = page.getByTestId('back-to-one-wall');
+    await expect(box).toContainText(said);
+    await box.getByRole('button').click();
+    const ask = page.getByRole('dialog', { name: 'Go back to one wall?' });
+    await expect(ask).toContainText(said);
+    await ask.getByRole('button', { name: 'Go back to one wall' }).click();
+    await expect(page.getByTestId('displays-save-status')).toHaveText('This home has one wall again.');
+    const cfg = await getConfig(request);
+    expect(cfg.displays).toBeUndefined();
+    expect(cfg.screens.map((s) => s.id)).toEqual(['home', 'second']);
+    expect(cfg.settings).toMatchObject({ displayWidth: 1080, displayHeight: 1920, displayTransform: '90' });
   });
 
   test('cancelling the question changes nothing', async ({ page, request }) => {

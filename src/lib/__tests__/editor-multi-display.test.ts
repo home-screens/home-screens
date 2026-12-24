@@ -201,15 +201,13 @@ describe('touch matrix when the displays list is created', () => {
     expect(buildBootstrapMain(config).touchMatrix).toEqual(matrix);
   });
 
-  it('moves onto main when main is the first display added, and not onto any other', () => {
-    expect(buildNewDisplay({ id: 'main', name: 'Main' }, config, true).touchMatrix).toEqual(matrix);
-    expect(buildNewDisplay({ id: 'kitchen', name: 'Kitchen' }, config, false)).not.toHaveProperty('touchMatrix');
+  it('does not move onto any other display', () => {
+    expect(buildNewDisplay({ id: 'kitchen', name: 'Kitchen' })).not.toHaveProperty('touchMatrix');
   });
 
   it('is absent when nothing was set', () => {
     const plain = { ...config, settings: makeSettings() };
     expect(buildBootstrapMain(plain)).not.toHaveProperty('touchMatrix');
-    expect(buildNewDisplay({ id: 'main', name: 'Main' }, plain, true)).not.toHaveProperty('touchMatrix');
   });
 
   it('Follow on the hub display is the answer, whatever the globals still hold', () => {

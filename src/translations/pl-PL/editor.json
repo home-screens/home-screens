@@ -3848,6 +3848,7 @@
       "formRotation180": "180° (do góry nogami)",
       "formRotation270": "270° w prawo (pionowo)",
       "formRotationHint": "Określa, w którą stronę jest obrócony wyświetlacz. Szerokość i wysokość powyżej zamieniają się automatycznie, żeby dłuższy bok pasował do wybranego obrotu.",
+      "formOwnWall": "To ściana, którą już masz. Zachowuje swoje ekrany, rozmiar, obrót i ustawienia.",
       "formCancel": "Anuluj",
       "formAddDisplay": "Dodaj wyświetlacz",
       "formErrorName": "Nazwa jest wymagana.",
@@ -3871,6 +3872,19 @@
           "other": "Twoje {count} ekranu zostaje bez zmian."
         },
         "confirmRest": "Ściana zachowuje rozmiar i obrót. Ustawienia znów stają się jedną listą, bez podziału na Domyślne i Dla wyświetlacza.",
+        "confirmBack": {
+          "one": "Wyświetlacz {name} nie ma ekranów, więc wraca ekran, który był wcześniej, ze swoim rozmiarem i obrotem.",
+          "few": "Wyświetlacz {name} nie ma ekranów, więc wracają {count} ekrany, które były wcześniej, ze swoim rozmiarem i obrotem.",
+          "many": "Wyświetlacz {name} nie ma ekranów, więc wraca {count} ekranów, które były wcześniej, ze swoim rozmiarem i obrotem.",
+          "other": "Wyświetlacz {name} nie ma ekranów, więc wraca {count} ekranu, które były wcześniej, ze swoim rozmiarem i obrotem."
+        },
+        "confirmList": "Ustawienia znów stają się jedną listą, bez podziału na Domyślne i Dla wyświetlacza.",
+        "confirmOlder": {
+          "one": "Znika {count} starszy ekran, którego nie pokazuje już żaden wyświetlacz.",
+          "few": "Znikają {count} starsze ekrany, których nie pokazuje już żaden wyświetlacz.",
+          "many": "Znika {count} starszych ekranów, których nie pokazuje już żaden wyświetlacz.",
+          "other": "Znika {count} starszego ekranu, którego nie pokazuje już żaden wyświetlacz."
+        },
         "confirmOwn": "Tam, gdzie wyświetlacz {name} ma własne ustawienie, zostaje właśnie ono.",
         "confirmLater": "W każdej chwili możesz znowu dodać wyświetlacz.",
         "done": "W tym domu znów jest jedna ściana."

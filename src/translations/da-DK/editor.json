@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (på hovedet)",
       "formRotation270": "270° med uret (stående)",
       "formRotationHint": "Bestemmer, hvordan displayet vender. Bredde og højde ovenfor byttes automatisk, så den lange kant følger den valgte retning.",
+      "formOwnWall": "Det er den væg, du har nu. Den beholder sine skærme, sin størrelse, sin rotation og sine indstillinger.",
       "formCancel": "Annullér",
       "formAddDisplay": "Tilføj display",
       "formErrorName": "Navnet skal udfyldes.",
@@ -3781,6 +3782,15 @@
           "other": "Dine {count} skærme bliver, som de er."
         },
         "confirmRest": "Væggen beholder sin størrelse og rotation. Indstillinger bliver én liste igen, uden Standarder og Pr. display.",
+        "confirmBack": {
+          "one": "{name} har ingen skærme, så den skærm, du havde før, kommer tilbage med sin størrelse og rotation.",
+          "other": "{name} har ingen skærme, så de {count} skærme, du havde før, kommer tilbage med deres størrelse og rotation."
+        },
+        "confirmList": "Indstillinger bliver én liste igen, uden Standarder og Pr. display.",
+        "confirmOlder": {
+          "one": "{count} ældre skærm, som intet display viser længere, forsvinder.",
+          "other": "{count} ældre skærme, som intet display viser længere, forsvinder."
+        },
         "confirmOwn": "Hvor {name} havde sin egen indstilling, beholdes den.",
         "confirmLater": "Du kan altid tilføje et display igen.",
         "done": "Dette hjem har én væg igen."

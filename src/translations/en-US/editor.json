@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (inverted)",
       "formRotation270": "270° clockwise (portrait)",
       "formRotationHint": "Picks which way round the display sits. The width and height above swap automatically so the longer edge matches the rotation you picked.",
+      "formOwnWall": "This is the wall you have now. It keeps its screens, size, rotation and settings.",
       "formCancel": "Cancel",
       "formAddDisplay": "Add display",
       "formErrorName": "Name is required.",
@@ -3781,6 +3782,15 @@
           "other": "Your {count} screens stay as they are."
         },
         "confirmRest": "The wall keeps its size and rotation. Settings becomes one list again, with no Defaults and Per display.",
+        "confirmBack": {
+          "one": "{name} has no screens, so the screen you had before comes back, with its size and rotation.",
+          "other": "{name} has no screens, so the {count} screens you had before come back, with their size and rotation."
+        },
+        "confirmList": "Settings becomes one list again, with no Defaults and Per display.",
+        "confirmOlder": {
+          "one": "{count} older screen that no display shows any more goes away.",
+          "other": "{count} older screens that no display shows any more go away."
+        },
         "confirmOwn": "Where {name} had its own setting, that one is kept.",
         "confirmLater": "You can add a display again any time.",
         "done": "This home has one wall again."

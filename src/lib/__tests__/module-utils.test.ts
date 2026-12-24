@@ -10,6 +10,7 @@ import {
   appendOnTop,
   stackOrder,
 } from '@/lib/module-utils';
+import { dockMetrics } from '@/components/modules/DisplayControlModule/metrics';
 import type { ModuleInstance, Screen } from '@/types/config';
 import { DEFAULT_MODULE_STYLE } from '@/types/config';
 
@@ -142,6 +143,23 @@ describe('fitModuleToDisplay: a dock and the screen dots', () => {
     expect(dock.size.h).toBe(62);
     // The dots take the 60 px at the foot of the wall.
     expect(dock.position.y + dock.size.h).toBe(1020);
+  });
+
+  it('keeps a dock tall enough for its smallest tiles, and no taller than it was', () => {
+    const docked = (h: number) => {
+      const m = box('display-control', 60, 1770, 960, h);
+      return fitModuleToDisplay({ ...m, config: { layout: 'dock' } }, TALL, WIDE);
+    };
+    const dock = docked(110);
+    expect(dock.size.h).toBe(72);
+    expect(dock.position.y + dock.size.h).toBe(1020);
+    expect(docked(66).size.h).toBe(66);
+    expect(docked(200).size.h).toBe(113);
+
+    // Everything the dock draws across its box: border, padding, tile and the "showing now" dot.
+    const m = dockMetrics({ w: dock.size.w, h: dock.size.h, count: 3, extras: 0, compact: false, pickerH: 0 });
+    const across = 2 + m.padAcross * 2 + m.tile + m.marker + Math.max(3, m.marker * 0.8);
+    expect(across).toBeLessThanOrEqual(dock.size.h - m.outer * 2);
   });
 
   it('leaves alone a dock already under the dots, one beside them, and one clear of them', () => {

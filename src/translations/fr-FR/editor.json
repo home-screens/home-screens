@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (inversé)",
       "formRotation270": "270° horaire (portrait)",
       "formRotationHint": "Définit le sens de l'affichage. La largeur et la hauteur ci-dessus sont permutées automatiquement pour que le côté le plus long aille dans le sens choisi.",
+      "formOwnWall": "C'est le mur que vous avez déjà. Il garde ses écrans, sa taille, sa rotation et ses réglages.",
       "formCancel": "Annuler",
       "formAddDisplay": "Ajouter l’affichage",
       "formErrorName": "Le nom est requis.",
@@ -3781,6 +3782,15 @@
           "other": "Vos {count} écrans restent tels quels."
         },
         "confirmRest": "Le mur garde sa taille et sa rotation. Les réglages redeviennent une seule liste, sans Valeurs par défaut ni Par affichage.",
+        "confirmBack": {
+          "one": "{name} n'a pas d'écran, donc l'écran que vous aviez avant revient, avec sa taille et sa rotation.",
+          "other": "{name} n'a pas d'écran, donc les {count} écrans que vous aviez avant reviennent, avec leur taille et leur rotation."
+        },
+        "confirmList": "Les réglages redeviennent une seule liste, sans Valeurs par défaut ni Par affichage.",
+        "confirmOlder": {
+          "one": "{count} ancien écran qu'aucun affichage ne montre plus disparaît.",
+          "other": "{count} anciens écrans qu'aucun affichage ne montre plus disparaissent."
+        },
         "confirmOwn": "Là où {name} avait son propre réglage, c'est celui-ci qui est gardé.",
         "confirmLater": "Vous pouvez rajouter un affichage à tout moment.",
         "done": "Ce foyer n'a de nouveau qu'un seul mur."

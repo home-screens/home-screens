@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (invertido)",
       "formRotation270": "270° horário (retrato)",
       "formRotationHint": "Define se o display fica em pé ou deitado. A largura e a altura acima trocam de lugar automaticamente para que o lado mais longo acompanhe a rotação escolhida.",
+      "formOwnWall": "Esta é a parede que você já tem. Ela mantém as telas, o tamanho, a rotação e as configurações.",
       "formCancel": "Cancelar",
       "formAddDisplay": "Adicionar display",
       "formErrorName": "O nome é obrigatório.",
@@ -3781,6 +3782,15 @@
           "other": "Suas {count} telas ficam como estão."
         },
         "confirmRest": "A parede mantém o tamanho e a rotação. As configurações voltam a ser uma lista só, sem Padrões e Por display.",
+        "confirmBack": {
+          "one": "{name} não tem telas, então a tela que você tinha antes volta, com o tamanho e a rotação dela.",
+          "other": "{name} não tem telas, então as {count} telas que você tinha antes voltam, com o tamanho e a rotação delas."
+        },
+        "confirmList": "As configurações voltam a ser uma lista só, sem Padrões e Por display.",
+        "confirmOlder": {
+          "one": "{count} tela antiga que nenhum display mostra mais é removida.",
+          "other": "{count} telas antigas que nenhum display mostra mais são removidas."
+        },
         "confirmOwn": "Onde {name} tinha uma configuração própria, ela é mantida.",
         "confirmLater": "Você pode adicionar um display de novo quando quiser.",
         "done": "Esta casa tem uma parede só de novo."

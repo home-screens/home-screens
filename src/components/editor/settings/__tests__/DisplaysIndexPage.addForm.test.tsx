@@ -62,6 +62,17 @@ beforeEach(() => {
 });
 
 describe('the add form on the Displays page', () => {
+  it('asks no size for a display that takes the name of the wall the home has', () => {
+    useEditorStore.setState({ config: { version: 1, screens: [], settings: {} } as unknown as ScreenConfiguration });
+    const view = render(<Settings />);
+    fireEvent.click(view.getByText('plus'));
+    fireEvent.change(view.getByPlaceholderText(NAME_BOX), { target: { value: 'Kitchen' } });
+    expect(view.getByText('Width')).toBeTruthy();
+    fireEvent.change(view.getByPlaceholderText(NAME_BOX), { target: { value: 'Main' } });
+    expect(view.queryByText('Width')).toBeNull();
+    expect(view.getByText(/This is the wall you have now/)).toBeTruthy();
+  });
+
   it('opens for the sidebar\'s "+", ready to type in, and not again on the next visit', () => {
     const view = render(<Settings />);
     expect(view.queryByPlaceholderText(NAME_BOX)).toBeNull();

@@ -3760,6 +3760,7 @@
       "formRotation180": "180° (omgekeerd)",
       "formRotation270": "270° met de klok mee (staand)",
       "formRotationHint": "Bepaalt hoe het display staat. De breedte en hoogte hierboven wisselen automatisch zodat de langste kant bij de gekozen draaiing past.",
+      "formOwnWall": "Dit is de muur die je nu hebt. Hij houdt zijn schermen, formaat, draaiing en instellingen.",
       "formCancel": "Annuleren",
       "formAddDisplay": "Display toevoegen",
       "formErrorName": "Naam is verplicht.",
@@ -3781,6 +3782,15 @@
           "other": "Je {count} schermen blijven zoals ze zijn."
         },
         "confirmRest": "De muur houdt zijn formaat en draaiing. Instellingen wordt weer één lijst, zonder Standaardwaarden en Per display.",
+        "confirmBack": {
+          "one": "{name} heeft geen schermen, dus het scherm dat je eerst had komt terug, met zijn formaat en draaiing.",
+          "other": "{name} heeft geen schermen, dus de {count} schermen die je eerst had komen terug, met hun formaat en draaiing."
+        },
+        "confirmList": "Instellingen wordt weer één lijst, zonder Standaardwaarden en Per display.",
+        "confirmOlder": {
+          "one": "{count} ouder scherm dat op geen enkel display meer te zien is, verdwijnt.",
+          "other": "{count} oudere schermen die op geen enkel display meer te zien zijn, verdwijnen."
+        },
         "confirmOwn": "Waar {name} een eigen instelling had, blijft die behouden.",
         "confirmLater": "Je kunt altijd weer een display toevoegen.",
         "done": "Dit huis heeft weer één muur."

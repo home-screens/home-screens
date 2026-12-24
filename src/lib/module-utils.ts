@@ -158,6 +158,12 @@ export function fitModuleToDisplay(
   let h = Math.max(MIN_SIZE, Math.round(m.size.h * scaleY));
   const x = Math.round(m.position.x * scaleX);
   const y = Math.round(m.position.y * scaleY);
+  // A dock's tiles stop shrinking at a finger's size, and a box thinner than
+  // they need cuts the tops off its icons.
+  if (m.type === 'display-control' && m.config.layout === 'dock') {
+    w = Math.max(w, Math.min(m.size.w, DOCK_MIN_PX));
+    h = Math.max(h, Math.min(m.size.h, DOCK_MIN_PX));
+  }
 
   // Clamp size to display bounds
   w = Math.min(w, to.width);
@@ -172,6 +178,9 @@ export function fitModuleToDisplay(
   }
   return fitted;
 }
+
+/** The thinnest box a Display Control dock draws whole in: its smallest tiles and what is around them (`dockMetrics`). */
+const DOCK_MIN_PX = 72;
 
 /** How far up from the bottom edge the screen dots reach. */
 const SCREEN_DOTS_STRIP_PX = PAGINATION_BOTTOM_PX + PAGINATION_HIT_PX;

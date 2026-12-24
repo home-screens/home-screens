@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { DisplayNode, DisplayRule, GlobalSettings, Profile, Screen, ScreenConfiguration } from '@/types/config';
 import { filterConfigForDisplay } from '../display-filter';
-import { backToOneWall, canGoBackToOneWall, isOneWallHome, mainDisplayHasOwnSettings } from '../one-wall-home';
+import { backToOneWall, canGoBackToOneWall, isOneWallHome, mainDisplayHasOwnSettings, screensAfterGoingBack } from '../one-wall-home';
 
 const display = (id: string) => ({ id, name: id, screens: [] }) as unknown as DisplayNode;
 
@@ -89,6 +89,36 @@ describe('going back to one wall', () => {
   it('carries the main display\'s choice for new cards and touch', () => {
     expect(backToOneWall(base([main({ newCardsTouchOff: true })])).settings.newCardsTouchOff).toBe(true);
     expect(backToOneWall(base([main()], { newCardsTouchOff: true })).settings.newCardsTouchOff).toBe(true);
+  });
+
+  it('gives the home back its own screens when the main display has none', () => {
+    const profiles = [{ id: 'p', name: 'Morning', screenIds: ['old'] }] as unknown as Profile[];
+    const rules = [{ id: 'r' }] as unknown as DisplayRule[];
+    const config = {
+      ...base([main({
+        screens: [], profiles: [], displayWidth: 1920, displayHeight: 1080, displayTransform: 'normal',
+        settings: { rotationIntervalMs: 5000, displayTransform: '180' },
+      })], { displayWidth: 1080, displayHeight: 1920, displayTransform: '90', activeProfile: 'p', touchMatrix: [1, 0, 0, 0, 1, 0] }),
+      profiles, rules,
+    };
+    expect(screensAfterGoingBack(config)).toEqual({ from: 'home', count: 1, older: 0 });
+    const next = backToOneWall(config);
+    expect('displays' in next).toBe(false);
+    expect(next.screens.map((s) => s.id)).toEqual(['old']);
+    expect(next.profiles).toEqual(profiles);
+    expect(next.rules).toEqual(rules);
+    // Back at the size those screens were laid out for, with what the display had set otherwise.
+    expect(next.settings).toMatchObject({ displayWidth: 1080, displayHeight: 1920, displayTransform: '90', activeProfile: 'p', touchMatrix: [1, 0, 0, 0, 1, 0], rotationIntervalMs: 5000 });
+  });
+
+  it('counts the screens nothing shows any more only when none of them is on the main display', () => {
+    const filled = (id: string) => ({ ...screen(id), modules: [{ id: 'm' }] }) as unknown as Screen;
+    const started = { ...base([main()]), screens: [filled('x'), filled('y'), screen('empty')] };
+    expect(screensAfterGoingBack(started)).toEqual({ from: 'main', count: 2, older: 2 });
+    // The usual home: its main display began with the home's screens.
+    expect(screensAfterGoingBack({ ...started, screens: [filled('a'), filled('gone')] })).toEqual({ from: 'main', count: 2, older: 0 });
+    // Nothing to bring back anywhere.
+    expect(screensAfterGoingBack({ ...base([main({ screens: [] })]), screens: [] })).toEqual({ from: 'main', count: 0, older: 0 });
   });
 
   it('leaves a home with another display, or with none, as it is', () => {
