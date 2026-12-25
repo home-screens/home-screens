@@ -189,6 +189,15 @@ async function drawnCards(mod: Locator): Promise<string[]> {
   return mod.locator('[data-testid^="fsw-card-"]').evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')!.slice('fsw-card-'.length)));
 }
 
+/**
+ * Waits for exactly these cards in this order. The cards arrive with the
+ * weather, a moment after the page does, so a single look can come too early
+ * and find none.
+ */
+async function expectDrawnCards(mod: Locator, cards: readonly string[]): Promise<void> {
+  await expect.poll(() => drawnCards(mod)).toEqual([...cards]);
+}
+
 /** One card left off the list: it goes, every other card stays, the order holds. */
 function conditionsHideRow(key: CardKey): ConfigVariant {
   const cards = DEFAULT_CARDS.filter((k) => k !== key);
@@ -199,7 +208,7 @@ function conditionsHideRow(key: CardKey): ConfigVariant {
     expect: async (mod) => {
       await expect(mod.locator('[data-testid="fsw-hero"]')).toBeVisible();
       await expect(mod.locator(`[data-testid="fsw-card-${key}"]`)).toHaveCount(0);
-      expect(await drawnCards(mod)).toEqual(cards);
+      await expectDrawnCards(mod, cards);
     },
   };
 }
@@ -216,7 +225,7 @@ export const FULLSCREEN_WEATHER_FORECAST_VARIANTS: ConfigVariant[] = [
       await expect(mod.locator('[data-testid="fsw-compass"]')).toHaveCount(1);
       await expect(mod.locator('[data-testid="fsw-gauge"]')).toHaveCount(1);
       await expect(mod).toContainText('Gusts: 14 mph W');
-      expect(await drawnCards(mod)).toEqual([...DEFAULT_CARDS]);
+      await expectDrawnCards(mod, [...DEFAULT_CARDS]);
     },
   },
   {
@@ -227,7 +236,7 @@ export const FULLSCREEN_WEATHER_FORECAST_VARIANTS: ConfigVariant[] = [
     extraStubs: AIR_QUALITY_STUB,
     config: { view: 'conditions', cards: ['pressure', 'moon', 'uv', 'airQuality', 'wind'] },
     expect: async (mod) => {
-      expect(await drawnCards(mod)).toEqual(['pressure', 'moon', 'uv', 'airQuality', 'wind']);
+      await expectDrawnCards(mod, ['pressure', 'moon', 'uv', 'airQuality', 'wind']);
       await expect(mod.locator('[data-testid="fsw-card-airQuality"]')).toHaveCSS('grid-column-start', 'span 2');
       await expect(mod.locator('[data-testid="fsw-card-uv"]')).toHaveCSS('grid-column-start', 'span 2');
       await expect(mod.locator('[data-testid="fsw-card-moon"]')).not.toHaveCSS('grid-column-start', 'span 2');
@@ -303,7 +312,7 @@ export const FULLSCREEN_WEATHER_FORECAST_VARIANTS: ConfigVariant[] = [
       await expect(mod.locator('[data-testid="fsw-compass"]')).toHaveCount(1);
       await expect(mod.locator('[data-testid="fsw-sun-arc"]')).toHaveCount(1);
       await expect(mod).toContainText('Gusts: 14 mph W');
-      expect(await drawnCards(mod)).toEqual(['wind', 'sun']);
+      await expectDrawnCards(mod, ['wind', 'sun']);
     },
   },
   {
@@ -314,7 +323,7 @@ export const FULLSCREEN_WEATHER_FORECAST_VARIANTS: ConfigVariant[] = [
     expect: async (mod) => {
       await expect(mod.locator('[data-testid="fsw-gauge"]')).toHaveCount(1);
       await expect(mod.locator('[data-testid="fsw-compass"]')).toHaveCount(0);
-      expect(await drawnCards(mod)).toEqual(['pressure', 'humidity']);
+      await expectDrawnCards(mod, ['pressure', 'humidity']);
     },
   },
   {
@@ -323,7 +332,7 @@ export const FULLSCREEN_WEATHER_FORECAST_VARIANTS: ConfigVariant[] = [
     config: { view: 'forecast', cards: DEFAULT_CARDS.filter((k) => k !== 'wind') },
     expect: async (mod) => {
       await expect(mod.locator('[data-testid="fsw-hero"]')).toBeVisible();
-      expect(await drawnCards(mod)).toEqual(['sun', 'airQuality']);
+      await expectDrawnCards(mod, ['sun', 'airQuality']);
     },
   },
   ...DEFAULT_CARDS.map(conditionsHideRow),
