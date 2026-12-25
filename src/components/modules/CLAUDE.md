@@ -8,7 +8,7 @@ Adding a built-in module touches these places; the `meta` E2E project (`npx play
 
 1. Component in `src/components/modules/`
 2. Type added to the `BuiltinModuleType` union and a config interface in `src/types/config.ts`, with a JSDoc comment on every field (the first paragraph is shown on the website, so keep it plain; developer notes go after a blank line), then `npm run docs:schema`
-3. Registry entry in `src/lib/module-registry.ts` (type, label, icon, category, `defaultConfig`, `defaultSize`; set `autoSizesText` if the component uses `useScaledFontSize` / `useFitFontSize`)
+3. Registry entry in `src/lib/module-registry.ts` (type, label, icon, category, `defaultConfig`, `defaultSize`; set `autoSizesText` if the component uses `useScaledFontSize` / `useFitFontSize`, or list it in `SHRINK_ONLY_MODULES` in `e2e/helpers/autosized-modules.ts` if it follows Text size and only shrinks what does not fit)
 4. Dynamic import in `src/lib/module-components.ts`
 5. Config section in `src/components/editor/config-sections/` (one file per module, exported from the barrel, dispatched in `PropertyPanel.tsx`)
 6. Optional API route under `src/app/api/`
