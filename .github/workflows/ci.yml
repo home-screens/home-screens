@@ -40,12 +40,18 @@ jobs:
         with:
           node-version-file: '.node-version'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
 
       # Node 22 bundles npm 10; raise it to the engines floor in package.json.
       - run: |
           npm install -g "npm@$(node -p 'require("./package.json").engines.npm' | tr -d '>=^~ ')"
 
       - run: npm ci
+
+      # The suite includes the website's tests, which import its packages.
+      - run: npm ci --prefix website
 
       - run: npm test
 
@@ -66,12 +72,18 @@ jobs:
         with:
           node-version-file: '.node-version'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
 
       # Node 22 bundles npm 10; raise it to the engines floor in package.json.
       - run: |
           npm install -g "npm@$(node -p 'require("./package.json").engines.npm' | tr -d '>=^~ ')"
 
       - run: npm ci
+
+      # The suite includes the website's tests, which import its packages.
+      - run: npm ci --prefix website
 
       - run: npm test
         env:
