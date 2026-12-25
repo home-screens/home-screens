@@ -99,7 +99,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Rules and the two allowed places are in .gitleaks.toml.
+      # Rules and the allowed places are in .gitleaks.toml.
       - run: |
           docker run --rm -v "$PWD":/repo:ro ghcr.io/gitleaks/gitleaks:v8.30.1 \
             git /repo --no-banner --redact --config /repo/.gitleaks.toml
