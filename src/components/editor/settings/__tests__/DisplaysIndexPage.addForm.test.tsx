@@ -101,4 +101,24 @@ describe('the add form on the Displays page', () => {
     expect(boxes).toEqual([width, height]);
     expect(view.container.querySelector('select')!.value).toBe(rotation);
   });
+
+  it.each([
+    { shape: 'standing up', width: 1024, height: 1366, canvas: [1080, 1440], rotation: '90' },
+    { shape: 'on its side', width: 1180, height: 820, canvas: [1440, 1080], rotation: 'normal' },
+  ])('starts a waiting iPad $shape on the iPad size, and says why', ({ width, height, canvas, rotation }) => {
+    waiting(width, height);
+    const view = render(<Settings />);
+    fireEvent.click(view.getByTestId('unadopted-display-hall').querySelector('button')!);
+    const boxes = [...view.container.querySelectorAll<HTMLInputElement>('input[type=number]')].map((i) => Number(i.value));
+    expect(boxes).toEqual(canvas);
+    expect(view.container.querySelector('select')!.value).toBe(rotation);
+    expect(view.getByText(/This looks like an iPad/).textContent).toContain(`${canvas[0]} × ${canvas[1]}`);
+  });
+
+  it('says nothing about an iPad to a TV', () => {
+    waiting(1920, 1080);
+    const view = render(<Settings />);
+    fireEvent.click(view.getByTestId('unadopted-display-hall').querySelector('button')!);
+    expect(view.queryByText(/This looks like an iPad/)).toBeNull();
+  });
 });

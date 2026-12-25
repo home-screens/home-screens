@@ -297,77 +297,117 @@ function DoubleLineView({ config, fillId }: ViewProps) {
   );
 }
 
-function WaveView({ config, fillId }: ViewProps) {
+/** The faded ends of a stretched line: clear at both edges, whole from a fifth in. */
+const STRETCHED_FADE_MASK =
+  'linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%)';
+
+function stretchedMaskStyle(image: string): CSSProperties {
+  // Chromium 85 knows a mask only by its -webkit- name, so both are written.
+  return { WebkitMaskImage: image, maskImage: image };
+}
+
+/**
+ * A path drawn in a 0..100 box and stretched over the whole module, as Wave
+ * and Zigzag are. The stroke keeps its thickness in real pixels through
+ * `non-scaling-stroke`, and that is why its paint is never an SVG gradient:
+ * Safari places any gradient on such a stroke in screen space as soon as
+ * something above it is scaled, which the wall's canvas always is, so the
+ * line ran out part-way across. Faded ends are a CSS mask over a
+ * plain-colour stroke instead, and a colour blend is a CSS gradient seen
+ * through the stroke, with the path as the mask picture. Both are placed
+ * against the box itself, which every browser agrees on.
+ */
+function StretchedStroke({
+  config,
+  d,
+  join,
+}: {
+  config: ShapeConfig;
+  d: string;
+  join?: 'round';
+}) {
   const cap = lineCap(config.lineStyle, config.endStyle);
   const dashes = dashArray(config.lineStyle, config.thickness);
+  const fade = config.endStyle === 'fade';
+  const fadeStyle = fade ? stretchedMaskStyle(STRETCHED_FADE_MASK) : null;
+
+  if (config.fillMode !== 'gradient') {
+    return (
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        style={{ display: 'block', ...fadeStyle }}
+      >
+        <path
+          d={d}
+          fill="none"
+          stroke={config.color}
+          strokeWidth={config.thickness}
+          strokeLinejoin={join}
+          strokeLinecap={cap}
+          strokeDasharray={dashes}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    );
+  }
+
+  // The same path as a picture, in black: only where it has ink does the
+  // blend underneath show. Every value in it is a number or one of a few
+  // fixed words, so nothing needs escaping beyond the address itself.
+  const picture =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+    `<path d="${d}" fill="none" stroke="#000" stroke-width="${config.thickness}"` +
+    (join ? ` stroke-linejoin="${join}"` : '') +
+    ` stroke-linecap="${cap}"` +
+    (dashes ? ` stroke-dasharray="${dashes}"` : '') +
+    ' vector-effect="non-scaling-stroke"/></svg>';
+  const strokeMask = `url("data:image/svg+xml,${encodeURIComponent(picture)}")`;
+  // With faded ends the blend runs between the two points where the line is
+  // whole, as the stops of the other line views do.
+  const blend = fade
+    ? `linear-gradient(90deg, ${config.gradientFrom} 20%, ${config.gradientTo} 80%)`
+    : `linear-gradient(90deg, ${config.gradientFrom} 0%, ${config.gradientTo} 100%)`;
+
+  return (
+    <div data-stretched-stroke="fade" style={{ width: '100%', height: '100%', ...fadeStyle }}>
+      <div
+        data-stretched-stroke="blend"
+        style={{
+          width: '100%',
+          height: '100%',
+          backgroundImage: blend,
+          ...stretchedMaskStyle(strokeMask),
+          WebkitMaskSize: '100% 100%',
+          maskSize: '100% 100%',
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          // Its own layer. Without one, Safari lets the blend's colours
+          // through as a hairline along the rounded edge of the card that
+          // clips this box.
+          transform: 'translateZ(0)',
+        }}
+      />
+    </div>
+  );
+}
+
+function WaveView({ config }: ViewProps) {
   const path = buildWavePath(
     Math.min(45, Math.max(0, config.waveAmplitude)),
     Math.max(1, config.waveFrequency),
   );
-
-  const stops = lineGradientStops(config);
-  const usePaint = stops.length > 0;
-  const stroke = usePaint ? `url(#${fillId})` : config.color;
-
-  return (
-    <svg
-      width="100%"
-      height="100%"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      style={{ display: 'block' }}
-    >
-      <defs>
-        {usePaint && <LineGradientDef id={fillId} axis="horizontal" stops={stops} />}
-      </defs>
-      <path
-        d={path}
-        fill="none"
-        stroke={stroke}
-        strokeWidth={config.thickness}
-        strokeLinecap={cap}
-        strokeDasharray={dashes}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
+  return <StretchedStroke config={config} d={path} />;
 }
 
-function ZigzagView({ config, fillId }: ViewProps) {
-  const cap = lineCap(config.lineStyle, config.endStyle);
-  const dashes = dashArray(config.lineStyle, config.thickness);
+function ZigzagView({ config }: ViewProps) {
   const path = buildZigzagPath(
     Math.min(45, Math.max(0, config.waveAmplitude)),
     clampInt(config.waveFrequency, 1, 20),
   );
-
-  const stops = lineGradientStops(config);
-  const usePaint = stops.length > 0;
-  const stroke = usePaint ? `url(#${fillId})` : config.color;
-
-  return (
-    <svg
-      width="100%"
-      height="100%"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      style={{ display: 'block' }}
-    >
-      <defs>
-        {usePaint && <LineGradientDef id={fillId} axis="horizontal" stops={stops} />}
-      </defs>
-      <path
-        d={path}
-        fill="none"
-        stroke={stroke}
-        strokeWidth={config.thickness}
-        strokeLinejoin="round"
-        strokeLinecap={cap}
-        strokeDasharray={dashes}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
+  return <StretchedStroke config={config} d={path} join="round" />;
 }
 
 function DottedRowView({ config, fillId }: ViewProps) {

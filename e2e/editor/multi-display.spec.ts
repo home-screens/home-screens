@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures';
 import type { APIRequestContext } from '@playwright/test';
 import { getConfig, postHeartbeat, putConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
+import { postDisplayStatus } from '../helpers/display';
 import { expectPainted, switchDisplay } from '../helpers/editor';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { TINY_GIF } from '../helpers/config-variants/shared';
@@ -311,6 +312,35 @@ test.describe('display adoption', () => {
       const displays = await readDisplays(request);
       return displays.map((d) => d.id).sort();
     }).toEqual(['main', unadoptedId].sort());
+  });
+
+  test('a waiting iPad starts on the iPad size, standing up, and is saved that way', async ({ page, request }) => {
+    const waitingId = 'hall-ipad';
+    await putConfig(request, baseConfig({
+      displays: [
+        { id: 'main', name: 'Main', screens: [makeScreen('main-screen', 'Main Screen', [textModule('MAIN', { id: 'main-text' })])] },
+      ],
+    }));
+    // What Safari on an upright iPad reports: far fewer pixels than a TV.
+    await postDisplayStatus(request, waitingId, { clientId: 'ipad-tab', viewport: { width: 820, height: 1180 } });
+
+    await page.goto('/editor/settings?section=displays');
+    const row = page.getByTestId(`unadopted-display-${waitingId}`);
+    await expect(row).toBeVisible({ timeout: 15_000 });
+    await row.getByRole('button', { name: 'Add', exact: true }).click();
+
+    const form = page.locator('div.space-y-4', { hasText: `Add ${waitingId}` });
+    await expect(form.getByRole('spinbutton', { name: 'Width' })).toHaveValue('1080');
+    await expect(form.getByRole('spinbutton', { name: 'Height' })).toHaveValue('1440');
+    await expect(form.getByText('This looks like an iPad, so the size starts at 1080 × 1440.', { exact: false })).toBeVisible();
+
+    await form.getByPlaceholder('Kitchen touchscreen').fill('Hall');
+    await form.getByRole('button', { name: 'Add display' }).click();
+
+    await expect.poll(async () => {
+      const added = (await readDisplays(request)).find((d) => d.id === waitingId);
+      return added ? [added.displayWidth, added.displayHeight] : null;
+    }).toEqual([1080, 1440]);
   });
 });
 

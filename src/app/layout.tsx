@@ -292,11 +292,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
+        {/* Also marks the wall's pages (`data-wall`), which is how the
+            stylesheet tells them from the editor and the phone pages. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){
       try {
         var p = location.pathname;
+        if (p === '/display' || p.indexOf('/display/') === 0) document.documentElement.setAttribute('data-wall', '');
         var key = (p.indexOf('/remote') === 0 || p.indexOf('/chores') === 0 || (p === '/login' && /[?&]from=(%2F|\\/)remote/i.test(location.search))) ? 'hs-theme-remote' : 'hs-theme';
         var stored = localStorage.getItem(key);
         var resolved;

@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:old-browser": "bash scripts/old-browser-e2e.sh",
+    "test:e2e:webkit": "HS_WEBKIT=1 playwright test --project=webkit-wall",
     "docs:shots": "tsx website/scripts/capture-docs-shots.mts",
     "docs:schema": "tsx scripts/generate/extract-docs-schema.ts",
     "backgrounds:build": "tsx scripts/generate/build-starter-backgrounds.ts",

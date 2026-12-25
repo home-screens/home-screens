@@ -60,7 +60,7 @@ export default function CanvasCard({
       : displayTransform === '180';
   const preset = resolvePreset(displayWidth, displayHeight);
   const isCustom = userPickedCustom || !preset;
-  const presetValue = preset ? String(preset.short) : 'custom';
+  const presetValue = preset ? preset.id : 'custom';
 
   const applyPreset = (
     short: number,
@@ -121,7 +121,7 @@ export default function CanvasCard({
                 return;
               }
               onUserPickedCustomChange(false);
-              const p = RESOLUTION_PRESETS.find((r) => String(r.short) === e.target.value);
+              const p = RESOLUTION_PRESETS.find((r) => r.id === e.target.value);
               if (p) applyPreset(p.short, p.long, orientation, flipped);
             }}
             className={`block w-full ${SETTINGS_INPUT_CLASS}`}
@@ -130,10 +130,11 @@ export default function CanvasCard({
               const w = orientation === 'portrait' ? p.short : p.long;
               const h = orientation === 'portrait' ? p.long : p.short;
               return (
-                <option key={p.short} value={String(p.short)}>
-                  {/* RESOLUTION_PRESETS labels (e.g. "1080p Full HD") are
-                      industry-standard shorthand and stay verbatim across
-                      locales: only the surrounding chrome is translated. */}
+                <option key={p.id} value={p.id}>
+                  {/* RESOLUTION_PRESETS labels (e.g. "1080p Full HD", "iPad")
+                      are industry-standard shorthand or a product's name and
+                      stay verbatim across locales: only the surrounding
+                      chrome is translated. */}
                   {p.label} ({w} × {h})
                 </option>
               );

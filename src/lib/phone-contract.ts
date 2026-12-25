@@ -2,7 +2,8 @@
  * Everything the phone app and this hub have to agree on, in one object:
  * the codes its routes refuse with, the limits, the shapes of the keys, what
  * the app calls itself, the cookie's name, the tabs a notification can open,
- * and worked examples of the proof and of a locked notification.
+ * worked examples of the proof and of a locked notification, and what the
+ * wall tells the app when a tablet is a display.
  *
  * `docs/phone-contract.json` is this object written out, and a test fails
  * when the file and the code disagree, so the file can be copied into the
@@ -24,6 +25,7 @@ import { PUSH_BATCH } from './phone-push-service';
 import { REMOTE_OPEN_ROUTES, REMOTE_PHONE_ROUTES } from './remote-door-policy';
 import { SIGN_INS_PER_ASK } from './phone-sign-in-check';
 import { SESSION_COOKIES } from './session-cookie';
+import { WALL_APP_BRIDGE, WALL_APP_WORD, wallAppMessage } from './wall-app';
 
 /** The two examples of the proof the apps' own tests work out as well. */
 const PROOF_EXAMPLES = [
@@ -88,5 +90,33 @@ export function phoneContract(sealVectors: unknown) {
       examples: PROOF_EXAMPLES.map((example) => ({ ...example, proof: proofForPhone({ id: example.phoneId, sealKey: example.sealKey }, example.nonce, example.host) })),
     },
     seal: sealVectors,
+    /** A tablet as a display: the app showing the wall (`/display`) in a web view of its own (`wall-app.ts`). */
+    wallDisplay: {
+      about: 'The app can show the wall, /display or /display/<name>, full screen in a web view of its own, so a tablet can be a display. The wall page then tells the app its brightness and sleep state, and the app sets the tablet\'s screen brightness.',
+      /** Added to the display web view's user agent. Nothing else tells the wall where it is; it never reads the kind of device. */
+      userAgent: `${WALL_APP_WORD}/<number>`,
+      userAgentHow: 'A whole number with a space or the end after it, starting at 1. Only the display web view says it, and it does not say HomeScreensApp/<number>.',
+      message: {
+        brightness: 'A number from 0 to 1, in hundredths. 1 is the brightness the tablet had when the wall opened, 0 is its lowest.',
+        state: ['active', 'dimmed', 'asleep'],
+      },
+      /** Exactly how the page sends it. The page uses the first of the two it finds. */
+      bridges: {
+        ios: `window.webkit.messageHandlers.${WALL_APP_BRIDGE.ios}.postMessage(message)`,
+        android: `window.${WALL_APP_BRIDGE.android}.postMessage(JSON.stringify(message))`,
+      },
+      when: 'Once when the wall opens, once each time brightness or state changes, and once more each time the page comes back into view. The same message can arrive twice.',
+      oneWay: 'The message goes one way. The app never answers into the page, and the page listens for nothing from the app.',
+      dimming: 'Set the screen to brightness as it arrives; do not dim further for state. Once a message has been taken, the page stops drawing a dim that brightness already carries, so nothing is dimmed twice. The page draws asleep as black by itself, and it draws the dim under its screensaver clock by itself and sends brightness 1 with dimmed for it. If the bridge is missing or throws, the page draws all of its dimming, as on any other wall.',
+      signIn: 'The display web view is not signed in as a phone: no key, no phone session, no password, and a store of its own that shares no cookie with the phone pages. It is let in the way every wall is (POST /api/display/claim, then a grown-up lets it in from the editor), and it is listed with the walls, not with the phones.',
+      addresses: 'Home addresses only, by the same rule the app has for signing in at home. Never open the wall at the address the home has on the internet: a wall\'s place counts for nothing there, and only a sign-in opens that door.',
+      examples: [
+        { wall: 'active', message: wallAppMessage({ displayState: 'active', dimOpacity: 0, clockOverContent: false }) },
+        { wall: 'brightness set to 60 from a phone', message: wallAppMessage({ displayState: 'dimmed', dimOpacity: 0.4, clockOverContent: false }) },
+        { wall: 'dimmed to 20 with nothing drawn over it', message: wallAppMessage({ displayState: 'dimmed', dimOpacity: 0.8, clockOverContent: false }) },
+        { wall: 'dimmed to 20 under the screensaver clock', message: wallAppMessage({ displayState: 'dimmed', dimOpacity: 0.8, clockOverContent: true }) },
+        { wall: 'asleep', message: wallAppMessage({ displayState: 'asleep', dimOpacity: 1, clockOverContent: false }) },
+      ],
+    },
   };
 }

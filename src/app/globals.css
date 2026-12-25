@@ -447,6 +447,58 @@ body {
   }
 }
 
+/* ============================================================================
+   The wall on a tablet (Safari on an iPad, or added to its home screen).
+
+   Only where `-webkit-touch-callout` exists, which is Safari on a touch
+   device and nowhere else: a Pi's Chromium and a TV's browser skip the whole
+   block and keep exactly what they had. Only on the wall's own pages
+   (`data-wall`, set by the script in the root layout): the editor and the
+   phone pages keep their text selection.
+
+   A long press there lifts a magnifier and a Copy bubble over the clock, and
+   a tap flashes grey. The wall is a touch surface, not a page to read from.
+   Text typed into a real field stays selectable. Pinch and double-tap zoom
+   and the bounce at the page's edge are already stopped by the wall itself
+   (`ScreenRotator`); they are repeated here for the pages shown before it,
+   the waiting page and the one for a display the hub does not know.
+   ============================================================================ */
+
+@layer base {
+  @supports (-webkit-touch-callout: none) {
+    html[data-wall] {
+      overscroll-behavior: none;
+      touch-action: pan-y;
+    }
+
+    html[data-wall] body {
+      overscroll-behavior: none;
+      touch-action: pan-y;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[data-wall] input,
+    html[data-wall] textarea,
+    html[data-wall] [contenteditable] {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  }
+}
+
+/* A tablet keeps the page clear of its own bars and fills what is left over
+   with the page's background, so on the wall that is black like the rest.
+   Outside the layer because the `body` rule above is, and would win. */
+@supports (-webkit-touch-callout: none) {
+  html[data-wall],
+  html[data-wall] body {
+    background: #000;
+  }
+}
+
 @keyframes ticker-scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }

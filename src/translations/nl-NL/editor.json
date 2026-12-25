@@ -3755,6 +3755,7 @@
       "formWidth": "Breedte",
       "formHeight": "Hoogte",
       "formResolutionHint": "Stel dit in op het beeldscherm waarop dit display te zien is. Modules worden binnen dit beeldvlak geplaatst wanneer je de schermen van dit display bewerkt.",
+      "formIPadSize": "Dit lijkt een iPad, dus de grootte begint op {width} × {height}. Zo blijft de tekst even groot als op je andere displays.",
       "formRotationNormal": "Normaal (liggend)",
       "formRotation90": "90° met de klok mee (staand)",
       "formRotation180": "180° (omgekeerd)",

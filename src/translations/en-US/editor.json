@@ -3755,6 +3755,7 @@
       "formWidth": "Width",
       "formHeight": "Height",
       "formResolutionHint": "Set this to match the physical screen this display is showing on. Modules are arranged to fit this size when you edit this display's screens.",
+      "formIPadSize": "This looks like an iPad, so the size starts at {width} × {height}. That keeps words the same size as on your other displays.",
       "formRotationNormal": "Normal (landscape)",
       "formRotation90": "90° clockwise (portrait)",
       "formRotation180": "180° (inverted)",

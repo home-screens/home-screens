@@ -13,6 +13,8 @@ import { dayPartFor } from '@/lib/day-part';
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
 import { useWallClock } from '@/hooks/useTZClock';
+import { useCanvasScaleMode } from '@/hooks/useCanvasScaleMode';
+import { canvasScaleStyle } from '@/lib/canvas-scale';
 import type { DisplaySettings } from './useLiveConfig';
 
 /**
@@ -124,6 +126,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
   );
 
   const canvas = { w: displayW, h: displayH };
+  const scaleMode = useCanvasScaleMode();
   const caption = useBackgroundCaption(screen.id);
   const art = rotatingBackground ? caption?.art : undefined;
   const labelShown = useArtLabelShown(art, rotatingBackground);
@@ -159,10 +162,12 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: DISPLAY_BACKGROUND,
-        // Use zoom instead of transform: scale() so that backdrop-filter
-        // works in Firefox. transform creates an isolated compositing layer
-        // that blocks backdrop-filter from sampling pixels behind it (FF Bug 1782876).
-        zoom: scale,
+        // zoom, not transform: scale(), wherever the browser handles zoom:
+        // a transform creates an isolated compositing layer that blocks
+        // backdrop-filter from sampling pixels behind it in Firefox
+        // (FF Bug 1782876). See canvasScaleStyle for the browsers that
+        // get a transform.
+        ...canvasScaleStyle(scale, scaleMode, canvas),
         // zoom establishes no stacking context, so without this the module
         // zIndexes would compete with sibling display chrome (pagination
         // dots z-100, network indicator z-99) in ScreenRotator.

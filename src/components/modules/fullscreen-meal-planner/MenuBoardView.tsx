@@ -13,6 +13,39 @@ import { withAlpha } from '@/lib/hex-color';
 import { TIGHT_NAME_ROOM, clampLines } from '../shared/clampLines';
 
 /**
+ * The board's ornaments are drawn, not typed. As characters they came from
+ * whichever fallback font each browser picked, so the stars and the diamond
+ * were a different size and shape from one wall to the next.
+ */
+function Ornament({ path, size }: { path: string; size: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+      <path d={path} />
+    </svg>
+  );
+}
+
+const STAR_PATH = 'M12 0Q14.5 9.5 24 12Q14.5 14.5 12 24Q9.5 14.5 0 12Q9.5 9.5 12 0Z';
+const DIAMOND_PATH = 'M12 0L24 12L12 24L0 12Z';
+
+/** Three four-pointed stars in a row, one line of `size` text high. */
+function StarRow({ size }: { size: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.3em',
+        height: '1.5em', fontSize: size, color: 'var(--fmp-text-3)', flexShrink: 0,
+      }}
+    >
+      <Ornament path={STAR_PATH} size="0.7em" />
+      <Ornament path={STAR_PATH} size="0.7em" />
+      <Ornament path={STAR_PATH} size="0.7em" />
+    </div>
+  );
+}
+
+/**
  * Today's menu as a restaurant board. The day's meals spread over the whole
  * height between the two ornaments, so four meals fill a 1920px panel and
  * two get twice the air rather than a stack stranded in the top third. Each
@@ -55,7 +88,15 @@ export default function MenuBoardView({
   const divider = (
     <div style={{ width: '70%', display: 'flex', alignItems: 'center', gap: P(16), flexShrink: 0 }}>
       <div style={{ flex: 1, height: 2, background: 'var(--fmp-border)' }} />
-      <span style={{ fontSize: P(22), color: 'var(--fmp-text-3)' }}>&#9670;</span>
+      <span
+        aria-hidden="true"
+        style={{
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          width: '0.72em', height: '1.5em', fontSize: P(22), color: 'var(--fmp-text-3)',
+        }}
+      >
+        <Ornament path={DIAMOND_PATH} size="0.5em" />
+      </span>
       <div style={{ flex: 1, height: 2, background: 'var(--fmp-border)' }} />
     </div>
   );
@@ -68,9 +109,7 @@ export default function MenuBoardView({
     }}>
       {/* Ornament, title, date */}
       <div style={{ flexShrink: 0 }}>
-        <div style={{ fontSize: P(30), color: 'var(--fmp-text-3)', letterSpacing: '0.5em' }}>
-          &#10022; &#10022; &#10022;
-        </div>
+        <StarRow size={P(30)} />
         {showTitle && (
           <div style={{
             fontFamily: headerFont, fontSize: P(84), fontWeight: 400, lineHeight: 1,
@@ -213,9 +252,7 @@ export default function MenuBoardView({
       {interactive && <WallRateDinnerButton size={P(28)} style={{ marginBottom: P(30) }} />}
 
       {/* Bottom ornament */}
-      <div style={{ fontSize: P(30), color: 'var(--fmp-text-3)', letterSpacing: '0.5em', flexShrink: 0 }}>
-        &#10022; &#10022; &#10022;
-      </div>
+      <StarRow size={P(30)} />
     </div>
   );
 }

@@ -194,6 +194,13 @@ export async function stubModuleData(page: Page, opts: StubOptions = {}): Promis
     return route.fulfill({ status: 200, contentType: 'image/png', body: TILE_PNG });
   });
 
+  // The map under the radar: plain cross-origin pictures, which the wall
+  // hides when they fail to load. Answered with the same picture so the map
+  // draws as it does on a wall with a network, and nothing reaches the real
+  // tile server.
+  await page.route('https://tile.openstreetmap.org/**', (route: Route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: TILE_PNG }));
+
   return handle;
 }
 

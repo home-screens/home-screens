@@ -82,6 +82,23 @@ export default defineConfig({
         launchOptions: { executablePath: process.env.HS_OLD_BROWSER },
       },
     }] : []),
+    // The wall in Safari's engine, at the size of an iPad standing upright,
+    // with touch. `npm run test:e2e:webkit` sets HS_WEBKIT. Local only: a
+    // plain `playwright test` and CI never run it. It finds what does not
+    // draw or run in WebKit; it is not an iPad, so staying awake, the Home
+    // Screen icon and how touch feels still need a real one.
+    ...(process.env.HS_WEBKIT ? [{
+      name: 'webkit-wall',
+      testDir: './e2e/display',
+      testMatch: ['module-views.spec.ts', 'whole-words.spec.ts'],
+      timeout: 60_000,
+      expect: { timeout: 20_000 },
+      use: {
+        browserName: 'webkit' as const,
+        hasTouch: true,
+        viewport: { width: 1024, height: 1366 },
+      },
+    }] : []),
     // Pixel gallery — local only, never CI. It proves a settings-pipeline
     // change did not repaint an existing wall (see .claude/plans/51); CI runs
     // `playwright test` with no project filter, and pixel snapshots in CI are

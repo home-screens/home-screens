@@ -10,6 +10,8 @@ import { collectConditionSourceKeys, passesModuleGates, type ScheduleClock } fro
 import { collectPinnedModules, type PinnedModule } from '@/lib/pinned-modules';
 import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
 import { usePluginStore } from '@/stores/plugin-store';
+import { useCanvasScaleMode } from '@/hooks/useCanvasScaleMode';
+import { canvasScaleStyle } from '@/lib/canvas-scale';
 interface PinnedModuleLayerProps {
   /** The display's screens; the layer picks the flagged modules itself. */
   screens: Screen[];
@@ -67,6 +69,7 @@ const PinnedModuleLayer = memo(function PinnedModuleLayer({
   // knows a plugin once its bundle has registered. The memo would otherwise
   // leave the placeholder up until something else re-rendered the layer.
   usePluginStore((s) => s.plugins.size);
+  const scaleMode = useCanvasScaleMode();
   const showing = useShowingPinnedModules(screens, now);
   const location = getLocation(settings);
 
@@ -99,9 +102,8 @@ const PinnedModuleLayer = memo(function PinnedModuleLayer({
           width: displayW,
           height: displayH,
           position: 'relative',
-          // zoom, not transform: scale(), for the same Firefox backdrop-filter
-          // reason as ScreenRenderer.
-          zoom: scale,
+          // Scaled the way ScreenRenderer's canvas is, by the same helper.
+          ...canvasScaleStyle(scale, scaleMode, { w: displayW, h: displayH }),
           isolation: 'isolate',
         }}
       >

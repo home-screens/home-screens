@@ -3755,6 +3755,7 @@
       "formWidth": "Larghezza",
       "formHeight": "Altezza",
       "formResolutionHint": "Imposta la dimensione dello schermo fisico su cui si vede questo display. Quando modifichi le schermate di questo display, i moduli vengono disposti per stare in questa dimensione.",
+      "formIPadSize": "Sembra un iPad, quindi la dimensione parte da {width} × {height}. Così il testo resta grande come sugli altri tuoi display.",
       "formRotationNormal": "Normale (orizzontale)",
       "formRotation90": "90° in senso orario (verticale)",
       "formRotation180": "180° (capovolto)",

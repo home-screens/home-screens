@@ -8,18 +8,13 @@ import { resolveShippedLocale } from '@/i18n';
 import { LiveI18nProvider } from '@/i18n/live-provider';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { buildLocaleBlob } from '@/i18n/server-blob';
-import { PRODUCT_NAME } from '@/lib/page-title';
+import { wallPageMetadata, wallPageViewport } from '@/lib/page-title';
 
-export const metadata: Metadata = {
-  title: PRODUCT_NAME,
-};
+// What a tablet needs to open the wall full screen from its home screen. A
+// named display's page says which display its icon opens.
+export const metadata: Metadata = wallPageMetadata();
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-};
+export const viewport: Viewport = wallPageViewport();
 
 // Reads `data/config.json` to build the inlined locale blob, which is
 // mutable at runtime, so the layout must opt out of static pre-rendering

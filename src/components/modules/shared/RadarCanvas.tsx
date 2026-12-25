@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { radarTileStore } from '../rain-map-preload';
 import { useFetchData } from '@/hooks/useFetchData';
 import { useElementBox } from '@/hooks/useElementBox';
+import { MapTile } from './MapTile';
 import { computeTileGrid, BASE_TILE_SIZE, RADAR_TILE_SIZE } from '../rain-map-grid';
 import { rainMapUrl } from '@/lib/fetch-keys';
 import { useTranslate, useFormattingLocale } from '@/i18n';
@@ -380,22 +381,24 @@ export default function RadarCanvas({
           not do at full frame rate. */}
       <div className="absolute left-1/2 top-1/2" style={{ willChange: 'transform' }}>
         {tileGrid.map((tile) => (
-          <img
+          <MapTile
             key={`base-${tile.x}-${tile.y}`}
             src={OSM_TILE_URL
               .replace('{z}', String(zoom))
               .replace('{x}', String(tile.x))
               .replace('{y}', String(tile.y))}
-            alt=""
-            className="absolute max-w-none"
+            // One pixel over its neighbours to the right and below. A wall
+            // scaled by a transform smooths each tile's edge by itself, and
+            // tiles that only touch leave a thin line of the background
+            // between them. The map is not see-through, so the overlap
+            // never shows.
             style={{
-              width: BASE_TILE_SIZE,
-              height: BASE_TILE_SIZE,
+              width: BASE_TILE_SIZE + 1,
+              height: BASE_TILE_SIZE + 1,
               left: tile.left,
               top: tile.top,
               filter: tileFilter,
             }}
-            draggable={false}
           />
         ))}
       </div>
@@ -410,11 +413,9 @@ export default function RadarCanvas({
           const src = radarTileStore.get(getRadarUrl(currentFrame, tile));
           if (!src) return null;
           return (
-            <img
+            <MapTile
               key={`radar-${tile.x}-${tile.y}`}
               src={src}
-              alt=""
-              className="absolute max-w-none"
               style={{
                 width: RADAR_TILE_SIZE,
                 height: RADAR_TILE_SIZE,
@@ -422,7 +423,6 @@ export default function RadarCanvas({
                 top: tile.top,
                 opacity: radarOpacity,
               }}
-              draggable={false}
             />
           );
         })}

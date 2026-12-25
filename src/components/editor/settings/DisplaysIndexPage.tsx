@@ -32,6 +32,7 @@ import { WaitingWallsNotice, WallsBlock, WindowWallsNotice, wallsShowing } from 
 import { wallsLetInByThemselves } from '@/lib/walls-api-types';
 import { displaySetupOrigin, resolveDisplaySoftwareState } from '@/lib/display-software-status';
 import { dashSlug } from '@/lib/slug';
+import { startingCanvasForWindow } from '@/lib/display-canvas-size';
 import { SETTINGS_INPUT_CLASS } from '@/components/ui/input-classes';
 import FieldHint from '@/components/ui/FieldHint';
 import { formatClientAddress } from '@/lib/client-address';
@@ -207,15 +208,21 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
   // rotation decides which side is the long one, so starting it lying down
   // would swap the size it just reported.
   const reportedUpright = viewportW !== undefined && viewportH !== undefined && viewportH > viewportW;
+  // An iPad reports far fewer pixels than a TV, and a canvas that small
+  // makes every module's text large: it starts on the iPad size instead.
+  const starting =
+    viewportW !== undefined && viewportH !== undefined ? startingCanvasForWindow(viewportW, viewportH) : undefined;
   const initialTransform: 'normal' | '90' | '180' | '270' =
     initial?.displayTransform ?? deriveDisplayTransform(reportedUpright ? 'portrait' : 'landscape', false);
   const initialRawW =
     initial?.displayWidth
+    ?? starting?.width
     ?? viewportW
     ?? config?.settings.displayWidth
     ?? DEFAULT_DISPLAY_WIDTH;
   const initialRawH =
     initial?.displayHeight
+    ?? starting?.height
     ?? viewportH
     ?? config?.settings.displayHeight
     ?? DEFAULT_DISPLAY_HEIGHT;
@@ -385,6 +392,11 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
         <FieldHint className="mt-2">
           {t('settings.displaysIndex.formResolutionHint')}
         </FieldHint>
+        {!initial && starting?.iPadShaped && (
+          <FieldHint className="mt-1">
+            {t('settings.displaysIndex.formIPadSize', { width: starting.width, height: starting.height })}
+          </FieldHint>
+        )}
       </div>
 
       <label className="block">

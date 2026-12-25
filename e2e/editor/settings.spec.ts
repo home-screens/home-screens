@@ -242,6 +242,29 @@ test('Defaults › Screen: a custom resolution pick survives a tab switch', asyn
   await expect(row.getByPlaceholder('Height')).toBeVisible();
 });
 
+test('Defaults › Screen: the iPad size is a choice, and turns with the orientation', async ({ page, request }) => {
+  await putConfig(request, baseConfig());
+  await page.goto('/editor/settings?section=defaults&page=screen');
+
+  const row = page.locator('[data-field-id="display.canvasResolution"]');
+  const select = row.locator('select');
+  await expect(select.locator('option[value="ipad"]')).toHaveText('iPad (1080 × 1440)');
+
+  await select.selectOption('ipad');
+  await expect.poll(async () => {
+    const { displayWidth, displayHeight } = (await getConfig(request)).settings;
+    return [displayWidth, displayHeight];
+  }).toEqual([1080, 1440]);
+
+  await page.locator('[data-field-id="display.canvasOrientation"]').getByRole('radio', { name: 'Landscape' }).click();
+  await expect(select).toHaveValue('ipad');
+  await expect(select.locator('option[value="ipad"]')).toHaveText('iPad (1440 × 1080)');
+  await expect.poll(async () => {
+    const { displayWidth, displayHeight } = (await getConfig(request)).settings;
+    return [displayWidth, displayHeight];
+  }).toEqual([1440, 1080]);
+});
+
 test('Defaults › Screen: touch alignment saves six numbers, refuses anything else, and goes back to following the rotation', async ({ page, request }) => {
   await putConfig(request, baseConfig());
   await page.goto('/editor/settings?section=defaults&page=screen');

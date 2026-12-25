@@ -3755,6 +3755,7 @@
       "formWidth": "Breite",
       "formHeight": "Höhe",
       "formResolutionHint": "Stelle hier die Auflösung des Monitors ein, auf dem dieses Display läuft. Module werden für diese Größe angeordnet, wenn du die Bildschirme dieses Displays bearbeitest.",
+      "formIPadSize": "Das sieht nach einem iPad aus, deshalb beginnt die Größe bei {width} × {height}. So ist die Schrift so groß wie auf deinen anderen Displays.",
       "formRotationNormal": "Normal (Querformat)",
       "formRotation90": "90° im Uhrzeigersinn (Hochformat)",
       "formRotation180": "180° (umgekehrt)",

@@ -4,6 +4,7 @@ import {
   snapToGrid,
   GRID_SIZE,
   RESOLUTION_PRESETS,
+  IPAD_CANVAS,
   deriveDisplayTransform,
   DISPLAY_BACKGROUND,
 } from '../constants';
@@ -44,9 +45,19 @@ describe('RESOLUTION_PRESETS', () => {
     }
   });
 
-  it('has unique short values (used as select keys)', () => {
-    const shorts = RESOLUTION_PRESETS.map((p) => p.short);
-    expect(new Set(shorts).size).toBe(shorts.length);
+  it('has unique ids (used as select keys)', () => {
+    const ids = RESOLUTION_PRESETS.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('has no two entries of the same size, so a saved size names one of them', () => {
+    const sizes = RESOLUTION_PRESETS.map((p) => `${p.short}x${p.long}`);
+    expect(new Set(sizes).size).toBe(sizes.length);
+  });
+
+  it('offers an iPad its 4:3 shape at the usual wall width', () => {
+    expect(IPAD_CANVAS).toMatchObject({ id: 'ipad', short: 1080, long: 1440 });
+    expect(IPAD_CANVAS.long / IPAD_CANVAS.short).toBeCloseTo(4 / 3);
   });
 });
 

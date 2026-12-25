@@ -112,6 +112,103 @@ describe('ShapeModule', () => {
     });
   });
 
+  describe('stretched lines (wave and zigzag)', () => {
+    // These two stretch a path over the module and keep its thickness with a
+    // non-scaling stroke. Safari misplaces an SVG gradient on such a stroke
+    // whenever something above it is scaled, so neither the faded ends nor
+    // the colour blend may be a gradient paint here.
+    const STRETCHED: ShapeView[] = ['wave', 'zigzag'];
+    // As jsdom writes the colours back.
+    const FADE = 'linear-gradient(90deg, transparent 0%, rgb(0, 0, 0) 20%, rgb(0, 0, 0) 80%, transparent 100%)';
+
+    function styleOf(el: Element | null): string {
+      return el?.getAttribute('style') ?? '';
+    }
+
+    // Chromium 85 reads only the -webkit- name, so a fade must carry both.
+    function expectFade(el: Element | null) {
+      expect(styleOf(el)).toContain(`-webkit-mask-image: ${FADE}`);
+      expect(styleOf(el)).toContain(`; mask-image: ${FADE}`);
+    }
+
+    for (const view of STRETCHED) {
+      it.each([
+        { fillMode: 'solid', endStyle: 'fade' },
+        { fillMode: 'solid', endStyle: 'flat' },
+        { fillMode: 'gradient', endStyle: 'fade' },
+        { fillMode: 'gradient', endStyle: 'flat' },
+        { fillMode: 'gradient', endStyle: 'rounded' },
+      ] as const)(`${view} never paints its stroke with an SVG gradient ($fillMode, $endStyle)`, (o) => {
+        const { container } = renderShape({ view, ...o });
+        expect(container.querySelector('linearGradient')).toBeNull();
+        expect(container.innerHTML).not.toContain('url(#');
+      });
+
+      it(`${view} with faded ends strokes the plain colour and fades with a mask on the svg`, () => {
+        const { container } = renderShape({ view, fillMode: 'solid', endStyle: 'fade', color: '#abcdef' });
+        const svg = container.querySelector('svg');
+        const path = container.querySelector('path');
+        expect(path?.getAttribute('stroke')).toBe('#abcdef');
+        expect(path?.getAttribute('vector-effect')).toBe('non-scaling-stroke');
+        expectFade(svg);
+      });
+
+      it(`${view} with flat ends and one colour carries no mask at all`, () => {
+        const { container } = renderShape({ view, fillMode: 'solid', endStyle: 'flat', color: '#abcdef' });
+        expect(styleOf(container.querySelector('svg'))).not.toContain('mask');
+        expect(container.querySelector('path')?.getAttribute('stroke')).toBe('#abcdef');
+      });
+
+      it(`${view} with a colour blend shows a CSS gradient through the path as a mask picture`, () => {
+        const { container } = renderShape({
+          view,
+          fillMode: 'gradient',
+          endStyle: 'flat',
+          gradientFrom: '#ff0000',
+          gradientTo: '#0000ff',
+          lineStyle: 'dashed',
+          thickness: 3,
+        });
+        const blend = container.querySelector('[data-stretched-stroke="blend"]');
+        expect(blend, 'the blend box').toBeTruthy();
+        const style = styleOf(blend);
+        expect(style).toMatch(/background-image: linear-gradient\(90deg, (#ff0000|rgb\(255, 0, 0\)) 0%, (#0000ff|rgb\(0, 0, 255\)) 100%\)/);
+        expect(style).toContain('-webkit-mask-image: url("data:image/svg+xml,');
+        const picture = decodeURIComponent(/; mask-image: url\("data:image\/svg\+xml,([^"]+)"\)/.exec(style)?.[1] ?? '');
+        expect(picture).toContain('preserveAspectRatio="none"');
+        expect(picture).toContain('vector-effect="non-scaling-stroke"');
+        expect(picture).toContain('stroke-width="3"');
+        expect(picture).toContain('stroke-dasharray="18 12"');
+        expect(picture).toMatch(/<path d="M0/);
+        expect(style).toContain('mask-size: 100% 100%');
+        // Flat ends: nothing fades the box around it.
+        expect(styleOf(container.querySelector('[data-stretched-stroke="fade"]'))).not.toContain('mask');
+      });
+
+      it(`${view} with a colour blend and faded ends blends between the fade points and fades the box`, () => {
+        const { container } = renderShape({
+          view,
+          fillMode: 'gradient',
+          endStyle: 'fade',
+          gradientFrom: '#ff0000',
+          gradientTo: '#0000ff',
+        });
+        expectFade(container.querySelector('[data-stretched-stroke="fade"]'));
+        expect(styleOf(container.querySelector('[data-stretched-stroke="blend"]'))).toMatch(
+          /linear-gradient\(90deg, (#ff0000|rgb\(255, 0, 0\)) 20%, (#0000ff|rgb\(0, 0, 255\)) 80%\)/,
+        );
+      });
+    }
+
+    it('keeps the zigzag corners round and the wave as it was', () => {
+      const zig = renderShape({ view: 'zigzag' }).container.querySelector('path');
+      expect(zig?.getAttribute('stroke-linejoin')).toBe('round');
+      cleanup();
+      const wave = renderShape({ view: 'wave' }).container.querySelector('path');
+      expect(wave?.hasAttribute('stroke-linejoin')).toBe(false);
+    });
+  });
+
   describe('double-line view', () => {
     // Regression guard: the gradient-paint refactor renders two <line> elements
     // sharing one paint server. If a future refactor reverts to per-line

@@ -398,7 +398,7 @@ The events the family hid (see [Hide an event](/docs/calendars#hide-events)): a 
 <!-- /unreleased -->
 ## Display Resolution Presets
 
-In the editor you pick a resolution and an orientation separately: four presets, labelled **720p HD**, **1080p Full HD**, **1440p QHD**, and **4K UHD**, each with a Portrait/Landscape toggle that swaps the two dimensions. That gives eight combinations:
+In the editor you pick a resolution and an orientation separately: <!-- unreleased: the rest of 1.18 -->five presets, labelled **720p HD**, **1080p Full HD**, **1440p QHD**, **4K UHD**, and **iPad**, each with a Portrait/Landscape toggle that swaps the two dimensions. That gives ten combinations:<!-- /unreleased --><!-- until released: the rest of 1.18 -->four presets, labelled **720p HD**, **1080p Full HD**, **1440p QHD**, and **4K UHD**, each with a Portrait/Landscape toggle that swaps the two dimensions. That gives eight combinations:<!-- /until released -->
 
 | Preset | Width | Height |
 |---|---|---|
@@ -406,10 +406,16 @@ In the editor you pick a resolution and an orientation separately: four presets,
 | Portrait 1080p | 1080 | 1920 |
 | Portrait 1440p | 1440 | 2560 |
 | Portrait 4K | 2160 | 3840 |
+<!-- unreleased: the rest of 1.18 -->
+| Portrait iPad | 1080 | 1440 |
+<!-- /unreleased -->
 | Landscape 720p | 1280 | 720 |
 | Landscape 1080p | 1920 | 1080 |
 | Landscape 1440p | 2560 | 1440 |
 | Landscape 4K | 3840 | 2160 |
+<!-- unreleased: the rest of 1.18 -->
+| Landscape iPad | 1440 | 1080 |
+<!-- /unreleased -->
 
 ## Config Migrations
 

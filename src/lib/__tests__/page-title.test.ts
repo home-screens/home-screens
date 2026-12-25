@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const readConfig = vi.fn();
 vi.mock('@/lib/config', () => ({ readConfig: () => readConfig() }));
 
-import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle, phonePageViewport, signInPageViewport } from '@/lib/page-title';
+import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle, phonePageViewport, signInPageViewport, wallManifest, wallPageMetadata, wallPageViewport } from '@/lib/page-title';
 
 describe('pageTitle', () => {
   beforeEach(() => {
@@ -82,5 +82,44 @@ describe('the viewport of the sign-in page', () => {
 
   it('adds nothing in a browser or on a wall', () => {
     expect(signInPageViewport(false)).toEqual({});
+  });
+});
+
+describe('adding the wall to a tablet\'s home screen', () => {
+  it('opens full screen under a black status bar, with an icon and a name', () => {
+    expect(wallPageMetadata()).toEqual({
+      title: 'Home Screens',
+      manifest: '/manifest/display',
+      appleWebApp: { capable: true, title: 'Home Screens', statusBarStyle: 'black' },
+      icons: { apple: '/icons/apple-touch-icon.png' },
+      other: { 'apple-mobile-web-app-capable': 'yes' },
+    });
+  });
+
+  it('opens the display it was added from, not the main one', () => {
+    expect(wallPageMetadata('kitchen').manifest).toBe('/manifest/display?display=kitchen');
+    expect(wallManifest('kitchen')).toMatchObject({ id: '/display/kitchen', start_url: '/display/kitchen' });
+    expect(wallManifest()).toMatchObject({ id: '/display', start_url: '/display', display: 'fullscreen', background_color: '#000000', theme_color: '#000000' });
+  });
+
+  it('never leaves the wall, and no phone page\'s icon opens one', async () => {
+    readConfig.mockResolvedValue({ settings: {} });
+    expect(wallManifest()?.scope).toBe('/display');
+    expect(wallManifest('kitchen')?.scope).toBe('/display');
+    expect(wallManifest()?.start_url).not.toBe((await installManifest('remote')).start_url);
+    expect((await installManifest('remote')).start_url).toBe('/remote');
+    expect((await installManifest('chores')).start_url).toBe('/chores');
+    expect(isInstallablePage('display')).toBe(false);
+  });
+
+  it('writes nothing a stranger typed into the manifest or its address', () => {
+    for (const name of ['../editor', 'Kitchen', 'a/b', 'x"y', '', 'all', 'a'.repeat(500)]) {
+      expect(wallManifest(name)).toBeNull();
+      expect(wallPageMetadata(name).manifest).toBe('/manifest/display');
+    }
+  });
+
+  it('keeps the viewport a Pi and a TV read, and adds only the colour of the bars', () => {
+    expect(wallPageViewport()).toEqual({ width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#000000' });
   });
 });

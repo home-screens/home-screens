@@ -3755,6 +3755,7 @@
       "formWidth": "Bredd",
       "formHeight": "Höjd",
       "formResolutionHint": "Ställ in det här efter den fysiska display som bilden visas på. Modulerna ordnas för att passa den storleken när du redigerar displayens skärmar.",
+      "formIPadSize": "Det här ser ut som en iPad, så storleken börjar på {width} × {height}. Då blir texten lika stor som på dina andra displayer.",
       "formRotationNormal": "Normal (liggande)",
       "formRotation90": "90° medurs (stående)",
       "formRotation180": "180° (upp och ned)",

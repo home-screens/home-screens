@@ -260,5 +260,64 @@
         "opens": false
       }
     ]
+  },
+  "wallDisplay": {
+    "about": "The app can show the wall, /display or /display/<name>, full screen in a web view of its own, so a tablet can be a display. The wall page then tells the app its brightness and sleep state, and the app sets the tablet's screen brightness.",
+    "userAgent": "HomeScreensWall/<number>",
+    "userAgentHow": "A whole number with a space or the end after it, starting at 1. Only the display web view says it, and it does not say HomeScreensApp/<number>.",
+    "message": {
+      "brightness": "A number from 0 to 1, in hundredths. 1 is the brightness the tablet had when the wall opened, 0 is its lowest.",
+      "state": [
+        "active",
+        "dimmed",
+        "asleep"
+      ]
+    },
+    "bridges": {
+      "ios": "window.webkit.messageHandlers.hsWall.postMessage(message)",
+      "android": "window.HomeScreensWall.postMessage(JSON.stringify(message))"
+    },
+    "when": "Once when the wall opens, once each time brightness or state changes, and once more each time the page comes back into view. The same message can arrive twice.",
+    "oneWay": "The message goes one way. The app never answers into the page, and the page listens for nothing from the app.",
+    "dimming": "Set the screen to brightness as it arrives; do not dim further for state. Once a message has been taken, the page stops drawing a dim that brightness already carries, so nothing is dimmed twice. The page draws asleep as black by itself, and it draws the dim under its screensaver clock by itself and sends brightness 1 with dimmed for it. If the bridge is missing or throws, the page draws all of its dimming, as on any other wall.",
+    "signIn": "The display web view is not signed in as a phone: no key, no phone session, no password, and a store of its own that shares no cookie with the phone pages. It is let in the way every wall is (POST /api/display/claim, then a grown-up lets it in from the editor), and it is listed with the walls, not with the phones.",
+    "addresses": "Home addresses only, by the same rule the app has for signing in at home. Never open the wall at the address the home has on the internet: a wall's place counts for nothing there, and only a sign-in opens that door.",
+    "examples": [
+      {
+        "wall": "active",
+        "message": {
+          "brightness": 1,
+          "state": "active"
+        }
+      },
+      {
+        "wall": "brightness set to 60 from a phone",
+        "message": {
+          "brightness": 0.6,
+          "state": "dimmed"
+        }
+      },
+      {
+        "wall": "dimmed to 20 with nothing drawn over it",
+        "message": {
+          "brightness": 0.2,
+          "state": "dimmed"
+        }
+      },
+      {
+        "wall": "dimmed to 20 under the screensaver clock",
+        "message": {
+          "brightness": 1,
+          "state": "dimmed"
+        }
+      },
+      {
+        "wall": "asleep",
+        "message": {
+          "brightness": 0,
+          "state": "asleep"
+        }
+      }
+    ]
   }
 }

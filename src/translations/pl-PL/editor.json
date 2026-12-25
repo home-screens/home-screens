@@ -3843,6 +3843,7 @@
       "formWidth": "Szerokość",
       "formHeight": "Wysokość",
       "formResolutionHint": "Ustaw tak, żeby zgadzało się z rozdzielczością fizycznego wyświetlacza. Podczas edycji ekranów tego wyświetlacza moduły są układane tak, żeby pasowały do tego rozmiaru.",
+      "formIPadSize": "To wygląda na iPada, więc rozmiar zaczyna się od {width} × {height}. Dzięki temu tekst jest tak samo duży jak na innych wyświetlaczach.",
       "formRotationNormal": "Normalnie (poziomo)",
       "formRotation90": "90° w prawo (pionowo)",
       "formRotation180": "180° (do góry nogami)",

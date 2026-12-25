@@ -3755,6 +3755,7 @@
       "formWidth": "Bredde",
       "formHeight": "Høyde",
       "formResolutionHint": "Sett dette til størrelsen på TV-en eller monitoren dette displayet vises på. Modulene plasseres etter denne størrelsen når du redigerer skjermene til dette displayet.",
+      "formIPadSize": "Dette ser ut som en iPad, så størrelsen starter på {width} × {height}. Da blir teksten like stor som på de andre displayene dine.",
       "formRotationNormal": "Normal (liggende)",
       "formRotation90": "90° med klokken (stående)",
       "formRotation180": "180° (opp ned)",

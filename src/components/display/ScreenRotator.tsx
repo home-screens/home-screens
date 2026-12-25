@@ -58,6 +58,7 @@ import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
 import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT } from '@/lib/constants';
 import { getLocation } from '@/lib/location';
 import { useIdleCursor } from '@/hooks/useIdleCursor';
+import { useWallWakeLock } from '@/hooks/useWallWakeLock';
 import { useFollowLanguage } from '@/components/display/useFollowLanguage';
 import { RULE_WAKE_HOLD_MS } from '@/hooks/useSleepManager';
 import { usePluginStore } from '@/stores/plugin-store';
@@ -142,6 +143,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // Subscribe to plugin count to trigger re-render when plugins finish loading
   usePluginStore((s) => s.plugins.size);
   const cursorRef = useIdleCursor(settings.cursorHideSeconds ?? 3);
+  useWallWakeLock(!preview);
   // Burn-in protection: the whole root box steps along a small lattice once
   // a minute. Never in the editor's preview, which must stay pixel-exact.
   const burnInProtection = !preview && settings.pixelShift === true;

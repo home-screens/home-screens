@@ -11,6 +11,7 @@
 
 import type { Metadata, MetadataRoute, Viewport } from 'next';
 import { householdWords } from '@/lib/household-words';
+import { isValidDisplayId } from '@/lib/display-filter';
 
 /** The product's own name: the wall's tab and the pages that have no name of their own. */
 export const PRODUCT_NAME = 'Home Screens';
@@ -99,6 +100,12 @@ export async function installablePageMetadata(page: InstallablePage): Promise<Me
   };
 }
 
+const INSTALL_ICONS: MetadataRoute.Manifest['icons'] = [
+  { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+  { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+  { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+];
+
 /** The manifest itself, served by `/manifest/[page]`. */
 export async function installManifest(page: InstallablePage): Promise<MetadataRoute.Manifest> {
   const name = await pageTitle(page);
@@ -112,11 +119,87 @@ export async function installManifest(page: InstallablePage): Promise<MetadataRo
     display: 'standalone',
     background_color: PHONE_THEME_COLOR,
     theme_color: PHONE_THEME_COLOR,
-    icons: [
-      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ],
+    icons: INSTALL_ICONS,
+  };
+}
+
+/** The name the wall's manifest is served under: `/manifest/display`. */
+export const WALL_MANIFEST_PAGE = 'display';
+
+/** The wall is black wherever its canvas is not, so the bars around an installed wall are too. */
+const WALL_THEME_COLOR = '#000000';
+
+/**
+ * The address of one wall: `/display`, or `/display/<id>` for a named
+ * display. Null for a name no display can have, so nothing a stranger types
+ * into the manifest's address is ever written back into it.
+ */
+function wallAddress(displayId: string | undefined): string | null {
+  if (displayId === undefined) return '/display';
+  return isValidDisplayId(displayId) ? `/display/${displayId}` : null;
+}
+
+/**
+ * The viewport of the wall.
+ *
+ * It does not ask to run under a tablet's own bars (`viewport-fit=cover`).
+ * Left alone, a tablet keeps the page clear of them and fills what is left
+ * over with the page's background, which the wall makes black
+ * (`globals.css`): the canvas, the sheets and the timer all measure the
+ * window, so every one of them lands clear of the bar at the bottom with
+ * nothing to work out. A Pi or a TV has no such bars and reads the same tag
+ * it always did, plus a colour it has no bar to paint.
+ */
+export function wallPageViewport(): Viewport {
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    themeColor: WALL_THEME_COLOR,
+  };
+}
+
+/**
+ * The metadata of a wall page, for a tablet somebody adds to its home screen
+ * to use as a display: it opens full screen with no browser bars, under a
+ * black status bar, on the very display it was added from.
+ *
+ * The older Apple tag is written beside the one Next writes, for a tablet too
+ * old to read a manifest. A named display has its own manifest address
+ * because the manifest names the page to open: with one for every wall, the
+ * kitchen's icon would open the main display.
+ */
+export function wallPageMetadata(displayId?: string): Metadata {
+  const named = displayId !== undefined && wallAddress(displayId) !== null;
+  return {
+    title: PRODUCT_NAME,
+    manifest: named ? `/manifest/${WALL_MANIFEST_PAGE}?display=${displayId}` : `/manifest/${WALL_MANIFEST_PAGE}`,
+    appleWebApp: { capable: true, title: PRODUCT_NAME, statusBarStyle: 'black' },
+    icons: { apple: '/icons/apple-touch-icon.png' },
+    other: { 'apple-mobile-web-app-capable': 'yes' },
+  };
+}
+
+/**
+ * The wall's manifest, served by `/manifest/display`. It reaches `/display`
+ * and nothing else, so the icon of a wall never turns into the remote or the
+ * editor, and the phone pages' icons open their own pages, never a wall.
+ * Null for a display name that cannot exist.
+ */
+export function wallManifest(displayId?: string): MetadataRoute.Manifest | null {
+  const start = wallAddress(displayId);
+  if (!start) return null;
+  return {
+    name: PRODUCT_NAME,
+    short_name: PRODUCT_NAME,
+    id: start,
+    start_url: start,
+    scope: '/display',
+    display: 'fullscreen',
+    background_color: WALL_THEME_COLOR,
+    theme_color: WALL_THEME_COLOR,
+    icons: INSTALL_ICONS,
   };
 }
 

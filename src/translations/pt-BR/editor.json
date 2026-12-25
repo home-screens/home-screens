@@ -3755,6 +3755,7 @@
       "formWidth": "Largura",
       "formHeight": "Altura",
       "formResolutionHint": "Defina isto para corresponder à tela física em que este display aparece. Os módulos são organizados para caber nesse tamanho quando você edita as telas deste display.",
+      "formIPadSize": "Isto parece um iPad, então o tamanho começa em {width} × {height}. Assim o texto fica do mesmo tamanho que nos seus outros displays.",
       "formRotationNormal": "Normal (paisagem)",
       "formRotation90": "90° horário (retrato)",
       "formRotation180": "180° (invertido)",

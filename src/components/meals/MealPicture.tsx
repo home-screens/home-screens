@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { SavedMeal } from '@/types/config';
 import Glyph from '@/components/ui/Glyph';
 import { useAuthImage } from '@/components/display/useAuthImage';
+import { useBrokenPicture } from '@/hooks/useBrokenPicture';
 import { DEFAULT_MEAL_EMOJI } from '@/lib/meal-constants';
 import { parseMealieMealId } from '@/lib/mealie-map';
 
@@ -52,6 +53,7 @@ interface MealPictureProps {
  */
 export default function MealPicture({ meal, photoSize, emojiStyle, size = 'tiny', pictureSize, className, style }: MealPictureProps) {
   const src = useAuthImage(mealPhotoSrc(meal, size));
+  const { broken, handlers } = useBrokenPicture(src);
   if (!meal) return null;
   if (meal.photoUrl) {
     const box: CSSProperties = {
@@ -64,7 +66,10 @@ export default function MealPicture({ meal, photoSize, emojiStyle, size = 'tiny'
       backgroundColor: 'rgba(127,127,127,0.25)',
       ...style,
     };
-    return src ? <img src={src} alt="" aria-hidden className={className} style={box} draggable={false} /> : <span aria-hidden className={className} style={box} />;
+    // A photo that cannot be drawn keeps the soft square, not the browser's broken-picture mark.
+    return src && !broken
+      ? <img src={src} alt="" aria-hidden className={className} style={box} draggable={false} {...handlers} />
+      : <span aria-hidden className={className} style={box} />;
   }
   if (!mealHasPicture(meal)) return null;
   // Not hidden from screen readers: a household picture carries its own name

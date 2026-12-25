@@ -27,12 +27,21 @@ export const NO_VALUE = '–';
 // Orientation-agnostic resolution presets.
 // `short` is the smaller dimension, `long` is the larger.
 // Portrait: width = short, height = long.  Landscape: width = long, height = short.
+// `id` is the value the size picker's select carries; two presets may share a
+// short side (1080p and the iPad), so the short side cannot name one.
 export const RESOLUTION_PRESETS = [
-  { label: '720p HD', short: 720, long: 1280 },
-  { label: '1080p Full HD', short: 1080, long: 1920 },
-  { label: '1440p QHD', short: 1440, long: 2560 },
-  { label: '4K UHD', short: 2160, long: 3840 },
+  { id: '720', label: '720p HD', short: 720, long: 1280 },
+  { id: '1080', label: '1080p Full HD', short: 1080, long: 1920 },
+  { id: '1440', label: '1440p QHD', short: 1440, long: 2560 },
+  { id: '2160', label: '4K UHD', short: 2160, long: 3840 },
+  { id: 'ipad', label: 'iPad', short: 1080, long: 1440 },
 ] as const;
+
+/**
+ * The canvas for an iPad, whose screen is 4:3 where a TV's is 16:9. Its short
+ * side is 1080 like the usual wall, so text comes out the same size on both.
+ */
+export const IPAD_CANVAS = RESOLUTION_PRESETS[4];
 
 /** Derive the wlr-randr transform value from orientation + flip. */
 export function deriveDisplayTransform(

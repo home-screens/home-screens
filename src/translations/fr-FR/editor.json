@@ -3755,6 +3755,7 @@
       "formWidth": "Largeur",
       "formHeight": "Hauteur",
       "formResolutionHint": "Indiquez la taille de l'écran physique sur lequel cet affichage apparaît. Les modules sont disposés pour tenir dans cette taille quand vous modifiez les écrans de cet affichage.",
+      "formIPadSize": "On dirait un iPad, donc la taille commence à {width} × {height}. Le texte garde ainsi la même taille que sur vos autres affichages.",
       "formRotationNormal": "Normale (paysage)",
       "formRotation90": "90° horaire (portrait)",
       "formRotation180": "180° (inversé)",

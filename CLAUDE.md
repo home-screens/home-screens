@@ -20,6 +20,7 @@ npx vitest related --run src/lib/config.ts        # Only the tests that import t
 npm run test:tz      # The whole Vitest suite under UTC, Chicago and Kiritimati (UTC+14); CI runs the last two
 npm run test:e2e     # Playwright E2E (needs `npm run build` first)
 npm run test:e2e:old-browser   # The wall in a real Chromium 85 (needs `npm run build` first)
+npm run test:e2e:webkit        # The wall in Safari's engine, for a tablet used as a display (needs `npm run build` first)
 npx playwright test --project=meta     # Coverage ratchets; run first when adding a module
 npx playwright test --project=editor   # One surface's E2E specs
 npm run test:shell   # The bash tests for scripts; the Vitest script tests run in `npm test`. Run both after editing a shell script

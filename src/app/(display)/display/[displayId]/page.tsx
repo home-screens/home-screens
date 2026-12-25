@@ -8,9 +8,16 @@ import { hubTimezone } from '@/lib/household-day';
 import { settingsForWall, wallConfigEtag } from '@/lib/wall-config';
 import DisplayNotFound from '@/components/display/DisplayNotFound';
 import { parseDisplaySearchParams, type DisplaySearchParams } from '@/lib/display-search-params';
+import { wallPageMetadata } from '@/lib/page-title';
 import OnlyWallPage from '../page';
 
 export const dynamic = 'force-dynamic';
+
+// A tablet added to its home screen from this page opens this display again,
+// not the main one: the manifest it reads names the display.
+export async function generateMetadata({ params }: { params: Promise<{ displayId: string }> }) {
+  return wallPageMetadata((await params).displayId);
+}
 
 /**
  * Per-display dynamic route. URL: /display/<id>
