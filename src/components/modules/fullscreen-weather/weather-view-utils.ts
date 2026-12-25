@@ -421,3 +421,18 @@ export function nowcastVerdict(
 export function floorEase(fit: number): number {
   return Math.min(1, Math.max(.5, .5 + (fit - .3) / .6));
 }
+
+/**
+ * Room inside a box that clips its words, for what stands above a capital: the
+ * ring on Å, the dots on Ä, the stroke on É. The padding makes the room and
+ * the margin takes it back, so nothing moves. `em` is how much of it grows
+ * with the type; `marginTop` is the margin the box would have had anyway.
+ *
+ * The 2 px are for small type. A Pi or a TV draws letters on whole pixel rows,
+ * which lifts a mark as much as 2 px above where the same letter sits on a
+ * Mac, and at 11 px type on an 800x480 panel that is more than any em share
+ * left over. Measured in Chromium on Linux against macOS at that size.
+ */
+export function markRoom(em = 0, marginTop = '0px'): { paddingTop: string; marginTop: string } {
+  return { paddingTop: `calc(${em}em + 2px)`, marginTop: `calc(${marginTop} - ${em}em - 2px)` };
+}

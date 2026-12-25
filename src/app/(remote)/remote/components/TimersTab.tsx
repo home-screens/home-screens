@@ -283,9 +283,12 @@ export default function TimersTab() {
             </button>
           ))}
         </div>
-        {/* On the narrowest phones both boxes give way, so a long word for Start
-            keeps its button inside the card. A number box with no `max` will not
-            shrink by itself; 52 px still holds the five digits of four hours. */}
+        {/* When the row is short of room both boxes give way, so a long word for
+            Start keeps its button inside the card. Each box says how narrow it
+            may get, because the width a number box refuses to go below by itself
+            is the browser's own guess: 38 px on a Mac and 65 px on Linux for the
+            same box, which pushed Start past the card there. 44 px holds the
+            three digits of 240 minutes and 52 px the five of 14400 seconds. */}
         <div className="mt-2 flex items-center gap-1.5">
           <input
             type="number"
@@ -296,7 +299,7 @@ export default function TimersTab() {
             placeholder="0"
             onChange={(e) => setCustomMinutes(e.target.value)}
             aria-label={t('timers.stepMinutes')}
-            className="w-20 min-h-[44px] px-2 max-[359px]:px-1 text-center rounded-xl bg-hs-hover text-hs-text-primary placeholder:text-hs-text-faint text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
+            className="w-20 min-w-[44px] min-h-[44px] px-2 max-[359px]:px-1 text-center rounded-xl bg-hs-hover text-hs-text-primary placeholder:text-hs-text-faint text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
           />
           <span className="text-[12px] font-semibold text-hs-text-faint">{t('timers.minUnit')}</span>
           <input
@@ -307,14 +310,16 @@ export default function TimersTab() {
             placeholder="0"
             onChange={(e) => setCustomSeconds(e.target.value)}
             aria-label={t('timers.stepSeconds')}
-            className="w-20 max-[359px]:min-w-[52px] min-h-[44px] px-2 max-[359px]:px-1 text-center rounded-xl bg-hs-hover text-hs-text-primary placeholder:text-hs-text-faint text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
+            className="w-20 min-w-[52px] min-h-[44px] px-2 max-[359px]:px-1 text-center rounded-xl bg-hs-hover text-hs-text-primary placeholder:text-hs-text-faint text-[14px] outline-none focus:ring-2 focus:ring-hs-accent"
           />
           <span className="text-[12px] font-semibold text-hs-text-faint">{t('timers.secUnit')}</span>
           <PrimaryButton
             compact
             onClick={handleCustomStart}
             disabled={customProblem !== null}
-            style={{ flex: 1, padding: '0 20px' }}
+            // The button takes what the boxes leave, so its padding only says how
+            // narrow it may get: enough to keep the word off the button's edges.
+            style={{ flex: 1, padding: '0 12px' }}
           >
             {t('timers.start')}
           </PrimaryButton>

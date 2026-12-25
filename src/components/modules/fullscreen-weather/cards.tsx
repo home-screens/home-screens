@@ -18,7 +18,7 @@ import {
 } from '@/lib/weather/condition-sentences';
 import type { FullscreenWeatherCard } from '@/types/config';
 import { resolveWeatherCards } from '@/lib/fullscreen-weather-cards';
-import { floorEase, type WeatherViewProps } from './weather-view-utils';
+import { floorEase, markRoom, type WeatherViewProps } from './weather-view-utils';
 import { hoursWithin, nowcastVerdict, tzHour, weekRange, HOURLY_RAIN_SHOWN_PCT, DAILY_RAIN_SHOWN_PCT } from './weather-view-utils';
 import { RangeBar, dayName, weekdayShort } from './weather-parts';
 import {
@@ -215,9 +215,8 @@ export function Hero({ p, compact, land }: { p: WeatherViewProps; compact?: bool
       {time && (
         <div data-testid="fsw-clock" style={{ position: 'absolute', right: 0, top: 0, fontSize: s * 2.8, fontWeight: 500, opacity: .6 }}>{time}</div>
       )}
-      {/* The clip needs room above the letters for the ring on an Å; the
-          margin takes the same room back, so nothing below moves. */}
-      <div style={{ fontSize: land ? s * 4.3 : compact ? s * 5.2 : s * 6.4, fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.01em', padding: `.15em ${clockClear}px 0`, marginTop: '-.15em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      {/* The clip needs room above the letters for the ring on an Å. */}
+      <div style={{ fontSize: land ? s * 4.3 : compact ? s * 5.2 : s * 6.4, fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.01em', ...markRoom(.15), paddingRight: clockClear, paddingBottom: 0, paddingLeft: clockClear, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {p.locationLabel}
       </div>
       {compact ? (
@@ -294,7 +293,7 @@ export function DaysCard({ p, land, style }: { p: WeatherViewProps; land?: boole
               gridTemplateColumns: `${s * 13.5 * k}px ${s * 10 * k}px ${s * 8 * k}px 1fr ${s * 8 * k}px`,
               borderTop: i === 0 ? 0 : '1px solid var(--fsw-border-sub)',
             }}>
-              <div style={{ fontSize: s * 3.3 * k, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{dayName(d.date, p)}</div>
+              <div style={{ fontSize: s * 3.3 * k, fontWeight: 500, ...markRoom(), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{dayName(d.date, p)}</div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
                 <Icon size={s * 4.4 * k} />
                 {pop >= DAILY_RAIN_SHOWN_PCT && <span style={{ fontSize: s * 1.8 * k, color: '#7dd3fc', fontWeight: 600, marginTop: 1 }}>{Math.round(pop)}%</span>}

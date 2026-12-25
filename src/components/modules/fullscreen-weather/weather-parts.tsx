@@ -4,7 +4,7 @@ import { getWeatherIcon } from '@/lib/weather-icons';
 import { MapPin, Droplet, Wind } from 'lucide-react';
 import type { ForecastDay } from '@/lib/weather';
 import { windUnitLabel } from '@/lib/weather/units';
-import type { WeatherViewProps, WeekRange } from './weather-view-utils';
+import { markRoom, type WeatherViewProps, type WeekRange } from './weather-view-utils';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
 import {
   alertTone, cachedFormat, weekRange,
@@ -61,7 +61,7 @@ export function TopBar({ p }: { p: WeatherViewProps }) {
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: u * 2, flex: 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: u, fontSize: s * 2.6, fontWeight: 600, letterSpacing: '-.01em', minWidth: 0 }}>
         <MapPin style={{ width: s * 2.3, height: s * 2.3, color: 'var(--fsw-text-3)', flex: 'none' }} strokeWidth={1.6} />
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.locationLabel}</span>
+        <span style={{ ...markRoom(), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.locationLabel}</span>
       </div>
       {time && (
         <div data-testid="fsw-clock" style={{
@@ -134,7 +134,7 @@ export function AlertBand({ p }: { p: WeatherViewProps }) {
         <div style={{ fontSize: s * 2, fontWeight: 600, letterSpacing: '-.01em' }}>{alert.title}</div>
         {alert.description && (
           <div style={{
-            fontSize: s * 1.5, opacity: .85, marginTop: u * .3,
+            fontSize: s * 1.5, opacity: .85, ...markRoom(0, `${u * .3}px`),
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>{alert.description}</div>
         )}
@@ -395,7 +395,7 @@ export function DayTallBands({ p }: { p: WeatherViewProps }) {
               <div style={{
                 position: 'relative', fontSize: s * 2, fontWeight: 500, letterSpacing: '-.01em', lineHeight: 1.2,
                 // Room inside the clip for a marked capital, as in "Åska".
-                paddingTop: '.1em', marginTop: '-.1em',
+                ...markRoom(.1),
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>{sky(d)}</div>
               <div style={{ position: 'relative' }}><DayDetails p={p} day={d} size={1.5} /></div>

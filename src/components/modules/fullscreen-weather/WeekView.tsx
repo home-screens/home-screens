@@ -2,7 +2,7 @@
 
 import { getWeatherIcon } from '@/lib/weather-icons';
 import type { WeatherViewProps, WeekRange } from './weather-view-utils';
-import { weekRange, MIN_BAR_PCT } from './weather-view-utils';
+import { markRoom, weekRange, MIN_BAR_PCT } from './weather-view-utils';
 import { tempColor } from '@/lib/weather/temp-ramp';
 import { Card, Label, TopBar, AlertBand, MiniHero, DayDetails, RangeBar, NowRing, dayName, shortDate } from './weather-parts';
 import { useConditionText } from '../weather/useConditionText';
@@ -122,7 +122,7 @@ function DayBand({ p, day: d, index: i, last, min, range, marks }: DayProps & { 
         <div style={{
           fontSize: s * 2.7, fontWeight: 500, letterSpacing: '-.01em', lineHeight: 1.2,
           // Room inside the clip for a marked capital, as in "Åska".
-          paddingTop: '.1em', marginTop: '-.1em',
+          ...markRoom(.1),
           display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>{sky(d)}</div>
         <div style={{ marginTop: u * .6 }}><DayDetails p={p} day={d} size={1.8} /></div>
@@ -168,7 +168,7 @@ function DayColumn({ p, day: d, index: i, last, range, marks }: DayProps) {
       <div style={{
         position: 'relative', fontSize: s * 1.8, fontWeight: 500, lineHeight: 1.25, minHeight: '2.6em',
         // Room inside the clip for a marked capital, as in the portrait band.
-        paddingTop: '.1em', marginTop: `calc(${u * .8}px - .1em)`,
+        ...markRoom(.1, `${u * .8}px`),
         display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: '100%',
       }}>{sky(d)}</div>
 

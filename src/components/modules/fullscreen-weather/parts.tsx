@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
 import { NO_VALUE } from '@/lib/constants';
 import { formatTimeOfDay } from '@/lib/timezone';
-import type { WeatherViewProps } from './weather-view-utils';
+import { markRoom, type WeatherViewProps } from './weather-view-utils';
 
 /**
  * The pieces the Forecast and Conditions views are built from: the card, its
@@ -37,8 +37,9 @@ export function Card({ children, u, style, testId }: {
 /**
  * The card's uppercase label with its icon. The words are cut to one line with
  * an ellipsis, and that cut also slices off whatever stands above the line, so
- * the line is tall enough for the ring and dots of "MÅNE" and "GEFÜHLT". The
- * margin gives the added height back, and the card is laid out as before.
+ * the line is tall enough for the ring and dots of "MÅNE" and "GEFÜHLT", with
+ * `markRoom` on top for small type. The margin gives the added height back,
+ * and the card is laid out as before.
  */
 export function CardLabel({ icon: Icon, children, s }: { icon: LucideIcon; children: React.ReactNode; s: number }) {
   return (
@@ -48,7 +49,7 @@ export function CardLabel({ icon: Icon, children, s }: { icon: LucideIcon; child
       whiteSpace: 'nowrap',
     }}>
       <Icon style={{ width: s * 2.4, height: s * 2.4, flex: 'none' }} strokeWidth={2} />
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.6, marginTop: '-.3em', marginBottom: '-.3em' }}>{children}</span>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.6, ...markRoom(0, '-.3em'), marginBottom: '-.3em' }}>{children}</span>
     </div>
   );
 }
