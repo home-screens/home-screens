@@ -18,6 +18,12 @@
  * inside another. To publish a part, set `isOut` to true: its words show, and
  * the ones it replaces go. Take the markers, the replaced words and the line
  * here away whenever somebody is in the pages.
+ *
+ * A whole page that waits for a part is named in `PAGES`, with no markers in
+ * it: until the part is out the page is not built and is in no search. Its
+ * sidebar line in docs-navigation.ts is left out until then too, since that
+ * list is sent to the browser whole, and the test fails for a line that is
+ * there too early or missing once the part is out.
  */
 export const PARTS = {
   'phone app': { isOut: false, routes: /^\/api\/phones?(\/|$)/ },
@@ -28,6 +34,20 @@ export const PARTS = {
   'a copy before a restore': { isOut: false, routes: /(?!)/ },
   'the new backups page': { isOut: false, routes: /(?!)/ },
   'the rest of 1.18': { isOut: false, routes: /(?!)/ },
+}
+
+/** Whole pages that wait, by address, each with the part it comes out with. */
+export const PAGES = {
+  '/docs/ipad': 'the rest of 1.18',
+}
+
+/** Whether the site may show the page at this address. */
+export function isReleasedPage(href, pages = PAGES, parts = PARTS) {
+  if (!Object.hasOwn(pages, href)) return true
+  const name = pages[href]
+  // Showing something too early is the one mistake this must not make.
+  if (!Object.hasOwn(parts, name)) throw new Error(`There is no unreleased part called "${name}" in unreleased.mjs`)
+  return parts[name].isOut
 }
 
 const PART = /<!-- (unreleased|until released): (.+?) -->(\n?)([\s\S]*?)<!-- \/\1 -->(\n?)/g

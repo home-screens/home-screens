@@ -7,7 +7,7 @@ import { createLoader } from 'simple-functional-loader'
 import * as url from 'url'
 
 import { expandGeneratedTags, schemaPath } from './generated.mjs'
-import { releasedMarkdown } from './unreleased.mjs'
+import { isReleasedPage, releasedMarkdown } from './unreleased.mjs'
 
 const __filename = url.fileURLToPath(import.meta.url)
 const slugify = slugifyWithCounter()
@@ -141,9 +141,10 @@ export function buildSearchData(contentDir, cache = new Map()) {
   // A page with generated tables changes when schema.json does, even if its
   // markdown did not.
   let schemaStamp = fs.statSync(schemaPath(contentDir)).mtimeMs
-  return files.map((file) => {
-    // content/docs/index.md -> /docs, content/docs/api.md -> /docs/api
-    let url = `/${file.replace(/\.md$/, '').replace(/\/index$/, '')}`
+  // content/docs/index.md -> /docs, content/docs/api.md -> /docs/api
+  let urlOf = (file) => `/${file.replace(/\.md$/, '').replace(/\/index$/, '')}`
+  return files.filter((file) => isReleasedPage(urlOf(file))).map((file) => {
+    let url = urlOf(file)
     let md = releasedMarkdown(fs.readFileSync(path.join(contentDir, file), 'utf8'))
 
     let sections

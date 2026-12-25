@@ -7,7 +7,7 @@ import React from 'react'
 
 import * as markdocConfig from '@/markdoc/config'
 import { expandGeneratedTags, loadDocsSchema, releasedRoutes } from '@/markdoc/generated.mjs'
-import { releasedMarkdown } from '@/markdoc/unreleased.mjs'
+import { isReleasedPage, releasedMarkdown } from '@/markdoc/unreleased.mjs'
 import nodes from '@/markdoc/nodes'
 import tags from '@/markdoc/tags'
 
@@ -82,6 +82,8 @@ export function listSlugs(collection: string): Array<string> {
     .filter((file) => file.endsWith('.md'))
     .map((file) => file.replace(/\.md$/, ''))
     .filter((slug) => slug !== 'index')
+    // A page that is not out yet is never built, so its address is a 404.
+    .filter((slug) => isReleasedPage(`/${collection}/${slug}`))
     .sort()
 }
 

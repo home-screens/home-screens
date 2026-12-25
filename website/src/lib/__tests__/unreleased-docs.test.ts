@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { isReleasedRoute, PARTS, releasedMarkdown } from '../../markdoc/unreleased.mjs'
+import { isReleasedPage, isReleasedRoute, PAGES, PARTS, releasedMarkdown } from '../../markdoc/unreleased.mjs'
+import { navigation } from '../docs-navigation'
+import { buildSearchData } from '../../markdoc/search.mjs'
 
 const waiting = { later: { isOut: false, routes: /^\/api\/later$/ } }
 const out = { later: { ...waiting.later, isOut: true } }
@@ -41,6 +43,27 @@ describe('parts of the docs that are not out yet', () => {
   it('keeps its routes out of the list of endpoints, and no others', () => {
     expect(['/api/phone/me', '/api/phones', '/api/phones/{id}', '/api/rewards/ask-first', '/api/rewards/requests/{id}', '/api/calendar/hidden', '/api/calendar/hidden/{id}'].filter((route) => isReleasedRoute(route))).toEqual([])
     expect(['/api/rewards', '/api/rewards/ledger', '/api/phonebook', '/api/calendar'].every((route) => isReleasedRoute(route))).toBe(true)
+  })
+
+  it('holds a whole page back until its part is out, and stops for a part nobody listed', () => {
+    const pages = { '/docs/later': 'later' }
+    expect(isReleasedPage('/docs/later', pages, waiting)).toBe(false)
+    expect(isReleasedPage('/docs/later', pages, out)).toBe(true)
+    expect(isReleasedPage('/docs/other', pages, waiting)).toBe(true)
+    expect(() => isReleasedPage('/docs/later', { '/docs/later': 'latter' }, waiting)).toThrow(/no unreleased part called "latter"/)
+  })
+
+  // The sidebar's list is sent to the browser whole, so a page that waits has
+  // no line in it at all. This fails the day the part comes out, until the
+  // line is added to docs-navigation.ts.
+  it('has a sidebar link and search results for a page only once it is out, and each has its file', () => {
+    const linked = navigation.flatMap((section) => section.links.map((link) => link.href))
+    const searched = buildSearchData(path.join(DOCS, '..')).map((page: { url: string }) => page.url)
+    for (const href of Object.keys(PAGES)) {
+      expect(readdirSync(DOCS), href).toContain(`${href.replace('/docs/', '')}.md`)
+      expect(linked.includes(href), href).toBe(isReleasedPage(href))
+      expect(searched.includes(href), href).toBe(isReleasedPage(href))
+    }
   })
 
   it('reads every page, and has no name on the list that nothing uses', () => {
