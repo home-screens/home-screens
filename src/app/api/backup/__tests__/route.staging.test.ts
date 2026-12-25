@@ -26,10 +26,11 @@ vi.mock('@/lib/plugins', async (importActual) => {
   return { ...actual, stagePluginRestore: vi.fn(actual.stagePluginRestore) };
 });
 
-// A small limit for uploaded films, so a film past it need not be 200 MB here.
+// Small limits for what is uploaded and imported, so files past them need not be huge here.
 vi.mock('@/lib/media-formats', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/media-formats')>()),
   MAX_VIDEO_BYTES: 20,
+  MAX_IMPORT_IMAGE_BYTES: 20,
 }));
 vi.mock('@/lib/auto-backup-run', async (importActual) => {
   const actual = await importActual<typeof import('@/lib/auto-backup-run')>();
@@ -310,16 +311,18 @@ describe('a restore with pictures, onto a hub that has newer ones', () => {
     });
   });
 
-  it.each(['kept', 'staged'] as const)('brings back a film longer than an upload may be (%s)', async (how) => {
+  it.each(['kept', 'staged'] as const)('brings back a film and a photo bigger than an upload may be (%s)', async (how) => {
     const film = 'a film somebody copied onto the hub by hand';
-    await fill({ 'trip/film.mp4': film });
+    const photo = 'a photo somebody copied onto the hub by hand';
+    await fill({ 'trip/film.mp4': film, 'trip/a.jpg': photo });
     const source = await backUp(how);
     await fs.rm(path.join(BACKGROUNDS, 'trip', 'film.mp4'));
+    await fs.rm(path.join(BACKGROUNDS, 'trip', 'a.jpg'));
 
     const res = await POST(post(source));
 
     expect(res.status).toBe(200);
-    expect((await read('trip'))['film.mp4']).toBe(film);
+    expect(await read('trip')).toMatchObject({ 'film.mp4': film, 'a.jpg': photo });
   });
 
   it('only says to try again when another backup was still being written', async () => {

@@ -112,24 +112,21 @@ export function pictureEntryPath(entryName: string): string | null {
 
 /**
  * Why a picture of `bytes` bytes at `libraryPath` cannot be restored, or
- * null. A picture is held to the cap imports have, so a 48 MP iCloud original
- * that was imported restores. A film has none: one longer than an upload may
- * be was copied into the library by hand, and refusing it here would refuse
- * the family's whole backup with it. Room is checked for all of them together
- * (`bytesNeeded`). `source` is the file's text, asked for only when the rule
- * needs it (an SVG without a size would draw wrong everywhere).
+ * null. The size of a photo or a film is never a reason: one bigger than an
+ * upload or an import may be was copied into the library by hand, and refusing
+ * it here would refuse the family's whole backup with it. Room is checked for
+ * all of them together (`bytesNeeded`). Only an SVG has a cap, because its
+ * text is read whole. `source` is that text, asked for to refuse an SVG
+ * without a size, which would draw wrong everywhere.
  */
 export async function pictureEntryProblem(
   libraryPath: string,
   bytes: number,
   source: () => Promise<string>,
 ): Promise<string | null> {
-  if (libraryMediaKind(libraryPath) !== 'video' && bytes > MAX_IMPORT_IMAGE_BYTES) {
-    return `${libraryPath} is bigger than a picture can be.`;
-  }
-  if (extensionOf(libraryPath) === '.svg' && !svgDeclaresSize(await source())) {
-    return `${libraryPath} has no size information.`;
-  }
+  if (extensionOf(libraryPath) !== '.svg') return null;
+  if (bytes > MAX_IMPORT_IMAGE_BYTES) return `${libraryPath} is bigger than a picture can be.`;
+  if (!svgDeclaresSize(await source())) return `${libraryPath} has no size information.`;
   return null;
 }
 
