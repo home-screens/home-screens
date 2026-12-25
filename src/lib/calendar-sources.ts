@@ -1,5 +1,7 @@
 import type { CalendarSettings } from '@/types/config';
 import type { CalendarFetchWindow } from '@/lib/calendar-window';
+import type { FamilyMember } from '@/types/family';
+import { anyFamilyBirthday } from '@/lib/family-birthdays';
 
 /**
  * Which calendar sources are configured, and the `/api/calendar` URL the
@@ -40,7 +42,17 @@ export function googleCalendarIdList(calendar: Partial<Pick<CalendarSettings, 'g
  * returns a non-empty URL, so it also answers "will this display ever publish
  * calendar shared state?" for the editor's key picker.
  */
-export function hasAnyCalendarSource(calendar: CalendarSettings | undefined): boolean {
+export function hasAnyCalendarSource(
+  calendar: CalendarSettings | undefined,
+  /**
+   * The family, where the caller holds it. A birthday on anybody is a
+   * calendar the hub makes by itself, with nothing in the settings to show
+   * for it, so a household with birthdays and no other calendar still has
+   * one to read.
+   */
+  family?: readonly Pick<FamilyMember, 'birthday'>[] | null,
+): boolean {
+  if (anyFamilyBirthday(family)) return true;
   if (!calendar) return false;
   return googleCalendarIdList(calendar).length > 0 || hasCalendarFeedSources(calendar);
 }

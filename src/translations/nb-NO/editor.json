@@ -5281,6 +5281,7 @@
       "googleCalendar": "Google Calendar",
       "googleCalendarNumbered": "Google Calendar {n}",
       "publicHolidays": "Helligdager",
+      "familyBirthdays": "Familiens bursdager",
       "titleFilterMode": "Vis hendelser",
       "titleFilterExclude": "Alle unntatt",
       "titleFilterInclude": "Bare de som passer",
@@ -5591,6 +5592,7 @@
       "googleCalendar": "Google Calendar",
       "googleCalendarNumbered": "Google Calendar {n}",
       "publicHolidays": "Helligdager",
+      "familyBirthdays": "Familiens bursdager",
       "titleFilterMode": "Vis hendelser",
       "titleFilterExclude": "Alle unntatt",
       "titleFilterInclude": "Bare de som passer",
@@ -7248,6 +7250,13 @@
       "count": "Notater på tavlen",
       "important": "Viktige notater på tavlen",
       "pinned": "Festede notater på tavlen"
+    },
+    "family": {
+      "birthdayToday": "Noen har bursdag i dag",
+      "birthdayNames": "Hvem som har bursdag i dag",
+      "birthdayAge": "Alderen de fyller i dag",
+      "nextBirthdayName": "Hvem som har bursdag neste gang",
+      "nextBirthdayInDays": "Dager til neste bursdag"
     },
     "system": {
       "temperature": "Temperaturen på denne datamaskinen",

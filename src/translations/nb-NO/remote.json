@@ -1612,6 +1612,8 @@
     "addNote": "Legg til notat",
     "addEventAria": "Legg til en hendelse for {day}",
     "allDay": "Hele dagen",
+    "birthday": "Bursdag",
+    "birthdayWithAge": "Bursdag · fyller {age}",
     "repeats": "Gjentas",
     "changeAria": "Endre {title}",
     "peekAria": "Åpne {title}",

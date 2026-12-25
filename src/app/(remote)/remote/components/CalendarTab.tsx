@@ -1,5 +1,6 @@
 'use client';
 
+import { eventKindLabel } from '@/lib/calendar-utils';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarPlus, ChevronRight, Repeat, TriangleAlert } from 'lucide-react';
 import { canHideEveryTime, hideRequestBody } from '@/lib/hidden-events';
@@ -257,7 +258,8 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
             <b style={{ display: 'block', fontSize: 15, fontWeight: editable ? 600 : 500, lineHeight: 1.25, color: editable ? undefined : 'var(--hs-text-body)', overflowWrap: 'anywhere' }}>{event.title}</b>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--hs-text-faint)', marginTop: 1 }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: event.calendarColor, flex: 'none' }} />
-              {event.sourceName}
+              {/* A birthday says so, with the age when its calendar knows the year: its name alone is only a person's. */}
+              {(event.kind === 'birthday' && eventKindLabel(event, Number(date.slice(0, 4)), t, 'calendarTab')) || event.sourceName}
               {event.repeats && <><Repeat size={12} aria-hidden="true" />{t('calendarTab.repeats')}</>}
             </span>
           </span>

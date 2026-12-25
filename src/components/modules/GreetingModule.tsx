@@ -10,6 +10,8 @@ import { useTranslate } from '@/i18n';
 import type { TranslateFn } from '@/i18n';
 import { dayPartFor, type DayPart } from '@/lib/day-part';
 import { greetingInk } from '@/lib/greeting-ink';
+import { useFamilyData } from '@/hooks/useFamilyData';
+import { isBirthdayOn } from '@/lib/family-birthdays';
 
 interface GreetingModuleProps {
   config: GreetingConfig;
@@ -48,7 +50,12 @@ export default function GreetingModule({ config, style, timezone }: GreetingModu
   // no comma left hanging.
   const name = (config.name ?? t('greeting.defaultName')).trim();
   const part = dayPartFor(now.getHours());
-  const greeting = t(`greeting.${part}`);
+  // On the birthday of the family member this card greets, it says so all day.
+  const { members } = useFamilyData();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const birthday = !!name && members.some((member) => member.birthday
+    && member.name.trim().toLowerCase() === name.toLowerCase() && isBirthdayOn(member.birthday, today));
+  const greeting = birthday ? t('greeting.birthday') : t(`greeting.${part}`);
   const accent = greetingInk(part, config.accentColor, style.textColor);
   const weatherAware = config.weatherAware ?? true;
   const suffix = weatherAware && weather ? getWeatherSuffix(weather.condition, part, t) : null;

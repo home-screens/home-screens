@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import ChoreIcon, { MEMBER_ICONS } from '@/components/modules/chore-chart/ChoreIcon';
@@ -9,7 +9,9 @@ import { isCustomIconValue } from '@/lib/custom-icons';
 import type { ChoreDefinition } from '@/types/config';
 import type { Timetable } from '@/types/timetables';
 import { useConfirmStore } from '@/stores/confirm-store';
-import { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
+import FieldHint from '@/components/ui/FieldHint';
+import { birthdayMonthNames, daysInBirthdayMonth } from '@/lib/family-birthdays';
 import { FAMILY_LIMITS, type FamilyGroup, type FamilyMember } from '@/types/family';
 import { groupMembers } from '@/lib/family-groups';
 import { memberNameLimit } from '@/lib/family-roster';
@@ -18,7 +20,8 @@ import { memberInitials, memberInk } from '@/lib/family-avatar';
 import { FAMILY_PAGE_SIZE, useFamilyRoster, type Removal } from './useFamilyRoster';
 
 const STACK_SIZE = 4;
-const INPUT = 'h-8 w-full rounded-md border border-hs-border-strong bg-hs-panel px-2.5 text-sm text-hs-text-primary';
+const INPUT_LOOK = 'h-8 rounded-md border border-hs-border-strong bg-hs-panel px-2.5 text-sm text-hs-text-primary';
+const INPUT = `${INPUT_LOOK} w-full`;
 
 /** Up to four member initials on their colors, then a "+N" for the rest. */
 function MemberStack({ members, extra }: { members: readonly FamilyMember[]; extra: number }) {
@@ -50,6 +53,8 @@ export default function FamilyManager({ onChanged, onEditingChange, chores, time
   const { members, groups, draft, setDraft, groupDraft, setGroupDraft, groupProblem, busy, editable, choreCounts, hasTimetable } = roster;
   const confirm = useConfirmStore((state) => state.confirm);
   const formId = useId();
+  const locale = useFormattingLocale();
+  const monthNames = useMemo(() => birthdayMonthNames(locale), [locale]);
 
   /** Ask in the editor's own window; the question counts as editing while it is open. */
   async function ask(removal: Removal | null) {
@@ -79,10 +84,28 @@ export default function FamilyManager({ onChanged, onEditingChange, chores, time
           <label className="mb-1 block text-xs text-hs-text-muted" htmlFor={`${formId}-color`}>{t('family.color')}</label>
           <input id={`${formId}-color`} disabled={busy} type="color" value={draft.member.color} onChange={(event) => setDraft({ ...draft, member: { ...draft.member, color: event.target.value } })} className="h-8 w-12 rounded-md border border-hs-border-strong bg-hs-panel p-0.5" />
         </div>
+        <div data-field-id="family-birthday">
+          <span className="mb-1 block text-xs text-hs-text-muted" id={`${formId}-birthday`}>{t('family.birthday')}</span>
+          <div role="group" aria-labelledby={`${formId}-birthday`} className="flex gap-2">
+            <select aria-label={t('family.birthdayMonth')} data-testid="family-birthday-month" value={draft.member.birthday?.month ?? 0} onChange={(event) => roster.setBirthday({ month: Number(event.target.value) })} className={`${INPUT_LOOK} min-w-0 flex-1`}>
+              <option value={0}>{t('family.birthdayNone')}</option>
+              {monthNames.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
+            </select>
+            {draft.member.birthday && <>
+              <select aria-label={t('family.birthdayDay')} data-testid="family-birthday-day" value={draft.member.birthday.day} onChange={(event) => roster.setBirthday({ day: Number(event.target.value) })} className={`${INPUT_LOOK} w-20 shrink-0`}>
+                {Array.from({ length: daysInBirthdayMonth(draft.member.birthday.month) }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
+              </select>
+              <input aria-label={t('family.birthdayYear')} data-testid="family-birthday-year" inputMode="numeric" maxLength={4} placeholder={t('family.birthdayYear')} value={draft.birthYear} onChange={(event) => roster.setBirthday({ year: event.target.value })} aria-invalid={roster.birthYearProblem} aria-describedby={`${formId}-birthday-hint`} className={`${INPUT_LOOK} w-36 shrink-0`} />
+            </>}
+          </div>
+          <FieldHint id={`${formId}-birthday-hint`} role={roster.birthYearProblem ? 'status' : undefined} tone={roster.birthYearProblem ? 'warning' : undefined}>
+            {t(roster.birthYearProblem ? 'family.birthdayYearProblem' : 'family.birthdayHint')}
+          </FieldHint>
+        </div>
       </fieldset>
       <div className="flex justify-end gap-2">
         <Button size="sm" disabled={busy} type="button" onClick={() => setDraft(null)}>{t('actions.cancel')}</Button>
-        <Button size="sm" variant="primary" type="submit" disabled={busy || !draft.member.name.trim()}>{t(busy ? 'status.saving' : 'actions.save')}</Button>
+        <Button size="sm" variant="primary" type="submit" disabled={busy || !draft.member.name.trim() || roster.birthYearProblem}>{t(busy ? 'status.saving' : 'actions.save')}</Button>
       </div>
     </form>
   );

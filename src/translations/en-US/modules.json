@@ -144,6 +144,7 @@
     "weekOf": "Week of {date}",
     "legendLabel": "Calendar sources",
     "publicHolidays": "Public holidays",
+    "familyBirthdays": "Family birthdays",
     "sourceNotUpdating": "{name} not updating since {time}",
     "sourceNotUpdatingNoTime": "{name} not updating",
     "sourcesNotUpdating": "Some calendars aren't updating",
@@ -1678,6 +1679,7 @@
     "afternoon": "Good afternoon",
     "evening": "Good evening",
     "night": "Good night",
+    "birthday": "Happy birthday",
     "defaultName": "Friend",
     "weather": {
       "rain": "Rainy day ahead",

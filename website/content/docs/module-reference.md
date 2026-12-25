@@ -392,7 +392,7 @@ A colored note card for freeform text.
 {% /module %}
 
 {% module type="greeting" %}
-Displays a time-aware greeting (Good morning/afternoon/evening). When weather-aware mode is enabled and location is configured, the greeting also shows a short contextual subtitle like "Rainy day ahead" or "Storm rolling in."
+Displays a time-aware greeting (Good morning/afternoon/evening). When weather-aware mode is enabled and location is configured, the greeting also shows a short contextual subtitle like "Rainy day ahead" or "Storm rolling in."<!-- unreleased: the rest of 1.18 --> On the [birthday](/docs/family#birthdays) of the family member whose name it greets, it says "Happy birthday" all day.<!-- /unreleased -->
 {% /module %}
 
 {% module type="todoist" %}

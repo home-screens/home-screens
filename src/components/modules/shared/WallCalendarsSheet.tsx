@@ -1,5 +1,6 @@
 'use client';
 
+import { FAMILY_BIRTHDAYS_SOURCE_ID } from '@/lib/family-birthdays';
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Palette } from 'lucide-react';
 import { useTranslate } from '@/i18n';
@@ -15,12 +16,12 @@ import { mixSafe } from '@/lib/color-mix-safe';
 import { aspectBox } from '@/lib/aspect-box';
 export type CalendarKeyRow = Extract<LegendRow, { kind: 'source' }>;
 
-/** Public holidays come from the hub, not from a calendar the household set up: they can be hidden, not recoloured. */
-const HOLIDAYS_ID = 'holidays';
+/** Public holidays and the family's birthdays come from the hub, not from a calendar the household set up: they can be hidden, not recoloured. */
+const HUB_MADE_IDS = ['holidays', FAMILY_BIRTHDAYS_SOURCE_ID];
 
 /** Whether the household may recolour what this row stands for. */
 function recolorable(row: CalendarKeyRow): boolean {
-  return !row.sourceIds.includes(HOLIDAYS_ID);
+  return !row.sourceIds.some((id) => HUB_MADE_IDS.includes(id));
 }
 
 /**

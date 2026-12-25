@@ -16,7 +16,13 @@ import { choreCompletionReferences } from './member-references/chore-completions
 import { choreReferences, removeChoreGroups } from './member-references/chores';
 import { stampChoreHistory } from './chore-tickets';
 import { pruneGroupMembers, sameGroupName } from './family-groups';
+import { cleanBirthday, sameBirthday, validBirthday } from './family-birthdays';
+import { bumpCalendarRevision } from './calendar-revision';
+import type { Birthday } from '@/types/family';
 export { FamilyError } from './family-errors';
+
+/** What the birthday calendar is made of: a change to any of it is a change to that calendar. */
+const birthdayRows = (members: readonly FamilyMember[]) => members.filter((member) => member.birthday).map(({ id, name, color, birthday }) => ({ id, name, color, birthday }));
 
 export { validateFamilyData } from './family-merge';
 export { FAMILY_FILE_PATH };
@@ -177,6 +183,12 @@ export interface FamilyMemberInput {
   name: string;
   color: string;
   emoji?: string;
+  /**
+   * Left out keeps the birthday that is saved, `null` clears it. A phone app
+   * from before birthdays sends the whole list without them, and must not
+   * wipe them.
+   */
+  birthday?: Birthday | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -193,19 +205,24 @@ export async function replaceFamilyMembers(input: ReplaceFamilyInput): Promise<F
     const byId = new Map(current.members.map((member) => [member.id, member]));
     const incomingIds = new Set<string>();
     const now = new Date().toISOString();
+    // A day's grace for a hub whose clock runs behind the family's.
+    const thisYear = new Date(Date.now() + 86_400_000).getUTCFullYear();
     let added = 0;
     const members: FamilyMember[] = input.members.map((item) => {
       if (!isRecord(item) || (item.id !== undefined && (!validFamilyId(item.id) || incomingIds.has(item.id)))
         || typeof item.name !== 'string' || !item.name.trim() || !isFullHexColor(item.color)
-        || (item.emoji !== undefined && (typeof item.emoji !== 'string' || item.emoji.length > 32))) throw new FamilyError('family.badRequest', 'Each family member needs a unique identity, name and color.');
+        || (item.emoji !== undefined && (typeof item.emoji !== 'string' || item.emoji.length > 32))
+        || (item.birthday !== undefined && item.birthday !== null && !validBirthday(item.birthday, thisYear))) throw new FamilyError('family.badRequest', 'Each family member needs a unique identity, name and color.');
       if (item.id) incomingIds.add(item.id);
       const existing = item.id ? byId.get(item.id) : undefined;
       if (item.name.length > FAMILY_LIMITS.maxNameLength && item.name !== existing?.name) throw new FamilyError('family.nameTooLong', `Names can have up to ${FAMILY_LIMITS.maxNameLength} characters.`, { params: { max: FAMILY_LIMITS.maxNameLength } });
       if (existing && ((item.createdAt !== undefined && item.createdAt !== existing.createdAt) || (item.updatedAt !== undefined && item.updatedAt !== existing.updatedAt))) throw new FamilyError('family.badRequest', 'Member timestamps cannot be changed.');
       const name = item.name === existing?.name ? item.name : item.name.trim();
-      if (!existing) { added++; return { id: randomUUID(), name, color: item.color, ...(item.emoji !== undefined ? { emoji: item.emoji } : {}), createdAt: now, updatedAt: now }; }
-      const changed = name !== existing.name || item.color !== existing.color || item.emoji !== existing.emoji;
-      return { ...existing, name, color: item.color, emoji: item.emoji, updatedAt: changed ? now : existing.updatedAt };
+      const birthday = item.birthday === undefined ? existing?.birthday : item.birthday === null ? undefined : cleanBirthday(item.birthday);
+      if (!existing) { added++; return { id: randomUUID(), name, color: item.color, ...(item.emoji !== undefined ? { emoji: item.emoji } : {}), ...(birthday ? { birthday } : {}), createdAt: now, updatedAt: now }; }
+      const changed = name !== existing.name || item.color !== existing.color || item.emoji !== existing.emoji || !sameBirthday(birthday, existing.birthday);
+      const { birthday: _before, ...rest } = existing;
+      return { ...rest, name, color: item.color, emoji: item.emoji, ...(birthday ? { birthday } : {}), updatedAt: changed ? now : existing.updatedAt };
     });
     if (added > 0 && members.length > FAMILY_LIMITS.maxMembers) throw new FamilyError('family.tooManyMembers', `You can add people when the family has fewer than ${FAMILY_LIMITS.maxMembers} members.`, { params: { max: FAMILY_LIMITS.maxMembers } });
     const removed = current.members.filter((member) => !incomingIds.has(member.id)).map((member) => member.id);
@@ -217,6 +234,8 @@ export async function replaceFamilyMembers(input: ReplaceFamilyInput): Promise<F
     const changes: TransactionChange[] = [{ path: FAMILY_FILE_PATH, before: await readTransactionFile(FAMILY_FILE_PATH), after: json(family) }];
     if (removed.length) await planDeletion(removedSet, changes);
     await commitDataTransaction({ kind: removed.length ? 'family-deletion' : 'family-update', changes });
+    // The birthdays are a calendar of their own, so the walls read theirs again.
+    if (json(birthdayRows(current.members)) !== json(birthdayRows(members))) bumpCalendarRevision();
     return familyResponse(family);
   });
 }

@@ -1,3 +1,4 @@
+import { FAMILY_BIRTHDAYS_SOURCE_ID } from '@/lib/family-birthdays';
 import { createHash } from 'node:crypto';
 import { configuredCalendarSourceIds } from './calendar-source-refs';
 import { googleCalendarIdList } from './calendar-sources';
@@ -54,6 +55,8 @@ export async function shownCalendars(): Promise<ShownCalendars | undefined> {
       ...links.map((s) => s.id),
       ...(calendar?.icloudSources ?? []).filter((s) => s.enabled).map((s) => s.id),
       ...(calendar?.holidayCountry ? ['holidays'] : []),
+      // The family's birthdays need no setting, so they always count as shown.
+      FAMILY_BIRTHDAYS_SOURCE_ID,
     ]),
     configured: configuredCalendarSourceIds(calendar),
     links: new Map(links.map((s) => [linkFingerprint(s.url), s.id])),

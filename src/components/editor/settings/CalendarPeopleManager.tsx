@@ -1,5 +1,6 @@
 'use client';
 
+import { FAMILY_BIRTHDAYS_SOURCE_ID } from '@/lib/family-birthdays';
 import Link from 'next/link';
 import { useTranslate } from '@/i18n';
 import { useFamilyData } from '@/hooks/useFamilyData';
@@ -22,7 +23,7 @@ export default function CalendarPeopleManager({ personSources, onChange, googleC
   const tCore = useTranslate('core');
   const { members, loading, error } = useFamilyData();
   const { availableSources } = useCalendarSources('configSections.fullscreen-calendar', googleCalendars);
-  const sources = availableSources.filter((source) => source.id !== 'holidays');
+  const sources = availableSources.filter((source) => source.id !== 'holidays' && source.id !== FAMILY_BIRTHDAYS_SOURCE_ID);
   const familyHref = settingsHref({ kind: 'defaults', page: 'family' });
 
   return <section className="space-y-4">

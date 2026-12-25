@@ -5281,6 +5281,7 @@
       "googleCalendar": "Google Calendar",
       "googleCalendarNumbered": "Google Calendar {n}",
       "publicHolidays": "Public holidays",
+      "familyBirthdays": "Family birthdays",
       "titleFilterMode": "Show events",
       "titleFilterExclude": "All except",
       "titleFilterInclude": "Only matching",
@@ -5591,6 +5592,7 @@
       "googleCalendar": "Google Calendar",
       "googleCalendarNumbered": "Google Calendar {n}",
       "publicHolidays": "Public holidays",
+      "familyBirthdays": "Family birthdays",
       "titleFilterMode": "Show events",
       "titleFilterExclude": "All except",
       "titleFilterInclude": "Only matching",
@@ -7248,6 +7250,13 @@
       "count": "Notes on the board",
       "important": "Important notes on the board",
       "pinned": "Pinned notes on the board"
+    },
+    "family": {
+      "birthdayToday": "It is somebody's birthday today",
+      "birthdayNames": "Whose birthday it is today",
+      "birthdayAge": "The age they turn today",
+      "nextBirthdayName": "Whose birthday is next",
+      "nextBirthdayInDays": "Days until the next birthday"
     },
     "system": {
       "temperature": "This computer's temperature",

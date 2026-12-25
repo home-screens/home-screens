@@ -655,13 +655,14 @@ export function birthdayAge(birthYear: number | undefined, occurrenceYear: numbe
  * "Birthday · turns N", or null for a plain event, so the caller falls
  * through to its normal time text. `ns` picks the translation namespace
  * (`t('<ns>.holiday')` etc.) since each surface owns its own copy of these
- * keys in `modules.json`.
+ * keys in `modules.json`; `calendarTab` is the phone's, in `remote.json`,
+ * which has the birthday keys only.
  */
 export function eventKindLabel(
   event: Pick<CalendarEvent, 'kind' | 'birthYear'>,
   occurrenceYear: number,
   t: TranslateFn,
-  ns: 'calendar' | 'fullscreen-calendar' | 'event-detail',
+  ns: 'calendar' | 'fullscreen-calendar' | 'event-detail' | 'calendarTab',
 ): string | null {
   if (event.kind === 'holiday') return t(`${ns}.holiday`);
   if (event.kind === 'birthday') {

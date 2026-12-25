@@ -1,3 +1,4 @@
+import { FAMILY_BIRTHDAYS_SOURCE_ID } from '@/lib/family-birthdays';
 import { addDays, startOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import { parseEventWallTime } from '@/lib/calendar-utils';
 import { DEFAULT_EVENT_COLOR } from '@/lib/calendar-color';
@@ -201,7 +202,7 @@ export function buildLegendRows(
   events: { start: string; end: string; sourceId?: string; sourceName?: string; calendarColor?: string; sourceColor?: string; kind?: string }[],
   window: { start: Date; end: Date } | null,
   timezone: string | undefined,
-  labels: { holidays: string; everyone: string },
+  labels: { holidays: string; familyBirthdays: string; everyone: string },
   mode: CalendarLegendMode | undefined,
   people: readonly CalendarPerson[] | undefined,
   groups: readonly Pick<FamilyGroup, 'id' | 'name' | 'memberIds'>[] | undefined,
@@ -217,7 +218,7 @@ export function buildLegendRows(
   if ((mode === 'people' || mode === 'groups') && people && people.length > 0) {
     return peopleLegendRows(scoped, mode, people, groups ?? [], labels.everyone);
   }
-  const rows = sourceLegendRows(legendSources(scoped).map((s) => (s.sourceId === 'holidays' ? { ...s, sourceName: labels.holidays } : s)));
+  const rows = sourceLegendRows(legendSources(scoped).map((s) => (s.sourceId === 'holidays' ? { ...s, sourceName: labels.holidays } : s.sourceId === FAMILY_BIRTHDAYS_SOURCE_ID ? { ...s, sourceName: labels.familyBirthdays } : s)));
   if (!order?.length) return rows;
   const rank = calendarRanker(order);
   // A row can stand for more than one calendar, so it takes the best rank it

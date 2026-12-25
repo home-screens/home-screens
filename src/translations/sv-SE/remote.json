@@ -1612,6 +1612,8 @@
     "addNote": "Lägg till anteckning",
     "addEventAria": "Lägg till en händelse {day}",
     "allDay": "Heldag",
+    "birthday": "Födelsedag",
+    "birthdayWithAge": "Födelsedag · fyller {age}",
     "repeats": "Upprepas",
     "changeAria": "Ändra {title}",
     "peekAria": "Öppna {title}",

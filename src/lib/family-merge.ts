@@ -1,6 +1,7 @@
 import { MEMBER_COLORS, type FamilyData, type FamilyMember } from '@/types/family';
 import { FamilyMergeError } from './family-errors';
 import { isFullHexColor } from './hex-color';
+import { validBirthday } from './family-birthdays';
 export { FamilyMergeError } from './family-errors';
 
 export interface LegacyFamilyMember {
@@ -41,6 +42,8 @@ export function validateFamilyData(value: unknown): value is FamilyData {
   for (const item of value.members) {
     if (!record(item) || !validFamilyId(item.id) || ids.has(item.id) || typeof item.name !== 'string' || !item.name.trim() || !isFullHexColor(item.color)
       || (item.emoji !== undefined && typeof item.emoji !== 'string')
+      // Any year up to the far future: a hub whose clock is wrong must still read its family.
+      || (item.birthday !== undefined && !validBirthday(item.birthday, 9999))
       || typeof item.createdAt !== 'string' || !Number.isFinite(Date.parse(item.createdAt))
       || typeof item.updatedAt !== 'string' || !Number.isFinite(Date.parse(item.updatedAt))) return false;
     ids.add(item.id);

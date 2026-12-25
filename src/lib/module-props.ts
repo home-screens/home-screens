@@ -416,7 +416,7 @@ export function toDisplaySource(
     calendarSwatches: settings.calendar?.swatches ?? null,
     calendarPeopleState: hasCalendarOwners(settings.calendar) ? sharedData.familyState : undefined,
     familyGroups: sharedData.familyGroups ?? null,
-    calendarConfigured: hasAnyCalendarSource(settings.calendar),
+    calendarConfigured: hasAnyCalendarSource(settings.calendar, sharedData.familyMembers),
     availableDisplays,
     renderDisplayId: address.renderDisplayId,
     screenId: address.screenId,

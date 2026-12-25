@@ -144,6 +144,7 @@
     "weekOf": "Week van {date}",
     "legendLabel": "Kalenderbronnen",
     "publicHolidays": "Officiële feestdagen",
+    "familyBirthdays": "Verjaardagen van het gezin",
     "sourceNotUpdating": "{name} wordt sinds {time} niet bijgewerkt",
     "sourceNotUpdatingNoTime": "{name} wordt niet bijgewerkt",
     "sourcesNotUpdating": "Sommige agenda's worden niet bijgewerkt",
@@ -1678,6 +1679,7 @@
     "afternoon": "Goedemiddag",
     "evening": "Goedenavond",
     "night": "Goedenacht",
+    "birthday": "Gefeliciteerd met je verjaardag",
     "defaultName": "Vriend",
     "weather": {
       "rain": "Regenachtige dag op komst",

@@ -1613,6 +1613,8 @@
     "addNote": "Adicionar recado",
     "addEventAria": "Adicionar um evento para {day}",
     "allDay": "Dia inteiro",
+    "birthday": "Aniversário",
+    "birthdayWithAge": "Aniversário · faz {age} anos",
     "repeats": "Se repete",
     "changeAria": "Mudar {title}",
     "peekAria": "Abrir {title}",

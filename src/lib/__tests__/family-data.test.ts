@@ -289,6 +289,39 @@ describe('roster write guards', () => {
     expect(result.revision).toBe(familyRevision(stored));
   });
 
+  it('saves a birthday, keeps it when a save leaves it out, and clears it on null', async () => {
+    const [alex, bo] = (await readFamilyData()).members;
+    const withDay = await write({ members: [{ ...alex, birthday: { month: 6, day: 10, year: 2017, extra: 'x' } }, bo], revision, removedIds: [] });
+    expect(withDay.members[0].birthday).toEqual({ month: 6, day: 10, year: 2017 });
+    expect(withDay.members[0].updatedAt).not.toBe(alex.updatedAt);
+    expect(withDay.members[1]).not.toHaveProperty('birthday');
+    // A phone app from before birthdays sends the list without them.
+    const { birthday: _gone, ...old } = withDay.members[0];
+    const kept = await write({ members: [{ ...old, name: 'Alexa' }, bo], revision: withDay.revision, removedIds: [] });
+    expect(kept.members[0]).toMatchObject({ name: 'Alexa', birthday: { month: 6, day: 10, year: 2017 } });
+    const cleared = await write({ members: [{ ...kept.members[0], birthday: null }, bo], revision: kept.revision, removedIds: [] });
+    expect(cleared.members[0]).not.toHaveProperty('birthday');
+    expect((await read('family.json')).members[0]).not.toHaveProperty('birthday');
+  });
+  it('refuses a birthday that is not a real day or a real birth year', async () => {
+    const [alex, bo] = (await readFamilyData()).members;
+    for (const birthday of [{ month: 2, day: 30 }, { month: 6, day: 10, year: 3000 }, '06-10', { month: 6 }]) {
+      await expect(write({ members: [{ ...alex, birthday }, bo], revision, removedIds: [] })).rejects.toMatchObject({ code: 'family.badRequest' });
+    }
+    await unchanged();
+  });
+  it('tells the walls to read their calendars again only when a birthday row changed', async () => {
+    const { calendarRevision } = await import('../calendar-revision');
+    const [alex, bo] = (await readFamilyData()).members;
+    const before = calendarRevision();
+    const renamed = await write({ members: [alex, { ...bo, name: 'Bob' }], revision, removedIds: [] });
+    expect(calendarRevision()).toBe(before);
+    const withDay = await write({ members: [{ ...alex, birthday: { month: 6, day: 10 } }, renamed.members[1]], revision: renamed.revision, removedIds: [] });
+    const after = calendarRevision();
+    expect(after).not.toBe(before);
+    await write({ members: [{ ...withDay.members[0], color: '#4ade80' }, withDay.members[1]], revision: withDay.revision, removedIds: [] });
+    expect(calendarRevision()).not.toBe(after);
+  });
   it('mints its own id for a new person instead of trusting the client', async () => {
     const result = await write({ members: [member('a', 'Alex'), member('b', 'Bo'), { id: 'client-chosen', name: 'New', color: '#60a5fa' }], revision, removedIds: [] });
     expect(result.members.map((entry) => entry.id)).not.toContain('client-chosen');

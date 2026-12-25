@@ -144,6 +144,7 @@
     "weekOf": "Veckan från {date}",
     "legendLabel": "Kalendrar",
     "publicHolidays": "Helgdagar",
+    "familyBirthdays": "Familjens födelsedagar",
     "sourceNotUpdating": "{name} har inte uppdaterats sedan {time}",
     "sourceNotUpdatingNoTime": "{name} uppdateras inte",
     "sourcesNotUpdating": "Vissa kalendrar uppdateras inte",
@@ -1678,6 +1679,7 @@
     "afternoon": "God eftermiddag",
     "evening": "God kväll",
     "night": "God natt",
+    "birthday": "Grattis på födelsedagen",
     "defaultName": "vännen",
     "weather": {
       "rain": "Det blir en regnig dag",

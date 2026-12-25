@@ -144,6 +144,7 @@
     "weekOf": "Tydzień od {date}",
     "legendLabel": "Źródła kalendarza",
     "publicHolidays": "Dni wolne od pracy",
+    "familyBirthdays": "Urodziny w rodzinie",
     "sourceNotUpdating": "{name}: brak aktualizacji od {time}",
     "sourceNotUpdatingNoTime": "{name}: brak aktualizacji",
     "sourcesNotUpdating": "Niektóre kalendarze się nie aktualizują",
@@ -1820,6 +1821,7 @@
     "afternoon": "Dzień dobry",
     "evening": "Dobry wieczór",
     "night": "Dobranoc",
+    "birthday": "Wszystkiego najlepszego",
     "defaultName": "Rodzinko",
     "weather": {
       "rain": "Zapowiada się deszczowy dzień",

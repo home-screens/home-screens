@@ -1,4 +1,17 @@
 /** Shared identity used by chores, calendars, rewards and lists. */
+/**
+ * A birthday. The year is optional: without it the day still shows on the
+ * calendar, and the person's age is not known.
+ */
+export interface Birthday {
+  /** Month, 1 to 12 */
+  month: number;
+  /** Day of the month, 1 to 31 */
+  day: number;
+  /** Birth year, when the family gave it */
+  year?: number;
+}
+
 export interface FamilyMember {
   /** Unique ID */
   id: string;
@@ -8,6 +21,8 @@ export interface FamilyMember {
   color: string;
   /** Emoji shown with the name */
   emoji?: string;
+  /** The person's birthday. It shows on every calendar by itself; with a year, so does the age they turn */
+  birthday?: Birthday;
   /** When the person was added (ISO timestamp) */
   createdAt: string;
   /** When the person was last changed (ISO timestamp) */

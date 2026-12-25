@@ -1612,6 +1612,8 @@
     "addNote": "Notiz hinzufügen",
     "addEventAria": "Termin für {day} hinzufügen",
     "allDay": "Ganztägig",
+    "birthday": "Geburtstag",
+    "birthdayWithAge": "Geburtstag · wird {age}",
     "repeats": "Wiederholt sich",
     "changeAria": "{title} ändern",
     "peekAria": "„{title}“ öffnen",

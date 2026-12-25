@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildLegendRows, sourceEventCounts } from '@/lib/calendar-legend';
 
-const LABELS = { holidays: 'Holidays', everyone: 'Everyone' };
+const LABELS = { holidays: 'Holidays', familyBirthdays: 'Family birthdays', everyone: 'Everyone' };
 
 const ev = (sourceId: string, sourceName: string, color: string) => ({
   start: '2026-11-19T09:00', end: '2026-11-19T10:00', sourceId, sourceName, calendarColor: color,

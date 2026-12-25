@@ -5281,6 +5281,7 @@
       "googleCalendar": "Google Kalender",
       "googleCalendarNumbered": "Google Kalender {n}",
       "publicHolidays": "Helligdage",
+      "familyBirthdays": "Familiens fødselsdage",
       "titleFilterMode": "Vis begivenheder",
       "titleFilterExclude": "Alle undtagen",
       "titleFilterInclude": "Kun matchende",
@@ -5591,6 +5592,7 @@
       "googleCalendar": "Google Kalender",
       "googleCalendarNumbered": "Google Kalender {n}",
       "publicHolidays": "Helligdage",
+      "familyBirthdays": "Familiens fødselsdage",
       "titleFilterMode": "Vis begivenheder",
       "titleFilterExclude": "Alle undtagen",
       "titleFilterInclude": "Kun matchende",
@@ -7248,6 +7250,13 @@
       "count": "Noter på tavlen",
       "important": "Vigtige noter på tavlen",
       "pinned": "Fastgjorte noter på tavlen"
+    },
+    "family": {
+      "birthdayToday": "Nogen har fødselsdag i dag",
+      "birthdayNames": "Hvem der har fødselsdag i dag",
+      "birthdayAge": "Alderen de fylder i dag",
+      "nextBirthdayName": "Hvem der har fødselsdag næste gang",
+      "nextBirthdayInDays": "Dage til næste fødselsdag"
     },
     "system": {
       "temperature": "Denne computers temperatur",

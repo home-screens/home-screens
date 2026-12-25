@@ -1714,6 +1714,8 @@
     "addNote": "Dodaj notatkę",
     "addEventAria": "Dodaj wydarzenie: {day}",
     "allDay": "Cały dzień",
+    "birthday": "Urodziny",
+    "birthdayWithAge": "{age}. urodziny",
     "repeats": "Powtarza się",
     "changeAria": "Zmień: {title}",
     "peekAria": "Otwórz: {title}",

@@ -20,6 +20,32 @@ You can add up to 64 people. Larger lists brought forward from an older version 
 
 If someone saves another change while you are editing, the current list appears with a message asking you to make your edit again. This protects changes made on another phone.
 
+<!-- unreleased: the rest of 1.18 -->
+## Birthdays {% #birthdays %}
+
+When you add or edit someone, you can pick their **Birthday**: a month and a day, and the year if you like. It is optional.
+
+- Their birthday then shows on every calendar by itself, in their colour, with a cake on the day. Nothing else needs setting up, and it works even if you have no other calendar.
+- With the year, calendars also say how old they are turning ("turns 9"). Leave the year out for anyone who would rather not have their age on the wall.
+- Somebody born on February 29 has their day on February 28 in other years.
+- If the same birthday is already in one of your calendars (your contacts' birthdays, or an all-day "Mia's birthday" you typed in), it shows once, not twice.
+- A [Greeting](/docs/module-reference) card set to that person's name says "Happy birthday" all day.
+
+In a calendar module's settings the birthdays are listed as **Family birthdays** under the calendars to show, so one calendar can leave them out. On a touchscreen, the **Calendars** sheet can hide them on that wall.
+
+Every display also shares a few birthday facts that screens, rules and Text cards can use:
+
+| Value | What it holds |
+|---|---|
+| `family.birthday_today` | `true` on a day somebody has a birthday, otherwise `false` |
+| `family.birthday_names` | Whose birthday it is today ("Mia", or "Mia and Leo") |
+| `family.birthday_age` | The age they turn today, when it is one person and you gave their year |
+| `family.next_birthday_name` | Whose birthday comes next |
+| `family.next_birthday_in_days` | Days until then; `0` on the day |
+
+For example, give a screen the condition `family.birthday_today` is `true` and it joins the rotation only on birthdays (see [conditions](/docs/profiles)). A Text card can say `Happy birthday {family.birthday_names}!` or `{family.next_birthday_in_days} days until {family.next_birthday_name}'s birthday`.
+<!-- /unreleased -->
+
 ## Groups
 
 Under the members list, **Groups** lets you put people together: "Kids", "Parents", "Older kids". A person can be in more than one group, and a group has no colour of its own; on screen it reads as a stack of its members' avatars. Choose **Add group**, give it a name, tick who is in it and **Save**. Removing someone from the family takes them out of every group. Removing a group removes nobody, and it saves a backup first, the same as [removing a person](#remove-someone).

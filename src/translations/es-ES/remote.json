@@ -1612,6 +1612,8 @@
     "addNote": "Añadir nota",
     "addEventAria": "Añadir un evento para el {day}",
     "allDay": "Todo el día",
+    "birthday": "Cumpleaños",
+    "birthdayWithAge": "Cumpleaños · cumple {age}",
     "repeats": "Se repite",
     "changeAria": "Cambiar {title}",
     "peekAria": "Abrir {title}",

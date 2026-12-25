@@ -5281,6 +5281,7 @@
       "googleCalendar": "Google Agenda",
       "googleCalendarNumbered": "Google Agenda {n}",
       "publicHolidays": "Officiële feestdagen",
+      "familyBirthdays": "Verjaardagen van het gezin",
       "titleFilterMode": "Afspraken tonen",
       "titleFilterExclude": "Alles behalve",
       "titleFilterInclude": "Alleen overeenkomend",
@@ -5591,6 +5592,7 @@
       "googleCalendar": "Google Agenda",
       "googleCalendarNumbered": "Google Agenda {n}",
       "publicHolidays": "Officiële feestdagen",
+      "familyBirthdays": "Verjaardagen van het gezin",
       "titleFilterMode": "Afspraken tonen",
       "titleFilterExclude": "Alles behalve",
       "titleFilterInclude": "Alleen overeenkomend",
@@ -7248,6 +7250,13 @@
       "count": "Notities op het prikbord",
       "important": "Belangrijke notities op het prikbord",
       "pinned": "Vastgezette notities op het prikbord"
+    },
+    "family": {
+      "birthdayToday": "Vandaag is er iemand jarig",
+      "birthdayNames": "Wie er vandaag jarig is",
+      "birthdayAge": "De leeftijd die diegene vandaag wordt",
+      "nextBirthdayName": "Wie er als volgende jarig is",
+      "nextBirthdayInDays": "Dagen tot de volgende verjaardag"
     },
     "system": {
       "temperature": "Temperatuur van deze computer",

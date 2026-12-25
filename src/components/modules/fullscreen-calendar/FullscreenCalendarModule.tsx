@@ -350,7 +350,7 @@ export default function FullscreenCalendarModule({
   );
   const legend = useMemo(() => {
     if (legendPlacement === 'off') return [];
-    return buildLegendRows(recolor.events, legendWindow, timezone, { holidays: t('calendar.publicHolidays'), everyone: t('fullscreen-calendar.everyone') }, config.legendMode, people, groups, calendarOrder);
+    return buildLegendRows(recolor.events, legendWindow, timezone, { holidays: t('calendar.publicHolidays'), familyBirthdays: t('calendar.familyBirthdays'), everyone: t('fullscreen-calendar.everyone') }, config.legendMode, people, groups, calendarOrder);
   }, [legendPlacement, recolor.events, legendWindow, timezone, t, config.legendMode, people, groups, calendarOrder]);
   // On the wall the key opens the Calendars sheet (hide a calendar here,
   // change its colour). The view draws what is left once the calendars

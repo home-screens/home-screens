@@ -20,6 +20,11 @@ import { googleCalendarTokenStore } from '@/lib/google-token-stores';
 import { calendarRevision } from '@/lib/calendar-revision';
 import { googleAccountName, googleCalendarIdList } from '@/lib/calendar-sources';
 import { todayMayHaveChanged } from '@/lib/today-changes';
+import { readFamilyData } from '@/lib/family-data';
+import { serverTranslate } from '@/i18n/server-translate';
+import { familyBirthdayEvents } from '@/lib/family-birthdays';
+import { dropDuplicateBirthdays } from '@/lib/birthday-duplicates';
+import type { FamilyMember } from '@/types/family';
 
 const log = logger('calendar');
 
@@ -56,6 +61,36 @@ interface CalendarParams {
   eventEntry: CalendarSettings['eventEntry'];
   /** The household's own names and colours; a change to them bumps the revision. */
   calendarOverrides: CalendarSettings['calendarOverrides'];
+  /** The people with a birthday, which the hub turns into a calendar itself; a change to them bumps the revision. */
+  birthdayPeople: BirthdayPerson[];
+  /** "Family birthdays" in the household's language. */
+  birthdayCalendarName: string;
+}
+
+/** The birthday calendar's name as the household reads it, since the phone shows a calendar's name as it arrives. */
+async function birthdayCalendarNameIn(locale: string | undefined): Promise<string> {
+  const key = 'calendar.familyBirthdays';
+  try {
+    const name = (await serverTranslate(locale ?? 'en-US', 'modules'))(key);
+    return name === key ? 'Family birthdays' : name;
+  } catch {
+    return 'Family birthdays';
+  }
+}
+
+type BirthdayPerson = Pick<FamilyMember, 'id' | 'name' | 'color' | 'birthday'>;
+
+/**
+ * The family members who have a birthday. A family list that cannot be read
+ * is no reason to lose every other calendar, so it reads as nobody.
+ */
+async function readBirthdayPeople(): Promise<BirthdayPerson[]> {
+  try {
+    return (await readFamilyData()).members.filter((member) => member.birthday).map(({ id, name, color, birthday }) => ({ id, name, color, birthday }));
+  } catch (error) {
+    log.warn('Could not read the family list for its birthdays', error);
+    return [];
+  }
 }
 
 /**
@@ -140,11 +175,14 @@ export async function prepareCalendarRead(
   const revision = calendarRevision();
 
   const eventEntry = config.settings.calendar.eventEntry;
-  return { calendarIds, icalSources, icloudSources, holidayCountry, hideDeclined, timeMin, timeMax, timezone, icalKey, icloudKey, revision, eventEntry, calendarOverrides };
+  const birthdayPeople = await readBirthdayPeople();
+  const birthdayCalendarName = birthdayPeople.length > 0 ? await birthdayCalendarNameIn(config.settings.locale) : '';
+  return { birthdayCalendarName, calendarIds, icalSources, icloudSources, holidayCountry, hideDeclined, timeMin, timeMax, timezone, icalKey, icloudKey, revision, eventEntry, calendarOverrides, birthdayPeople };
 }
 
-export const calendarCacheKey = ({ calendarIds, icalKey, icloudKey, holidayCountry, hideDeclined, timeMin, timeMax, timezone, revision }: CalendarParams) =>
-  `g:${[...calendarIds].sort().join(',')};i:${icalKey};ic:${icloudKey};h:${holidayCountry ?? ''};hd:${hideDeclined};${timeMin}:${timeMax};tz:${timezone ?? ''};r:${revision}`;
+// The birthday calendar's name is in the key so a change of language is not answered from before it.
+export const calendarCacheKey = ({ calendarIds, icalKey, icloudKey, holidayCountry, hideDeclined, timeMin, timeMax, timezone, revision, birthdayCalendarName }: CalendarParams) =>
+  `g:${[...calendarIds].sort().join(',')};i:${icalKey};ic:${icloudKey};h:${holidayCountry ?? ''};hd:${hideDeclined};${timeMin}:${timeMax};tz:${timezone ?? ''};r:${revision};b:${birthdayCalendarName}`;
 
 /** Asks every source at once. A refusal, never an empty calendar, when none of them answered. */
 export async function fetchCalendars(asked: CalendarParams): Promise<CalendarPayload | NextResponse> {
@@ -158,8 +196,8 @@ export async function fetchCalendars(asked: CalendarParams): Promise<CalendarPay
   return answer;
 }
 
-async function fetchSources({ calendarIds, icalSources, icloudSources, holidayCountry, hideDeclined, timeMin, timeMax, timezone, eventEntry, calendarOverrides }: CalendarParams): Promise<CalendarPayload | NextResponse> {
-  if (calendarIds.length === 0 && icalSources.length === 0 && icloudSources.length === 0 && !holidayCountry) {
+async function fetchSources({ calendarIds, icalSources, icloudSources, holidayCountry, hideDeclined, timeMin, timeMax, timezone, eventEntry, calendarOverrides, birthdayPeople, birthdayCalendarName }: CalendarParams): Promise<CalendarPayload | NextResponse> {
+  if (calendarIds.length === 0 && icalSources.length === 0 && icloudSources.length === 0 && !holidayCountry && birthdayPeople.length === 0) {
     return NextResponse.json(
       { error: 'No calendars configured. Add a Google account, iCloud account, or ICS feed in editor settings.' },
       { status: 400 },
@@ -256,7 +294,10 @@ async function fetchSources({ calendarIds, icalSources, icloudSources, holidayCo
   // sign-in problem is the other exception: the display needs the
   // per-source statuses to show its sign-in card, and a kept last-good
   // body would hide the problem behind aging events.
-  if (!google.ok && !ical.ok && !icloud.ok && !holidays.ok) {
+  // The family's birthdays are the hub's own and always answer, so a
+  // household with them never reaches this refusal.
+  const birthdays = familyBirthdayEvents(birthdayPeople, timeMin, timeMax, timezone, birthdayCalendarName || undefined);
+  if (!google.ok && !ical.ok && !icloud.ok && !holidays.ok && birthdayPeople.length === 0) {
     const anySaved =
       google.events.length || ical.events.length || icloud.events.length || holidays.events.length;
     const needsSignIn = sourceResults.length > 0 && sourceResults.every((r) => r.messageKey === GOOGLE_NOT_SIGNED_IN);
@@ -273,7 +314,7 @@ async function fetchSources({ calendarIds, icalSources, icloudSources, holidayCo
   // clients free of settings they have no other reason to know about. Not
   // part of the cache key: a change bumps the calendar revision, which is.
   const named = applyCalendarOverrides(
-    [...google.events, ...ical.events, ...icloud.events, ...holidays.events],
+    dropDuplicateBirthdays([...google.events, ...ical.events, ...icloud.events, ...holidays.events, ...birthdays]),
     calendarOverrides,
   );
   // What the family chose not to show is left out here, once, so every

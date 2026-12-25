@@ -5281,6 +5281,7 @@
       "googleCalendar": "Google Kalender",
       "googleCalendarNumbered": "Google Kalender {n}",
       "publicHolidays": "Feiertage",
+      "familyBirthdays": "Geburtstage der Familie",
       "titleFilterMode": "Termine anzeigen",
       "titleFilterExclude": "Alle außer",
       "titleFilterInclude": "Nur passende",
@@ -5591,6 +5592,7 @@
       "googleCalendar": "Google Kalender",
       "googleCalendarNumbered": "Google Kalender {n}",
       "publicHolidays": "Feiertage",
+      "familyBirthdays": "Geburtstage der Familie",
       "titleFilterMode": "Termine anzeigen",
       "titleFilterExclude": "Alle außer",
       "titleFilterInclude": "Nur passende",
@@ -7248,6 +7250,13 @@
       "count": "Notizen an der Pinnwand",
       "important": "Wichtige Notizen an der Pinnwand",
       "pinned": "Angepinnte Notizen an der Pinnwand"
+    },
+    "family": {
+      "birthdayToday": "Heute hat jemand Geburtstag",
+      "birthdayNames": "Wer heute Geburtstag hat",
+      "birthdayAge": "Wie alt die Person heute wird",
+      "nextBirthdayName": "Wer als Nächstes Geburtstag hat",
+      "nextBirthdayInDays": "Tage bis zum nächsten Geburtstag"
     },
     "system": {
       "temperature": "Temperatur dieses Computers",

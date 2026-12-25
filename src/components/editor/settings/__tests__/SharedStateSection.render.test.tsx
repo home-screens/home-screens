@@ -51,6 +51,9 @@ vi.mock('@/hooks/useStateKeySearch', () => ({
 vi.mock('@/lib/notes-state', () => ({
   notesProvidedStateKeys: () => [],
 }));
+vi.mock('@/lib/family-state', () => ({
+  familyProvidedStateKeys: () => [],
+}));
 vi.mock('@/lib/system-state', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/system-state')>()),
   systemProvidedStateKeys: () => [],

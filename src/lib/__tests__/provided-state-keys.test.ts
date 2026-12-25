@@ -4,6 +4,7 @@ import { collectProvidedStateKeys, isStateProducerType } from '../provided-state
 import { CALENDAR_STATE_KEYS } from '../calendar-state';
 import { WEATHER_STATE_KEYS } from '../weather-state';
 import { NOTES_STATE_KEYS } from '../notes-state';
+import { FAMILY_STATE_KEY_LIST, familyProvidedStateKeys } from '../family-state';
 import { SYSTEM_STATE_KEY_LIST, systemProvidedStateKeys } from '../system-state';
 
 // Definitions are controlled per-test; malformed shapes must be testable
@@ -165,9 +166,9 @@ describe('collectProvidedStateKeys host keys', () => {
     ...over,
   } as GlobalSettings);
   const located = { latitude: 44.7, longitude: -93.4 };
-  // The notes board and the computer's own readings need no setting, so their
-  // keys close every host list.
-  const ALWAYS_KEYS = [...Object.values(NOTES_STATE_KEYS), ...SYSTEM_STATE_KEY_LIST];
+  // The notes board, the family's birthdays and the computer's own readings
+  // need no setting, so their keys close every host list.
+  const ALWAYS_KEYS = [...Object.values(NOTES_STATE_KEYS), ...FAMILY_STATE_KEY_LIST, ...SYSTEM_STATE_KEY_LIST];
   const hostKeys = (...args: Parameters<typeof collectProvidedStateKeys>) => collectProvidedStateKeys(...args).map((k) => k.key);
 
   it('offers the calendar keys when a calendar source is configured', () => {
@@ -205,6 +206,7 @@ describe('collectProvidedStateKeys host keys', () => {
       { key: 'notes.count', label: 't:stateKeys.notes.count', sampleValues: ['3'] },
       { key: 'notes.important', label: 't:stateKeys.notes.important', sampleValues: ['1'] },
       { key: 'notes.pinned', label: 't:stateKeys.notes.pinned', sampleValues: ['1'] },
+      ...familyProvidedStateKeys(t),
       ...systemProvidedStateKeys(t),
     ]);
     expect(collectProvidedStateKeys([], { t }).find((k) => k.key === 'system.temperature')?.label).toBe('t:stateKeys.system.temperature');

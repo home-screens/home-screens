@@ -22,6 +22,7 @@ import type { Note } from '@/types/notes';
 import { createTZDate } from '@/lib/timezone';
 import { useFormattingLocale } from '@/i18n';
 import type { CalendarEvent } from '@/types/config';
+import { anyFamilyBirthday } from '@/lib/family-birthdays';
 import type { FetchError } from '@/lib/fetch-error';
 import { householdTimeFormat } from '@/lib/clock-time';
 import { WEATHER_PROVIDER_IDS, isWeatherProviderId, type WeatherProviderId } from '@/lib/weather-providers';
@@ -157,7 +158,8 @@ export function useSharedDisplayData(
   const [notesData] = useFetchData<{ notes: Note[] }>(notesUrl(), FETCH_KEY_REGISTRY.notes.ttlMs);
 
   const calendarIdList = googleCalendarIdList(settings.calendar);
-  const hasFeedSources = hasCalendarFeedSources(settings.calendar);
+  // The family's birthdays are a feed the hub makes by itself, so a household with nothing else set up still reads them.
+  const hasFeedSources = hasCalendarFeedSources(settings.calendar) || anyFamilyBirthday(familyMembers);
   // Widen the fetch window when a month/week grid view is on some screen;
   // day-boundary based, so the URL stays stable across renders.
   // A calendar stepped away from now (look-ahead arrows) widens it to all it may show.
@@ -221,6 +223,7 @@ export function useSharedDisplayData(
     weatherUnits: settings.weather.units as 'imperial' | 'metric',
     calendarEvents,
     notes: Array.isArray(notesData?.notes) ? notesData.notes : null,
+    family: familyRevision ? familyMembers : null,
     system: healthData?.computer ?? null,
     timezone: settings.timezone,
     timeFormat: householdTimeFormat(settings.timeFormat, locale),

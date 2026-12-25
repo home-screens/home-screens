@@ -13,7 +13,7 @@ const NOW = new Date('2026-08-20T20:30:00Z');
 function publish(chance: number | undefined) {
   const input: HostStateInput = {
     weather: { hourly: [{ time: NOW.toISOString(), temp: 70, icon: 'cloud-rain', description: 'Heavy rain', precipProbability: chance }], forecast: [] },
-    weatherUnits: 'imperial', calendarEvents: null, notes: null, system: null, timezone: 'UTC', timeFormat: '12h', locale: 'en-US',
+    weatherUnits: 'imperial', calendarEvents: null, notes: null, family: null, system: null, timezone: 'UTC', timeFormat: '12h', locale: 'en-US',
   };
   return input;
 }

@@ -144,6 +144,7 @@
     "weekOf": "Woche vom {date}",
     "legendLabel": "Kalenderquellen",
     "publicHolidays": "Feiertage",
+    "familyBirthdays": "Geburtstage der Familie",
     "sourceNotUpdating": "{name} wird seit {time} nicht aktualisiert",
     "sourceNotUpdatingNoTime": "{name} wird nicht aktualisiert",
     "sourcesNotUpdating": "Einige Kalender werden nicht aktualisiert",
@@ -1678,6 +1679,7 @@
     "afternoon": "Guten Tag",
     "evening": "Guten Abend",
     "night": "Gute Nacht",
+    "birthday": "Alles Gute zum Geburtstag",
     "defaultName": "Freund/in",
     "weather": {
       "rain": "Es wird regnerisch",

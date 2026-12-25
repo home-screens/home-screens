@@ -341,7 +341,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
         ? familyError ? 'failed' : 'loading' : undefined,
       familyGroups,
       calendarOrder: settings.calendar?.calendarOrder,
-      calendarConfigured: hasAnyCalendarSource(settings.calendar),
+      calendarConfigured: hasAnyCalendarSource(settings.calendar, familyMembers),
     };
   }, [settings, fullscreenTheme, householdTimezone, familyMembers, familyGroups, familyRevision, familyError]);
 

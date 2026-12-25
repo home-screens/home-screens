@@ -1612,6 +1612,8 @@
     "addNote": "Notitie toevoegen",
     "addEventAria": "Afspraak toevoegen op {day}",
     "allDay": "Hele dag",
+    "birthday": "Verjaardag",
+    "birthdayWithAge": "Verjaardag · wordt {age}",
     "repeats": "Terugkerend",
     "changeAria": "{title} wijzigen",
     "peekAria": "{title} openen",

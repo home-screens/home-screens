@@ -7,6 +7,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import { usePreviewWeatherStore } from '@/stores/preview-weather-store';
 import { useCalendarFetchQuery } from './useCalendarFetchQuery';
 import { hasAnyCalendarSource } from '@/lib/calendar-sources';
+import { useFamilyData } from '@/hooks/useFamilyData';
 import type { WeatherStatePayload } from '@/lib/weather-state';
 import { useHostStatePublisher } from '@/hooks/useHostStatePublisher';
 import { useFetchData } from '@/hooks/useFetchData';
@@ -156,7 +157,10 @@ export function usePreviewData(): PreviewData {
   const calendarQuery = useCalendarFetchQuery('active');
   // With no calendar set up there is nothing to preview, and asking anyway
   // only earns a 400 in the console of every fresh install.
-  const hasCalendar = useEditorStore((s) => hasAnyCalendarSource(s.config?.settings?.calendar));
+  const { members: familyMembers, revision: familyRevision } = useFamilyData();
+  // A birthday added, moved or renamed is a change to the calendar being previewed.
+  const birthdayKey = useMemo(() => JSON.stringify(familyMembers.filter((m) => m.birthday).map((m) => [m.id, m.name, m.color, m.birthday])), [familyMembers]);
+  const hasCalendar = useEditorStore((s) => hasAnyCalendarSource(s.config?.settings?.calendar, familyMembers));
 
   useEffect(() => {
     if (!hasCalendar) {
@@ -188,7 +192,7 @@ export function usePreviewData(): PreviewData {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [calendarQuery, hasCalendar]);
+  }, [calendarQuery, hasCalendar, birthdayKey]);
 
   // Publish the same host facts the wall puts on its buses (weather events,
   // and the weather, calendar and notes keys) onto this tab's, from what the
@@ -217,6 +221,7 @@ export function usePreviewData(): PreviewData {
     weatherUnits: (units as 'imperial' | 'metric') ?? 'imperial',
     calendarEvents: previewData.calendarEvents as CalendarEvent[] | null,
     notes: Array.isArray(notesData?.notes) ? notesData.notes : null,
+    family: familyRevision ? familyMembers : null,
     system: healthData?.computer ?? null,
     timezone,
     timeFormat: householdTimeFormat(savedTimeFormat, locale),

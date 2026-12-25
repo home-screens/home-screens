@@ -7,6 +7,8 @@ import type { HourlyWeather, WeatherAlert } from '@/lib/weather/types';
 import { eventBus } from '@/lib/event-bus';
 import { sharedStateStore } from '@/lib/shared-state-store';
 import { HOST_STATE_REPUBLISH_MS } from '@/lib/constants';
+import { FAMILY_STATE_KEY_LIST, deriveFamilyState } from '@/lib/family-state';
+import type { FamilyMember } from '@/types/family';
 import { deriveWeatherConditions, deriveWeatherAlerts } from '@/lib/weather/derive';
 import { WEATHER_STATE_KEY_LIST, deriveWeatherState, type WeatherStatePayload } from '@/lib/weather-state';
 import { CALENDAR_STATE_KEY_LIST, deriveCalendarState } from '@/lib/calendar-state';
@@ -64,6 +66,8 @@ export interface HostStateInput {
   calendarEvents: readonly CalendarEvent[] | null | undefined;
   /** The notes board's live notes, or nothing before they are read. */
   notes: readonly Note[] | null | undefined;
+  /** The family list, or nothing before it is read. */
+  family: readonly Pick<FamilyMember, 'name' | 'birthday'>[] | null | undefined;
   /**
    * The wall's own computer, or nothing before it is read and for a display
    * that cannot share readings (a smart TV's browser).
@@ -86,7 +90,7 @@ export interface HostStateInput {
  * looks preview with the values the wall will have.
  */
 export function useHostStatePublisher({
-  weather, weatherUnits, calendarEvents, notes, system, timezone, timeFormat, locale,
+  weather, weatherUnits, calendarEvents, notes, family, system, timezone, timeFormat, locale,
 }: HostStateInput): void {
   useEffect(() => {
     if (!weather) return;
@@ -113,6 +117,13 @@ export function useHostStatePublisher({
   );
 
   usePublishedFacts(notes, NOTES_STATE_KEY_LIST, deriveNotesState, []);
+
+  usePublishedFacts(
+    family,
+    FAMILY_STATE_KEY_LIST,
+    (members, now) => deriveFamilyState(members, now, { timezone, locale }),
+    [timezone, locale],
+  );
 
   usePublishedFacts(
     system?.readings ? system : null,

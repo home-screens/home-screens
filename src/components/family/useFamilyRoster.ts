@@ -13,11 +13,19 @@ import { useTranslate } from '@/i18n';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { MEMBER_COLORS, type FamilyGroup, type FamilyMember } from '@/types/family';
 import { groupDraftProblem } from '@/lib/family-groups';
+import { birthdayFromForm, birthdayWithMonth } from '@/lib/family-birthdays';
 import { groupChoreCount, groupsAfterSave, memberChoreCounts, membersAfterMove, membersAfterSave, memberToSave } from '@/lib/family-roster';
 
 export const FAMILY_PAGE_SIZE = 12;
 
-export interface MemberDraft { member: FamilyMember; initial: FamilyMember; baseline: FamilySnapshot; isNew: boolean }
+export interface MemberDraft {
+  member: FamilyMember;
+  initial: FamilyMember;
+  baseline: FamilySnapshot;
+  isNew: boolean;
+  /** The birth year as typed; `member.birthday` takes it once it is a real year. */
+  birthYear: string;
+}
 export interface GroupDraft { group: FamilyGroup; initial: FamilyGroup; baseline: FamilySnapshot; isNew: boolean }
 
 /** A remove waiting on its question: the words to ask with, and what a yes does. */
@@ -109,7 +117,9 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
   }
 
   function save(baseline: FamilySnapshot, next: FamilyMember[], removedIds: string[] = []) {
-    return submit('/api/family', { members: next, revision: baseline.revision, removedIds }, 'family.saved', 'refusals.saveFailed');
+    // Every person says their birthday or says none: left out, the hub would keep the one it has.
+    const body = next.map((member) => ({ ...member, birthday: member.birthday ?? null }));
+    return submit('/api/family', { members: body, revision: baseline.revision, removedIds }, 'family.saved', 'refusals.saveFailed');
   }
 
   function saveGroups(baseline: FamilySnapshot, next: FamilyGroup[]) {
@@ -122,7 +132,7 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
     setNotice(null);
     const now = new Date().toISOString();
     const initial = member ? { ...member } : { id: uuid(), name: '', color: MEMBER_COLORS[members.length % MEMBER_COLORS.length], emoji: '', createdAt: now, updatedAt: now };
-    setDraft({ baseline: { members, groups, revision }, isNew: !member, member: initial, initial });
+    setDraft({ baseline: { members, groups, revision }, isNew: !member, member: initial, initial, birthYear: member?.birthday?.year ? String(member.birthday.year) : '' });
   }
 
   function beginGroupEdit(group?: FamilyGroup) {
@@ -134,8 +144,26 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
     setGroupDraft({ baseline, isNew: !group, group: initial, initial });
   }
 
+  // A day's grace, as the hub gives, for a clock that runs behind the family's.
+  const thisYear = new Date(Date.now() + 86_400_000).getUTCFullYear();
+  const draftBirthday = draft ? birthdayFromForm(draft.member.birthday, draft.birthYear, thisYear) : undefined;
+  /** The year typed is not one the birthday can have, so the form waits. */
+  const birthYearProblem = draftBirthday === null;
+
+  /** The form's month (0 for none), day or year changed. A year that is not ready yet is kept as typed and left off the person. */
+  function setBirthday(change: { month?: number; day?: number; year?: string }) {
+    if (!draft) return;
+    const before = draft.member.birthday;
+    const picked = change.month !== undefined ? birthdayWithMonth(before, change.month)
+      : before && change.day !== undefined ? { month: before.month, day: change.day } : before;
+    const birthYear = change.year ?? draft.birthYear;
+    const birthday = birthdayFromForm(picked, birthYear, thisYear) ?? picked;
+    const { birthday: _before, ...rest } = draft.member;
+    setDraft({ ...draft, birthYear, member: { ...rest, ...(birthday ? { birthday: { ...birthday } } : {}) } });
+  }
+
   function saveDraft() {
-    if (!draft || busy || !draft.member.name.trim()) return;
+    if (!draft || busy || !draft.member.name.trim() || birthYearProblem) return;
     const member = memberToSave(draft.member, draft.baseline.members);
     void save(draft.baseline, membersAfterSave(draft.baseline.members, member, draft.isNew));
   }
@@ -197,7 +225,7 @@ export function useFamilyRoster({ onChanged, onEditingChange, chores, timetables
   return {
     members, groups, loading, error, refresh,
     choreCounts, hasTimetable,
-    draft, setDraft, saveDraft,
+    draft, setDraft, saveDraft, setBirthday, birthYearProblem,
     groupDraft, setGroupDraft, saveGroupDraft, groupProblem,
     removal, setRemoval, memberRemoval, groupRemoval,
     busy, notice, editable,

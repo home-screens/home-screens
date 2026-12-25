@@ -237,7 +237,7 @@ export default function CalendarModule({ config: savedConfig, style, events, tim
   const legend = useMemo<LegendRow[]>(() => {
     if (legendPlacement === 'off') return [];
     // From the painted events, so a colour being tried shows on the key too.
-    return buildLegendRows(recolor.events, viewWindow, timezone, { holidays: t('calendar.publicHolidays'), everyone: t('fullscreen-calendar.everyone') }, config.legendMode, people, groups, calendarOrder);
+    return buildLegendRows(recolor.events, viewWindow, timezone, { holidays: t('calendar.publicHolidays'), familyBirthdays: t('calendar.familyBirthdays'), everyone: t('fullscreen-calendar.everyone') }, config.legendMode, people, groups, calendarOrder);
   }, [legendPlacement, viewWindow, recolor.events, timezone, t, config.legendMode, people, groups, calendarOrder]);
   // Whether a day the view draws has a note. The agenda lists note days from
   // today for at least a week (AgendaView), so that week is its range here.

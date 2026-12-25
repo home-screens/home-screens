@@ -1,5 +1,7 @@
 'use client';
 
+import { useFamilyData } from '@/hooks/useFamilyData';
+import { anyFamilyBirthday, FAMILY_BIRTHDAYS_COLOR, FAMILY_BIRTHDAYS_SOURCE_ID } from '@/lib/family-birthdays';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useEditorStore } from '@/stores/editor-store';
@@ -51,6 +53,8 @@ export function useCalendarSources(
   const icloudSources = useEditorStore((s) => s.config?.settings?.calendar?.icloudSources ?? EMPTY_ICLOUD);
   const holidayCountry = useEditorStore((s) => s.config?.settings?.calendar?.holidayCountry);
   const calendarOverrides = useEditorStore((s) => s.config?.settings?.calendar?.calendarOverrides);
+  // The family's birthdays are a calendar the hub makes by itself, once anybody has one.
+  const hasBirthdays = anyFamilyBirthday(useFamilyData().members);
   const [fetchedGoogleCalendars, setGoogleCalendars] = useState<GoogleCalendar[]>([]);
   const [googleAuthError, setGoogleAuthError] = useState(false);
   const fetchesItsOwn = knownGoogleCalendars === undefined;
@@ -94,6 +98,9 @@ export function useCalendarSources(
   }
   if (holidayCountry) {
     availableSources.push({ id: 'holidays', name: t(`${keyPrefix}.publicHolidays`), color: '#10b981' });
+  }
+  if (hasBirthdays) {
+    availableSources.push({ id: FAMILY_BIRTHDAYS_SOURCE_ID, name: t(`${keyPrefix}.familyBirthdays`), color: FAMILY_BIRTHDAYS_COLOR });
   }
 
   return { availableSources, googleAuthError };

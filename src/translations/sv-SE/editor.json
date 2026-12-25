@@ -5281,6 +5281,7 @@
       "googleCalendar": "Google Calendar",
       "googleCalendarNumbered": "Google Calendar {n}",
       "publicHolidays": "Helgdagar",
+      "familyBirthdays": "Familjens födelsedagar",
       "titleFilterMode": "Visa händelser",
       "titleFilterExclude": "Alla utom",
       "titleFilterInclude": "Bara matchande",
@@ -5591,6 +5592,7 @@
       "googleCalendar": "Google Calendar",
       "googleCalendarNumbered": "Google Calendar {n}",
       "publicHolidays": "Helgdagar",
+      "familyBirthdays": "Familjens födelsedagar",
       "titleFilterMode": "Visa händelser",
       "titleFilterExclude": "Alla utom",
       "titleFilterInclude": "Bara matchande",
@@ -7248,6 +7250,13 @@
       "count": "Lappar på tavlan",
       "important": "Viktiga lappar på tavlan",
       "pinned": "Fästa lappar på tavlan"
+    },
+    "family": {
+      "birthdayToday": "Någon fyller år i dag",
+      "birthdayNames": "Vem som fyller år i dag",
+      "birthdayAge": "Åldern de fyller i dag",
+      "nextBirthdayName": "Vem som fyller år härnäst",
+      "nextBirthdayInDays": "Dagar till nästa födelsedag"
     },
     "system": {
       "temperature": "Den här datorns temperatur",

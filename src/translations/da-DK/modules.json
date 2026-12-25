@@ -144,6 +144,7 @@
     "weekOf": "Ugen fra {date}",
     "legendLabel": "Kalenderkilder",
     "publicHolidays": "Helligdage",
+    "familyBirthdays": "Familiens fødselsdage",
     "sourceNotUpdating": "{name} er ikke opdateret siden {time}",
     "sourceNotUpdatingNoTime": "{name} opdateres ikke",
     "sourcesNotUpdating": "Nogle kalendere opdateres ikke",
@@ -1678,6 +1679,7 @@
     "afternoon": "God eftermiddag",
     "evening": "Godaften",
     "night": "Godnat",
+    "birthday": "Tillykke med fødselsdagen",
     "defaultName": "Ven",
     "weather": {
       "rain": "Regnvejr forude",

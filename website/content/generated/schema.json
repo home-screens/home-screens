@@ -11200,7 +11200,7 @@
     "FamilyMember": {
       "name": "FamilyMember",
       "kind": "interface",
-      "description": "Shared identity used by chores, calendars, rewards and lists.",
+      "description": "",
       "fields": [
         {
           "name": "id",
@@ -11237,6 +11237,15 @@
             "text": "string"
           },
           "description": "Emoji shown with the name"
+        },
+        {
+          "name": "birthday",
+          "optional": true,
+          "type": {
+            "kind": "object",
+            "text": "Birthday"
+          },
+          "description": "The person's birthday. It shows on every calendar by itself; with a year, so does the age they turn"
         },
         {
           "name": "createdAt",

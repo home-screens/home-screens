@@ -1612,6 +1612,8 @@
     "addNote": "Tilføj note",
     "addEventAria": "Tilføj en begivenhed til {day}",
     "allDay": "Hele dagen",
+    "birthday": "Fødselsdag",
+    "birthdayWithAge": "Fødselsdag · fylder {age}",
     "repeats": "Gentages",
     "changeAria": "Ændr {title}",
     "peekAria": "Åbn {title}",

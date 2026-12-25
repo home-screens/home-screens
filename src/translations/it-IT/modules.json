@@ -144,6 +144,7 @@
     "weekOf": "Settimana dal giorno {date}",
     "legendLabel": "Fonti del calendario",
     "publicHolidays": "Giorni festivi",
+    "familyBirthdays": "Compleanni della famiglia",
     "sourceNotUpdating": "{name}, ultimo aggiornamento: {time}",
     "sourceNotUpdatingNoTime": "{name}: nessun aggiornamento",
     "sourcesNotUpdating": "Alcuni calendari non si aggiornano",
@@ -1678,6 +1679,7 @@
     "afternoon": "Buon pomeriggio",
     "evening": "Buonasera",
     "night": "Buonanotte",
+    "birthday": "Buon compleanno",
     "defaultName": "famiglia",
     "weather": {
       "rain": "Giornata di pioggia in arrivo",

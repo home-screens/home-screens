@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type CSSProperties } from 'react';
+import { useId, useMemo, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import ChoreIcon, { MEMBER_ICONS } from '@/components/modules/chore-chart/ChoreIcon';
 import PhoneIconPicker from '@/components/custom-icons/PhoneIconPicker';
@@ -10,10 +10,11 @@ import FormOverlay from '@/app/(remote)/remote/components/FormOverlay';
 import SaveDeleteFooter from '@/app/(remote)/remote/components/SaveDeleteFooter';
 import ConfirmSheet from '@/app/(remote)/remote/components/ConfirmSheet';
 import PrimaryButton from '@/app/(remote)/remote/components/PrimaryButton';
-import { FIELD, FIELD_LABEL, GHOST_BUTTON, HELPER_TEXT, REMOTE_ACCENT, REMOTE_ACCENT_INK } from '@/app/(remote)/remote/components/remote-styles';
+import { FIELD, FIELD_LABEL, FIELD_SELECT, GHOST_BUTTON, HELPER_TEXT, REMOTE_ACCENT, REMOTE_ACCENT_INK } from '@/app/(remote)/remote/components/remote-styles';
 import type { ChoreDefinition } from '@/types/config';
 import type { Timetable } from '@/types/timetables';
-import { useTranslate } from '@/i18n';
+import { useFormattingLocale, useTranslate } from '@/i18n';
+import { birthdayMonthNames, daysInBirthdayMonth } from '@/lib/family-birthdays';
 import { FAMILY_LIMITS, type FamilyMember } from '@/types/family';
 import { groupMembers } from '@/lib/family-groups';
 import { memberNameLimit } from '@/lib/family-roster';
@@ -67,6 +68,8 @@ export default function PhoneFamilyManager({ onChanged, chores, timetables }: {
   timetables?: readonly Timetable[];
 } = {}) {
   const t = useTranslate('core');
+  const locale = useFormattingLocale();
+  const monthNames = useMemo(() => birthdayMonthNames(locale), [locale]);
   const roster = useFamilyRoster({ onChanged, chores, timetables });
   const { members, groups, draft, setDraft, groupDraft, setGroupDraft, groupProblem, busy, editable, choreCounts, hasTimetable, removal } = roster;
   const formId = useId();
@@ -77,9 +80,9 @@ export default function PhoneFamilyManager({ onChanged, chores, timetables }: {
     <FormOverlay
       backDisabled={busy}
       title={t(draft.isNew ? 'family.add' : 'family.edit')}
-      dirty={JSON.stringify(draft.member) !== JSON.stringify(draft.initial)}
+      dirty={JSON.stringify(draft.member) !== JSON.stringify(draft.initial) || roster.birthYearProblem}
       onBack={() => { if (!busy) setDraft(null); }}
-      footer={<SaveDeleteFooter canSave={!!draft.member.name.trim()} busy={busy} onSave={roster.saveDraft} />}
+      footer={<SaveDeleteFooter canSave={!!draft.member.name.trim() && !roster.birthYearProblem} busy={busy} onSave={roster.saveDraft} />}
     >
       <form onSubmit={(event) => { event.preventDefault(); roster.saveDraft(); }}>
         {feedback}
@@ -94,6 +97,26 @@ export default function PhoneFamilyManager({ onChanged, chores, timetables }: {
             <input id={`${formId}-emoji`} disabled={busy} maxLength={16} value={draft.member.emoji?.startsWith('lucide:') || isCustomIconValue(draft.member.emoji) ? '' : draft.member.emoji ?? ''} onChange={(event) => setDraft({ ...draft, member: { ...draft.member, emoji: event.target.value } })} style={FIELD} />
           </div>
           <MobileColorPicker value={draft.member.color} onChange={(color) => setDraft({ ...draft, member: { ...draft.member, color } })} />
+          <div style={{ marginTop: 24 }}>
+            <div style={FIELD_LABEL} id={`${formId}-birthday`}>{t('family.birthday')}</div>
+            <div role="group" aria-labelledby={`${formId}-birthday`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <select aria-label={t('family.birthdayMonth')} data-testid="family-birthday-month" value={draft.member.birthday?.month ?? 0} onChange={(event) => roster.setBirthday({ month: Number(event.target.value) })} style={FIELD_SELECT}>
+                <option value={0}>{t('family.birthdayNone')}</option>
+                {monthNames.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
+              </select>
+              {draft.member.birthday && (
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <select aria-label={t('family.birthdayDay')} data-testid="family-birthday-day" value={draft.member.birthday.day} onChange={(event) => roster.setBirthday({ day: Number(event.target.value) })} style={{ ...FIELD_SELECT, flex: 1, minWidth: 0 }}>
+                    {Array.from({ length: daysInBirthdayMonth(draft.member.birthday.month) }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
+                  </select>
+                  <input aria-label={t('family.birthdayYear')} data-testid="family-birthday-year" inputMode="numeric" maxLength={4} placeholder={t('family.birthdayYear')} value={draft.birthYear} onChange={(event) => roster.setBirthday({ year: event.target.value })} aria-invalid={roster.birthYearProblem} aria-describedby={`${formId}-birthday-hint`} style={{ ...FIELD, flex: 1, minWidth: 0 }} />
+                </div>
+              )}
+            </div>
+            <p id={`${formId}-birthday-hint`} role={roster.birthYearProblem ? 'status' : undefined} style={{ ...HELPER_TEXT, fontSize: 13, ...(roster.birthYearProblem ? { color: 'var(--hs-warning-ink)' } : {}) }}>
+              {t(roster.birthYearProblem ? 'family.birthdayYearProblem' : 'family.birthdayHint')}
+            </p>
+          </div>
         </fieldset>
       </form>
     </FormOverlay>

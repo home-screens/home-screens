@@ -125,6 +125,12 @@ If your home asks for the grown-up code before an event is removed, it asks befo
 
 **Public holidays** adds a country's holidays to every calendar module. Pick the country and they appear alongside your own events, styled a little differently so they are easy to tell apart.
 
+<!-- unreleased: the rest of 1.18 -->
+## Family birthdays {% #family-birthdays %}
+
+Give somebody a birthday in **Settings > Family** and it shows on every calendar by itself, with the age they turn if you added the year. See [Birthdays](/docs/family#birthdays).
+<!-- /unreleased -->
+
 ## How much to show
 
 **Days ahead** at the top of the page is the furthest any calendar module looks. A module can narrow it further in its own settings, but not widen it.

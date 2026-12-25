@@ -5288,6 +5288,7 @@
       "googleCalendar": "Google Agenda",
       "googleCalendarNumbered": "Google Agenda {n}",
       "publicHolidays": "Jours fériés",
+      "familyBirthdays": "Anniversaires de la famille",
       "titleFilterMode": "Afficher les événements",
       "titleFilterExclude": "Tous sauf",
       "titleFilterInclude": "Seulement correspondants",
@@ -5598,6 +5599,7 @@
       "googleCalendar": "Google Agenda",
       "googleCalendarNumbered": "Google Agenda {n}",
       "publicHolidays": "Jours fériés",
+      "familyBirthdays": "Anniversaires de la famille",
       "titleFilterMode": "Afficher les événements",
       "titleFilterExclude": "Tous sauf",
       "titleFilterInclude": "Seulement correspondants",
@@ -7255,6 +7257,13 @@
       "count": "Notes sur le tableau",
       "important": "Notes importantes sur le tableau",
       "pinned": "Notes épinglées sur le tableau"
+    },
+    "family": {
+      "birthdayToday": "C'est l'anniversaire de quelqu'un aujourd'hui",
+      "birthdayNames": "Qui fête son anniversaire aujourd'hui",
+      "birthdayAge": "L'âge fêté aujourd'hui",
+      "nextBirthdayName": "Qui fête le prochain anniversaire",
+      "nextBirthdayInDays": "Jours avant le prochain anniversaire"
     },
     "system": {
       "temperature": "Température de cet ordinateur",

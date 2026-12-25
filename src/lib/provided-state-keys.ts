@@ -4,6 +4,7 @@ import { calendarProvidedStateKeys } from '@/lib/calendar-state';
 import { providerSendsWeatherAlerts, weatherProvidedStateKeys } from '@/lib/weather-state';
 import { hasAnyCalendarSource } from '@/lib/calendar-sources';
 import { notesProvidedStateKeys } from '@/lib/notes-state';
+import { familyProvidedStateKeys } from '@/lib/family-state';
 import { systemProvidedStateKeys } from '@/lib/system-state';
 import { getLocation } from '@/lib/location';
 import type { TranslateFn } from '@/i18n';
@@ -59,6 +60,8 @@ function collectHostStateKeys(host: HostStateKeyContext): ProvidedStateKey[] {
   // The notes board needs no setting: the shell reads it on every display,
   // and an empty board publishes zeros rather than nothing.
   out.push(...notesProvidedStateKeys(host.t));
+  // Nor does the family: with no birthdays set the keys say so.
+  out.push(...familyProvidedStateKeys(host.t));
   // Every hub has readings of its own, so these need no setting either; a
   // display that cannot share readings leaves them unknown.
   out.push(...systemProvidedStateKeys(host.t));

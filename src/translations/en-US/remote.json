@@ -1612,6 +1612,8 @@
     "addNote": "Add note",
     "addEventAria": "Add an event on {day}",
     "allDay": "All day",
+    "birthday": "Birthday",
+    "birthdayWithAge": "Birthday · turns {age}",
     "repeats": "Repeats",
     "changeAria": "Change {title}",
     "peekAria": "Open {title}",
