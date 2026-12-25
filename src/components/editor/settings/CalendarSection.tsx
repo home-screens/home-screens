@@ -382,6 +382,7 @@ export default function CalendarSection({ values, onChange: stageChange }: Props
       >
         <SourceBlock
           first
+          fieldId="calendar.googleCalendar"
           title={t('settings.calendarPage.google.heading')}
           right={googleConnected && !googleLoading ? (
             <>

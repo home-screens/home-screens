@@ -77,7 +77,7 @@ export default function PhoneSection() {
         />
         <SurfaceRow surface="remote" origin={origin} codeOrigin={codeOrigin} outside={outside} />
 
-        <div className="mt-1 flex items-center justify-between gap-4 border-t border-hs-border pt-3">
+        <div className="mt-1 flex items-center justify-between gap-4 border-t border-hs-border pt-3" data-field-id="onYourPhone.password">
           <div>
             <div className="text-[12.5px] text-hs-text-body">{t('settings.phonePage.password.label')}</div>
             <div className="mt-0.5 text-[11px] text-hs-text-faint">
@@ -109,7 +109,7 @@ export default function PhoneSection() {
           </Button>
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-4 border-t border-hs-border pt-3">
+        <div className="mt-3 flex items-center justify-between gap-4 border-t border-hs-border pt-3" data-field-id="onYourPhone.print">
           <div>
             <div className="text-[12.5px] text-hs-text-body">{t('settings.phonePage.print.label')}</div>
             <FieldHint className="mt-0.5">{t('settings.phonePage.print.description')}</FieldHint>

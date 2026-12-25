@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Voeg je huishouden één keer toe. Namen, kleuren en emoji’s volgen elke persoon bij klusjes, beloningen, kalenders en roosters.",
+      "people": {
+        "searchLabel": "Persoon toevoegen",
+        "searchWords": "gezin verjaardag persoon bewerken persoon verwijderen kleur emoji"
+      },
       "chores": {
         "heading": "Bonusklusjes",
         "description": "Hoe bonusklusjes gepakt worden. De klusjesinstellingen op de telefoon passen dezelfde twee dingen aan.",

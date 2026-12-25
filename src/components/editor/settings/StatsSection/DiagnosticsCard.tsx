@@ -25,7 +25,7 @@ export function DiagnosticsCard({
 }) {
   const t = useTranslate('editor');
   return (
-    <section id={DIAGNOSTICS_CARD_ID} data-testid="stats-diagnostics">
+    <section id={DIAGNOSTICS_CARD_ID} data-testid="stats-diagnostics" data-field-id="stats.gettingHelp">
       <SectionHeading
         icon={LifeBuoy}
         title={t('settings.statsSection.helpTitle')}

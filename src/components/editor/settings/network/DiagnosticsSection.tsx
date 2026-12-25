@@ -106,7 +106,7 @@ export default function DiagnosticsSection() {
   const watchdog = result?.watchdog;
 
   return (
-    <section>
+    <section data-field-id="network.diagnostics">
       <SettingsSectionHeading>
         {t('settings.networkPage.diagnostics.heading')}
       </SettingsSectionHeading>

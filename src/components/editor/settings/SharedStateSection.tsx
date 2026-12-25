@@ -542,7 +542,7 @@ export default function SharedStateSection({ embedded = false }: SharedStateSect
   const isMultiDisplay = allDisplays.length > 0;
 
   return (
-    <section>
+    <section data-field-id="liveValues.list">
       {!embedded && (
         <SettingsSectionHeading>
           {t('settings.sharedStatePage.heading')}

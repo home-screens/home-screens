@@ -154,14 +154,14 @@ const remoteAccessOffered = (ctx: SettingsFieldVisibilityContext) => ctx.remoteA
 const ownScreenOnHub = (ctx: SettingsFieldVisibilityContext) => !ctx.isMultiDisplay && ctx.hubScreen;
 
 export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
-  { pageId: 'screen', fieldId: 'display.canvasOrientation', labelKey: 'common.orientation', panel: 'appearance', visibleWhen: singleDisplayOnly, keywordKeys: ['settings.searchWords.orientation'] },
-  { pageId: 'screen', fieldId: 'display.canvasResolution', labelKey: 'common.resolution', panel: 'appearance', visibleWhen: singleDisplayOnly },
-  { pageId: 'screen', fieldId: 'display.canvasFlip', labelKey: 'settings.defaultDisplayPage.canvas.flipLabel', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.defaultDisplayPage.canvas.flipHelp'] },
+  { pageId: 'screen', fieldId: 'display.canvasOrientation', labelKey: 'common.orientation', panel: 'appearance', visibleWhen: singleDisplayOnly, keywordKeys: ['settings.searchWords.orientation', 'settings.defaultDisplayPage.canvas.heading'] },
+  { pageId: 'screen', fieldId: 'display.canvasResolution', labelKey: 'common.resolution', panel: 'appearance', visibleWhen: singleDisplayOnly, keywordKeys: ['settings.defaultDisplayPage.canvas.heading'] },
+  { pageId: 'screen', fieldId: 'display.canvasFlip', labelKey: 'settings.defaultDisplayPage.canvas.flipLabel', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.defaultDisplayPage.canvas.flipHelp', 'settings.defaultDisplayPage.canvas.flipToggle'] },
   { pageId: 'screen', fieldId: 'display.touchAlignment', labelKey: 'settings.touchAlignment.label', panel: 'appearance', visibleWhen: ownScreenOnHub, keywordKeys: ['settings.touchAlignment.help'] },
   { pageId: 'screen', fieldId: 'display.touchAll', labelKey: 'settings.touchAll.title', panel: 'appearance', keywordKeys: ['settings.touchAll.help', 'settings.touchAll.allOn', 'settings.touchAll.allOff'] },
-  { pageId: 'screen', fieldId: 'display.rotateAutomatically', labelKey: 'settings.defaultDisplayPage.fields.rotateLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.rotateToggle', 'settings.defaultDisplayPage.fields.rotateHelp', 'settings.searchWords.rotation'] },
+  { pageId: 'screen', fieldId: 'display.rotateAutomatically', labelKey: 'settings.defaultDisplayPage.fields.rotateLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.rotateToggle', 'settings.defaultDisplayPage.fields.rotateHelp', 'settings.searchWords.rotation', 'settings.screenPage.rotationAppearanceHeading'] },
   { pageId: 'screen', fieldId: 'display.rotationInterval', labelKey: 'settings.defaultDisplayPage.fields.rotationIntervalLabel', panel: 'appearance', visibleWhen: rotationOn, keywordKeys: ['settings.defaultDisplayPage.fields.rotationIntervalHelp', 'settings.searchWords.rotation'] },
-  { pageId: 'screen', fieldId: 'display.pauseEnabled', labelKey: 'settings.defaultDisplayPage.fields.pauseEnabledLabel', panel: 'appearance', visibleWhen: hasDots, keywordKeys: ['settings.defaultDisplayPage.fields.pauseEnabledHelp'] },
+  { pageId: 'screen', fieldId: 'display.pauseEnabled', labelKey: 'settings.defaultDisplayPage.fields.pauseEnabledLabel', panel: 'appearance', visibleWhen: hasDots, keywordKeys: ['settings.defaultDisplayPage.fields.pauseEnabledHelp', 'settings.defaultDisplayPage.fields.pauseTimeoutLabel'] },
   { pageId: 'screen', fieldId: 'display.swipeEnabled', labelKey: 'settings.defaultDisplayPage.fields.swipeEnabledLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.swipeEnabledHelp'] },
   { pageId: 'screen', fieldId: 'display.setupHintEnabled', labelKey: 'settings.defaultDisplayPage.fields.setupHintLabel', panel: 'appearance', keywordKeys: ['settings.defaultDisplayPage.fields.setupHintHelp'] },
   { pageId: 'screen', fieldId: 'display.showRotationProgress', labelKey: 'settings.defaultDisplayPage.fields.rotationProgressLabel', panel: 'appearance', visibleWhen: hasDots, keywordKeys: ['settings.defaultDisplayPage.fields.rotationProgressHelp'] },
@@ -179,7 +179,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   // user can do on the page to make them appear (see the design comment
   // above). Search may land on a field that's currently collapsed; the
   // control that reveals it is adjacent.
-  { pageId: 'screen', fieldId: 'sleep.sleepEnabled', labelKey: 'settings.sleepFormFields.enableLabel', panel: 'sleep', keywordKeys: ['settings.sleepFormFields.enableHelp'] },
+  { pageId: 'screen', fieldId: 'sleep.sleepEnabled', labelKey: 'settings.sleepFormFields.enableLabel', panel: 'sleep', keywordKeys: ['settings.sleepFormFields.enableHelp', 'settings.screenPage.sleepHeading'] },
   { pageId: 'screen', fieldId: 'sleep.idleDimEnabled', labelKey: 'settings.sleepFormFields.idleDimLabel', panel: 'sleep' },
   { pageId: 'screen', fieldId: 'sleep.dimAfterMinutes', labelKey: 'settings.sleepFormFields.dimAfterLabel', panel: 'sleep' },
   { pageId: 'screen', fieldId: 'sleep.sleepAfterMinutes', labelKey: 'settings.sleepFormFields.sleepAfterLabel', panel: 'sleep', keywordKeys: ['settings.sleepFormFields.sleepAfterHelp'] },
@@ -201,6 +201,9 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'screen', fieldId: 'alerts.defaultDuration', labelKey: 'settings.alertFormFields.defaultDurationLabel', panel: 'alerts', keywordKeys: ['settings.alertFormFields.defaultDurationHelp'] },
   { pageId: 'screen', fieldId: 'alerts.scale', labelKey: 'settings.alertFormFields.alertSizeLabel', panel: 'alerts' },
 
+  // The last row of the tab, under the sliders: what is on the wall right now.
+  { pageId: 'screen', fieldId: 'alerts.clearAll', labelKey: 'settings.alertFormFields.clearAllButton', panel: 'alerts', keywordKeys: ['settings.alertFormFields.activeAlertsHeading', 'settings.alertFormFields.clearHelp'] },
+
   { pageId: 'location', fieldId: 'location.query', labelKey: 'settings.locationPage.queryLabel' },
   { pageId: 'location', fieldId: 'location.timezone', labelKey: 'settings.locationPage.timezoneLabel', keywordKeys: ['settings.locationPage.timezoneHelp', 'settings.locationPage.timezoneSearchWords'] },
   { pageId: 'location', fieldId: 'location.latitude', labelKey: 'settings.locationPage.latitudeLabel' },
@@ -216,6 +219,11 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
     { pageId: 'weather', fieldId: `weather.provider.${id}`, label: weatherProviderName(id) }
   )),
 
+  // Where an account or a link is added. Each block is on the page whether or
+  // not anything is connected yet.
+  { pageId: 'calendar', fieldId: 'calendar.googleCalendar', labelKey: 'settings.calendarPage.google.heading', keywords: ['gmail', 'connect', 'sign in', 'account'] },
+  { pageId: 'calendar', fieldId: 'calendar.icloudCalendar', labelKey: 'settings.calendarPage.icloud.heading', keywords: ['apple', 'caldav', 'app password', 'connect', 'account'] },
+  { pageId: 'calendar', fieldId: 'calendar.calendarLinks', labelKey: 'modals.icalFeeds.title', keywordKeys: ['modals.icalFeeds.helpText', 'modals.icalFeeds.addFeed'], keywords: ['ical', 'ics', 'webcal', 'feed', 'link', 'url', 'subscribe', 'outlook'] },
   { pageId: 'calendar', fieldId: 'calendar.personSources', labelKey: 'settings.calendarPage.people.heading', keywordKeys: ['settings.calendarPage.people.help'] },
   { pageId: 'calendar', fieldId: 'calendar.holidayCountry', labelKey: 'settings.calendarPage.holidays.heading' },
   { pageId: 'calendar', fieldId: 'calendar.daysAhead', labelKey: 'settings.calendarPage.shared.daysAheadLabel' },
@@ -223,11 +231,13 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   // The rows under it (which calendars, where new events go, usual length,
   // the walls' switch) only show while it is on, so searches for them land here.
   { pageId: 'calendar', fieldId: 'calendar.eventEntry', labelKey: 'settings.calendarPage.adding.switch', keywordKeys: ['settings.calendarPage.adding.heading', 'settings.calendarPage.adding.wallSwitch', 'settings.calendarPage.adding.defaultLabel', 'settings.calendarPage.adding.lengthLabel'], keywords: ['add event', 'new event', 'edit event', 'change event', 'remove event', 'write', 'wall', 'repeat'] },
-  { pageId: 'calendar', fieldId: 'calendar.calendarOverrides', labelKey: 'settings.calendarPage.appearance.searchLabel', keywordKeys: ['settings.calendarPage.google.heading', 'settings.calendarPage.icloud.heading'], keywords: ['rename', 'rename calendar', 'recolor', 'recolour', 'color', 'colour', 'calendar name', 'calendar color', 'calendar colour'] },
+  { pageId: 'calendar', fieldId: 'calendar.calendarOverrides', labelKey: 'settings.calendarPage.appearance.searchLabel', keywords: ['rename', 'rename calendar', 'recolor', 'recolour', 'color', 'colour', 'calendar name', 'calendar color', 'calendar colour'] },
   { pageId: 'calendar', fieldId: 'calendar.calendarOrder', labelKey: 'settings.calendarPage.ordering.heading', keywordKeys: ['settings.calendarPage.ordering.help'], keywords: ['order', 'priority', 'rank', 'busy day', 'drop off'] },
   { pageId: 'calendar', fieldId: 'calendar.hiddenEvents', labelKey: 'settings.calendarPage.hidden.heading', keywordKeys: ['settings.calendarPage.hidden.description'], keywords: ['hide event', 'hidden event', 'unhide', 'show again', 'missing event', 'bring back'] },
   { pageId: 'calendar', fieldId: 'calendar.swatches', labelKey: 'settings.calendarPage.swatches.heading', keywordKeys: ['settings.calendarPage.swatches.help', 'settings.calendarPage.swatches.wallHint'], keywords: ['palette', 'colour', 'color', 'swatches', 'hide', 'hidden', 'hide calendar', 'missing calendar', 'color key', 'colour key'] },
 
+  // The list has no heading of its own, so the row is named for what it is there to do.
+  { pageId: 'family', fieldId: 'family.people', labelKey: 'settings.familyPage.people.searchLabel', keywordKeys: ['settings.familyPage.people.searchWords', 'settings.familyPage.description'] },
   { pageId: 'family', fieldId: 'family.grabLimit', labelKey: 'settings.familyPage.chores.grabLimitLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'grab limit', 'up for grabs', 'chores', 'chore settings', 'extra tickets', 'at once'] },
   { pageId: 'family', fieldId: 'family.grabHold', labelKey: 'settings.familyPage.chores.grabHoldLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'up for grabs', 'chores', 'chore settings', 'bedtime', 'extra tickets', 'comes back'] },
   { pageId: 'family', fieldId: 'family.askFirst', labelKey: 'settings.familyPage.askFirst.label', keywordKeys: ['settings.familyPage.askFirst.heading'], keywords: ['reward', 'redeem', 'tickets', 'approve', 'approval', 'permission', 'kids', 'parental'] },
@@ -245,22 +255,34 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   // Found before a profile exists: the list is where the first one is made.
   { pageId: 'automation', fieldId: 'profiles.list', labelKey: 'settings.profilesPage.heading', panel: 'profiles', keywordKeys: ['settings.profilesPage.description', 'settings.searchWords.profiles'] },
   { pageId: 'automation', fieldId: 'profiles.activeProfile', labelKey: 'settings.profilesPage.active.label', panel: 'profiles', visibleWhen: hasProfiles },
+  // Like the profile list: found before a rule exists, since this is where the first one is made.
+  { pageId: 'automation', fieldId: 'rules.list', labelKey: 'settings.rulesPage.heading', panel: 'rules', keywordKeys: ['settings.rulesPage.description', 'settings.rulesPage.addButton'], keywords: ['trigger', 'when', 'doorbell'] },
+  { pageId: 'automation', fieldId: 'liveValues.list', labelKey: 'settings.sharedStatePage.heading', panel: 'live', keywordKeys: ['settings.sharedStatePage.intro.body1', 'settings.sharedStatePage.intro.body2'], keywords: ['shared state', 'state', 'home assistant'] },
 
-  { pageId: 'media', fieldId: 'media.library', labelKey: 'photoSources.kinds.library', keywordKeys: ['settings.mediaPage.description', 'settings.searchWords.pictures'] },
+  { pageId: 'phone', fieldId: 'onYourPhone.password', labelKey: 'settings.phonePage.password.label', keywordKeys: ['settings.phonePage.description'], keywords: ['remote', 'chores page', 'kids'] },
+  { pageId: 'phone', fieldId: 'onYourPhone.print', labelKey: 'settings.phonePage.print.label', keywordKeys: ['settings.phonePage.print.description'], keywords: ['qr', 'qr code', 'scan', 'fridge'] },
 
-  { pageId: 'integrations', fieldId: 'integrations.google', labelKey: 'settings.integrationsPage.google.name' },
+  { pageId: 'media', fieldId: 'media.library', labelKey: 'photoSources.kinds.library', keywordKeys: ['settings.mediaPage.description', 'settings.searchWords.pictures', 'settings.mediaPage.pairButton'] },
+
+  { pageId: 'integrations', fieldId: 'integrations.google', labelKey: 'settings.integrationsPage.google.name', keywordKeys: ['settings.integrationsPage.google.calendarBand.title', 'settings.integrationsPage.google.photosBand.title', 'settings.integrationsPage.google.mapsBand.title', 'settings.integrationsPage.google.clientIdLabel', 'settings.integrationsPage.google.mapsKeyLabel', 'settings.integrationsPage.google.ownApp.title'] },
   { pageId: 'integrations', fieldId: 'integrations.immich', labelKey: 'settings.integrationsPage.immich.name' },
   { pageId: 'integrations', fieldId: 'integrations.mealie', labelKey: 'settings.integrationsPage.mealie.name', keywordKeys: ['settings.integrationsPage.mealie.description'], keywords: ['recipes', 'meal plan', 'api token'] },
   { pageId: 'integrations', fieldId: 'integrations.microsoft', labelKey: 'settings.integrationsPage.microsoft.name' },
   { pageId: 'integrations', fieldId: 'integrations.unsplash', labelKey: 'settings.integrationsPage.unsplash.name' },
   { pageId: 'integrations', fieldId: 'integrations.todoist', labelKey: 'settings.integrationsPage.todoist.name' },
-  { pageId: 'integrations', fieldId: 'integrations.tomtom', labelKey: 'settings.integrationsPage.tomtom.name' },
+  { pageId: 'integrations', fieldId: 'integrations.tomtom', labelKey: 'settings.integrationsPage.tomtom.name', keywordKeys: ['settings.integrationsPage.tomtom.description'] },
 
   { pageId: 'network', fieldId: 'network.hiddenNetworkConnect', labelKey: 'settings.networkPage.hiddenNetwork.connectButton', visibleWhen: systemSettings },
-  { pageId: 'network', fieldId: 'network.hostname', labelKey: 'settings.networkPage.hostname.heading', visibleWhen: systemSettings },
+  // The three Wi-Fi rows need a Wi-Fi adapter, which search cannot see; the
+  // hidden-network row above has always had the same gap.
+  { pageId: 'network', fieldId: 'network.wifiScan', labelKey: 'settings.networkPage.wifiScan.heading', visibleWhen: systemSettings, keywordKeys: ['settings.networkPage.wifiScan.scanButton'], keywords: ['wifi', 'wi-fi', 'wireless', 'ssid', 'internet', 'join', 'connect'] },
+  { pageId: 'network', fieldId: 'network.savedNetworks', labelKey: 'settings.networkPage.savedNetworks.heading', visibleWhen: systemSettings, keywordKeys: ['settings.networkPage.savedNetworks.forgetButton'], keywords: ['wifi', 'wi-fi', 'wifi password'] },
+  { pageId: 'network', fieldId: 'network.interfaces', labelKey: 'settings.networkPage.interfaces.heading', visibleWhen: systemSettings, keywordKeys: ['settings.networkPage.interface.ipSettingsButton', 'settings.networkPage.ipSettings.addressLabel', 'settings.networkPage.ipSettings.gatewayLabel', 'settings.networkPage.ipSettings.dnsLabel', 'settings.networkPage.interface.disconnectButton'], keywords: ['static ip', 'dhcp', 'ethernet', 'subnet'] },
+  { pageId: 'network', fieldId: 'network.diagnostics', labelKey: 'settings.networkPage.diagnostics.heading', visibleWhen: systemSettings, keywordKeys: ['settings.networkPage.diagnostics.testButton'], keywords: ['ping', 'wifi', 'offline', 'no internet'] },
+  { pageId: 'network', fieldId: 'network.hostname', labelKey: 'settings.networkPage.hostname.heading', visibleWhen: systemSettings, keywords: ['hostname'] },
 
-  { pageId: 'data', fieldId: 'data.shareLayoutExport', labelKey: 'settings.dataPage.shareLayout.exportButton' },
-  { pageId: 'data', fieldId: 'data.shareLayoutImport', labelKey: 'settings.dataPage.shareLayout.importButton' },
+  { pageId: 'data', fieldId: 'data.shareLayoutExport', labelKey: 'settings.dataPage.shareLayout.exportButton', keywordKeys: ['settings.dataPage.groups.layouts.title'] },
+  { pageId: 'data', fieldId: 'data.shareLayoutImport', labelKey: 'settings.dataPage.shareLayout.importButton', keywordKeys: ['settings.dataPage.groups.layouts.title'] },
   { pageId: 'data', fieldId: 'data.fullBackupExport', labelKey: 'settings.dataPage.fullBackup.backupButton' },
   { pageId: 'data', fieldId: 'data.fullBackupIncludeIcons', labelKey: 'settings.dataPage.fullBackup.includeIconsLabel', keywordKeys: ['settings.iconsPage.searchWords'] },
   // The family asked for "custom emoji"; the page is called Your icons.
@@ -291,27 +313,30 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   },
   { pageId: 'data', fieldId: 'data.earlierSaves', labelKey: 'settings.dataPage.earlierSaves.title' },
   { pageId: 'data', fieldId: 'data.configBackups', labelKey: 'settings.dataPage.groups.update.title', keywordKeys: ['settings.dataPage.configBackups.heading'] },
-  { pageId: 'data', fieldId: 'data.backupReminderEnabled', labelKey: 'settings.dataPage.backupReminder.enableLabel' },
-  { pageId: 'data', fieldId: 'data.backupReminderInterval', labelKey: 'settings.dataPage.backupReminder.remindAfterLabel' },
+  { pageId: 'data', fieldId: 'data.backupReminderEnabled', labelKey: 'settings.dataPage.backupReminder.enableLabel', keywordKeys: ['settings.dataPage.backupReminder.heading'] },
+  { pageId: 'data', fieldId: 'data.backupReminderInterval', labelKey: 'settings.dataPage.backupReminder.remindAfterLabel', keywordKeys: ['settings.dataPage.backupReminder.heading'] },
 
   { pageId: 'system', fieldId: 'system.advancedMode', labelKey: 'settings.systemPage.advanced.toggleLabel' },
   { pageId: 'system', fieldId: 'system.version', labelKey: 'settings.systemPage.version.heading' },
   { pageId: 'system', fieldId: 'system.checkForUpdates', labelKey: 'settings.systemPage.version.checkButton' },
   { pageId: 'system', fieldId: 'system.updateChannel', labelKey: 'settings.systemPage.channel.heading', visibleWhen: selfUpdate },
-  { pageId: 'system', fieldId: 'system.autoUpdate', labelKey: 'settings.systemPage.autoUpdate.toggleLabel', visibleWhen: (ctx) => advancedOnly(ctx) && selfUpdate(ctx), keywordKeys: ['settings.systemPage.autoUpdate.heading'] },
-  { pageId: 'system', fieldId: 'system.updateNotification', labelKey: 'settings.systemPage.updateNotification.enableLabel' },
+  { pageId: 'system', fieldId: 'system.autoUpdate', labelKey: 'settings.systemPage.autoUpdate.toggleLabel', visibleWhen: (ctx) => advancedOnly(ctx) && selfUpdate(ctx), keywordKeys: ['settings.systemPage.autoUpdate.heading', 'settings.systemPage.autoUpdate.timeLabel'] },
+  { pageId: 'system', fieldId: 'system.updateNotification', labelKey: 'settings.systemPage.updateNotification.enableLabel', keywordKeys: ['settings.systemPage.updateNotification.heading'] },
   { pageId: 'system', fieldId: 'system.changelog', labelKey: 'settings.systemPage.changelog.heading' },
   { pageId: 'system', fieldId: 'system.rollback', labelKey: 'settings.systemPage.history.heading', visibleWhen: selfUpdate },
   
-  { pageId: 'system', fieldId: 'system.restartService', labelKey: 'settings.systemPage.actions.restartService' },
-  { pageId: 'system', fieldId: 'system.rebootSystem', labelKey: 'settings.systemPage.actions.rebootSystem', visibleWhen: restartDevice },
+  { pageId: 'system', fieldId: 'system.restartService', labelKey: 'settings.systemPage.actions.restartService', keywordKeys: ['settings.systemPage.actions.heading'] },
+  { pageId: 'system', fieldId: 'system.rebootSystem', labelKey: 'settings.systemPage.actions.rebootSystem', visibleWhen: restartDevice, keywords: ['reboot'] },
+
+  { pageId: 'stats', fieldId: 'stats.telemetry', labelKey: 'settings.statsSection.telemetryToggle', keywordKeys: ['settings.statsSection.telemetryTitle', 'settings.statsSection.telemetryDescription'], keywords: ['telemetry', 'privacy', 'analytics', 'tracking'] },
+  { pageId: 'stats', fieldId: 'stats.gettingHelp', labelKey: 'settings.statsSection.helpTitle', keywordKeys: ['settings.statsSection.diagnosticsBundle', 'settings.statsSection.bundleDescription'], keywords: ['logs', 'support', 'bug', 'report a problem'] },
 
   { pageId: 'security', fieldId: 'security.changePassword', labelKey: 'settings.securityPage.actions.changePassword' },
-  { pageId: 'security', fieldId: 'security.ipAllowlistBypassAuth', labelKey: 'settings.securityPage.ipAllowlist.bypassAuth.label' },
-  { pageId: 'security', fieldId: 'security.ipAllowlistRestrictAccess', labelKey: 'settings.securityPage.ipAllowlist.restrictAccess.label' },
-  { pageId: 'security', fieldId: 'security.ipAllowlistAddEntry', labelKey: 'settings.securityPage.ipAllowlist.addPlaceholder' },
-  { pageId: 'security', fieldId: 'security.displayTokenReveal', labelKey: 'settings.securityPage.displayToken.reveal' },
-  { pageId: 'security', fieldId: 'security.displayTokenRegenerate', labelKey: 'settings.securityPage.displayToken.regenerateButton' },
+  { pageId: 'security', fieldId: 'security.ipAllowlistBypassAuth', labelKey: 'settings.securityPage.ipAllowlist.bypassAuth.label', keywordKeys: ['settings.securityPage.ipAllowlist.heading', 'settings.securityPage.advanced.heading'] },
+  { pageId: 'security', fieldId: 'security.ipAllowlistRestrictAccess', labelKey: 'settings.securityPage.ipAllowlist.restrictAccess.label', keywordKeys: ['settings.securityPage.ipAllowlist.heading', 'settings.securityPage.advanced.heading'] },
+  { pageId: 'security', fieldId: 'security.ipAllowlistAddEntry', labelKey: 'settings.securityPage.ipAllowlist.addPlaceholder', keywordKeys: ['settings.securityPage.ipAllowlist.heading'] },
+  { pageId: 'security', fieldId: 'security.displayTokenReveal', labelKey: 'settings.securityPage.displayToken.reveal', keywordKeys: ['settings.securityPage.displayToken.heading'] },
+  { pageId: 'security', fieldId: 'security.displayTokenRegenerate', labelKey: 'settings.securityPage.displayToken.regenerateButton', keywordKeys: ['settings.securityPage.displayToken.heading'] },
   { pageId: 'security', fieldId: 'security.revokeSessions', labelKey: 'settings.securityPage.revokeSessions.button' },
   { pageId: 'security', fieldId: 'security.phones', labelKey: 'settings.securityPage.phones.heading', keywordKeys: ['settings.securityPage.phones.hint'] },
   // The page's opening box is there in every state, so a hit always has somewhere to land.

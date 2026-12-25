@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Tilføj din husstand én gang. Navne, farver og emojis følger hver person i pligter, belønninger, kalendere og skemaer.",
+      "people": {
+        "searchLabel": "Tilføj person",
+        "searchWords": "familie fødselsdag rediger person fjern person farve emoji"
+      },
       "chores": {
         "heading": "Bonuspligter",
         "description": "Sådan snuppes bonuspligter. Indstillinger for pligter på telefonen ændrer de samme to ting.",

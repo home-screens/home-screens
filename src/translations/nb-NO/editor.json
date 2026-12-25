@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Legg inn husstanden én gang. Navn, farger og emojier følger hver person i plikter, belønninger, kalendere og timeplaner.",
+      "people": {
+        "searchLabel": "Legg til person",
+        "searchWords": "familie bursdag rediger person fjern person farge emoji"
+      },
       "chores": {
         "heading": "Bonusplikter",
         "description": "Slik tas bonusplikter. Pliktinnstillingene på telefonen endrer de samme to tingene.",

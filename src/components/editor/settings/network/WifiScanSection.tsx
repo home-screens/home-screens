@@ -120,7 +120,7 @@ export default function WifiScanSection({
   );
 
   return (
-    <section>
+    <section data-field-id="network.wifiScan">
       <SettingsSectionHeading>
         {t('settings.networkPage.wifiScan.heading')}
       </SettingsSectionHeading>

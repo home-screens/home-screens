@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Aggiungi una volta sola le persone di casa. Nomi, colori ed emoji seguono ogni persona in faccende, premi, calendari e orari scolastici.",
+      "people": {
+        "searchLabel": "Aggiungi persona",
+        "searchWords": "famiglia compleanno modifica persona rimuovi persona colore emoji"
+      },
       "chores": {
         "heading": "Faccende bonus",
         "description": "Come si prendono le faccende bonus. Le impostazioni delle faccende sul telefono cambiano le stesse due cose.",

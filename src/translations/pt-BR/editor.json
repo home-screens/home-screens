@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Adicione sua família uma única vez. Nomes, cores e emojis acompanham cada pessoa nas tarefas, recompensas, calendários e horários escolares.",
+      "people": {
+        "searchLabel": "Adicionar pessoa",
+        "searchWords": "família aniversário editar pessoa remover pessoa cor emoji"
+      },
       "chores": {
         "heading": "Tarefas bônus",
         "description": "Regras para pegar tarefas bônus. As Configurações das tarefas no celular mudam essas mesmas duas coisas.",

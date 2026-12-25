@@ -46,7 +46,7 @@ export function SettingsArea({ title, description, children, testId }: {
 }
 
 /** A source type inside "Where events come from": small uppercase title, optional right-hand slot, divider above. */
-export function SourceBlock({ title, aside, right, first, children, testId }: {
+export function SourceBlock({ title, aside, right, first, children, testId, fieldId }: {
   title: string;
   /** Small muted text next to the title (an account email, say). */
   aside?: ReactNode;
@@ -55,9 +55,11 @@ export function SourceBlock({ title, aside, right, first, children, testId }: {
   first?: boolean;
   children: ReactNode;
   testId?: string;
+  /** The anchor a settings search result lands on. */
+  fieldId?: string;
 }) {
   return (
-    <div data-testid={testId} className={first ? '' : 'mt-4 pt-4 border-t border-hs-border-strong'}>
+    <div data-testid={testId} data-field-id={fieldId} className={first ? '' : 'mt-4 pt-4 border-t border-hs-border-strong'}>
       <div className="flex items-center gap-2 mb-2">
         <SettingsSubHeading>{title}</SettingsSubHeading>
         {aside && <span className="text-xs text-hs-text-faint truncate">{aside}</span>}

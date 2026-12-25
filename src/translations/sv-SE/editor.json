@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Lägg till ditt hushåll en gång. Namn, färger och emojier följer med varje person i sysslor, belöningar, kalendrar och skolscheman.",
+      "people": {
+        "searchLabel": "Lägg till person",
+        "searchWords": "familj födelsedag redigera person ta bort person färg emoji"
+      },
       "chores": {
         "heading": "Bonussysslor",
         "description": "Hur bonussysslor tas. Inställningarna för sysslor på mobilen ändrar samma två saker.",

@@ -285,7 +285,7 @@ export default function NetworkSection() {
         />
 
         {/* Interfaces */}
-        <section>
+        <section data-field-id="network.interfaces">
           <SettingsSectionHeading>
             {t('settings.networkPage.interfaces.heading')}
           </SettingsSectionHeading>

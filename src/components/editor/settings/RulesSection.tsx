@@ -104,7 +104,7 @@ export default function RulesSection({ embedded = false }: RulesSectionProps) {
   const isMultiDisplay = allDisplays.length > 0;
 
   return (
-    <section>
+    <section data-field-id="rules.list">
       {!embedded && (
         <SettingsSectionHeading>
           {t('settings.rulesPage.heading')}

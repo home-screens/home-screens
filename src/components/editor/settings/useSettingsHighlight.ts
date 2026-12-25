@@ -28,6 +28,11 @@ export function useSettingsHighlight(): void {
     const tryHighlight = () => {
       const el = document.querySelector(selector);
       if (!el) return false;
+      // A field inside a closed fold is in the page but cannot be seen, so the
+      // folds around it are opened first.
+      for (let fold = el.parentElement?.closest('details'); fold; fold = fold.parentElement?.closest('details')) {
+        fold.open = true;
+      }
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.classList.add('animate-settings-highlight');
       classTimer = setTimeout(() => el.classList.remove('animate-settings-highlight'), 1800);

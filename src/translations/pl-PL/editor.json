@@ -3939,6 +3939,10 @@
     },
     "familyPage": {
       "description": "Dodaj domowników raz. Imiona, kolory i emoji towarzyszą każdej osobie w obowiązkach, nagrodach, kalendarzach i planach lekcji.",
+      "people": {
+        "searchLabel": "Dodaj osobę",
+        "searchWords": "rodzina urodziny edytuj osobę usuń osobę kolor emoji"
+      },
       "chores": {
         "heading": "Obowiązki dodatkowe",
         "description": "Zasady brania obowiązków dodatkowych. Ustawienia obowiązków w telefonie zmieniają te same dwie rzeczy.",

@@ -148,7 +148,7 @@ export default function AlertFormFields({ values, onChange, disabled = false, di
             />
           </div>
 
-          <div className="mt-4 pt-4 border-t border-hs-border-strong">
+          <div className="mt-4 pt-4 border-t border-hs-border-strong" data-field-id="alerts.clearAll">
             <SettingsSubHeading className="mb-2">
               {t('settings.alertFormFields.activeAlertsHeading')}
             </SettingsSubHeading>

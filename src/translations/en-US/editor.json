@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Add your household once. Names, colors and emoji follow each person across chores, rewards, calendars and school timetables.",
+      "people": {
+        "searchLabel": "Add person",
+        "searchWords": "family birthday edit person remove person color emoji"
+      },
       "chores": {
         "heading": "Bonus chores",
         "description": "How bonus chores are grabbed. The phone's Chore settings change the same two things.",

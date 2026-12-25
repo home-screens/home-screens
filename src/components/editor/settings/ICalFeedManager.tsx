@@ -143,7 +143,7 @@ export default function ICalFeedManager({ icalSources, onChange, health, onSourc
   }
 
   return (
-    <SourceBlock title={t('modals.icalFeeds.title')} testId="ical-feed-block">
+    <SourceBlock title={t('modals.icalFeeds.title')} testId="ical-feed-block" fieldId="calendar.calendarLinks">
       <div className="space-y-3">
         {icalSources.length > 0 && (
           <div className="rounded-md bg-hs-card border border-hs-border-strong divide-y divide-hs-border-strong">

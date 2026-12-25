@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Ajoutez votre foyer une seule fois. Noms, couleurs et emojis accompagnent chaque personne dans les tâches, les récompenses, les calendriers et les emplois du temps.",
+      "people": {
+        "searchLabel": "Ajouter une personne",
+        "searchWords": "famille anniversaire modifier la personne supprimer la personne couleur emoji"
+      },
       "chores": {
         "heading": "Tâches bonus",
         "description": "Comment les tâches bonus se prennent. Les Paramètres des tâches du téléphone changent ces deux mêmes réglages.",

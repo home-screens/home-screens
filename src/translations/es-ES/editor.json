@@ -3857,6 +3857,10 @@
     },
     "familyPage": {
       "description": "Añade a tu familia una sola vez. Los nombres, colores y emojis acompañan a cada persona en tareas, premios, calendarios y horarios escolares.",
+      "people": {
+        "searchLabel": "Añadir persona",
+        "searchWords": "familia cumpleaños editar persona eliminar persona color emoji"
+      },
       "chores": {
         "heading": "Tareas extra",
         "description": "Cómo se piden las tareas extra. Los Ajustes de tareas del teléfono cambian estas mismas dos cosas.",

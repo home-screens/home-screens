@@ -3845,6 +3845,10 @@
     },
     "familyPage": {
       "description": "Füge deinen Haushalt einmal hinzu. Namen, Farben und Emojis begleiten jede Person in Aufgaben, Belohnungen, Kalendern und Stundenplänen.",
+      "people": {
+        "searchLabel": "Person hinzufügen",
+        "searchWords": "familie geburtstag person bearbeiten person entfernen farbe emoji"
+      },
       "chores": {
         "heading": "Bonusaufgaben",
         "description": "Wie Bonusaufgaben geschnappt werden. Die Aufgaben-Einstellungen am Handy ändern dieselben zwei Dinge.",

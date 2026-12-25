@@ -284,7 +284,7 @@ export default function ICloudCalendarManager({
   };
 
   return (
-    <SourceBlock title={t('settings.calendarPage.icloud.heading')} testId="icloud-calendar-block">
+    <SourceBlock title={t('settings.calendarPage.icloud.heading')} testId="icloud-calendar-block" fieldId="calendar.icloudCalendar">
       <div className="space-y-3">
         {accountsLoading ? (
           <FieldHint>{t('settings.calendarPage.icloud.checkingAccounts')}</FieldHint>

@@ -137,7 +137,7 @@ export default function SavedNetworksSection({ refreshKey }: SavedNetworksSectio
 
   if (loading) {
     return (
-      <section>
+      <section data-field-id="network.savedNetworks">
         <SettingsSectionHeading>
           {t('settings.networkPage.savedNetworks.heading')}
         </SettingsSectionHeading>
@@ -150,7 +150,7 @@ export default function SavedNetworksSection({ refreshKey }: SavedNetworksSectio
 
   if (error) {
     return (
-      <section>
+      <section data-field-id="network.savedNetworks">
         <SettingsSectionHeading>
           {t('settings.networkPage.savedNetworks.heading')}
         </SettingsSectionHeading>
@@ -161,7 +161,7 @@ export default function SavedNetworksSection({ refreshKey }: SavedNetworksSectio
 
   if (networks.length === 0) {
     return (
-      <section>
+      <section data-field-id="network.savedNetworks">
         <SettingsSectionHeading>
           {t('settings.networkPage.savedNetworks.heading')}
         </SettingsSectionHeading>
@@ -173,7 +173,7 @@ export default function SavedNetworksSection({ refreshKey }: SavedNetworksSectio
   }
 
   return (
-    <section>
+    <section data-field-id="network.savedNetworks">
       <SettingsSectionHeading
         trailing={
           <button

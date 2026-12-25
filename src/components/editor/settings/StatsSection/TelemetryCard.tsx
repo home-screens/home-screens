@@ -40,7 +40,7 @@ export function TelemetryCard({
     : t('settings.statsSection.never');
 
   return (
-    <section>
+    <section data-field-id="stats.telemetry">
       <SectionHeading icon={BarChart3} title={t('settings.statsSection.telemetryTitle')} />
       <div className="space-y-3">
         <FieldHint>

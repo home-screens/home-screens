@@ -143,7 +143,7 @@ export default function FamilyManager({ onChanged, onEditingChange, chores, time
   const iconButton = 'flex h-7 w-7 items-center justify-center rounded-md text-hs-text-muted hover:bg-hs-card hover:text-hs-text-body disabled:opacity-50 disabled:cursor-not-allowed';
 
   return (
-    <section data-testid="family-manager" className="space-y-3">
+    <section data-testid="family-manager" data-field-id="family.people" className="space-y-3">
       {roster.loading && <p className="text-sm text-hs-text-muted">{t('loading')}</p>}
       {roster.error && <div role="alert" className="flex items-center gap-2 rounded-lg bg-hs-danger/10 p-2.5 text-sm text-hs-danger">{t('family.loadFailed')} <Button size="sm" onClick={roster.refresh}>{t('family.retry')}</Button></div>}
       {feedback}
