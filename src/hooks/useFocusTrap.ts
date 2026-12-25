@@ -29,6 +29,21 @@ interface FocusTrapOptions {
 const FIELDS = 'input:not([disabled]):not([type="hidden"]), textarea:not([disabled])';
 
 /**
+ * While an `aria-modal` dialog is up, Safari keeps the page behind it from a
+ * screen reader, and once it is gone never looks again at the parts that did
+ * not change: VoiceOver then cannot find them until the page is reloaded.
+ * Hiding the page and showing it in one go makes it look. Before focus goes
+ * back, so what has focus is never hidden.
+ */
+function showPageToScreenReaders() {
+  const { body } = document;
+  const was = body.getAttribute('aria-hidden');
+  body.setAttribute('aria-hidden', 'true');
+  if (was === null) body.removeAttribute('aria-hidden');
+  else body.setAttribute('aria-hidden', was);
+}
+
+/**
  * Traps keyboard focus inside the referenced element while mounted (and
  * `active`). Restores focus to the previously-focused element afterwards.
  */
@@ -87,6 +102,7 @@ export function useFocusTrap<T extends HTMLElement>({ focus = 'first', active = 
     el.addEventListener('keydown', handleKeyDown);
     return () => {
       el.removeEventListener('keydown', handleKeyDown);
+      showPageToScreenReaders();
       previouslyFocused?.focus();
     };
   }, [focus, active, keepAutoFocus, opener]);
