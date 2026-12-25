@@ -2,10 +2,19 @@ import { readConfig } from '@/lib/config';
 import { I18nProvider } from '@/i18n';
 import { buildLocaleBlob } from '@/i18n/server-blob';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
-import { pageMetadata } from '@/lib/page-title';
+import type { Viewport } from 'next';
+import { headers } from 'next/headers';
+import { pageMetadata, signInPageViewport } from '@/lib/page-title';
+import { isPhoneApp } from '@/lib/phone-app';
 
 export function generateMetadata() {
   return pageMetadata('signIn');
+}
+
+// Inside the Home Screens app the page runs to the bottom of the screen and
+// keeps clear of the phone's own bar itself.
+export async function generateViewport(): Promise<Viewport> {
+  return signInPageViewport(isPhoneApp((await headers()).get('user-agent')));
 }
 
 // Reads `data/config.json` for `config.settings.locale` so the login page

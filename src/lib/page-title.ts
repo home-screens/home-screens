@@ -119,3 +119,15 @@ export async function installManifest(page: InstallablePage): Promise<MetadataRo
     ],
   };
 }
+
+/**
+ * The viewport of the sign-in page.
+ *
+ * A phone's pages send a grown-up here for the password, inside the app too.
+ * There the page runs to the bottom of the screen like the pages it came
+ * from, and leaves room for the phone's own bar itself, which it can only
+ * measure once it has said so. Everywhere else it is as it was.
+ */
+export function signInPageViewport(inApp: boolean): Viewport {
+  return inApp ? { width: 'device-width', initialScale: 1, viewportFit: 'cover' } : {};
+}

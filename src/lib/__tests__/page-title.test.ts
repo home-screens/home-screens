@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const readConfig = vi.fn();
 vi.mock('@/lib/config', () => ({ readConfig: () => readConfig() }));
 
-import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle, phonePageViewport } from '@/lib/page-title';
+import { installManifest, installablePageMetadata, isInstallablePage, pageMetadata, pageTitle, phonePageViewport, signInPageViewport } from '@/lib/page-title';
 
 describe('pageTitle', () => {
   beforeEach(() => {
@@ -72,5 +72,15 @@ describe('the viewport of the phone pages', () => {
 
   it('is as it was in a browser', () => {
     expect(phonePageViewport(false)).toEqual({ width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false, themeColor: '#0a0a0a' });
+  });
+});
+
+describe('the viewport of the sign-in page', () => {
+  it('lets the page measure the phone\'s own bar inside the app', () => {
+    expect(signInPageViewport(true)).toEqual({ width: 'device-width', initialScale: 1, viewportFit: 'cover' });
+  });
+
+  it('adds nothing in a browser or on a wall', () => {
+    expect(signInPageViewport(false)).toEqual({});
   });
 });

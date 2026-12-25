@@ -228,9 +228,14 @@ function LoginForm() {
   return (
     // Scrolls in its own right: the auth layout clips at the viewport, and the
     // reset-password panel below can push the card past the fold on a phone.
-    <div className="h-screen overflow-y-auto flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center mb-8">
+    // The card centres itself with its margins, so that a card taller than the
+    // screen starts at the top and can be scrolled to its end, and the room at
+    // the bottom counts the phone's own bar where the page can measure it.
+    // A phone on its side has little height: the room around the card shrinks
+    // there, so that the card and its Back link are in view as the page opens.
+    <div className="h-screen overflow-y-auto flex justify-center px-4 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] [@media(max-height:500px)]:pt-2 [@media(max-height:500px)]:pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+      <div className="w-full max-w-sm my-auto">
+        <div className="flex flex-col items-center mb-8 [@media(max-height:500px)]:mb-4">
           <HomeScreensLogo className="mb-4" />
           {fromRemote && !authUnreadable && !ipRestricted && (
             <h1 className="text-xl font-bold text-hs-text-primary mb-1.5" data-testid="login-remote-title">
