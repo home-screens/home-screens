@@ -7,7 +7,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { makeLocalStorage } from '@/test-utils';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const mocks = vi.hoisted(() => ({
@@ -147,7 +147,8 @@ describe('Restore from the phone', () => {
     expect(screen.getByText(/in the editor on a computer, under Settings > Backups & data/)).toBeTruthy();
     expect(screen.queryByText(enUSCore.refusals.backup.notABackup)).toBeNull();
     // The row can sit at the bottom edge of the sheet, with where to go below it.
-    expect(broughtIntoView).toHaveLength(1);
+    // The scroll follows the words by a moment, which a busy machine can stretch.
+    await waitFor(() => expect(broughtIntoView).toHaveLength(1));
     expect(broughtIntoView[0]).toMatch(/in the editor on a computer, under Settings > Backups & data/);
   });
 });
