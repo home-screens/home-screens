@@ -13,7 +13,7 @@
 # files on both platforms. Dependabot moves the digest when the image is
 # rebuilt with fixes (.github/dependabot.yml). Keep the three lines the same.
 
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS build
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next.config.mjs emits the standalone runtime only when asked, so that a
@@ -67,7 +67,7 @@ RUN rm -rf .next/standalone/public .next/standalone/scripts \
 # from. It is Cloudflare's cloudflared at the release and checksums pinned in
 # src/lib/remote-helper-release.ts (a test holds the two lists together), with
 # its licence beside it. Nothing starts it until a family turns remote access on.
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS helper
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS helper
 
 ARG TARGETARCH
 ARG CLOUDFLARED_VERSION=2026.12.2
@@ -96,7 +96,7 @@ RUN case "${TARGETARCH}" in \
     && chmod 0755 /helper/cloudflared \
     && chmod 0644 /helper/LICENSE
 
-FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS runtime
 
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
