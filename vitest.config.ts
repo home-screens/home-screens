@@ -9,6 +9,14 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Left alone, vitest takes every core but one, and two runs at once (a
+    // second worktree, another session) bring the machine to a stop. Half
+    // leaves room for both. CI has its machine to itself.
+    maxWorkers: process.env.CI ? undefined : '50%',
+    // Keeps transformed files on disk between runs (under node_modules), which
+    // saves about a sixth of the CPU of a run. CI starts with none to reuse.
+    // `npx vitest --clearCache` empties it.
+    experimental: { fsModuleCache: !process.env.CI },
     // Sandbox every test file's cwd so nothing can write to the real data/
     // directory (see vitest.setup.ts for why per-test overrides fall short).
     setupFiles: ['./vitest.setup.ts'],

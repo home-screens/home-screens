@@ -16,6 +16,7 @@ npm run build        # Production build
 npm run lint         # ESLint
 npm test             # Unit tests (vitest)
 npx vitest run src/lib/__tests__/config.test.ts   # One test file
+npx vitest related --run src/lib/config.ts        # Only the tests that import these files; use while working
 npm run test:tz      # The whole Vitest suite under UTC, Chicago and Kiritimati (UTC+14); CI runs the last two
 npm run test:e2e     # Playwright E2E (needs `npm run build` first)
 npm run test:e2e:old-browser   # The wall in a real Chromium 85 (needs `npm run build` first)
@@ -26,6 +27,8 @@ npm run docs:schema  # Regenerate website/content/generated/schema.json after ed
 ```
 
 Preflight gate before any commit: `npx tsc --noEmit`, `npm run lint`, `npm test` all pass.
+
+The whole suite is about 1,400 files and takes minutes of every core it is given. While working, run the tests of what changed (`npx vitest related --run <files>`, or the test file itself), and run `npm test` once, when the work is finished, as part of the gate above. Run it again only if code changed since. `related` follows imports, so it misses the guard tests that read source files as text, and the script tests; the whole run at the end covers those. Never run two whole suites at once.
 
 ## Tech Stack
 
