@@ -9,7 +9,7 @@
  * The fallbacks are the phone's values, for a page with no shell around it.
  */
 
-/** How much of the bottom edge the tab bar takes: 64px on a phone, nothing beside a side list. */
+/** How much of the bottom edge the tab bar takes: 64px on a phone, more when its text is set large (`BottomTabBar` measures it), nothing beside a side list. */
 export const TAB_BAR_HEIGHT = 'var(--remote-tabs-bottom, 64px)';
 
 /** How much of the left edge the side list takes: nothing on a phone. */

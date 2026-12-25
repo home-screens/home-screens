@@ -10,6 +10,8 @@ interface BottomTabBarProps {
   onChange: (tab: string) => void;
 }
 
+/** `--remote-tabs-bottom` in `globals.css`. */
+const USUAL_HEIGHT_PX = 64;
 /** Room each tab keeps beside its word, for its padding and the gap to the next word. */
 const TAB_ROOM_PX = 8;
 /**
@@ -43,6 +45,7 @@ export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps)
   useEffect(() => {
     const box = row.current;
     if (!box || typeof ResizeObserver === 'undefined') return;
+    const shell = box.closest<HTMLElement>('.remote-shell');
     let measured = '';
     const look = () => {
       const size = `${box.clientWidth} ${box.clientHeight}`;
@@ -51,12 +54,20 @@ export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps)
       box.dataset.measuring = '';
       setTight(box.scrollWidth > box.clientWidth + 1);
       delete box.dataset.measuring;
+      // The words are taller too, and what is pinned above the bar goes up with
+      // it. Beside a side list the bar is hidden and has no height.
+      const { offsetHeight } = box;
+      if (offsetHeight > USUAL_HEIGHT_PX) shell?.style.setProperty('--remote-tabs-bottom', `${offsetHeight}px`);
+      else shell?.style.removeProperty('--remote-tabs-bottom');
     };
     const observer = new ResizeObserver(look);
     observer.observe(box);
     // The words are wider or narrower once the page's own letters are in.
     void document.fonts?.ready.then(() => { measured = ''; look(); });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      shell?.style.removeProperty('--remote-tabs-bottom');
+    };
   }, [letters]);
 
   return (
