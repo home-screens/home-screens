@@ -89,7 +89,7 @@ describe('a refusal on the phone app\'s routes', () => {
     // A refusal from a store a phone route calls into is found where every refusal's sentence is.
     expect((await bodyInHouseholdWords({ error: 'Full.', code: 'storage.full' })).error).toMatch(/^Home Screens kann/);
     const fine = await hello.GET(ask('/api/phone/hello'));
-    expect([fine.status, await fine.json()]).toEqual([200, { app: 1, password: true }]);
+    expect([fine.status, await fine.json()]).toEqual([200, { app: 1, password: true, name: expect.any(String) }]);
   });
 });
 

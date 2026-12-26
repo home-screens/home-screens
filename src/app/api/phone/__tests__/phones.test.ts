@@ -107,7 +107,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 describe('signing a phone in', () => {
   it('says only that this hub knows the app, to anybody from outside, and at home whether it has a password', async () => {
     expect(await (await hello.GET(ask('/api/phone/hello', { headers: FROM_OUTSIDE }))).json()).toEqual({ app: 1 });
-    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true });
+    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true, name: expect.any(String) });
   });
 
   it('gives a key once, keeps only its hash, and ends the password sign-in', async () => {

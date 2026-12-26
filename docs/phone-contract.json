@@ -8,6 +8,15 @@
       "several": "HomeScreensSeveral/1"
     }
   },
+  "hello": {
+    "everywhere": [
+      "app"
+    ],
+    "atHomeOnly": [
+      "password",
+      "name"
+    ]
+  },
   "sessionCookie": {
     "home": "hs-session",
     "remote": "__Host-hs-session",
