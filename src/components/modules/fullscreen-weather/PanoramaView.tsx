@@ -18,6 +18,7 @@ import { Card, Label, TopBar, AlertBand, DayRangeBars, DayTallBands, PrecipLegen
 import { HourlyRows } from './HourlyView';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
 import { NO_VALUE } from '@/lib/constants';
+import { withAlpha } from '@/lib/hex-color';
 import { useConditionText } from '../weather/useConditionText';
 
 /**
@@ -189,6 +190,16 @@ function PanoramaLandscape({ p }: { p: WeatherViewProps }) {
 }
 
 /**
+ * The soft glow behind the hero icon: the accent, fading out the way a
+ * blurred disc does and gone by the edge of the box it is painted in, so
+ * nothing around the box can cut it.
+ */
+function heroGlow(accent: string): string {
+  const stops = [[1, 0], [.86, 30], [.55, 52], [.24, 72], [.07, 88], [0, 100]] as const;
+  return `radial-gradient(circle closest-side, ${stops.map(([a, at]) => `${withAlpha(accent, a)} ${at}%`).join(', ')})`;
+}
+
+/**
  * Current temperature, condition icon, and today's supporting line.
  *
  * Portrait sets the text against the icon across the full width. Landscape
@@ -222,7 +233,12 @@ function Hero({ p, wide, stacked }: { p: WeatherViewProps; wide?: boolean; stack
       flex: 'none', width: landscape ? s * 18 : s * 26, height: landscape ? s * 18 : s * 26,
       display: 'grid', placeItems: 'center', position: 'relative',
     }}>
-      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: '50%', filter: `blur(${s * 3.2}px)`, opacity: .5, background: p.accent }} />
+      {/*
+        A gradient that ends at the box's own edge, not a blurred disc: the
+        art sits against the right of the content area, which clips, and a
+        blur reaching past the box was cut off there in a straight line.
+      */}
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: .5, background: heroGlow(p.accent) }} />
       <Icon style={{ width: landscape ? s * 13 : s * 18, height: landscape ? s * 13 : s * 18, position: 'relative' }} strokeWidth={.85} />
     </div>
   );
