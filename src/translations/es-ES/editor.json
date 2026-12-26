@@ -3835,19 +3835,55 @@
       }
     },
     "phonePage": {
-      "description": "Dos direcciones, las dos se abren en cualquier móvil o tableta conectado a la Wi-Fi de casa. No hay que instalar nada.",
+      "description": "Dos formas de usar Home Screens desde un móvil o una tableta en la Wi-Fi de casa: la app o el navegador del móvil.",
       "open": "Abrir",
+      "fromBrowser": {
+        "title": "Estas son las direcciones con las que abriste esta página",
+        "body": "Aquí Home Screens funciona en Docker, así que no puede saber su propia dirección en casa. Un móvil en la Wi-Fi de casa también puede usarlas. Si no puede, abre esta página con la dirección que usaría el móvil o ponla como HS_PUBLIC_URL en tu archivo compose."
+      },
+      "app": {
+        "title": "Añadir la app",
+        "description": "La app Home Screens, para un iPhone, un iPad o un móvil Android. Se une por la Wi-Fi de casa, sin registrarse en nada.",
+        "cardTitle": "Este Home Screens en casa",
+        "orByName": "o por su nombre",
+        "sayOne": "El código es solo esta dirección, para no tener que escribirla. No lleva nada secreto.",
+        "sayBoth": "Las dos sirven. El código es solo esta dirección, para no tener que escribirla. No lleva nada secreto.",
+        "codeLabel": "Código para escanear con la app Home Screens",
+        "onThePhone": "En el móvil",
+        "steps": {
+          "get": "Descarga la app Home Screens en el móvil desde el App Store o Google Play.",
+          "open": "Ábrela y elige {button}.",
+          "pick": "Elige este Home Screens cuando la app lo encuentre. O escanea el código, o elige {button} y escribe la dirección de arriba.",
+          "scan": "Escanea el código, o elige {button} y escribe la dirección de arriba.",
+          "password": "Escribe la contraseña de Home Screens.",
+          "noPassword": "Toca {button}. No hay contraseña que escribir."
+        },
+        "finds": {
+          "title": "La app encuentra este Home Screens ella sola",
+          "body": "Siempre que el móvil esté en la Wi-Fi de casa. El código y la dirección son para cuando no lo encuentra."
+        },
+        "findsNot": {
+          "title": "La app no puede encontrar este Home Screens ella sola",
+          "body": "Eso no funciona desde dentro de Docker. Escanea el código o escribe la dirección, y el móvil la recuerda."
+        },
+        "noAddress": "El código y la dirección aparecen aquí cuando esta página está abierta con la dirección que este Home Screens tiene en casa, por ejemplo 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "O usa el navegador del móvil",
+        "description": "No hay que instalar nada. Dos direcciones que se abren en el navegador de cualquier móvil o tableta conectado a la Wi-Fi de casa."
+      },
       "chores": {
         "needsChoreChart": "Añade una tabla de tareas a alguna pantalla para activarlo."
       },
       "password": {
-        "label": "Pedir una contraseña para el mando familiar",
+        "label": "Contraseña de Home Screens",
         "checking": "Comprobando…",
-        "on": "Activada. El mando y el editor la piden; la página de tareas de los niños sigue abierta.",
-        "off": "Desactivada. Cualquiera en tu Wi-Fi puede abrirlo.",
+        "on": "Activada. La app la pide una vez, cuando un móvil se une. El mando y el editor la piden en un navegador. La página de tareas de los niños sigue abierta.",
+        "off": "Desactivada. Un móvil en tu Wi-Fi se une a la app con un toque, y cualquiera en tu Wi-Fi puede abrir el mando.",
         "setUpAction": "Configurar",
         "manageAction": "Gestionar"
       },
+      "phones": "Los móviles que usan la app aparecen en {security}. Quita uno allí y se cierra su sesión al momento.",
       "print": {
         "label": "Imprimir los códigos",
         "description": "Pégalos en la nevera, junto al display.",

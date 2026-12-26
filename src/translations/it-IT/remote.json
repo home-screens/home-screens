@@ -849,11 +849,13 @@
       "grownUps": "Per i grandi",
       "kidViewOn": {
         "label": "Dai questo telefono a un bambino",
-        "description": "La vista bambini mostra solo faccende e premi finché non scrivi la password."
+        "description": "La vista bambini mostra solo faccende e premi finché non scrivi la password.",
+        "descriptionPin": "La vista bambini mostra solo faccende e premi finché non scrivi il PIN della vista bambini."
       },
       "kidViewOff": {
         "label": "Disattiva la vista bambini",
-        "description": "Per i grandi. Serve la password."
+        "description": "Per i grandi. Serve la password.",
+        "descriptionPin": "Per i grandi. Serve il PIN della vista bambini."
       }
     },
     "withPassword": {

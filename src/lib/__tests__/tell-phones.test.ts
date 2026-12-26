@@ -56,7 +56,7 @@ afterAll(() => new Promise<void>((resolve) => { server.closeAllConnections(); se
 const phones = new Map<string, PhoneEntry>();
 async function addPhone(name: string, change: Partial<Pick<PhoneEntry, 'choices' | 'quiet' | 'push'>> = {}): Promise<PhoneEntry> {
   const mark = (await currentSignInMark())!;
-  const { phone } = await createPhone({ name, platform: 'ios', mark });
+  const { phone } = await createPhone({ name, platform: 'ios', mark, door: 'home' });
   const token = Buffer.from(name.padEnd(16, '.')).toString('hex');
   const saved = (await changePhone(phone.id, mark, {
     choices: { rewards: true, allDone: true, notes: true, timers: true },
@@ -272,16 +272,16 @@ describe('the service', () => {
   it('locks a message with the keys the phone had before, until the phone has used its new ones', async () => {
     const mark = (await currentSignInMark())!;
     const signIn = 'account-sign-in-0001';
-    const first = await createPhone({ name: 'Dana', platform: 'ios', mark, signIn });
+    const first = await createPhone({ name: 'Dana', platform: 'ios', mark, signIn, door: 'remote' });
     await changePhone(first.phone.id, mark, { choices: { rewards: true, allDone: true, notes: true, timers: true }, push: { token: 'ab'.repeat(32), environment: 'production' } });
     const firstSealKey = first.sealKey;
-    const again = await createPhone({ name: 'Dana', platform: 'ios', mark, signIn });
+    const again = await createPhone({ name: 'Dana', platform: 'ios', mark, signIn, door: 'remote' });
     expect(again.sealKey).not.toBe(firstSealKey);
     // The answer with the new keys may never have arrived, and the old key still works: so do its notifications.
     await deliverNews(timerNews());
     expect(JSON.parse(openSealed(firstSealKey, first.phone.id, calls[0].messages[0].sealed))).toMatchObject({ kind: 'timer' });
     // It uses the new key, so it has it.
-    expect(await phoneUsingKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    expect(await phoneUsingKey(`Bearer ${again.key}`, mark, 'remote')).not.toBeNull();
     await deliverNews(timerNews());
     expect(JSON.parse(openSealed(again.sealKey, first.phone.id, calls[1].messages[0].sealed))).toMatchObject({ kind: 'timer' });
     expect(() => openSealed(firstSealKey, first.phone.id, calls[1].messages[0].sealed)).toThrow();

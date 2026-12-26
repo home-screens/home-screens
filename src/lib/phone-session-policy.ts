@@ -240,11 +240,16 @@ export function provenByKey(pathname: string): boolean {
 /** What a key that is not good any more is told, by the hub and by its remote door. True for a phone that came in with the password and through the account. */
 export const PHONE_UNKNOWN = { error: 'This phone is not signed in any more. Sign in again in the Home Screens app.', code: 'phone.unknown' } as const;
 
-/** What a sign-in is told about something it is not for. */
-export function limitedAnswer(kind: SessionKind): { error: string; code: string } {
-  return kind === 'kid'
-    ? { error: 'This phone is in kid view. Switch it back with the password to do this.', code: 'phone.kidView' }
-    : { error: 'Sign in with the password to do this.', code: 'auth.passwordSignInNeeded' };
+/**
+ * What a sign-in is told about something it is not for. On a hub with no
+ * password kid view is left with the household's PIN (`withPin`), and the
+ * sentence says so; the code is the same.
+ */
+export function limitedAnswer(kind: SessionKind, { withPin = false }: { withPin?: boolean } = {}): { error: string; code: string } {
+  if (kind !== 'kid') return { error: 'Sign in with the password to do this.', code: 'auth.passwordSignInNeeded' };
+  return withPin
+    ? { error: 'This phone is in kid view. Switch it back with the PIN for kid view to do this.', code: 'phone.kidView' }
+    : { error: 'This phone is in kid view. Switch it back with the password to do this.', code: 'phone.kidView' };
 }
 
 /**

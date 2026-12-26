@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "Deux adresses, toutes deux accessibles depuis n'importe quel téléphone ou tablette connecté à votre Wi-Fi. Rien à installer.",
+      "description": "Deux façons d'utiliser Home Screens depuis un téléphone ou une tablette sur votre Wi-Fi : l'application ou le navigateur du téléphone.",
       "open": "Ouvrir",
+      "fromBrowser": {
+        "title": "Ce sont les adresses avec lesquelles vous avez ouvert cette page",
+        "body": "Home Screens fonctionne ici dans Docker et ne peut donc pas connaître sa propre adresse à la maison. Un téléphone sur votre Wi-Fi peut les utiliser aussi. Sinon, ouvrez cette page à l'adresse que le téléphone utiliserait, ou indiquez-la dans HS_PUBLIC_URL dans votre fichier compose."
+      },
+      "app": {
+        "title": "Ajouter l'application",
+        "description": "L'application Home Screens, pour un iPhone, un iPad ou un téléphone Android. Elle se joint par votre Wi-Fi, sans aucune inscription.",
+        "cardTitle": "Ce Home Screens à la maison",
+        "orByName": "ou par son nom",
+        "sayOne": "Le code n'est que cette adresse, pour éviter de la taper. Il ne contient rien de secret.",
+        "sayBoth": "Les deux fonctionnent. Le code n'est que cette adresse, pour éviter de la taper. Il ne contient rien de secret.",
+        "codeLabel": "Code à scanner avec l'application Home Screens",
+        "onThePhone": "Sur le téléphone",
+        "steps": {
+          "get": "Installez l'application Home Screens sur le téléphone, depuis l'App Store ou Google Play.",
+          "open": "Ouvrez-la et choisissez {button}.",
+          "pick": "Choisissez ce Home Screens quand l'application le trouve. Ou scannez le code, ou choisissez {button} et tapez l'adresse ci-dessus.",
+          "scan": "Scannez le code, ou choisissez {button} et tapez l'adresse ci-dessus.",
+          "password": "Tapez le mot de passe de Home Screens.",
+          "noPassword": "Touchez {button}. Il n'y a pas de mot de passe à taper."
+        },
+        "finds": {
+          "title": "L'application trouve ce Home Screens toute seule",
+          "body": "Tant que le téléphone est sur votre Wi-Fi. Le code et l'adresse servent quand elle ne le trouve pas."
+        },
+        "findsNot": {
+          "title": "L'application ne peut pas trouver ce Home Screens toute seule",
+          "body": "Cela ne fonctionne pas depuis Docker. Scannez le code ou tapez l'adresse, et le téléphone la retient."
+        },
+        "noAddress": "Le code et l'adresse s'affichent ici quand cette page est ouverte à l'adresse que ce Home Screens a à la maison, par exemple 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Ou utilisez le navigateur du téléphone",
+        "description": "Rien à installer. Deux adresses qui s'ouvrent dans le navigateur de n'importe quel téléphone ou tablette connecté à votre Wi-Fi."
+      },
       "chores": {
         "needsChoreChart": "Ajoutez un tableau de tâches à un écran pour activer cette page."
       },
       "password": {
-        "label": "Demander un mot de passe pour la télécommande familiale",
+        "label": "Mot de passe de Home Screens",
         "checking": "Vérification…",
-        "on": "Activé. La télécommande et l'éditeur le demandent ; la page des tâches des enfants reste ouverte.",
-        "off": "Désactivé. Tout le monde sur votre Wi-Fi peut l'ouvrir.",
+        "on": "Activé. L'application le demande une fois, quand un téléphone se joint. La télécommande et l'éditeur le demandent dans un navigateur. La page des tâches des enfants reste ouverte.",
+        "off": "Désactivé. Un téléphone sur votre Wi-Fi se joint à l'application d'un simple toucher, et tout le monde sur votre Wi-Fi peut ouvrir la télécommande.",
         "setUpAction": "Configurer",
         "manageAction": "Gérer"
       },
+      "phones": "Les téléphones qui utilisent l'application sont listés dans {security}. Retirez-en un là-bas et il est déconnecté aussitôt.",
       "print": {
         "label": "Imprimer les codes",
         "description": "À coller sur le frigo, à côté de l'écran.",

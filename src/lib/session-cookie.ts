@@ -53,12 +53,14 @@ export function addressAsked(headers: Pick<Headers, 'get'>): string {
 }
 
 /**
- * The sign-in this cookie holds for a request sent to `host` (`addressAsked`),
- * or null when it is forged, out of date, from before everyone was signed out,
- * or made for a phone that has been removed or has changed its view since, or
- * for a phone at another address.
+ * The sign-in this cookie holds for a request sent to `host` (`addressAsked`)
+ * that came in at `door`, or null when it is forged, out of date, from before
+ * everyone was signed out, or made for a phone that has been removed or has
+ * changed its view since, or for a phone at another address or another door:
+ * what a phone's key opens it opens at the door the key was made at, and a
+ * sign-in traded for that key is worth no more.
  */
-export function readSession(cookie: string, host: string, cookieSecret: string, sessionEpoch?: number): Session | null {
+export function readSession(cookie: string, { host, door }: { host: string; door: Door }, cookieSecret: string, sessionEpoch?: number): Session | null {
   const payload = verifySignedPayload(cookie, cookieSecret) as SessionPayload | null;
   if (!payload || typeof payload !== 'object') return null;
 
@@ -71,10 +73,20 @@ export function readSession(cookie: string, host: string, cookieSecret: string, 
   if (payload.host !== host) return null;
 
   const phone = phonesUnder(signInMark({ cookieSecret, sessionEpoch })).find((entry) => entry.id === payload.phone);
-  if (!phone || phone.viewChanges !== payload.view) return null;
+  if (!phone || phone.viewChanges !== payload.view || phone.door !== door) return null;
   // A phone in kid view is never more than that, whatever its cookie says.
   if (phone.view.kind !== 'grownUp') return { kind: 'kid', payload, phone };
   return { kind: payload.password ? 'password' : 'phone', payload, phone };
+}
+
+/**
+ * What a sign-in counts for on a hub with no password. Everything there is
+ * open to everybody at home, so a sign-in can only take away: a phone in kid
+ * view keeps its limits, and anything else is as if no cookie had come. The
+ * one rule for the guards in `auth.ts` and the page gate in `src/proxy.ts`.
+ */
+export function sessionOnOpenHub(session: Session | null): Session | null {
+  return session?.kind === 'kid' ? session : null;
 }
 
 /**

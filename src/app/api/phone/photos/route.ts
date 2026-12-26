@@ -6,6 +6,7 @@ import { oncePerClientId } from '@/lib/phone-once';
 import { addPhonePhoto } from '@/lib/phone-photos';
 import { RefusalError } from '@/lib/refusal';
 import { PHONE_PHOTO_BODY_BYTES } from '@/lib/remote-door-policy';
+import { doorOf } from '@/lib/session-cookie';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export const POST = withPhoneAuth(async (request, phone) => {
   if (form instanceof NextResponse) return form;
   // A picture can take a minute to arrive, and the phone may have been
   // removed meanwhile.
-  if (!(await phoneFromKey(request.headers.get('authorization')))) throw phoneUnknown();
+  if (!(await phoneFromKey(request.headers.get('authorization'), doorOf(request)))) throw phoneUnknown();
 
   const photo = form.get('file');
   if (!(photo instanceof File)) throw new RefusalError(400, 'phone.badRequest', 'There is no picture here.');

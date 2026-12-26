@@ -19,6 +19,15 @@ export const dynamic = 'force-dynamic';
  * itself: asking again with the same one takes the place of the entry the
  * first ask made, whose answer may never have arrived.
  *
+ * The key is good at the door it was asked at, and nowhere else. `hub` is
+ * what this hub calls itself, under which a phone that joined at home keeps
+ * it.
+ *
+ * On a hub with no password there is nothing to type: asked at home, with no
+ * sign-in, the answer is a key, as anybody there gets the pages. It carries
+ * `view` then, because a copy of the app that was in kid view when it went
+ * comes back in kid view. From outside nothing changes: no password, no key.
+ *
  * A phone's own sign-in is refused (`withPasswordAuth`), or a removed phone
  * could have made itself a second key first. The answer clears the cookie the
  * password's sign-in came in. Typed into the app that sign-in is good for this
@@ -34,9 +43,10 @@ const makeKey = withPasswordAuth(async (request) => {
   // Read before the key is made: a config that cannot be read must not leave
   // a phone on the list that never got its key.
   const calledHere = hubName(await readConfig());
-  const { phone, key, sealKey } = await issuePhoneKey(request, name, body.platform, installId);
-  audit({ action: 'phone_signed_in', phone: phone.id }, request);
-  return NextResponse.json({ id: phone.id, key, sealKey, hubName: calledHere }, {
+  const { phone, key, sealKey, hub, open } = await issuePhoneKey(request, name, body.platform, installId);
+  audit({ action: 'phone_signed_in', phone: phone.id, ...(open ? { through: 'no password' } : {}) }, request);
+  // With the password a phone is a grown-up's, and the answer says nothing of a view.
+  return NextResponse.json({ id: phone.id, key, sealKey, hubName: calledHere, hub, ...(open ? { view: phone.view } : {}) }, {
     headers: { 'Cache-Control': 'no-store', 'Set-Cookie': buildClearCookie(request) },
   });
 }, 'Failed to sign the phone in');

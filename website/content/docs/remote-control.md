@@ -34,7 +34,7 @@ Do this once per phone. A kid's tablet gets the chores page; a grown-up's phone 
 
 ## Ask for a password
 
-Until you set one, anyone on your Wi-Fi can open the family remote and the editor. **Settings > On your phone** has **Ask for a password on the family remote**; it sets the same password the editor uses. After that the family remote and the editor ask for it, the wall keeps working, and the kids' page stays open. Sessions last 30 days, or 90 if you tick **Remember me for 90 days** when you sign in, so nobody is typing it every day.
+Until you set one, anyone on your Wi-Fi can open the family remote and the editor. **Settings > On your phone** has **Home Screens password** at the foot, with **Set up**; it sets the same password the editor uses. After that the family remote and the editor ask for it, the wall keeps working, and the kids' page stays open. Sessions last 30 days, or 90 if you tick **Remember me for 90 days** when you sign in, so nobody is typing it every day.
 
 ---
 

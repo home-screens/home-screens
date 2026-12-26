@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "Due indirizzi: entrambi si aprono su qualsiasi telefono o tablet collegato al Wi-Fi di casa. Niente da installare.",
+      "description": "Due modi per usare Home Screens da un telefono o un tablet collegato al Wi-Fi di casa: l'app oppure il browser del telefono.",
       "open": "Apri",
+      "fromBrowser": {
+        "title": "Questi sono gli indirizzi con cui hai aperto questa pagina",
+        "body": "Qui Home Screens funziona in Docker, quindi non sa qual è il suo indirizzo in casa. Anche un telefono collegato al Wi-Fi di casa può usarli. Se non ci riesce, apri questa pagina all'indirizzo che userebbe il telefono, oppure scrivilo come HS_PUBLIC_URL nel tuo file compose."
+      },
+      "app": {
+        "title": "Aggiungi l'app",
+        "description": "L'app Home Screens, per iPhone, iPad o telefono Android. Si collega tramite il Wi-Fi di casa, senza doversi registrare a nulla.",
+        "cardTitle": "Questo Home Screens in casa",
+        "orByName": "oppure con il suo nome",
+        "sayOne": "Il codice è solo questo indirizzo, per non doverlo scrivere. Non contiene niente di segreto.",
+        "sayBoth": "Vanno bene tutti e due. Il codice è solo questo indirizzo, per non doverlo scrivere. Non contiene niente di segreto.",
+        "codeLabel": "Codice da inquadrare con l'app Home Screens",
+        "onThePhone": "Sul telefono",
+        "steps": {
+          "get": "Scarica l'app Home Screens sul telefono, dall'App Store o da Google Play.",
+          "open": "Aprila e scegli {button}.",
+          "pick": "Scegli questo Home Screens quando l'app lo trova. Oppure inquadra il codice, o scegli {button} e scrivi l'indirizzo qui sopra.",
+          "scan": "Inquadra il codice, oppure scegli {button} e scrivi l'indirizzo qui sopra.",
+          "password": "Scrivi la password di Home Screens.",
+          "noPassword": "Tocca {button}. Non c'è nessuna password da scrivere."
+        },
+        "finds": {
+          "title": "L'app trova questo Home Screens da sola",
+          "body": "Purché il telefono sia collegato al Wi-Fi di casa. Il codice e l'indirizzo servono quando non lo trova."
+        },
+        "findsNot": {
+          "title": "L'app non può trovare questo Home Screens da sola",
+          "body": "Da dentro Docker non funziona. Inquadra il codice o scrivi l'indirizzo, e il telefono se lo ricorda."
+        },
+        "noAddress": "Il codice e l'indirizzo compaiono qui quando questa pagina è aperta all'indirizzo che questo Home Screens ha in casa, per esempio 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Oppure usa il browser del telefono",
+        "description": "Niente da installare. Due indirizzi che si aprono nel browser di qualsiasi telefono o tablet collegato al Wi-Fi di casa."
+      },
       "chores": {
         "needsChoreChart": "Per attivare questa pagina, aggiungi una tabella delle faccende a una schermata qualsiasi."
       },
       "password": {
-        "label": "Chiedi una password sul Telecomando di famiglia",
+        "label": "Password di Home Screens",
         "checking": "Verifica…",
-        "on": "Attiva. Il telecomando e l'editor la chiedono; la pagina Faccende dei bambini resta aperta.",
-        "off": "Disattivata. Chiunque sia sul tuo Wi-Fi può aprire il telecomando.",
+        "on": "Attiva. L'app la chiede una volta, quando un telefono si collega. Il telecomando e l'editor la chiedono nel browser. La pagina Faccende dei bambini resta aperta.",
+        "off": "Disattivata. Un telefono sul tuo Wi-Fi entra nell'app con un tocco, e chiunque sia sul tuo Wi-Fi può aprire il telecomando.",
         "setUpAction": "Configura",
         "manageAction": "Gestisci"
       },
+      "phones": "I telefoni che usano l'app sono elencati in {security}. Rimuovine uno lì e viene scollegato subito.",
       "print": {
         "label": "Stampa i codici",
         "description": "Attaccali al frigo, accanto al display.",

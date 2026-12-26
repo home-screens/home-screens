@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "Zwei Adressen, beide lassen sich auf jedem Handy oder Tablet im WLAN zu Hause öffnen. Nichts zu installieren.",
+      "description": "Zwei Wege, Home Screens auf einem Handy oder Tablet im WLAN zu Hause zu nutzen: die App oder der Browser des Handys.",
       "open": "Öffnen",
+      "fromBrowser": {
+        "title": "Das sind die Adressen, mit denen du diese Seite geöffnet hast",
+        "body": "Home Screens läuft hier in Docker und kann deshalb seine eigene Adresse zu Hause nicht erkennen. Ein Handy im WLAN zu Hause kann sie auch nutzen. Wenn nicht, öffne diese Seite unter der Adresse, die das Handy braucht, oder trage sie in deiner Compose-Datei als HS_PUBLIC_URL ein."
+      },
+      "app": {
+        "title": "App hinzufügen",
+        "description": "Die Home-Screens-App für iPhone, iPad oder Android-Handy. Sie kommt über das WLAN zu Hause dazu, ganz ohne Anmeldung.",
+        "cardTitle": "Dieses Home Screens zu Hause",
+        "orByName": "oder mit seinem Namen",
+        "sayOne": "Der Code ist nur diese Adresse, damit man sie nicht tippen muss. Nichts darin ist geheim.",
+        "sayBoth": "Beide funktionieren. Der Code ist nur diese Adresse, damit man sie nicht tippen muss. Nichts darin ist geheim.",
+        "codeLabel": "Code zum Scannen mit der Home-Screens-App",
+        "onThePhone": "Auf dem Handy",
+        "steps": {
+          "get": "Lade die Home-Screens-App aus dem App Store oder von Google Play auf das Handy.",
+          "open": "Öffne sie und wähle {button}.",
+          "pick": "Wähle dieses Home Screens, wenn die App es findet. Oder scanne den Code, oder wähle {button} und tippe die Adresse von oben ein.",
+          "scan": "Scanne den Code, oder wähle {button} und tippe die Adresse von oben ein.",
+          "password": "Gib das Home-Screens-Passwort ein.",
+          "noPassword": "Tippe auf {button}. Es gibt kein Passwort einzugeben."
+        },
+        "finds": {
+          "title": "Die App findet dieses Home Screens von selbst",
+          "body": "Solange das Handy im WLAN zu Hause ist. Der Code und die Adresse sind für den Fall, dass es nicht klappt."
+        },
+        "findsNot": {
+          "title": "Die App kann dieses Home Screens nicht von selbst finden",
+          "body": "Das geht aus Docker heraus nicht. Scanne den Code oder tippe die Adresse ein, dann merkt sich das Handy sie."
+        },
+        "noAddress": "Der Code und die Adresse erscheinen hier, sobald diese Seite unter der Adresse geöffnet ist, die dieses Home Screens zu Hause hat, zum Beispiel 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Oder den Browser des Handys nutzen",
+        "description": "Nichts zu installieren. Zwei Adressen, die sich im Browser jedes Handys oder Tablets im WLAN zu Hause öffnen lassen."
+      },
       "chores": {
         "needsChoreChart": "Füge einer Ansicht eine Aufgabentafel hinzu, um das einzuschalten."
       },
       "password": {
-        "label": "Passwort für die Familien-Fernbedienung verlangen",
+        "label": "Home-Screens-Passwort",
         "checking": "Wird geprüft…",
-        "on": "An. Die Fernbedienung und der Editor fragen danach; die Aufgabenseite der Kinder bleibt offen.",
-        "off": "Aus. Alle im WLAN können sie öffnen.",
+        "on": "An. Die App fragt einmal danach, wenn ein Handy dazukommt. Die Fernbedienung und der Editor fragen im Browser danach. Die Aufgabenseite der Kinder bleibt offen.",
+        "off": "Aus. Ein Handy im WLAN kommt mit einem Tipp in die App, und alle im WLAN können die Fernbedienung öffnen.",
         "setUpAction": "Einrichten",
         "manageAction": "Verwalten"
       },
+      "phones": "Handys, die die App nutzen, stehen unter {security}. Entferne dort eines, und es wird sofort abgemeldet.",
       "print": {
         "label": "Codes ausdrucken",
         "description": "Hängt sie an den Kühlschrank neben das Display.",

@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "Two addresses, both open on any phone or tablet on your home Wi-Fi. Nothing to install.",
+      "description": "Two ways to use Home Screens from a phone or tablet on your home Wi-Fi: the app, or the phone's browser.",
       "open": "Open",
+      "fromBrowser": {
+        "title": "These are the addresses you opened this page with",
+        "body": "Home Screens runs in Docker here, so it can't tell its own address at home. A phone on your home Wi-Fi can use them too. If it can't, open this page at the address the phone would use, or set HS_PUBLIC_URL in your compose file to it."
+      },
+      "app": {
+        "title": "Add the app",
+        "description": "The Home Screens app, for an iPhone, an iPad or an Android phone. It joins over your home Wi-Fi, with nothing to sign up for.",
+        "cardTitle": "This Home Screens at home",
+        "orByName": "or by its name",
+        "sayOne": "The code is only this address, to save typing. Nothing in it is secret.",
+        "sayBoth": "Either one works. The code is only this address, to save typing. Nothing in it is secret.",
+        "codeLabel": "Code to scan with the Home Screens app",
+        "onThePhone": "On the phone",
+        "steps": {
+          "get": "Get the Home Screens app on the phone, from the App Store or Google Play.",
+          "open": "Open it and choose {button}.",
+          "pick": "Pick this Home Screens when the app finds it. Or scan the code, or choose {button} and type the address above.",
+          "scan": "Scan the code, or choose {button} and type the address above.",
+          "password": "Type the Home Screens password.",
+          "noPassword": "Tap {button}. There is no password to type."
+        },
+        "finds": {
+          "title": "The app finds this Home Screens by itself",
+          "body": "As long as the phone is on your home Wi-Fi. The code and the address are for when it doesn't."
+        },
+        "findsNot": {
+          "title": "The app can't find this Home Screens by itself",
+          "body": "That does not work from inside Docker. Scan the code or type the address, and the phone remembers it."
+        },
+        "noAddress": "The code and the address show up here once this page is open at the address this Home Screens has at home, such as 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Or use the phone's browser",
+        "description": "Nothing to install. Two addresses that open in the browser of any phone or tablet on your home Wi-Fi."
+      },
       "chores": {
         "needsChoreChart": "Add a chore chart to any screen to turn this on."
       },
       "password": {
-        "label": "Ask for a password on the family remote",
+        "label": "Home Screens password",
         "checking": "Checking…",
-        "on": "On. The remote and the editor ask for it; the kids' chores page stays open.",
-        "off": "Off. Anyone on your Wi-Fi can open it.",
+        "on": "On. The app asks for it once, when a phone joins. The remote and the editor ask for it in a browser. The kids' chores page stays open.",
+        "off": "Off. A phone on your Wi-Fi joins the app with a tap, and anyone on your Wi-Fi can open the remote.",
         "setUpAction": "Set up",
         "manageAction": "Manage"
       },
+      "phones": "Phones that use the app are listed under {security}. Remove one there and it is signed out right away.",
       "print": {
         "label": "Print the codes",
         "description": "Stick them on the fridge next to the display.",

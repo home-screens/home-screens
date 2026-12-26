@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "This phone is in kid view. A grown-up can switch it back with the password.",
+      "kidViewPin": "This phone is in kid view. A grown-up can switch it back with the PIN for kid view.",
+      "wrongPin": "That PIN isn't right.",
       "unknown": "This phone is not signed in any more. Sign in again in the Home Screens app.",
       "badRequest": "Home Screens couldn't make sense of that. Try again, and update the app if it keeps happening.",
       "nameMissing": "Give this phone a name.",
@@ -201,6 +203,10 @@
       "unreadable": "Home Screens can't read its list of signed-in phones right now. Ask a grown-up to look at Home Screens at home.",
       "tooLarge": "That is too much to send at once. Try something smaller.",
       "notAnswering": "Home Screens is not answering right now. Try again in a moment.",
+      "pinShape": "A PIN is {min} to {max} numbers.",
+      "pinFirst": "Set a PIN for kid view first.",
+      "pinAtHome": "The PIN can only be set at home, on your home Wi-Fi.",
+      "passwordSet": "This Home Screens has a password. Kid view is left with the password.",
       "tooManyTries": "Too many tries. Try again later."
     },
     "auth": {

@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { useOrigin, useOriginStatus, OFF_NETWORK_RECHECK_MS, __resetOriginForTests } from '../useOrigin';
+import { useAppAddresses, useOrigin, useOriginStatus, OFF_NETWORK_RECHECK_MS, __resetOriginForTests } from '../useOrigin';
 import { isLoopbackHost } from '@/lib/loopback-host';
 
 // jsdom's default location is http://localhost:3000/, the kiosk-on-the-hub case.
@@ -134,5 +134,80 @@ describe('useOrigin', () => {
     const { result } = renderHook(() => useOrigin());
     await waitFor(() => expect(result.current).toBe('http://192.168.1.20:3000'));
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('useAppAddresses', () => {
+  beforeEach(() => { __resetOriginForTests(); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const useBoth = () => useAppAddresses(useOriginStatus());
+
+  it('gives what the hub tells of itself, asking the hub once for both hooks', async () => {
+    const fetchMock = mockAddress({ origin: 'http://192.168.1.20:3000', home: ['http://192.168.1.20:3000', 'http://kitchen.local:3000'] });
+    const { result } = renderHook(useBoth);
+    await waitFor(() => expect(result.current.known).toBe(true));
+    expect(result.current).toEqual({
+      addresses: ['http://192.168.1.20:3000', 'http://kitchen.local:3000'],
+      fromBrowser: false,
+      known: true,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('has none at "localhost" on a hub that cannot tell its address', async () => {
+    mockAddress({ origin: null, unknown: true, home: [] });
+    const { result } = renderHook(useBoth);
+    await waitFor(() => expect(result.current.known).toBe(true));
+    expect(result.current.addresses).toEqual([]);
+    expect(result.current.fromBrowser).toBe(false);
+  });
+
+  it('never gives the address for outside, or one in https', async () => {
+    mockAddress({ origin: 'https://home.example.com', home: [] });
+    const { result } = renderHook(useBoth);
+    await waitFor(() => expect(result.current.known).toBe(true));
+    expect(result.current.addresses).toEqual([]);
+  });
+
+  it('is not known before the hub has answered, and is once it did not answer', async () => {
+    mockAddress({}, false);
+    const { result } = renderHook(useBoth);
+    expect(result.current.known).toBe(false);
+    await waitFor(() => expect(result.current.known).toBe(true));
+    expect(result.current.addresses).toEqual([]);
+  });
+
+  describe('open at a home address', () => {
+    const real = window.location;
+    beforeEach(() => {
+      Object.defineProperty(window, 'location', { configurable: true, value: new URL('http://192.168.1.50:3000/editor/settings') });
+    });
+    afterEach(() => { Object.defineProperty(window, 'location', { configurable: true, value: real }); });
+
+    it('gives the address the browser came by when the hub cannot tell its own, and says so', async () => {
+      mockAddress({ origin: null, unknown: true, home: [] });
+      const { result } = renderHook(useBoth);
+      await waitFor(() => expect(result.current.known).toBe(true));
+      expect(result.current).toEqual({ addresses: ['http://192.168.1.50:3000'], fromBrowser: true, known: true });
+    });
+
+    it('adds what the hub tells of itself to the one the browser came by', async () => {
+      mockAddress({ origin: 'http://192.168.1.50:3000', home: ['http://192.168.1.50:3000', 'http://kitchen.local:3000'] });
+      const { result } = renderHook(useBoth);
+      await waitFor(() => expect(result.current.known).toBe(true));
+      expect(result.current).toEqual({
+        addresses: ['http://192.168.1.50:3000', 'http://kitchen.local:3000'],
+        fromBrowser: false,
+        known: true,
+      });
+    });
+
+    it('still gives the browser\'s own when the hub does not answer', async () => {
+      mockAddress({}, false);
+      const { result } = renderHook(useBoth);
+      await waitFor(() => expect(result.current.known).toBe(true));
+      expect(result.current.addresses).toEqual(['http://192.168.1.50:3000']);
+      expect(result.current.fromBrowser).toBe(false);
+    });
   });
 });

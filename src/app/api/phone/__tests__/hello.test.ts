@@ -11,7 +11,7 @@ import { clearAuthCache, clearPassword, setPassword } from '@/lib/auth';
 import { currentSignInMark } from '@/lib/auth';
 import { createPhone, phoneUsingKey, phoneWithKey } from '@/lib/phone-keys';
 import { EARLIER_KEY_LIFE_MS, __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
-import { proofForPhone } from '@/lib/phone-proof';
+import { HOME_PROOF_USE, proofForPhone } from '@/lib/phone-proof';
 import { REMOTE_HEADER } from '@/lib/remote-request';
 
 const PASSWORD = 'a-long-password-for-tests';
@@ -25,8 +25,8 @@ const askAt = (host: string, body: unknown, fromOutside = true) =>
 const said = async (res: Response) => [res.status, (await res.json() as { code?: string }).code];
 
 async function phoneIn(): Promise<{ id: string; sealKey: string }> {
-  const cookie = (await login.POST(request('/api/auth/login', { password: PASSWORD }))).headers.get('set-cookie')!.split(';')[0];
-  return await (await keys.POST(request('/api/phone/keys', { name: 'iPhone', platform: 'ios' }, { cookie }))).json() as { id: string; sealKey: string };
+  const cookie = (await login.POST(request('/api/auth/login', { password: PASSWORD }, { [REMOTE_HEADER]: '1' }))).headers.get('set-cookie')!.split(';')[0];
+  return await (await keys.POST(request('/api/phone/keys', { name: 'iPhone', platform: 'ios' }, { cookie, [REMOTE_HEADER]: '1' }))).json() as { id: string; sealKey: string };
 }
 
 beforeEach(async () => {
@@ -55,8 +55,8 @@ describe('POST /api/phone/hello', () => {
 
   it('also proves itself with the keys the phone had before, while the phone may not have got its new ones', async () => {
     const mark = (await currentSignInMark())!;
-    const first = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
-    const again = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
+    const first = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001', door: 'remote' });
+    const again = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001', door: 'remote' });
     const id = first.phone.id;
     expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toEqual({
       app: 1,
@@ -64,20 +64,20 @@ describe('POST /api/phone/hello', () => {
       previousProof: proofForPhone({ id, sealKey: first.sealKey }, NONCE, HOST),
     });
     // Asking proves nothing and uses nothing up: the old keys are still good afterwards.
-    expect(phoneWithKey(`Bearer ${first.key}`, mark)).not.toBeNull();
+    expect(phoneWithKey(`Bearer ${first.key}`, mark, 'remote')).not.toBeNull();
     // Once the new key has been used there is one proof again.
     // Looking a key up changes nothing either: only a request that acts on the new key ends the one before.
-    expect(phoneWithKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    expect(phoneWithKey(`Bearer ${again.key}`, mark, 'remote')).not.toBeNull();
     expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toHaveProperty('previousProof');
     // Once the new key has been used there is one proof again.
-    expect(await phoneUsingKey(`Bearer ${again.key}`, mark)).not.toBeNull();
+    expect(await phoneUsingKey(`Bearer ${again.key}`, mark, 'remote')).not.toBeNull();
     expect(await (await askAt(HOST, { phone: id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone({ id, sealKey: again.sealKey }, NONCE, HOST) });
   });
 
   it('no longer proves itself with the keys from before once they have had their three days', async () => {
     const mark = (await currentSignInMark())!;
-    const first = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
-    const again = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001' });
+    const first = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001', door: 'remote' });
+    const again = await createPhone({ name: 'iPhone', platform: 'ios', mark, signIn: 'account-sign-in-0001', door: 'remote' });
     const id = first.phone.id;
     const kept = Date.now();
     const clock = vi.spyOn(Date, 'now');
@@ -106,9 +106,13 @@ describe('POST /api/phone/hello', () => {
     expect(await said(await askAt(HOST, { phone: id, nonce: NONCE }))).toEqual([401, 'phone.unknown']);
   });
 
-  it('is not answered at home, where a request can name any address', async () => {
-    const { id } = await phoneIn();
-    expect(await said(await askAt(HOST, { phone: id, nonce: NONCE }, false))).toEqual([403, 'phone.onlyFromOutside']);
+  it('answers at home with a proof made for another use, so what a request names there is never good outside', async () => {
+    const phone = await phoneIn();
+    const res = await askAt(HOST, { phone: phone.id, nonce: NONCE }, false);
+    const { proof } = await res.json() as { proof: string };
+    expect(res.status).toBe(200);
+    expect(proof).toBe(proofForPhone(phone, NONCE, HOST, HOME_PROOF_USE));
+    expect(proof).not.toBe(proofForPhone(phone, NONCE, HOST));
   });
 
   it('is let past the page gate with nothing, and that path alone', () => {

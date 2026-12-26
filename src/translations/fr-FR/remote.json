@@ -849,11 +849,13 @@
       "grownUps": "Pour les grands",
       "kidViewOn": {
         "label": "Confier ce téléphone à un enfant",
-        "description": "La vue enfant ne montre que les tâches et les récompenses jusqu'à ce que tu tapes le mot de passe."
+        "description": "La vue enfant ne montre que les tâches et les récompenses jusqu'à ce que tu tapes le mot de passe.",
+        "descriptionPin": "La vue enfant ne montre que les tâches et les récompenses jusqu'à ce que tu tapes le code PIN de la vue enfant."
       },
       "kidViewOff": {
         "label": "Désactiver la vue enfant",
-        "description": "Pour les grands. Il faut le mot de passe."
+        "description": "Pour les grands. Il faut le mot de passe.",
+        "descriptionPin": "Pour les grands. Il faut le code PIN de la vue enfant."
       }
     },
     "withPassword": {

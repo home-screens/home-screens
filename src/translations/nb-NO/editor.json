@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "To adresser som begge kan åpnes på alle telefoner og nettbrett på Wi-Fi-nettverket hjemme. Ingenting å installere.",
+      "description": "To måter å bruke Home Screens på fra en telefon eller et nettbrett på Wi-Fi-nettverket hjemme: appen eller nettleseren på telefonen.",
       "open": "Åpne",
+      "fromBrowser": {
+        "title": "Dette er adressene du åpnet denne siden med",
+        "body": "Home Screens kjører i Docker her, og kan derfor ikke vite sin egen adresse hjemme. En telefon på Wi-Fi-nettverket hjemme kan også bruke dem. Hvis den ikke kan det, åpner du denne siden på adressen telefonen ville brukt, eller setter HS_PUBLIC_URL til den i compose-filen din."
+      },
+      "app": {
+        "title": "Legg til appen",
+        "description": "Home Screens-appen, for iPhone, iPad eller Android-telefon. Den blir med over Wi-Fi-nettverket hjemme, uten noe å registrere seg for.",
+        "cardTitle": "Dette Home Screens hjemme",
+        "orByName": "eller med navnet",
+        "sayOne": "Koden er bare denne adressen, så du slipper å skrive den. Ingenting i den er hemmelig.",
+        "sayBoth": "Begge virker. Koden er bare denne adressen, så du slipper å skrive den. Ingenting i den er hemmelig.",
+        "codeLabel": "Kode som skannes med Home Screens-appen",
+        "onThePhone": "På telefonen",
+        "steps": {
+          "get": "Hent Home Screens-appen til telefonen fra App Store eller Google Play.",
+          "open": "Åpne den og velg {button}.",
+          "pick": "Velg dette Home Screens når appen finner det. Eller skann koden, eller velg {button} og skriv adressen over.",
+          "scan": "Skann koden, eller velg {button} og skriv adressen over.",
+          "password": "Skriv passordet til Home Screens.",
+          "noPassword": "Trykk på {button}. Det er ikke noe passord å skrive."
+        },
+        "finds": {
+          "title": "Appen finner dette Home Screens selv",
+          "body": "Så lenge telefonen er på Wi-Fi-nettverket hjemme. Koden og adressen er til når den ikke gjør det."
+        },
+        "findsNot": {
+          "title": "Appen kan ikke finne dette Home Screens selv",
+          "body": "Det virker ikke fra innsiden av Docker. Skann koden eller skriv adressen, så husker telefonen den."
+        },
+        "noAddress": "Koden og adressen vises her når denne siden er åpen på adressen dette Home Screens har hjemme, for eksempel 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Eller bruk nettleseren på telefonen",
+        "description": "Ingenting å installere. To adresser som kan åpnes i nettleseren på alle telefoner og nettbrett på Wi-Fi-nettverket hjemme."
+      },
       "chores": {
         "needsChoreChart": "Legg til en pliktliste på en skjerm for å slå på dette."
       },
       "password": {
-        "label": "Be om passord på familiefjernkontrollen",
+        "label": "Passord til Home Screens",
         "checking": "Sjekker…",
-        "on": "På. Fjernkontrollen og editoren ber om det. Siden Barnas plikter er fortsatt åpen.",
-        "off": "Av. Alle på Wi-Fi-nettverket ditt kan åpne den.",
+        "on": "På. Appen ber om det én gang, når en telefon blir med. Fjernkontrollen og editoren ber om det i en nettleser. Siden Barnas plikter er fortsatt åpen.",
+        "off": "Av. En telefon på Wi-Fi-nettverket ditt blir med i appen med et trykk, og alle på Wi-Fi-nettverket ditt kan åpne fjernkontrollen.",
         "setUpAction": "Sett opp",
         "manageAction": "Administrer"
       },
+      "phones": "Telefoner som bruker appen, står under {security}. Fjern en der, så blir den logget ut med en gang.",
       "print": {
         "label": "Skriv ut kodene",
         "description": "Heng dem på kjøleskapet ved siden av displayet.",

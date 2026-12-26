@@ -52,6 +52,28 @@ describe('docs/phone-contract.json', () => {
     expect(phoneContract(sealVectors).proof.examples.map(({ proof }) => proof)).toEqual(['w8hgA3iLrllgjhUfXpMn/6Il5DzL8jPlJj+pupXgMpg=', '1u/382qUU5QUZHomypIhUlc0weDY1leFCpy6Qza2gAM=']);
   });
 
+  it('carries the examples for a home address the apps are held to: the proof made for home, and what a phone taken off the list is answered', () => {
+    const { proofAtHome, gone, proof } = phoneContract(sealVectors);
+    expect([proof.use, proofAtHome.use, gone.use]).toEqual(['home-screens/hello/1', 'home-screens/hello-home/1', 'home-screens/gone-home/1']);
+    // docs/vectors/hello.json in home-screens-app, under "home".
+    expect(proofAtHome.examples.map(({ host, proof: made }) => [host, made])).toEqual([
+      ['192.168.1.20:3000', 'Z9/jnE6EPmgaQI1/q/1Im+9yR8VdAbqfQQFmZe7BYHo='],
+      ['kitchen.local:3000', 'wlZBLOG0doKn57MrbGm8NfQvBMwIGijWCihvvzx2u6I='],
+    ]);
+    expect(gone.examples[0]).toMatchObject({ host: '192.168.1.20:3000', goneKey: 'tOTBiYwHV2L4HJVEtssZqixWu3B9czIQFkBMcOVFk4Y=', gone: 'Or6zEYrwTPXyLXHEEUC0dKCUvlpoTAij933JC+VRRh8=' });
+  });
+
+  it('says how kid view is left, what a PIN looks like, and how much is kept of phones that were taken off the list', () => {
+    const { limits, shapes, kidLock, routes, refusals } = phoneContract(sealVectors);
+    expect(kidLock).toEqual(['password', 'pin', 'none']);
+    expect([limits.kidPinDigits, shapes.kidPin]).toEqual([{ min: 4, max: 8 }, '/^[0-9]{4,8}$/']);
+    expect([limits.gonePhonesKept, limits.gonePhoneDays]).toEqual([200, 365]);
+    expect(routes.atHomeOnly).toEqual([{ method: 'PUT', path: '/api/phone/kid-pin' }]);
+    expect(refusals.password_set).toBe(409);
+    // The stand-in hub the apps are tested against still says this for a hub from before the proof at home.
+    expect(refusals['phone.onlyFromOutside']).toBe(403);
+  });
+
   it('carries seal examples this hub\'s own sealing makes byte for byte', () => {
     const made = (sealVectors.vectors as { phoneId: string; sealKey: string; nonce: string; plain: string; sealed: string; opens: boolean }[])
       .filter(({ opens }) => opens)

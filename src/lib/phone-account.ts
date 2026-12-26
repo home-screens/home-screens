@@ -8,7 +8,8 @@
  * sign-in, and none of them is part of a refusal.
  */
 import type { NextRequest } from 'next/server';
-import { currentSignInMark, noPhonePassword, phonesSignedOutSince } from './auth';
+import { currentSignInMark, isAuthEnabled, noPhonePassword, phonesSignedOutSince } from './auth';
+import { doorOf } from './session-cookie';
 import { countPassTry, passWaitMs } from './pass-tries';
 import { waitAnswer } from './phone-auth';
 import { createPhone, phoneUsingKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
@@ -80,10 +81,13 @@ async function signInOf(request: NextRequest, pass: string): Promise<{ signIn: s
  * this phone was on its way in: it is turned away like the ones already in.
  */
 export async function issuePhoneKeyForPass(request: NextRequest, pass: string, name: string | null, platform: PhonePlatform): Promise<NewPhone> {
+  // Asked of the password itself: the mark is there on a hub with no password too, once a phone has joined at home.
+  if (!(await isAuthEnabled())) throw noPhonePassword();
   const mark = await currentSignInMark();
   if (mark === null) throw noPhonePassword();
   // Sending a key along is using it: a new one that arrives here ends the one before, and that is saved.
-  const known = (await phoneUsingKey(request.headers.get('authorization'), mark))?.id ?? null;
+  const door = doorOf(request);
+  const known = (await phoneUsingKey(request.headers.get('authorization'), mark, door))?.id ?? null;
   refuseBeforeAsking(mark, known !== null);
   const { signIn, ageMs } = await signInOf(request, pass);
   await refuseWhenChanged(mark, signIn);
@@ -96,7 +100,7 @@ export async function issuePhoneKeyForPass(request: NextRequest, pass: string, n
     throw signInTurnedAway();
   }
 
-  const made = await createPhone({ name, platform, mark, signIn, known });
+  const made = await createPhone({ name, platform, mark, signIn, known, door });
   await refuseWhenChanged(mark, signIn, made.phone.id);
   // Removed while the key was being saved.
   if (!phonesUnder(mark).some((phone) => phone.id === made.phone.id)) throw signInTurnedAway();
@@ -109,5 +113,5 @@ async function refuseWhenChanged(mark: string, signIn: string, id?: string): Pro
   if (now === mark) return;
   if (id) await removePhone(id, { forGood: true });
   await turnAway(signIn);
-  throw now === null ? noPhonePassword() : signInTurnedAway();
+  throw now === null || !(await isAuthEnabled()) ? noPhonePassword() : signInTurnedAway();
 }

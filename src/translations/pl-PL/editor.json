@@ -3917,19 +3917,55 @@
       }
     },
     "phonePage": {
-      "description": "Dwa adresy, oba otwierają się na każdym telefonie lub tablecie w twojej domowej sieci Wi-Fi. Nie trzeba nic instalować.",
+      "description": "Dwa sposoby korzystania z Home Screens na telefonie lub tablecie w twojej domowej sieci Wi-Fi: aplikacja albo przeglądarka w telefonie.",
       "open": "Otwórz",
+      "fromBrowser": {
+        "title": "To adresy, pod którymi otwarto tę stronę",
+        "body": "Home Screens działa tu w Dockerze, więc nie potrafi ustalić własnego adresu w domu. Telefon w twojej domowej sieci Wi-Fi też może z nich korzystać. Jeśli nie może, otwórz tę stronę pod adresem, którego użyłby telefon, albo wpisz go jako HS_PUBLIC_URL w pliku compose."
+      },
+      "app": {
+        "title": "Dodaj aplikację",
+        "description": "Aplikacja Home Screens na iPhone'a, iPada lub telefon z Androidem. Dołącza przez twoją domową sieć Wi-Fi i nie trzeba się nigdzie rejestrować.",
+        "cardTitle": "Ten Home Screens w domu",
+        "orByName": "albo po nazwie",
+        "sayOne": "Kod to tylko ten adres, żeby nie trzeba było go wpisywać. Nie ma w nim nic tajnego.",
+        "sayBoth": "Działają oba. Kod to tylko ten adres, żeby nie trzeba było go wpisywać. Nie ma w nim nic tajnego.",
+        "codeLabel": "Kod do zeskanowania w aplikacji Home Screens",
+        "onThePhone": "Na telefonie",
+        "steps": {
+          "get": "Pobierz aplikację Home Screens na telefon z App Store albo Google Play.",
+          "open": "Otwórz ją i wybierz {button}.",
+          "pick": "Wybierz ten Home Screens, gdy aplikacja go znajdzie. Albo zeskanuj kod, albo wybierz {button} i wpisz adres podany wyżej.",
+          "scan": "Zeskanuj kod albo wybierz {button} i wpisz adres podany wyżej.",
+          "password": "Wpisz hasło do Home Screens.",
+          "noPassword": "Dotknij {button}. Nie trzeba wpisywać żadnego hasła."
+        },
+        "finds": {
+          "title": "Aplikacja sama znajduje ten Home Screens",
+          "body": "O ile telefon jest w twojej domowej sieci Wi-Fi. Kod i adres są na wypadek, gdyby go nie znalazła."
+        },
+        "findsNot": {
+          "title": "Aplikacja nie może sama znaleźć tego Home Screens",
+          "body": "To nie działa z wnętrza Dockera. Zeskanuj kod albo wpisz adres, a telefon go zapamięta."
+        },
+        "noAddress": "Kod i adres pojawią się tutaj, gdy ta strona będzie otwarta pod adresem, który ten Home Screens ma w domu, na przykład 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Albo użyj przeglądarki w telefonie",
+        "description": "Nie trzeba nic instalować. Dwa adresy, które otwierają się w przeglądarce każdego telefonu lub tabletu w twojej domowej sieci Wi-Fi."
+      },
       "chores": {
         "needsChoreChart": "Żeby to włączyć, dodaj tablicę obowiązków do dowolnego ekranu."
       },
       "password": {
-        "label": "Pytaj o hasło w Rodzinnym pilocie",
+        "label": "Hasło do Home Screens",
         "checking": "Sprawdzanie…",
-        "on": "Włączone. Pilot i edytor pytają o hasło, a strona Obowiązki dzieci zostaje otwarta.",
-        "off": "Wyłączone. Każdy w twojej sieci Wi-Fi może go otworzyć.",
+        "on": "Włączone. Aplikacja pyta o nie raz, gdy telefon dołącza. Pilot i edytor pytają o nie w przeglądarce. Strona Obowiązki dzieci zostaje otwarta.",
+        "off": "Wyłączone. Telefon w twojej sieci Wi-Fi dołącza do aplikacji jednym dotknięciem, a każdy w twojej sieci Wi-Fi może otworzyć pilota.",
         "setUpAction": "Skonfiguruj",
         "manageAction": "Zarządzaj"
       },
+      "phones": "Telefony, które korzystają z aplikacji, są wymienione w sekcji {security}. Usuń tam telefon, a zostanie od razu wylogowany.",
       "print": {
         "label": "Wydrukuj kody",
         "description": "Przyklej je na lodówce obok wyświetlacza.",

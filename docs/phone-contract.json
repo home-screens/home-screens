@@ -20,12 +20,25 @@
     "installId": "/^[\\w-]{8,64}$/",
     "pushToken": "/^(?:[0-9a-f]{2}){16,128}$/i",
     "androidPushToken": "/^[\\w:-]{20,4096}$/",
-    "clientId": "/^[\\w-]{1,64}$/"
+    "clientId": "/^[\\w-]{1,64}$/",
+    "hubId": "/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/",
+    "kidPin": "/^[0-9]{4,8}$/"
   },
   "limits": {
     "phoneNameCharacters": 60,
-    "phonesSignedIn": 50
+    "phonesSignedIn": 50,
+    "kidPinDigits": {
+      "min": 4,
+      "max": 8
+    },
+    "gonePhonesKept": 200,
+    "gonePhoneDays": 365
   },
+  "kidLock": [
+    "password",
+    "pin",
+    "none"
+  ],
   "routes": {
     "open": [
       {
@@ -111,6 +124,17 @@
         "method": "PUT",
         "path": "/api/phone/view",
         "maxBodyBytes": 8192
+      },
+      {
+        "method": "PUT",
+        "path": "/api/phone/kid-pin",
+        "maxBodyBytes": 8192
+      }
+    ],
+    "atHomeOnly": [
+      {
+        "method": "PUT",
+        "path": "/api/phone/kid-pin"
       }
     ]
   },
@@ -118,6 +142,7 @@
     "app.tooOld": 426,
     "auth.passwordSignInNeeded": 403,
     "auth.signInNeeded": 401,
+    "password_set": 409,
     "phone.accountUnreachable": 503,
     "phone.albumGone": 404,
     "phone.alreadyAnswered": 409,
@@ -180,6 +205,48 @@
         "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
         "host": "Localhost:4803",
         "proof": "1u/382qUU5QUZHomypIhUlc0weDY1leFCpy6Qza2gAM="
+      }
+    ]
+  },
+  "proofAtHome": {
+    "use": "home-screens/hello-home/1",
+    "how": "As proof, with this use. A hub makes it only for a question that did not come through its remote door, and the one above only for a question that did. A key is good only at the door it was made at.",
+    "examples": [
+      {
+        "phoneId": "0123456789abcdef01234567",
+        "sealKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "host": "192.168.1.20:3000",
+        "proof": "Z9/jnE6EPmgaQI1/q/1Im+9yR8VdAbqfQQFmZe7BYHo="
+      },
+      {
+        "phoneId": "0123456789abcdef01234567",
+        "sealKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "host": "kitchen.local:3000",
+        "proof": "wlZBLOG0doKn57MrbGm8NfQvBMwIGijWCihvvzx2u6I="
+      }
+    ]
+  },
+  "gone": {
+    "use": "home-screens/gone-home/1",
+    "how": "goneKey = base64(HMAC-SHA256(sealKey bytes, use)), the one thing the hub keeps of that phone; gone = base64(HMAC-SHA256(goneKey bytes, nonce + \"\\n\" + phoneId + \"\\n\" + lower-case host)).",
+    "examples": [
+      {
+        "phoneId": "0123456789abcdef01234567",
+        "sealKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "host": "192.168.1.20:3000",
+        "goneKey": "tOTBiYwHV2L4HJVEtssZqixWu3B9czIQFkBMcOVFk4Y=",
+        "gone": "Or6zEYrwTPXyLXHEEUC0dKCUvlpoTAij933JC+VRRh8="
+      },
+      {
+        "phoneId": "0123456789abcdef01234567",
+        "sealKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "host": "kitchen.local:3000",
+        "goneKey": "tOTBiYwHV2L4HJVEtssZqixWu3B9czIQFkBMcOVFk4Y=",
+        "gone": "vR3xN/LJkk5+iKh4PVXaXQ1KFLnJwQRVXdk74OtHe0g="
       }
     ]
   },

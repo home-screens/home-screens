@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { parseJsonBody } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
-import { currentSignInMark, phoneUnknown } from '@/lib/auth';
+import { currentSignInMark, kidLock, noKidLock, phoneUnknown } from '@/lib/auth';
 import { readFamilyData } from '@/lib/family-data';
-import { refuseWrongPassword } from '@/lib/password-tries';
+import { refuseWrongKidLock } from '@/lib/password-tries';
 import { withPhoneAuth } from '@/lib/phone-auth';
 import { changePhoneView } from '@/lib/phone-keys';
 import { limitedAnswer, sameView } from '@/lib/phone-session-policy';
@@ -21,6 +21,11 @@ export const dynamic = 'force-dynamic';
  * whoever holds the phone holds its key, so the key proves nothing there. The
  * password is used up here and no sign-in is made with it, so nothing is left
  * behind for the next child.
+ *
+ * On a hub with no password the household's PIN goes where the password goes
+ * (`PUT /api/phone/kid-pin`), with the same answers and the same count. Until
+ * there is one no phone is put in kid view: there would be nothing to leave it
+ * with.
  */
 export const PUT = withPhoneAuth(async (request, phone) => {
   const body = await parseJsonBody<{ view?: unknown; password?: unknown }>(request);
@@ -34,8 +39,11 @@ export const PUT = withPhoneAuth(async (request, phone) => {
       const { code, error } = limitedAnswer('kid');
       throw new RefusalError(403, code, error);
     }
-    const refused = await refuseWrongPassword(request, body.password);
+    const refused = await refuseWrongKidLock(request, body.password);
     if (refused) return refused;
+  }
+  if (view.kind === 'kid' && phone.view.kind !== 'kid' && await kidLock() === 'none') {
+    throw noKidLock({ toPhone: true });
   }
   const mark = await currentSignInMark();
   const changed = await changePhoneView(phone.id, mark, view, seen);

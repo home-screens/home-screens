@@ -42,9 +42,15 @@ const LOOPBACK_PEERS: ReadonlySet<string> = new Set(['127.0.0.1', '::1']);
  *
  * `unproved` is a request that carries a door secret the hub does not hold:
  * the door closed while the request was on its way through it, or somebody
- * made the header up. It is marked as from outside, which only ever takes
- * trust away, so a visitor is never taken for someone at home because the
- * door shut behind them. Nothing else it says about itself is believed.
+ * made the header up. It came in at neither door, and is answered here and
+ * goes no further. Calling it one from outside once only took trust away;
+ * since a phone's key and the proof it is shown are each good at one door,
+ * that would let anybody at home pick the door with one header. Calling it
+ * one from home would let a visitor in because the door shut behind them.
+ *
+ * The stamp is on every server in this process, the remote door's own
+ * included, so a visitor who writes the header on a request to the door is
+ * answered the same way there, before the door looks at it.
  */
 function cameThroughTheDoor(req: http.IncomingMessage): 'door' | 'unproved' | 'no' {
   const carried = req.headers[DOOR_SECRET_HEADER];
@@ -60,13 +66,23 @@ const INSTALLED_FLAG = Symbol.for('home-screens.clientIpPatchInstalled');
 
 type EmitFn = (event: string | symbol, ...args: unknown[]) => boolean;
 
-/** @internal Exported for its tests. */
-export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[]): void {
+/**
+ * Stamps the request. False for one that is to go no further: it said it came
+ * through the door and did not, so nothing knows which door it came in at.
+ * What it sent in place of the hub's own marks is removed all the same.
+ *
+ * @internal Exported for its tests.
+ */
+export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[]): boolean {
   const xff = req.headers['x-forwarded-for'];
   // Overwrites any client-supplied value, like the headers below.
   const local = req.socket?.localAddress;
   req.headers[LOCAL_IP_HEADER] = local ? normalizeIp(local) : '';
   const through = cameThroughTheDoor(req);
+  if (through === 'unproved') {
+    for (const mark of [REMOTE_HEADER, CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER]) delete req.headers[mark];
+    return false;
+  }
   if (through === 'door') {
     // The door is the proxy here, whatever HS_TRUSTED_PROXIES says: the
     // visitor is whoever the tunnel named, and the host and scheme the
@@ -75,9 +91,9 @@ export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[
     req.headers[CLIENT_IP_HEADER] = remoteVisitorIp(Array.isArray(xff) ? xff.join(',') : xff);
     req.headers[FORWARDED_HEADER] = '1';
     req.headers[VIA_TRUSTED_PROXY_HEADER] = '1';
-    return;
+    return true;
   }
-  req.headers[REMOTE_HEADER] = through === 'unproved' ? '1' : '0';
+  req.headers[REMOTE_HEADER] = '0';
   req.headers[CLIENT_IP_HEADER] = resolveClientIp(
     req.socket?.remoteAddress,
     Array.isArray(xff) ? xff.join(',') : xff,
@@ -85,13 +101,25 @@ export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[
   );
   req.headers[FORWARDED_HEADER] = xff || req.headers['forwarded'] || req.headers['x-real-ip'] ? '1' : '0';
   req.headers[VIA_TRUSTED_PROXY_HEADER] = isTrustedProxyPeer(req.socket?.remoteAddress, trustedProxies) ? '1' : '0';
+  return true;
+}
+
+/** The answer to a request that goes no further. The connection is closed, so nothing the caller sends after it is read as a new request. */
+function refuse(res: http.ServerResponse | undefined): void {
+  if (!res || res.headersSent) return;
+  const body = JSON.stringify({ error: 'Home Screens could not take that request.' });
+  res.writeHead(400, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-store', Connection: 'close' });
+  res.end(body);
 }
 
 function wrapEmit(proto: { emit: EmitFn }, trustedProxies: string[]): void {
   const originalEmit = proto.emit;
   proto.emit = function (event: string | symbol, ...args: unknown[]): boolean {
-    if (event === 'request' && args[0]) {
-      stampClientIp(args[0] as http.IncomingMessage, trustedProxies);
+    if (event === 'request' && args[0] && !stampClientIp(args[0] as http.IncomingMessage, trustedProxies)) {
+      // Answered here: no proxy, route or page is ever asked.
+      (args[0] as http.IncomingMessage).resume();
+      refuse(args[1] as http.ServerResponse | undefined);
+      return true;
     }
     return originalEmit.call(this, event, ...args);
   };

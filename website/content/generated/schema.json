@@ -12913,6 +12913,15 @@
       ]
     },
     {
+      "path": "/api/phone/kid-pin",
+      "methods": [
+        {
+          "method": "PUT",
+          "access": "phone"
+        }
+      ]
+    },
+    {
       "path": "/api/phone/me",
       "methods": [
         {

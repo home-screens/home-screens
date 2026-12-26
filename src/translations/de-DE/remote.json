@@ -849,11 +849,13 @@
       "grownUps": "Für Erwachsene",
       "kidViewOn": {
         "label": "Dieses Handy einem Kind geben",
-        "description": "Die Kinderansicht zeigt nur Aufgaben und Belohnungen, bis du das Passwort eingibst."
+        "description": "Die Kinderansicht zeigt nur Aufgaben und Belohnungen, bis du das Passwort eingibst.",
+        "descriptionPin": "Die Kinderansicht zeigt nur Aufgaben und Belohnungen, bis du die PIN für die Kinderansicht eingibst."
       },
       "kidViewOff": {
         "label": "Kinderansicht ausschalten",
-        "description": "Für Erwachsene. Dafür ist das Passwort nötig."
+        "description": "Für Erwachsene. Dafür ist das Passwort nötig.",
+        "descriptionPin": "Für Erwachsene. Dafür ist die PIN für die Kinderansicht nötig."
       }
     },
     "withPassword": {

@@ -37,9 +37,9 @@ async function signIn(request: NextRequest): Promise<Response> {
 
     // Read first: a config that cannot be read must not use the pass up.
     const calledHere = hubName(await readConfig());
-    const { phone, key, sealKey } = await issuePhoneKeyForPass(request, body.pass, name, body.platform);
+    const { phone, key, sealKey, hub } = await issuePhoneKeyForPass(request, body.pass, name, body.platform);
     audit({ action: 'phone_signed_in', phone: phone.id, through: 'account' }, request);
-    return NextResponse.json({ id: phone.id, key, sealKey, hubName: calledHere, view: phone.view }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ id: phone.id, key, sealKey, hubName: calledHere, hub, view: phone.view }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof Response) return error;
     return withoutDetail(errorResponse(error, 'Failed to sign the phone in'));

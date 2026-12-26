@@ -34,7 +34,7 @@ import { __resetRefusedKeyForTests, lastRefusedKey } from '../display-key-refusa
 // Per-test filesystem isolation: each test gets its own tmp cwd so writes to
 // data/auth.json never touch the real project directory. This is safe under
 // parallel test runs and survives test failures without leaving corrupt state.
-const sessionPayload = (cookie: string, secret: string, epoch?: number) => readSession(cookie, 'localhost', secret, epoch)?.payload ?? null;
+const sessionPayload = (cookie: string, secret: string, epoch?: number) => readSession(cookie, { host: 'localhost', door: 'home' }, secret, epoch)?.payload ?? null;
 
 const origCwd = process.cwd();
 let tmpCwd: string;

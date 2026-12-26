@@ -1,4 +1,6 @@
+import fs from 'fs';
 import os from 'os';
+import { homeAddressesForApp } from './phone-app';
 
 /**
  * Which of the hub's own addresses to print on a wall.
@@ -70,4 +72,36 @@ export function parseDefaultGateway(routeTable: string): string | null {
     return bytes.join('.');
   }
   return null;
+}
+
+/** Whether something on this computer answers for its `.local` name: macOS does by itself, Linux through avahi. */
+function answersToItsName(): boolean {
+  return process.platform === 'darwin' || fs.existsSync('/run/avahi-daemon/socket');
+}
+
+/** What this computer says of itself: its address and name on the home network, and where the hub answers. */
+function thisComputer() {
+  return {
+    ip: pickLanIpv4(),
+    name: os.hostname(),
+    named: answersToItsName(),
+    port: Number(process.env.PORT) || 3000,
+    docker: process.env.HS_INSTALL_TYPE === 'docker',
+  };
+}
+
+/**
+ * The hub's own addresses at home, for the phone app, by the port it answers
+ * plain http on: its address on the home network, then its `.local` name
+ * when something on this computer answers for that name (`named`). None from
+ * inside a container, where both are the container's own. `tell` stands in
+ * for the computer in tests.
+ */
+export function homeAddresses(tell: ReturnType<typeof thisComputer> = thisComputer()): string[] {
+  if (tell.docker) return [];
+  const name = tell.name.toLowerCase().replace(/\.local\.?$/, '').split('.')[0];
+  return homeAddressesForApp([
+    tell.ip ? `http://${tell.ip}:${tell.port}` : null,
+    tell.named && name ? `http://${name}.local:${tell.port}` : null,
+  ]);
 }

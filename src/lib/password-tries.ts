@@ -1,7 +1,8 @@
 /**
  * Checking the household's password with a limit on wrong guesses, for every
  * place somebody can type it without being signed in: the sign-in page and
- * switching a phone out of kid view. One count for both, or each new place
+ * switching a phone out of kid view, where a hub with no password takes the
+ * household's PIN in its place. One count for all of it, or each new place
  * would hand a guesser a fresh set of tries. The counts live on `globalThis`
  * because the routes are built apart.
  */
@@ -9,7 +10,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createRateLimiter, getClientIP } from './api-utils';
 import { audit } from './audit';
-import { isAuthEnabled, noPhonePassword, verifyPassword } from './auth';
+import { isAuthEnabled, kidLock, noPhonePassword, verifyKidPin, verifyPassword } from './auth';
 import { guessKey } from './guess-key';
 import { createGuessLine } from './guess-line';
 import { countWrongTryFromOutside, outsideSignInPausedUntil, SIGN_IN_WINDOW_MS as LOCKOUT_WINDOW_MS } from './outside-sign-in';
@@ -94,27 +95,54 @@ export function passwordTriesUsedUp(request: NextRequest): NextResponse | null {
  * do not change.
  */
 export async function refuseWrongPassword(request: NextRequest, password: unknown): Promise<NextResponse | null> {
+  return refuseWrong(request, password, async (typed) => {
+    // With no password set there is nothing to be right about, and "wrong
+    // password" sent a parent looking for a typo. Said with the code the phone
+    // app already knows from `/api/phone/keys`. Not counted as a try.
+    if (!(await isAuthEnabled())) {
+      const { status, code, message } = noPhonePassword();
+      return NextResponse.json({ error: message, code }, { status });
+    }
+    return verifyPassword(typed);
+  });
+}
+
+/**
+ * Check what lets a phone out of kid view: the password, or on a hub with no
+ * password the household's PIN, which the app sends the same way. The answers
+ * are the same ones, and the tries are counted together with the password's,
+ * so a PIN of a few digits gets no more guesses than the sign-in page gives.
+ * While there is no PIN yet nothing is right, and nothing is counted: a
+ * grown-up's phone sets one first (`PUT /api/phone/kid-pin`).
+ */
+export async function refuseWrongKidLock(request: NextRequest, secret: unknown): Promise<NextResponse | null> {
+  const lock = await kidLock();
+  if (lock === 'password') return refuseWrongPassword(request, secret);
+  return refuseWrong(request, secret, async (typed) => (lock === 'none' ? wrongPin() : verifyKidPin(typed)), wrongPin);
+}
+
+const wrong = () => NextResponse.json({ error: 'Invalid password', code: 'invalid_password' }, { status: 401 });
+/** The same answer where it was a PIN that was typed: the code the app knows, in words that are true (`words` is for `phone-answer.ts`). */
+const wrongPin = () => NextResponse.json({ error: 'That PIN isn\'t right.', code: 'invalid_password', words: 'refusals.phone.wrongPin' }, { status: 401 });
+
+/**
+ * `check` answers whether what was typed is right, or the answer to send in
+ * place of a verdict, which counts as no try at all.
+ */
+async function refuseWrong(request: NextRequest, typed: unknown, check: (typed: string) => Promise<boolean | NextResponse>, wrongAnswer: () => NextResponse = wrong): Promise<NextResponse | null> {
   const { remote, key, byAddress, limited, waitMs } = counting(request);
   if (limited()) return tooMany(waitMs());
 
-  if (!password || typeof password !== 'string') {
+  if (!typed || typeof typed !== 'string') {
     return NextResponse.json({ error: 'Password is required', code: 'password_required' }, { status: 400 });
-  }
-
-  // With no password set there is nothing to be right about, and "wrong
-  // password" sent a parent looking for a typo. Said with the code the phone
-  // app already knows from `/api/phone/keys`. Not counted as a try.
-  if (!(await isAuthEnabled())) {
-    const { status, code, message } = noPhonePassword();
-    return NextResponse.json({ error: message, code }, { status });
   }
 
   // Checked again inside the line: the tries ahead of this one may have
   // used up this address's guesses while it waited.
-  const checked = line.inTurn(async (): Promise<'limited' | boolean> => {
+  const checked = line.inTurn(async (): Promise<'limited' | boolean | NextResponse> => {
     if (limited()) return 'limited';
-    const ok = await verifyPassword(password);
-    if (!ok) {
+    const ok = await check(typed);
+    if (ok === false) {
       byAddress.recordFailure(key);
       if (!remote) homeLimiter.recordFailure(HOME);
       // Written once, by the try that tips it over, not by every try
@@ -128,9 +156,10 @@ export async function refuseWrongPassword(request: NextRequest, password: unknow
   if (!checked) return waitResponse('The hub is busy. Try again in a moment.', 1);
   const valid = await checked;
   if (valid === 'limited') return tooMany(waitMs());
+  if (valid instanceof NextResponse) return valid;
   if (!valid) {
     audit({ action: 'login_failure', ip: getClientIP(request) }, request);
-    return NextResponse.json({ error: 'Invalid password', code: 'invalid_password' }, { status: 401 });
+    return wrongAnswer();
   }
   byAddress.clear(key);
   return null;

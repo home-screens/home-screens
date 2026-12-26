@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "Denne telefonen er i barnevisning. En voksen kan bytte tilbake med passordet.",
+      "kidViewPin": "Denne telefonen er i barnevisning. En voksen kan bytte tilbake med PIN-koden for barnevisning.",
+      "wrongPin": "Den PIN-koden er ikke riktig.",
       "unknown": "Denne telefonen er ikke logget inn lenger. Logg inn igjen i Home Screens-appen.",
       "badRequest": "Home Screens forsto ikke det. Prøv igjen, og oppdater appen hvis det fortsetter.",
       "nameMissing": "Gi denne telefonen et navn.",
@@ -201,6 +203,10 @@
       "unreadable": "Home Screens kan ikke lese listen over innloggede telefoner akkurat nå. Be en voksen se på Home Screens hjemme.",
       "tooLarge": "Det er for mye å sende på én gang. Prøv noe mindre.",
       "notAnswering": "Home Screens svarer ikke akkurat nå. Prøv igjen om litt.",
+      "pinShape": "En PIN-kode er {min} til {max} tall.",
+      "pinFirst": "Lag en PIN-kode for barnevisning først.",
+      "pinAtHome": "PIN-koden kan bare lages hjemme, på ditt eget wifi.",
+      "passwordSet": "Denne Home Screens har et passord. Barnevisning forlates med passordet.",
       "tooManyTries": "For mange forsøk. Prøv igjen senere."
     },
     "auth": {

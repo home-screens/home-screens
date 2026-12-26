@@ -1,6 +1,6 @@
 import { writeFileSync } from 'fs';
 import path from 'path';
-import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { test, expect, request, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { baseConfig, choreChartModule, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { doorCookieForBrowser, seedFamily } from '../helpers/api';
@@ -55,21 +55,29 @@ const cookieFrom = (header: string | undefined) => (header ?? '').split(';')[0];
 const withKey = (key: string) => ({ authorization: `Bearer ${key}` });
 const code = async (res: { json(): Promise<unknown> }) => (await res.json() as { code?: string }).code;
 
-/** Sign a phone in the way the app does: its own requests, its own user agent, no cookies kept. */
-async function signPhoneIn(name: string): Promise<{ id: string; key: string }> {
-  const headers = { 'user-agent': APP };
-  const login = await outside.post('/api/auth/login', { headers, data: { password: PASSWORD, rememberMe: false } });
-  expect(login.status()).toBe(200);
-  const cookie = cookieFrom(login.headers()['set-cookie']);
-  // The password typed into the app is worth the key and nothing else.
-  expect((await outside.get('/api/config', { headers: { ...headers, cookie } })).status()).toBe(403);
-  const made = await outside.post('/api/phone/keys', { headers: { ...headers, cookie }, data: { name, platform: 'ios' } });
-  expect(made.status()).toBe(200);
-  return await made.json() as { id: string; key: string };
+/**
+ * Sign a phone in the way the app does: its own requests, its own user agent, no cookies kept.
+ * Through the door, or at home when `base` is the hub's own address: a key is good at the one it was made at.
+ */
+async function signPhoneIn(name: string, base = door): Promise<{ id: string; key: string }> {
+  // A context of its own: `outside` keeps the cookies it is sent, and a sign-in typed with a phone's cookie along is that phone's.
+  const app = await request.newContext({ baseURL: base, extraHTTPHeaders: { 'user-agent': APP, origin: base } });
+  try {
+    const login = await app.post('/api/auth/login', { data: { password: PASSWORD, rememberMe: false } });
+    expect(login.status()).toBe(200);
+    const cookie = cookieFrom(login.headers()['set-cookie']);
+    // The password typed into the app is worth the key and nothing else.
+    expect((await app.get('/api/config', { headers: { cookie } })).status()).toBe(403);
+    const made = await app.post('/api/phone/keys', { headers: { cookie }, data: { name, platform: 'ios' } });
+    expect(made.status()).toBe(200);
+    return await made.json() as { id: string; key: string };
+  } finally {
+    await app.dispose();
+  }
 }
-/** One for the door's address, or for home's. Neither is any good at the other. */
+/** The pages' sign-in for a key, asked at the address the key was made at. Neither is any good at the other. */
 const sessionOf = async (key: string, base = door) => cookieFrom((await outside.post(`${base}/api/phone/session`, { headers: { ...withKey(key), origin: base } })).headers()['set-cookie']);
-const setView = (key: string, view: unknown, password?: string) => outside.put('/api/phone/view', { headers: withKey(key), data: { view, ...(password ? { password } : {}) } });
+const setView = (key: string, view: unknown, password?: string, base = door) => outside.put(`${base}/api/phone/view`, { headers: { ...withKey(key), origin: base }, data: { view, ...(password ? { password } : {}) } });
 
 /** The app's web view: its user agent and the phone's sign-in, noting every request the hub refuses and every script error. */
 async function webView(browser: Browser, cookie: string, userAgent = APP): Promise<{ page: Page; refused: string[]; asked: Set<string> }> {
@@ -173,7 +181,6 @@ test('every tab works from outside with the phone\'s own sign-in, and nothing be
 });
 
 test('what outlasts a lost phone is refused, at the door and at home', async () => {
-  const { key } = await signPhoneIn('Stolen iPhone');
   const attacks: [string, string, unknown?][] = [
     // A way back in once the phone is removed, or a way to take over.
     ['POST', '/api/plugins/install', { url: 'https://example.com/plugin.tgz' }], ['POST', '/api/phone/keys', { name: 'Second', platform: 'ios' }],
@@ -187,6 +194,10 @@ test('what outlasts a lost phone is refused, at the door and at home', async () 
     ['GET', '/_next/image?url=%2Fbackgrounds%2Fx.jpg&w=640&q=75'],
   ];
   for (const base of [door, server.baseURL]) {
+    const { key } = await signPhoneIn('Stolen iPhone', base);
+    // The key opens nothing at the other address, the pages' sign-in least of all.
+    const other = base === door ? server.baseURL : door;
+    expect((await outside.post(`${other}/api/phone/session`, { headers: { ...withKey(key), origin: other } })).status()).toBe(401);
     const cookie = await sessionOf(key, base);
     for (const [method, url, data] of attacks) {
       // At home that one address is a picture anybody there may see.
@@ -262,21 +273,27 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
     await expect(page.getByText('Home Screens Plus'), url).toHaveCount(0);
   }
 
-  // And one typed at home.
+  // And one typed at home, on a phone that joined there.
   const home = { origin: server.baseURL };
-  const typedAtHome = await outside.post(`${server.baseURL}/api/auth/login`, { headers: { cookie: await sessionOf(key, server.baseURL), ...home }, data: { password: PASSWORD } });
+  const atHome = await signPhoneIn('Grown-up iPad', server.baseURL);
+  const typedAtHome = await outside.post(`${server.baseURL}/api/auth/login`, { headers: { cookie: await sessionOf(atHome.key, server.baseURL), ...home }, data: { password: PASSWORD } });
   const held = [[door, cookie], [server.baseURL, cookieFrom(typedAtHome.headers()['set-cookie'])]];
   const opens = () => Promise.all(held.map(async ([base, its]) => (await outside.get(`${base}/api/config`, { headers: { cookie: its } })).status()));
   expect(await opens()).toEqual([200, 200]);
   expect((await setView(key, { kind: 'kid', everybody: true })).status()).toBe(200);
+  expect(await opens()).toEqual([401, 200]);
+  expect((await setView(atHome.key, { kind: 'kid', everybody: true }, undefined, server.baseURL)).status()).toBe(200);
   expect(await opens()).toEqual([401, 401]);
   await page.context().close();
 });
 
 test('a child\'s phone gets the kids\' page for that child, and nothing else', async ({ browser }) => {
   const { id, key } = await signPhoneIn('Mia\'s iPhone');
-  const before = [[door, await sessionOf(key)], [server.baseURL, await sessionOf(key, server.baseURL)]];
+  const atHome = await signPhoneIn('Mia\'s tablet', server.baseURL);
+  const keyAt = (base: string) => base === door ? key : atHome.key;
+  const before = [[door, await sessionOf(key)], [server.baseURL, await sessionOf(atHome.key, server.baseURL)]];
   expect((await setView(key, { kind: 'kid', memberId: 'mia' })).status()).toBe(200);
+  expect((await setView(atHome.key, { kind: 'kid', memberId: 'mia' }, undefined, server.baseURL)).status()).toBe(200);
   // The grown-up sign-in from before the switch.
   for (const [base, old] of before) {
     expect((await outside.get(`${base}/api/family`, { headers: { cookie: old } })).status(), base).toBe(401);
@@ -296,6 +313,8 @@ test('a child\'s phone gets the kids\' page for that child, and nothing else', a
   // Straight to the password. The app has no signing out in kid view, so nothing here promises it.
   await expect(page.getByTestId('phone-kid-view')).toHaveAttribute('href', 'homescreens://kid-view');
   await expect(page.getByTestId('phone-kid-view')).toContainText('Turn off kid view');
+  // This hub has a password, and that is what the row names.
+  await expect(page.getByTestId('phone-kid-view')).toContainText('For grown-ups. It takes the password.');
   // And at the top, where a grown-up looks first.
   await expect(page.getByTestId('phone-grown-ups')).toHaveAttribute('href', 'homescreens://kid-view');
   await expect(page.getByTestId('phone-grown-ups')).toBeInViewport();
@@ -319,7 +338,7 @@ test('a child\'s phone gets the kids\' page for that child, and nothing else', a
     ['PUT', `/api/phones/${id}`, { view: { kind: 'grownUp' } }], ['POST', '/api/auth/login', { password: PASSWORD }],
   ];
   for (const base of [door, server.baseURL]) {
-    const its = await sessionOf(key, base);
+    const its = await sessionOf(keyAt(base), base);
     for (const [method, url, data] of attacks) {
       const res = await outside.fetch(`${base}${url}`, { method, headers: { cookie: its, origin: base }, ...(data === undefined ? {} : { data }) });
       expect([res.status(), await code(res)], `${base === door ? 'outside' : 'home'} ${method} ${url}`).toEqual([403, 'phone.kidView']);
@@ -378,7 +397,8 @@ test('a grown-up hands a phone over in Settings, and its child leaving the famil
 
 test('a phones file somebody damaged closes every phone out and leaves the grown-up\'s sign-in alone', async () => {
   const { key } = await signPhoneIn('Unlucky iPhone');
-  const held = [[door, await sessionOf(key)], [server.baseURL, await sessionOf(key, server.baseURL)]];
+  const atHome = await signPhoneIn('Unlucky tablet', server.baseURL);
+  const held = [[door, await sessionOf(key)], [server.baseURL, await sessionOf(atHome.key, server.baseURL)]];
   writeFileSync(path.join(server.sandboxDir, 'data', 'phone-keys.json'), '{ broken');
   for (const [base, cookie] of held) {
     const res = await outside.get(`${base}/api/family`, { headers: { cookie } });

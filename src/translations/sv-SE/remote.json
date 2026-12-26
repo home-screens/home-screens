@@ -849,11 +849,13 @@
       "grownUps": "För vuxna",
       "kidViewOn": {
         "label": "Lämna mobilen till ett barn",
-        "description": "Barnvyn visar bara sysslor och belöningar tills du skriver lösenordet."
+        "description": "Barnvyn visar bara sysslor och belöningar tills du skriver lösenordet.",
+        "descriptionPin": "Barnvyn visar bara sysslor och belöningar tills du skriver pinkoden för barnvyn."
       },
       "kidViewOff": {
         "label": "Stäng av barnvyn",
-        "description": "För vuxna. Det krävs lösenord."
+        "description": "För vuxna. Det krävs lösenord.",
+        "descriptionPin": "För vuxna. Det krävs pinkoden för barnvyn."
       }
     },
     "withPassword": {

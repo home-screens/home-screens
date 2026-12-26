@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { sessionIn } from '@/lib/auth';
+import { kidLock, sessionIn } from '@/lib/auth';
 import { hubName } from '@/lib/hub-name';
 import { isPhoneApp, phoneAppHasSeveral } from '@/lib/phone-app';
 import { screenHasSteppedCalendar } from '@/lib/look-ahead';
@@ -29,6 +29,7 @@ export default async function RemotePage() {
     inApp: isPhoneApp(agent),
     byKey: session?.kind === 'phone',
     ...(phoneAppHasSeveral(agent) ? { oneOfSeveral: hubName(config) } : {}),
+    kidViewWithPin: (await kidLock().catch(() => 'password')) !== 'password',
   };
 
   // Fallback flat list, used only in single-display mode. In

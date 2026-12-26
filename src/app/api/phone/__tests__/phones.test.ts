@@ -72,6 +72,14 @@ async function addPhone(name = 'Test iPhone', cookie?: string): Promise<Made> {
   expect(res.status).toBe(200);
   return await res.json() as Made;
 }
+/** A phone that signed in through the remote door, whose key is good there and nowhere else. */
+const FROM_OUTSIDE = { 'x-hs-remote': '1' };
+async function addOutsidePhone(name = 'Test iPhone'): Promise<Made> {
+  const typed = await login.POST(ask('/api/auth/login', { method: 'POST', headers: FROM_OUTSIDE, body: { password: PASSWORD, rememberMe: false } }));
+  const res = await keys.POST(ask('/api/phone/keys', { method: 'POST', headers: FROM_OUTSIDE, cookie: cookieOf(typed), body: { name, platform: 'ios' } }));
+  expect(res.status).toBe(200);
+  return await res.json() as Made;
+}
 const phoneCookie = async (key: string) => cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key })));
 const sessionKind = async (cookie: string, host?: string) => (await sessionIn(new Headers({ cookie, ...(host ? { host } : {}) })))?.kind ?? null;
 const getMe = (key: string) => me.GET(ask('/api/phone/me', { key }));
@@ -97,8 +105,9 @@ beforeEach(async () => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('signing a phone in', () => {
-  it('says only that this hub knows the app, to anybody', async () => {
-    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1 });
+  it('says only that this hub knows the app, to anybody from outside, and at home whether it has a password', async () => {
+    expect(await (await hello.GET(ask('/api/phone/hello', { headers: FROM_OUTSIDE }))).json()).toEqual({ app: 1 });
+    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true });
   });
 
   it('gives a key once, keeps only its hash, and ends the password sign-in', async () => {
@@ -188,9 +197,9 @@ describe('signing a phone in', () => {
     expect(await (await phones.GET(ask('/api/phones', { cookie: await login.POST(ask('/api/auth/login', { method: 'POST', body: { password: 'the-owners-new-password' } })).then(cookieOf) }))).json()).toEqual({ phones: [] });
   });
 
-  it('is refused plainly on a hub with no password', async () => {
+  it('is refused plainly from outside on a hub with no password', async () => {
     await password.POST(ask('/api/auth/password', { method: 'POST', cookie: await signIn(), body: { action: 'disable', currentPassword: PASSWORD } }));
-    await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', body: { name: 'Phone', platform: 'ios' } })), 'phone.noPassword', 409);
+    await isRefused(await keys.POST(ask('/api/phone/keys', { method: 'POST', headers: FROM_OUTSIDE, body: { name: 'Phone', platform: 'ios' } })), 'phone.noPassword', 409);
   });
 
   it('is told a password is missing, not wrong, on a hub with no password', async () => {
@@ -261,7 +270,8 @@ describe('what a key opens', () => {
       id, name: 'Test iPhone', memberId: null, quiet: null, view: { kind: 'grownUp' },
       people: [{ id: 'm1', name: 'Dana', emoji: '⚽' }, { id: 'm2', name: 'Noah', emoji: null }],
       choices: { rewards: false, allDone: false, notes: false, timers: false },
-      push: { on: false },
+      push: { on: false, can: false },
+      kidLock: 'password',
     });
     await isRefused(await me.GET(ask(`/api/phone/me?token=${key}&key=${key}&authorization=Bearer%20${key}`)));
     await isRefused(await me.GET(ask('/api/phone/me', { cookie: `hs-session=${key}; hs-display=${key}` })));
@@ -402,7 +412,7 @@ describe('the sign-in cookie from outside the home', () => {
     expect(typed.headers.get('set-cookie')).toMatch(REMOTE_COOKIE(2592000));
     expect(typed.headers.get('set-cookie')).not.toMatch(/domain/i);
 
-    const { key } = await addPhone();
+    const { key } = await addOutsidePhone();
     const traded = await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: OUTSIDE }));
     expect(traded.headers.get('set-cookie')).toMatch(REMOTE_COOKIE(86400));
 
@@ -701,7 +711,7 @@ describe('through the remote door', () => {
       });
     });
     // What a running hub gives its door, over the real files.
-    door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: async (headers) => (await sessionIn(headers, 'remote'))?.kind ?? null, phoneKey: checkPhoneKey });
+    door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: async (headers) => (await sessionIn(headers, 'remote'))?.kind ?? null, phoneKey: (authorization, guesser) => checkPhoneKey(authorization, guesser, 'remote') });
     port = await listen(door);
   });
   afterAll(async () => {
@@ -712,7 +722,7 @@ describe('through the remote door', () => {
   beforeEach(() => { reached.length = 0; });
 
   it('lets a key through to its own routes and to nothing else', async () => {
-    const { key } = await addPhone();
+    const { key } = await addOutsidePhone();
     expect((await knock('GET', '/api/phone/hello')).status).toBe(200);
     expect((await knock('GET', '/api/phone/me', { key })).status).toBe(200);
     expect((await knock('POST', '/api/phone/shopping/i1', { key })).status).toBe(200);
@@ -736,7 +746,7 @@ describe('through the remote door', () => {
   });
 
   it('turns a removed phone away at once, its key and its sign-in, and says so in words the app knows', async () => {
-    const { key, id } = await addPhone();
+    const { key, id } = await addOutsidePhone();
     // Asked for through the door, as the app does from outside, so it carries the door's own name.
     const cookie = cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key, headers: { host: `127.0.0.1:${port}`, 'x-hs-remote': '1' } })));
     expect(cookie).toMatch(/^__Host-hs-session=/);
@@ -753,7 +763,7 @@ describe('through the remote door', () => {
   });
 
   it('takes a picture of ten megabytes from a phone, and more than a few words nowhere else', async () => {
-    const { key } = await addPhone();
+    const { key } = await addOutsidePhone();
     const mb = 1024 * 1024;
     expect((await knock('POST', '/api/phone/photos', { key, body: Buffer.alloc(10 * mb + 4096) })).status).toBe(200);
     reached.length = 0;
@@ -764,7 +774,7 @@ describe('through the remote door', () => {
   });
 
   it('refuses a picture over the limit', async () => {
-    const { key } = await addPhone();
+    const { key } = await addOutsidePhone();
     // Stopped while it is still being sent, so the sender may see the answer or a closed line.
     const outcome = await knock('POST', '/api/phone/photos', { key, body: Buffer.alloc(12 * 1024 * 1024) }).then((answer) => answer.status, () => 413);
     expect(outcome).toBe(413);
@@ -772,7 +782,7 @@ describe('through the remote door', () => {
   });
 
   it('makes a visitor who keeps guessing wait, and not a phone somewhere else', async () => {
-    const { key } = await addPhone();
+    const { key } = await addOutsidePhone();
     const guess = `hsp_${'1'.repeat(24)}_${'1'.repeat(64)}`;
     for (let i = 0; i < 10; i += 1) expect((await knock('GET', '/api/phone/me', { key: guess, from: '198.51.100.7' })).status).toBe(401);
     const waiting = await knock('GET', '/api/phone/me', { key: guess, from: '198.51.100.7' });

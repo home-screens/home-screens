@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "Este celular está no modo criança. Um adulto pode voltar ao normal com a senha.",
+      "kidViewPin": "Este celular está no modo criança. Um adulto pode voltar ao normal com o PIN do modo criança.",
+      "wrongPin": "Esse PIN não está certo.",
       "unknown": "Este celular não está mais conectado. Entre de novo no app Home Screens.",
       "badRequest": "O Home Screens não entendeu isso. Tente de novo e, se continuar acontecendo, atualize o app.",
       "nameMissing": "Dê um nome a este celular.",
@@ -201,6 +203,10 @@
       "unreadable": "O Home Screens não consegue ler agora a lista de celulares conectados. Peça para um adulto olhar o Home Screens em casa.",
       "tooLarge": "Isso é grande demais para enviar de uma vez. Tente algo menor.",
       "notAnswering": "O Home Screens não está respondendo agora. Tente de novo daqui a pouco.",
+      "pinShape": "Um PIN tem de {min} a {max} números.",
+      "pinFirst": "Primeiro crie um PIN para o modo criança.",
+      "pinAtHome": "O PIN só pode ser criado em casa, no seu Wi-Fi.",
+      "passwordSet": "Este Home Screens tem uma senha. Para sair do modo criança, use a senha.",
       "tooManyTries": "Tentativas demais. Tente de novo mais tarde."
     },
     "auth": {

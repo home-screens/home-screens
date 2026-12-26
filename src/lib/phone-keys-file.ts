@@ -22,7 +22,9 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { getDataRoot } from './data-root';
 import { logger } from './logger';
+import { goneKeyOf } from './phone-proof';
 import { cleanPhoneView, type PhoneView } from './phone-session-policy';
+import type { Door } from './session-cookie';
 import { statSignature } from './stat-signature';
 
 const log = logger('phone-keys');
@@ -93,6 +95,67 @@ export interface PhoneEntry {
    * entry's place. Never answered by a route and never logged.
    */
   installId: string | null;
+  /**
+   * The door its key was made at, and the only one that key is good at: one
+   * made at home opens nothing from outside, so a key read off the home Wi-Fi
+   * is worth nothing there, and one made through the remote door is not taken
+   * at home. The key from before (`previous`) is for the same door.
+   */
+  door: Door;
+}
+
+/**
+ * What is left of a phone a grown-up took off the list, or that a new
+ * password ended: enough to show that phone, at home, that this is the hub
+ * saying so (`POST /api/phone/hello`), and nothing its key or its
+ * notifications could be had from.
+ *
+ * A phone that signed itself out leaves nothing to show it anything with
+ * (`goneKey` is null): it knows that it left. One that was in kid view still
+ * leaves which copy of the app it was and that view, so that signing out and
+ * joining again is no way out of kid view.
+ */
+export interface GonePhone {
+  id: string;
+  /** `goneKeyOf` its seal key, in base64. Null for a phone that signed itself out. */
+  goneKey: string | null;
+  /** When the phone was taken off (ms). */
+  since: number;
+  /**
+   * What its copy of the app called itself, and the kid view it was in: on a
+   * hub with no password the same copy comes back in kid view. Null when it
+   * said no name, was a grown-up's, or a later entry of the same copy says.
+   */
+  installId: string | null;
+  view: Extract<PhoneView, { kind: 'kid' }> | null;
+}
+
+/**
+ * How long the hub keeps what is left of a phone it took off its list, and of
+ * how many. After that the phone hears a plain `phone.unknown` at home, which
+ * proves nothing: it keeps its key, says the Home Screens cannot be reached
+ * and offers to sign in again. A year covers a tablet left in a drawer over
+ * the summer. Each is about 150 bytes, and the oldest make room for new ones.
+ */
+export const GONE_PHONE_LIFE_MS = 365 * 24 * 60 * 60 * 1000;
+export const MAX_GONE_PHONES = 200;
+
+/** What is left of the phones that were taken off the list, without those that have had their time. One stamped in the future is over too. */
+export function gonePhonesKept(file: Pick<PhoneKeysFile, 'gone'>, now: number = Date.now()): GonePhone[] {
+  return file.gone.filter(({ since }) => now - since >= 0 && now - since < GONE_PHONE_LIFE_MS);
+}
+
+/**
+ * What this hub kept of a phone that is not signed in under `mark`, or null
+ * when it kept nothing, never knew it, or it is signed in. A phone still in
+ * the file under a sign-in that is over (the reset script changes the
+ * password without telling the hub) counts as taken off.
+ */
+export function goneKeyFor(id: string, mark: string | null): string | null {
+  const file = phoneKeysFile();
+  const listed = file.phones.find((phone) => phone.id === id);
+  if (listed) return mark !== null && file.signedInWith === mark ? null : goneKeyOf(sealKeyInUse(listed));
+  return gonePhonesKept(file).find((gone) => gone.id === id)?.goneKey ?? null;
 }
 
 /**
@@ -139,7 +202,20 @@ export interface PhoneKeysFile {
   phones: PhoneEntry[];
   /** Account sign-ins that may never bring a phone in here again (`phone-keys.ts` says why none is ever dropped). */
   turnedAway: string[];
+  /**
+   * What this hub calls itself to the phones, made up once: a phone that
+   * joined at home keeps the hub under it, and tells a hub that was set up
+   * again from the one it knew. Here because it goes with the phones: in no
+   * backup, never restored, and new on a hub that starts over. Not the
+   * account's id for this hub.
+   */
+  hubId: string | null;
+  /** What is left of the phones taken off the list (`GonePhone`), oldest first. */
+  gone: GonePhone[];
 }
+
+/** 36 of `0` to `9`, `a` to `f` and `-`, as the account's ids are. */
+export const HUB_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 interface PhoneKeysState {
   file: PhoneKeysFile | null;
@@ -199,7 +275,19 @@ function cleanPhone(value: unknown): PhoneEntry | null {
       ? { secretHash: phone.previous.secretHash, sealKey: phone.previous.sealKey, since: phone.previous.since }
       : null,
     installId: isText(phone.installId) ? phone.installId : null,
+    // Only a key that says it was made at home is taken there.
+    door: phone.door === 'home' ? 'home' : 'remote',
   };
+}
+
+function cleanGone(value: unknown): GonePhone | null {
+  if (!value || typeof value !== 'object') return null;
+  const gone = value as Partial<GonePhone>;
+  if (!isText(gone.id) || !(isText(gone.goneKey) || gone.goneKey === null) || !Number.isSafeInteger(gone.since)) return null;
+  const view = gone.view ? cleanPhoneView(gone.view) : null;
+  const kept: GonePhone = { id: gone.id, goneKey: gone.goneKey, since: gone.since!, installId: isText(gone.installId) ? gone.installId : null, view: view?.kind === 'kid' ? view : null };
+  // With no key the kid view of a copy of the app is all an entry is for.
+  return kept.goneKey === null && (kept.installId === null || kept.view === null) ? null : kept;
 }
 
 function parse(text: string): PhoneKeysFile {
@@ -213,6 +301,8 @@ function parse(text: string): PhoneKeysFile {
     signedInWith: typeof raw.signedInWith === 'string' ? raw.signedInWith : null,
     phones: raw.phones.map(cleanPhone).filter((phone) => phone !== null),
     turnedAway,
+    hubId: typeof raw.hubId === 'string' && HUB_ID.test(raw.hubId) ? raw.hubId : null,
+    gone: Array.isArray(raw.gone) ? raw.gone.map(cleanGone).filter((gone) => gone !== null) : [],
   };
 }
 
@@ -230,7 +320,7 @@ export function phoneKeysFile(): PhoneKeysFile {
   if (state.file && hasUnsavedPhones()) return state.file;
   const signature = fileSignature();
   if (state.file && signature === state.signature) return state.file;
-  let file: PhoneKeysFile = { version: 1, signedInWith: null, phones: [], turnedAway: [] };
+  let file: PhoneKeysFile = { version: 1, signedInWith: null, phones: [], turnedAway: [], hubId: null, gone: [] };
   state.unreadable = false;
   if (signature !== 'missing') {
     try {
@@ -269,7 +359,10 @@ export function notePhonesSaved(change: number): void {
 /**
  * Names the sign-in in force: the secret a new password makes, and the moment
  * everyone was last signed out. One way, so the phones file gives neither
- * away. Null with no password, when no phone can be signed in.
+ * away. `cookieSecret` is whatever sign-ins are signed with (`sessionSecret`
+ * in `auth-posture.ts`): on a hub with no password that is a secret of its
+ * own, made when the first phone joins at home. Null when there is none, and
+ * no phone can be signed in.
  */
 export function signInMark(auth: { cookieSecret?: string | null; sessionEpoch?: number }): string | null {
   if (!auth.cookieSecret) return null;

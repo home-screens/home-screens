@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "Ten telefon jest w widoku dla dzieci. Dorosły może to zmienić hasłem.",
+      "kidViewPin": "Ten telefon jest w widoku dla dzieci. Dorosły może to zmienić PIN-em do widoku dla dzieci.",
+      "wrongPin": "Ten PIN nie jest poprawny.",
       "unknown": "Ten telefon nie jest już zalogowany. Zaloguj się ponownie w aplikacji Home Screens.",
       "badRequest": "Home Screens tego nie rozumie. Spróbuj ponownie, a jeśli to się powtarza, zaktualizuj aplikację.",
       "nameMissing": "Nadaj temu telefonowi nazwę.",
@@ -201,6 +203,10 @@
       "unreadable": "Home Screens nie może teraz odczytać swojej listy zalogowanych telefonów. Poproś kogoś dorosłego, żeby zajrzał do Home Screens w domu.",
       "tooLarge": "To za dużo, żeby wysłać naraz. Spróbuj z czymś mniejszym.",
       "notAnswering": "Home Screens teraz nie odpowiada. Spróbuj ponownie za chwilę.",
+      "pinShape": "PIN ma od {min} do {max} cyfr.",
+      "pinFirst": "Najpierw ustaw PIN do widoku dla dzieci.",
+      "pinAtHome": "PIN można ustawić tylko w domu, w domowej sieci Wi-Fi.",
+      "passwordSet": "Ten Home Screens ma hasło. Z widoku dla dzieci wychodzi się hasłem.",
       "tooManyTries": "Za dużo prób. Spróbuj ponownie później."
     },
     "auth": {

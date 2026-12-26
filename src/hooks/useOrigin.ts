@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { displayFetch } from '@/lib/display-fetch';
 import { isHomeHost } from '@/lib/home-host';
 import { isLoopbackHost } from '@/lib/loopback-host';
+import { homeAddressesForApp } from '@/lib/phone-app';
 import type { HubAddressResponse } from '@/app/api/system/address/route';
 
 /**
@@ -89,6 +90,43 @@ export function useOriginStatus(): OriginStatus {
   return useResolved(resolveOrigin);
 }
 
+export interface AppAddresses {
+  /**
+   * The addresses at home the phone app can join this hub at, as the app
+   * takes them (`homeAddress`): a number before a name. Empty when the page
+   * knows of none, which is a page open at "localhost" on a hub that cannot
+   * tell its own address.
+   */
+  addresses: string[];
+  /**
+   * The hub cannot tell its own address (a container nobody gave
+   * `HS_PUBLIC_URL`), so `addresses` is only the one this browser came by.
+   */
+  fromBrowser: boolean;
+  /** Whether the hub has been asked and the page's own address is known: before that an empty list means nothing yet. */
+  known: boolean;
+}
+
+/**
+ * The addresses to show for the phone app, out of what the page already
+ * knows: the origin `useOriginStatus` answered, and what the hub says for
+ * itself at the same `/api/system/address`. Nothing is found another way.
+ */
+export function useAppAddresses(hub: OriginStatus): AppAddresses {
+  const [answer, setAnswer] = useState<HubAddressResponse | null | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    void askHub().then((body) => { if (!cancelled) setAnswer(body); });
+    return () => { cancelled = true; };
+  }, [hub.noAnswer, hub.offNetwork]);
+  const addresses = homeAddressesForApp([hub.origin, answer?.origin, ...(answer?.home ?? [])]);
+  return {
+    addresses,
+    fromBrowser: answer?.unknown === true && addresses.length > 0,
+    known: answer !== undefined && (hub.origin !== '' || hub.addressUnknown || hub.noAnswer),
+  };
+}
+
 function useResolved(resolve: () => Promise<OriginStatus>): OriginStatus {
   const [status, setStatus] = useState<OriginStatus>(UNKNOWN);
   useEffect(() => {
@@ -115,6 +153,25 @@ function useResolved(resolve: () => Promise<OriginStatus>): OriginStatus {
 }
 
 let pending: Promise<OriginStatus> | null = null;
+let hubAnswer: Promise<HubAddressResponse | null> | null = null;
+
+/**
+ * What the hub says its address is, asked once for the page and shared, or
+ * null when it did not say. A missed answer is not kept.
+ */
+function askHub(): Promise<HubAddressResponse | null> {
+  if (!hubAnswer) {
+    const asked: Promise<HubAddressResponse | null> = displayFetch('/api/system/address')
+      .then((r) => (r.ok ? (r.json() as Promise<HubAddressResponse>) : null))
+      .catch(() => null)
+      .then((body) => {
+        if (!body && hubAnswer === asked) hubAnswer = null;
+        return body;
+      });
+    hubAnswer = asked;
+  }
+  return hubAnswer;
+}
 
 function resolveEditorOrigin(): Promise<OriginStatus> {
   if (isLoopbackHost(window.location.hostname)) return resolveOrigin();
@@ -127,8 +184,7 @@ function resolveOrigin(): Promise<OriginStatus> {
   const onHubItself = isLoopbackHost(window.location.hostname);
   if (!onHubItself && isHomeHost(window.location.hostname)) return Promise.resolve(asIs);
   if (!pending) {
-    const lookup: Promise<OriginStatus> = displayFetch('/api/system/address')
-      .then((r) => (r.ok ? (r.json() as Promise<HubAddressResponse>) : null))
+    const lookup: Promise<OriginStatus> = askHub()
       .then((body) => {
         if (!body) return NO_ANSWER;
         if (body.outside) return { ...UNKNOWN, origin: body.origin ?? '', addressUnknown: !body.origin, outside: true };
@@ -140,10 +196,12 @@ function resolveOrigin(): Promise<OriginStatus> {
         const addressUnknown = body.unknown === true;
         return { ...asIs, offNetwork: !addressUnknown, addressUnknown };
       })
-      .catch(() => NO_ANSWER)
       .then((result) => {
         // Neither "no address yet" nor a failure is kept: the next caller, or the recheck, asks again.
-        if ((result.offNetwork || result.noAnswer) && pending === lookup) pending = null;
+        if ((result.offNetwork || result.noAnswer) && pending === lookup) {
+          pending = null;
+          hubAnswer = null;
+        }
         return result;
       });
     pending = lookup;
@@ -154,4 +212,5 @@ function resolveOrigin(): Promise<OriginStatus> {
 /** Test hook: forget the shared lookup so the next `useOrigin` fetches again. */
 export function __resetOriginForTests() {
   pending = null;
+  hubAnswer = null;
 }

@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "Twee adressen, allebei te openen op elke telefoon of tablet op je wifi thuis. Je hoeft niets te installeren.",
+      "description": "Twee manieren om Home Screens te gebruiken vanaf een telefoon of tablet op je wifi thuis: de app of de browser van de telefoon.",
       "open": "Openen",
+      "fromBrowser": {
+        "title": "Dit zijn de adressen waarmee je deze pagina hebt geopend",
+        "body": "Home Screens draait hier in Docker en kan daardoor zijn eigen adres thuis niet zien. Een telefoon op je wifi thuis kan ze ook gebruiken. Lukt dat niet, open deze pagina dan op het adres dat de telefoon zou gebruiken, of zet het als HS_PUBLIC_URL in je compose-bestand."
+      },
+      "app": {
+        "title": "De app toevoegen",
+        "description": "De Home Screens-app, voor een iPhone, een iPad of een Android-telefoon. Hij doet mee via je wifi thuis, zonder dat je je ergens voor hoeft aan te melden.",
+        "cardTitle": "Dit Home Screens thuis",
+        "orByName": "of met zijn naam",
+        "sayOne": "De code is alleen dit adres, zodat je het niet hoeft te typen. Er zit niets geheims in.",
+        "sayBoth": "Ze werken allebei. De code is alleen dit adres, zodat je het niet hoeft te typen. Er zit niets geheims in.",
+        "codeLabel": "Code om te scannen met de Home Screens-app",
+        "onThePhone": "Op de telefoon",
+        "steps": {
+          "get": "Zet de Home Screens-app op de telefoon, uit de App Store of Google Play.",
+          "open": "Open hem en kies {button}.",
+          "pick": "Kies dit Home Screens als de app het vindt. Of scan de code, of kies {button} en typ het adres hierboven.",
+          "scan": "Scan de code, of kies {button} en typ het adres hierboven.",
+          "password": "Typ het wachtwoord van Home Screens.",
+          "noPassword": "Tik op {button}. Er is geen wachtwoord om te typen."
+        },
+        "finds": {
+          "title": "De app vindt dit Home Screens vanzelf",
+          "body": "Zolang de telefoon op je wifi thuis zit. De code en het adres zijn voor als dat niet lukt."
+        },
+        "findsNot": {
+          "title": "De app kan dit Home Screens niet vanzelf vinden",
+          "body": "Dat werkt niet vanuit Docker. Scan de code of typ het adres, en de telefoon onthoudt het."
+        },
+        "noAddress": "De code en het adres verschijnen hier zodra deze pagina is geopend op het adres dat dit Home Screens thuis heeft, bijvoorbeeld 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Of gebruik de browser van de telefoon",
+        "description": "Je hoeft niets te installeren. Twee adressen die opengaan in de browser van elke telefoon of tablet op je wifi thuis."
+      },
       "chores": {
         "needsChoreChart": "Voeg een klusjeskaart toe aan een scherm om dit aan te zetten."
       },
       "password": {
-        "label": "Vraag een wachtwoord voor de gezinsafstandsbediening",
+        "label": "Wachtwoord van Home Screens",
         "checking": "Bezig met controleren…",
-        "on": "Aan. De afstandsbediening en de editor vragen erom; de klusjespagina van de kinderen blijft open.",
-        "off": "Uit. Iedereen op je wifi kan hem openen.",
+        "on": "Aan. De app vraagt er één keer om, als een telefoon meedoet. De afstandsbediening en de editor vragen erom in een browser. De klusjespagina van de kinderen blijft open.",
+        "off": "Uit. Een telefoon op je wifi doet met één tik mee in de app, en iedereen op je wifi kan de afstandsbediening openen.",
         "setUpAction": "Instellen",
         "manageAction": "Beheren"
       },
+      "phones": "Telefoons die de app gebruiken staan onder {security}. Haal er daar een weg en hij is meteen afgemeld.",
       "print": {
         "label": "De codes afdrukken",
         "description": "Hang ze op de koelkast, naast het scherm.",

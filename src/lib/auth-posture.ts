@@ -53,3 +53,17 @@ export function authPosture(raw: unknown): AuthPosture {
     ipRestrictAccess: state.ipRestrictAccess === true,
   };
 }
+
+/**
+ * What sign-ins are signed with, and what the phones' keys are tied to
+ * (`signInMark`): the secret a password makes, or on a hub with no password
+ * the one made when the first phone joined at home (`openSecret`). Null when
+ * the file holds neither, and then no cookie is good and no phone is signed
+ * in. The two are never the same value, so nothing made under one is good
+ * under the other: setting a password, or taking it away, ends every phone.
+ */
+export function sessionSecret(raw: unknown): string | null {
+  if (!isRecord(raw)) return null;
+  const secret = hasPassword(raw) ? raw.cookieSecret : raw.openSecret;
+  return typeof secret === 'string' && secret !== '' ? secret : null;
+}

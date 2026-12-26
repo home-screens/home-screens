@@ -7,11 +7,12 @@ import { PHONE_KEYS_PATH } from '../phone-keys-file';
  * that let it in, and it only stops saying whose it is. A phone in kid
  * view for that person stays in kid view and is for nobody from then on: never
  * for all the children, and never a grown-up's again without the password.
+ * The same goes for the kid view kept of a phone that went (`gone`), which is
+ * the view its copy of the app comes back in on a hub with no password.
  */
 function withoutPeople(doc: Doc, keep: (memberId: string) => boolean): Doc {
-  if (!Array.isArray(doc.phones)) return doc;
   let changed = false;
-  const phones = doc.phones.map((phone: unknown) => {
+  const without = (phone: unknown) => {
     if (!isRecord(phone)) return phone;
     const next = { ...phone };
     if (isGone(phone.memberId, keep)) next.memberId = null;
@@ -19,8 +20,11 @@ function withoutPeople(doc: Doc, keep: (memberId: string) => boolean): Doc {
     if (next.memberId === phone.memberId && next.view === phone.view) return phone;
     changed = true;
     return next;
-  });
-  return changed ? { ...doc, phones } : doc;
+  };
+  // The phones that are signed in, and what is kept of the ones that went: the kid view one of those comes back in names a child too.
+  const phones = Array.isArray(doc.phones) ? doc.phones.map(without) : doc.phones;
+  const gone = Array.isArray(doc.gone) ? doc.gone.map(without) : doc.gone;
+  return changed ? { ...doc, phones, ...(Array.isArray(doc.gone) ? { gone } : {}) } : doc;
 }
 
 const isGone = (id: unknown, keep: (memberId: string) => boolean) => typeof id === 'string' && !keep(id);

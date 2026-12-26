@@ -13,11 +13,14 @@ import { createContext, useContext } from 'react';
  *   one row leads to the password.
  * - `oneOfSeveral`: this Home Screens' name, when the app has others too. The
  *   heading then says which one this is, and leads to the rest.
+ * - `kidViewWithPin`: this Home Screens has no password, so kid view is left
+ *   with the household's PIN, and the words about it say so.
  */
 export interface PhoneSignIn {
   inApp: boolean;
   byKey: boolean;
   oneOfSeveral?: string;
+  kidViewWithPin?: boolean;
 }
 
 export const PhoneSignInContext = createContext<PhoneSignIn>({ inApp: false, byKey: false });

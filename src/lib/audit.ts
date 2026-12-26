@@ -89,7 +89,8 @@ type AuditEvent =
   | { action: 'grown_up_code_lock_cleared' }
   | { action: 'wall_let_in' | 'wall_let_in_by_window' | 'wall_removed' | 'wall_kept'; ip: string }
   /** `phone` is the id on Settings > Security, never anything of its key. */
-  | { action: 'phone_signed_in'; phone: string; through?: 'account' }
+  | { action: 'phone_signed_in'; phone: string; through?: 'account' | 'no password' }
+  | { action: 'phone_kid_pin_set' }
   | { action: 'phone_signed_out'; phone: string; through?: 'account' }
   | { action: 'phone_removed' | 'phone_kid_view_on' | 'phone_kid_view_off'; phone: string }
   | { action: 'remote_door_opened'; port: number }

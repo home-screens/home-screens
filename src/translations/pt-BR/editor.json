@@ -3823,19 +3823,55 @@
       }
     },
     "phonePage": {
-      "description": "Dois endereços, os dois abrem em qualquer celular ou tablet no Wi-Fi de casa. Nada para instalar.",
+      "description": "Duas formas de usar o Home Screens em um celular ou tablet no Wi-Fi de casa: o app ou o navegador do celular.",
       "open": "Abrir",
+      "fromBrowser": {
+        "title": "Estes são os endereços com que você abriu esta página",
+        "body": "O Home Screens roda no Docker aqui, então não consegue saber o próprio endereço em casa. Um celular no Wi-Fi de casa também pode usá-los. Se não puder, abra esta página no endereço que o celular usaria ou coloque-o como HS_PUBLIC_URL no seu arquivo compose."
+      },
+      "app": {
+        "title": "Adicionar o app",
+        "description": "O app Home Screens, para iPhone, iPad ou celular Android. Ele entra pelo Wi-Fi de casa, sem cadastro nenhum.",
+        "cardTitle": "Este Home Screens em casa",
+        "orByName": "ou pelo nome",
+        "sayOne": "O código é só este endereço, para não precisar digitar. Não há nada secreto nele.",
+        "sayBoth": "Os dois funcionam. O código é só este endereço, para não precisar digitar. Não há nada secreto nele.",
+        "codeLabel": "Código para escanear com o app Home Screens",
+        "onThePhone": "No celular",
+        "steps": {
+          "get": "Baixe o app Home Screens no celular, pela App Store ou pelo Google Play.",
+          "open": "Abra o app e escolha {button}.",
+          "pick": "Escolha este Home Screens quando o app o encontrar. Ou escaneie o código, ou escolha {button} e digite o endereço acima.",
+          "scan": "Escaneie o código, ou escolha {button} e digite o endereço acima.",
+          "password": "Digite a senha do Home Screens.",
+          "noPassword": "Toque em {button}. Não há senha para digitar."
+        },
+        "finds": {
+          "title": "O app encontra este Home Screens sozinho",
+          "body": "Desde que o celular esteja no Wi-Fi de casa. O código e o endereço são para quando ele não encontra."
+        },
+        "findsNot": {
+          "title": "O app não consegue encontrar este Home Screens sozinho",
+          "body": "Isso não funciona de dentro do Docker. Escaneie o código ou digite o endereço, e o celular se lembra dele."
+        },
+        "noAddress": "O código e o endereço aparecem aqui quando esta página está aberta no endereço que este Home Screens tem em casa, por exemplo 192.168.1.20:3000."
+      },
+      "browser": {
+        "title": "Ou use o navegador do celular",
+        "description": "Nada para instalar. Dois endereços que abrem no navegador de qualquer celular ou tablet no Wi-Fi de casa."
+      },
       "chores": {
         "needsChoreChart": "Adicione um quadro de tarefas a alguma tela para ligar isso."
       },
       "password": {
-        "label": "Pedir uma senha no controle da família",
+        "label": "Senha do Home Screens",
         "checking": "Verificando…",
-        "on": "Ativada. O controle e o editor pedem a senha; a página de tarefas das crianças continua aberta.",
-        "off": "Desligado. Qualquer pessoa no seu Wi-Fi pode abrir.",
+        "on": "Ativada. O app pede a senha uma vez, quando um celular entra. O controle e o editor pedem a senha em um navegador. A página de tarefas das crianças continua aberta.",
+        "off": "Desligada. Um celular no seu Wi-Fi entra no app com um toque, e qualquer pessoa no seu Wi-Fi pode abrir o controle.",
         "setUpAction": "Configurar",
         "manageAction": "Gerenciar"
       },
+      "phones": "Os celulares que usam o app aparecem em {security}. Remova um ali e ele é desconectado na hora.",
       "print": {
         "label": "Imprimir os códigos",
         "description": "Cole na geladeira, do lado do display.",

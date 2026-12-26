@@ -154,10 +154,19 @@ const CASES: Record<string, { doc: Doc; afterRemoval: Doc; restore: { missing: n
     restore: { missing: 0, doc: { plugins: { garmin: { kept: { access_token: 'k' } } } } },
   },
   'data/phone-keys.json': {
-    doc: { signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: 'gone' }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'] },
-    // The phone stays signed in and only stops saying whose it is.
-    afterRemoval: { signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'] },
-    restore: { missing: 0, doc: { signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'] } },
+    doc: {
+      signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: 'gone' }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'],
+      gone: [{ id: 'd', goneKey: 'k', since: 1, installId: 'i1', view: { kind: 'kid', memberId: 'gone', everybody: false } }, { id: 'e', goneKey: null, since: 2, installId: 'i2', view: { kind: 'kid', memberId: 'kept', everybody: false } }, { id: 'f', goneKey: 'k', since: 3, installId: null, view: null }],
+    },
+    // The phone stays signed in and only stops saying whose it is. What is kept of one that went comes back in kid view for nobody.
+    afterRemoval: {
+      signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'],
+      gone: [{ id: 'd', goneKey: 'k', since: 1, installId: 'i1', view: { kind: 'kid', memberId: null, everybody: false } }, { id: 'e', goneKey: null, since: 2, installId: 'i2', view: { kind: 'kid', memberId: 'kept', everybody: false } }, { id: 'f', goneKey: 'k', since: 3, installId: null, view: null }],
+    },
+    restore: { missing: 0, doc: {
+      signedInWith: 'mark', phones: [{ id: 'a', signIn: 's1', memberId: null }, { id: 'b', memberId: 'kept' }, { id: 'c', memberId: null }], turnedAway: ['s2'],
+      gone: [{ id: 'd', goneKey: 'k', since: 1, installId: 'i1', view: { kind: 'kid', memberId: null, everybody: false } }, { id: 'e', goneKey: null, since: 2, installId: 'i2', view: { kind: 'kid', memberId: 'kept', everybody: false } }, { id: 'f', goneKey: 'k', since: 3, installId: null, view: null }],
+    } },
   },
 };
 

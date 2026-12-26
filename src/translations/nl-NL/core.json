@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "Deze telefoon staat in de kinderweergave. Een volwassene kan hem terugzetten met het wachtwoord.",
+      "kidViewPin": "Deze telefoon staat in de kinderweergave. Een volwassene kan hem terugzetten met de pincode voor de kinderweergave.",
+      "wrongPin": "Die pincode klopt niet.",
       "unknown": "Deze telefoon is niet meer aangemeld. Meld je opnieuw aan in de Home Screens-app.",
       "badRequest": "Home Screens begreep dat niet. Probeer het opnieuw, en werk de app bij als het blijft gebeuren.",
       "nameMissing": "Geef deze telefoon een naam.",
@@ -201,6 +203,10 @@
       "unreadable": "Home Screens kan zijn lijst met aangemelde telefoons nu niet lezen. Vraag een volwassene om thuis naar Home Screens te kijken.",
       "tooLarge": "Dat is te veel om in één keer te versturen. Probeer iets kleiners.",
       "notAnswering": "Home Screens reageert nu niet. Probeer het zo opnieuw.",
+      "pinShape": "Een pincode is {min} tot {max} cijfers.",
+      "pinFirst": "Kies eerst een pincode voor de kinderweergave.",
+      "pinAtHome": "De pincode kan alleen thuis worden gekozen, op jullie eigen wifi.",
+      "passwordSet": "Deze Home Screens heeft een wachtwoord. De kinderweergave verlaat je met het wachtwoord.",
       "tooManyTries": "Te veel pogingen. Probeer het later opnieuw."
     },
     "auth": {

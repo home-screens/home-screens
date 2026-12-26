@@ -849,11 +849,13 @@
       "grownUps": "For voksne",
       "kidViewOn": {
         "label": "Giv telefonen til et barn",
-        "description": "Børnevisning viser kun pligter og belønninger, indtil du skriver adgangskoden."
+        "description": "Børnevisning viser kun pligter og belønninger, indtil du skriver adgangskoden.",
+        "descriptionPin": "Børnevisning viser kun pligter og belønninger, indtil du skriver pinkoden til børnevisning."
       },
       "kidViewOff": {
         "label": "Slå børnevisning fra",
-        "description": "For voksne. Det kræver adgangskoden."
+        "description": "For voksne. Det kræver adgangskoden.",
+        "descriptionPin": "For voksne. Det kræver pinkoden til børnevisning."
       }
     },
     "withPassword": {

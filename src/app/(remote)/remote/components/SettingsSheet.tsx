@@ -107,7 +107,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
   const timezone = useHouseholdTimezone();
   // Signed in with the phone's own key, the hub refuses backups, the grown-up
   // code and restarting, so a row to the password stands in for them.
-  const { inApp, byKey } = usePhoneSignIn();
+  const { inApp, byKey, kidViewWithPin } = usePhoneSignIn();
   const [familyOpen, setFamilyOpen] = useState(false);
   const [iconsOpen, setIconsOpen] = useState(false);
   const { icons } = useCustomIcons();
@@ -418,7 +418,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
         covered={familyOpen || iconsOpen || shareOpen}
       >
         {/* First, because handing the phone to a child is done in a hurry. */}
-        {inApp && <div className="px-5 pb-3"><KidViewRow onOpen={onClose} /><AppSettingsRow onOpen={onClose} /></div>}
+        {inApp && <div className="px-5 pb-3"><KidViewRow withPin={kidViewWithPin} onOpen={onClose} /><AppSettingsRow onOpen={onClose} /></div>}
         {lockedMinutes > 0 && (
           <div className="px-5">
             <div

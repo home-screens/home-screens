@@ -259,6 +259,9 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'automation', fieldId: 'rules.list', labelKey: 'settings.rulesPage.heading', panel: 'rules', keywordKeys: ['settings.rulesPage.description', 'settings.rulesPage.addButton'], keywords: ['trigger', 'when', 'doorbell'] },
   { pageId: 'automation', fieldId: 'liveValues.list', labelKey: 'settings.sharedStatePage.heading', panel: 'live', keywordKeys: ['settings.sharedStatePage.intro.body1', 'settings.sharedStatePage.intro.body2'], keywords: ['shared state', 'state', 'home assistant'] },
 
+  // The phone apps send people here by name: "open Settings, then On your phone. The code and the address are there."
+  { pageId: 'phone', fieldId: 'onYourPhone.app', labelKey: 'settings.phonePage.app.title', keywordKeys: ['settings.phonePage.app.description', 'settings.phonePage.app.cardTitle', 'settings.phonePage.app.codeLabel'] },
+  { pageId: 'phone', fieldId: 'onYourPhone.browser', labelKey: 'settings.phonePage.browser.title', keywordKeys: ['settings.phonePage.browser.description'] },
   { pageId: 'phone', fieldId: 'onYourPhone.password', labelKey: 'settings.phonePage.password.label', keywordKeys: ['settings.phonePage.description'], keywords: ['remote', 'chores page', 'kids'] },
   { pageId: 'phone', fieldId: 'onYourPhone.print', labelKey: 'settings.phonePage.print.label', keywordKeys: ['settings.phonePage.print.description'], keywords: ['qr', 'qr code', 'scan', 'fridge'] },
 

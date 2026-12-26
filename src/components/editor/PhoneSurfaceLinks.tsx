@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ChevronRight, Copy, ListChecks, ListTodo, Check, Images, MessageSquareText, Smartphone, UtensilsCrossed } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslate } from '@/i18n';
@@ -180,19 +180,16 @@ function PhoneSurfaceDialogCard({ surface, context, origin, codeOrigin }: { surf
  * plain HTTP `navigator.clipboard` is absent and `copyText` falls back to a
  * hidden textarea, which can itself be refused.
  */
-export function CopyLinkButton({ surface, context, origin }: { surface: PhoneSurface; context?: PhoneContext; origin: string }) {
-  const t = useTranslate('editor');
+export function CopyTextButton({ text, label, testId }: { text: string; label: string; testId?: string }) {
   const tCore = useTranslate('core');
   const { copied, copy } = useCopyFlash();
 
-  const handleCopy = useCallback(() => {
-    void copy(phoneSurfaceUrl(surface, origin, context));
-  }, [copy, surface, context, origin]);
-
   return (
     <button
-      onClick={handleCopy}
-      disabled={!origin}
+      type="button"
+      onClick={() => void copy(text)}
+      disabled={!text}
+      data-testid={testId}
       className="flex items-center gap-1.5 rounded-md border border-hs-border-strong bg-hs-card px-2 py-1 text-xs text-hs-text-body transition-colors hover:bg-hs-hover disabled:opacity-50"
     >
       {copied ? (
@@ -200,7 +197,13 @@ export function CopyLinkButton({ surface, context, origin }: { surface: PhoneSur
       ) : (
         <Copy className="h-3 w-3" aria-hidden="true" />
       )}
-      {copied ? tCore('status.copied') : t('phoneSurfaces.dialog.copyLink')}
+      {copied ? tCore('status.copied') : label}
     </button>
   );
+}
+
+/** `CopyTextButton` for the link of one phone surface. */
+export function CopyLinkButton({ surface, context, origin }: { surface: PhoneSurface; context?: PhoneContext; origin: string }) {
+  const t = useTranslate('editor');
+  return <CopyTextButton text={origin ? phoneSurfaceUrl(surface, origin, context) : ''} label={t('phoneSurfaces.dialog.copyLink')} />;
 }

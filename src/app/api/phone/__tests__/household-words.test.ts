@@ -68,8 +68,8 @@ describe('a refusal on the phone app\'s routes', () => {
   });
 
   it('is said that way on the routes that are open before anybody is signed in too', async () => {
-    const atHome = await said(await hello.POST(ask('/api/phone/hello', { method: 'POST', body: { phone: 'a'.repeat(24), nonce: 'x' } })));
-    expect(atHome[1]).toEqual({ error: 'Das geht nur über die Adresse, die euer Zuhause im Internet hat.', code: 'phone.onlyFromOutside' });
+    const noSense = await said(await hello.POST(ask('/api/phone/hello', { method: 'POST', body: { phone: 'a'.repeat(24), nonce: 'x' } })));
+    expect(noSense).toEqual([400, { error: expect.stringMatching(/^Home Screens konnte damit nichts anfangen\./), code: 'phone.badRequest' }]);
     const notLinked = await said(await signInRoute.POST(ask('/api/phone/sign-in', { method: 'POST', body: { pass: `hst_${'p'.repeat(40)}`, name: 'iPhone', platform: 'ios' } })));
     expect([notLinked[0], notLinked[1].code]).toEqual([409, 'phone.hubNotLinked']);
     expect(notLinked[1].error).toMatch(/^Dieses Home Screens ist nicht mehr mit deinem Konto verknüpft\./);
@@ -89,7 +89,7 @@ describe('a refusal on the phone app\'s routes', () => {
     // A refusal from a store a phone route calls into is found where every refusal's sentence is.
     expect((await bodyInHouseholdWords({ error: 'Full.', code: 'storage.full' })).error).toMatch(/^Home Screens kann/);
     const fine = await hello.GET(ask('/api/phone/hello'));
-    expect([fine.status, await fine.json()]).toEqual([200, { app: 1 }]);
+    expect([fine.status, await fine.json()]).toEqual([200, { app: 1, password: true }]);
   });
 });
 

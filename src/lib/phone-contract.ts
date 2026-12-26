@@ -15,10 +15,12 @@
  */
 import { MIN_APP, PHONE_APP_VERSION } from './phone-app';
 import { PASS } from './phone-account';
+import { KID_PIN, KID_PIN_DIGITS } from './auth';
 import { INSTALL_ID, MAX_PHONES, PHONE_BEARER } from './phone-keys';
+import { GONE_PHONE_LIFE_MS, HUB_ID, MAX_GONE_PHONES } from './phone-keys-file';
 import { NEWS_TAB, NEWS_TABS, TIMER_NEWS_TTL_SECONDS } from './phone-news';
 import { CLIENT_ID } from './phone-once';
-import { PROOF_NONCE, PROOF_USE, proofForPhone } from './phone-proof';
+import { GONE_USE, HOME_PROOF_USE, PROOF_NONCE, PROOF_USE, goneAnswer, goneKeyOf, proofForPhone } from './phone-proof';
 import { PHONE_REFUSALS } from './phone-refusals';
 import { ANDROID_PUSH_TOKEN, MAX_PHONE_NAME, PUSH_TOKEN } from './phone-settings';
 import { PUSH_BATCH } from './phone-push-service';
@@ -31,6 +33,12 @@ import { WALL_APP_BRIDGE, WALL_APP_WORD, wallAppMessage } from './wall-app';
 const PROOF_EXAMPLES = [
   { phoneId: '0123456789abcdef01234567', sealKey: Buffer.alloc(32, 7).toString('base64'), nonce: Buffer.from([...Array(32).keys()]).toString('base64'), host: 'smith.homescreens.link' },
   { phoneId: '0123456789abcdef01234567', sealKey: Buffer.alloc(32, 7).toString('base64'), nonce: Buffer.from([...Array(32).keys()]).toString('base64'), host: 'Localhost:4803' },
+];
+
+/** The same phone and question, asked at a home address. */
+const HOME_EXAMPLES = [
+  { phoneId: '0123456789abcdef01234567', sealKey: Buffer.alloc(32, 7).toString('base64'), nonce: Buffer.from([...Array(32).keys()]).toString('base64'), host: '192.168.1.20:3000' },
+  { phoneId: '0123456789abcdef01234567', sealKey: Buffer.alloc(32, 7).toString('base64'), nonce: Buffer.from([...Array(32).keys()]).toString('base64'), host: 'kitchen.local:3000' },
 ];
 
 /** `sealVectors` is `src/lib/__tests__/fixtures/seal-vectors.json`, which the hub's own sealing is tested against. */
@@ -61,16 +69,28 @@ export function phoneContract(sealVectors: unknown) {
       pushToken: String(PUSH_TOKEN),
       androidPushToken: String(ANDROID_PUSH_TOKEN),
       clientId: String(CLIENT_ID),
+      /** `hub` in the answer that carries a new key: what this hub calls itself to the phones. */
+      hubId: String(HUB_ID),
+      /** The household's PIN for leaving kid view, on a hub with no password. */
+      kidPin: String(KID_PIN),
     },
     limits: {
       phoneNameCharacters: MAX_PHONE_NAME,
       phonesSignedIn: MAX_PHONES,
+      kidPinDigits: { ...KID_PIN_DIGITS },
+      /** What is kept of a phone that was taken off the list, to answer it `gone` at home: for how many phones, and for how long. The apps have no number for either. */
+      gonePhonesKept: MAX_GONE_PHONES,
+      gonePhoneDays: GONE_PHONE_LIFE_MS / (24 * 60 * 60 * 1000),
     },
+    /** How kid view is left, as `kidLock` in GET /api/phone/me says it. */
+    kidLock: ['password', 'pin', 'none'],
     routes: {
       /** Open at the remote door with no key. */
       open: REMOTE_OPEN_ROUTES.filter(({ path }) => path.startsWith('/api/phone/')).flatMap(({ methods, path }) => methods.filter((method) => method !== 'HEAD').map((method) => ({ method, path }))),
       /** Opened by the phone's key, with the most each may send. */
       withKey: REMOTE_PHONE_ROUTES.map(({ method, path, maxBodyBytes }) => ({ method, path, maxBodyBytes })),
+      /** Answered only at a home address, and refused through the remote door. */
+      atHomeOnly: [{ method: 'PUT', path: '/api/phone/kid-pin' }],
     },
     /** Every code the app's routes refuse with, and its status. `error` beside it is in the household's language. */
     refusals: Object.fromEntries(Object.entries(PHONE_REFUSALS).map(([code, { status }]) => [code, status]).sort(([a], [b]) => String(a).localeCompare(String(b)))),
@@ -88,6 +108,21 @@ export function phoneContract(sealVectors: unknown) {
       use: PROOF_USE,
       how: 'key = HMAC-SHA256(sealKey bytes, use); proof = base64(HMAC-SHA256(key, nonce + "\\n" + phoneId + "\\n" + lower-case host)). The answer may carry previousProof, made the same way with the seal key the phone had before its last sign-in through the account: a phone takes whichever matches the key it holds.',
       examples: PROOF_EXAMPLES.map((example) => ({ ...example, proof: proofForPhone({ id: example.phoneId, sealKey: example.sealKey }, example.nonce, example.host) })),
+    },
+    /** The same at a home address: made for another use, by the door a question came through, so neither proof is good in place of the other. */
+    proofAtHome: {
+      use: HOME_PROOF_USE,
+      how: 'As proof, with this use. A hub makes it only for a question that did not come through its remote door, and the one above only for a question that did. A key is good only at the door it was made at.',
+      examples: HOME_EXAMPLES.map((example) => ({ ...example, proof: proofForPhone({ id: example.phoneId, sealKey: example.sealKey }, example.nonce, example.host, HOME_PROOF_USE) })),
+    },
+    /** What a hub at home answers a phone it took off its list, in a 401 phone.unknown. Never through the remote door, and never a proof. */
+    gone: {
+      use: GONE_USE,
+      how: 'goneKey = base64(HMAC-SHA256(sealKey bytes, use)), the one thing the hub keeps of that phone; gone = base64(HMAC-SHA256(goneKey bytes, nonce + "\\n" + phoneId + "\\n" + lower-case host)).',
+      examples: HOME_EXAMPLES.map((example) => {
+        const goneKey = goneKeyOf(example.sealKey);
+        return { ...example, goneKey, gone: goneAnswer(goneKey, example.phoneId, example.nonce, example.host) };
+      }),
     },
     seal: sealVectors,
     /** A tablet as a display: the app showing the wall (`/display`) in a web view of its own (`wall-app.ts`). */

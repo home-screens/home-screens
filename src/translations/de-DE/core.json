@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "Dieses Handy ist in der Kinderansicht. Ein Erwachsener kann es mit dem Passwort zurückstellen.",
+      "kidViewPin": "Dieses Handy ist in der Kinderansicht. Ein Erwachsener kann es mit der PIN für die Kinderansicht zurückstellen.",
+      "wrongPin": "Diese PIN stimmt nicht.",
       "unknown": "Dieses Handy ist nicht mehr angemeldet. Melde dich in der Home Screens-App wieder an.",
       "badRequest": "Home Screens konnte damit nichts anfangen. Versuch es noch einmal, und aktualisiere die App, wenn es wieder passiert.",
       "nameMissing": "Gib diesem Handy einen Namen.",
@@ -201,6 +203,10 @@
       "unreadable": "Home Screens kann seine Liste der angemeldeten Handys gerade nicht lesen. Bitte einen Erwachsenen, zu Hause nach Home Screens zu sehen.",
       "tooLarge": "Das ist zu viel auf einmal. Versuch es mit etwas Kleinerem.",
       "notAnswering": "Home Screens antwortet gerade nicht. Versuch es gleich noch einmal.",
+      "pinShape": "Eine PIN hat {min} bis {max} Ziffern.",
+      "pinFirst": "Lege zuerst eine PIN für die Kinderansicht fest.",
+      "pinAtHome": "Die PIN kann nur zu Hause festgelegt werden, im eigenen WLAN.",
+      "passwordSet": "Dieses Home Screens hat ein Passwort. Die Kinderansicht wird mit dem Passwort verlassen.",
       "tooManyTries": "Zu viele Versuche. Versuch es später noch einmal."
     },
     "auth": {

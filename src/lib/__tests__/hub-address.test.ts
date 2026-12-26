@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type os from 'os';
-import { pickLanIpv4 } from '../hub-address';
+import { homeAddresses, pickLanIpv4 } from '../hub-address';
 
 type Info = os.NetworkInterfaceInfo;
 
@@ -41,5 +41,36 @@ describe('pickLanIpv4', () => {
 
   it('returns null with no interfaces at all', () => {
     expect(pickLanIpv4({})).toBeNull();
+  });
+});
+
+describe('homeAddresses', () => {
+  const pi = { ip: '192.168.1.20', name: 'kitchen', named: true, port: 3000, docker: false };
+
+  it('gives the address on the home network, then the name, both in plain http on the hub\'s own port', () => {
+    expect(homeAddresses(pi)).toEqual(['http://192.168.1.20:3000', 'http://kitchen.local:3000']);
+    expect(homeAddresses({ ...pi, port: 8080 })).toEqual(['http://192.168.1.20:8080', 'http://kitchen.local:8080']);
+  });
+
+  it('takes the name as the computer says it, whatever it has after it', () => {
+    for (const name of ['Kitchen', 'kitchen.local', 'kitchen.local.', 'kitchen.lan', 'kitchen.home.example.com']) {
+      expect(homeAddresses({ ...pi, ip: null, name }), name).toEqual(['http://kitchen.local:3000']);
+    }
+  });
+
+  it('leaves the name out when nothing answers for it, or it is not one the app takes', () => {
+    expect(homeAddresses({ ...pi, named: false })).toEqual(['http://192.168.1.20:3000']);
+    expect(homeAddresses({ ...pi, name: 'my_pi' })).toEqual(['http://192.168.1.20:3000']);
+    expect(homeAddresses({ ...pi, name: '' })).toEqual(['http://192.168.1.20:3000']);
+  });
+
+  it('leaves out an address that is not a home one', () => {
+    // A computer with an address of its own on the internet: the app would refuse it.
+    expect(homeAddresses({ ...pi, ip: '8.8.8.8' })).toEqual(['http://kitchen.local:3000']);
+    expect(homeAddresses({ ...pi, ip: null, named: false })).toEqual([]);
+  });
+
+  it('tells nothing from inside a container, where both are the container\'s own', () => {
+    expect(homeAddresses({ ...pi, ip: '172.17.0.2', docker: true })).toEqual([]);
   });
 });
