@@ -11,7 +11,7 @@ nextjs:
       canonical: /terms
 ---
 
-These terms cover the Home Screens software, the sign-in helper at auth.homescreens.dev, and the homescreens.dev website, all made by the Home Screens project ("we"). By using them you agree to these terms.
+These terms cover the Home Screens software, the sign-in helper at auth.homescreens.dev, and the homescreens.dev website, all made by Home Screens LLC ("we"). By using them you agree to these terms.
 
 ## 1. The software
 
@@ -45,4 +45,4 @@ We may update these terms. We'll post the new version here and change the date a
 
 ## 8. Contact
 
-Questions: [hello@homescreens.dev](mailto:hello@homescreens.dev).
+Home Screens LLC runs Home Screens, the sign-in helper and this website. Questions: [hello@homescreens.dev](mailto:hello@homescreens.dev).

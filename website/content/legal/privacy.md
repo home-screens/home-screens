@@ -11,7 +11,7 @@ nextjs:
       canonical: /privacy
 ---
 
-Home Screens is free, open-source software for a wall display you run at home, made by the Home Screens project ("we"). This policy covers the Home Screens software, the sign-in helper at auth.homescreens.dev, and the homescreens.dev website.
+Home Screens is free, open-source software for a wall display you run at home, made by Home Screens LLC ("we"). This policy covers the Home Screens software, the sign-in helper at auth.homescreens.dev, and the homescreens.dev website.
 
 ## The short version
 
@@ -93,4 +93,4 @@ If this policy changes, we'll update it here and change the date at the top. Big
 
 ## 9. Contact
 
-Questions or deletion requests: [hello@homescreens.dev](mailto:hello@homescreens.dev).
+Home Screens LLC runs Home Screens, the sign-in helper and this website. Questions or deletion requests: [hello@homescreens.dev](mailto:hello@homescreens.dev).

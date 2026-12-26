@@ -76,7 +76,8 @@ export function Footer() {
         </div>
 
         <div className="mt-12 border-t border-[#222] pt-8 text-center text-xs text-neutral-600">
-          MIT License. Built with Next.js, Tailwind CSS, and Raspberry Pi.
+          <p>MIT License. Built with Next.js, Tailwind CSS, and Raspberry Pi.</p>
+          <p className="mt-2">© {new Date().getFullYear()} Home Screens LLC</p>
         </div>
       </Container>
     </footer>
