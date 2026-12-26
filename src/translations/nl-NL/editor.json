@@ -2917,7 +2917,7 @@
         "dockerCheck": "Controleer of dit echt het adres van je apparaat is. Sommige Docker-opstellingen geven elke bezoeker door als hetzelfde adres, en dan kunnen deze beperkingen apparaten niet uit elkaar houden.",
         "remoteAccessConfirm": {
           "title": "Toegang op afstand uitzetten?",
-          "body": "“{switchName}” en toegang op afstand kunnen niet allebei aan staan. Als je dit opslaat, gaat het adres van je gezin dicht totdat je toegang op afstand weer aanzet. Je koppeling en je abonnement blijven bewaard.",
+          "body": "“{switchName}” en toegang op afstand kunnen niet allebei aan staan. Als je dit opslaat, wordt het adres van je gezin uitgezet totdat je toegang op afstand weer aanzet. Je koppeling en je abonnement blijven bewaard.",
           "confirm": "Opslaan en adres sluiten"
         }
       },
@@ -2949,9 +2949,9 @@
         "wallsOff": "Een display dat nu uit staat, vraagt om binnengelaten te worden zodra het weer aangaat.",
         "wallsSeeList": "Bekijk de lijst",
         "remoteAccess": {
-          "short": "Toegang op afstand heeft een wachtwoord van {min} tekens of meer nodig, en dit is korter. Thuis werkt het, maar als je het opslaat, gaat het adres van je gezin dicht totdat je een langer wachtwoord kiest en toegang op afstand weer aanzet.",
-          "common": "Dit wachtwoord wordt door heel veel mensen gebruikt, dus het is niet veilig voor toegang op afstand. Thuis werkt het, maar als je het opslaat, gaat het adres van je gezin dicht totdat je een ander kiest en toegang op afstand weer aanzet.",
-          "remove": "Toegang op afstand kan niet aan staan zonder wachtwoord. Als je het weghaalt, gaat het adres van je gezin dicht totdat je een nieuw wachtwoord instelt en toegang op afstand weer aanzet.",
+          "short": "Toegang op afstand heeft een wachtwoord van {min} tekens of meer nodig, en dit is korter. Thuis werkt het, maar als je het opslaat, wordt het adres van je gezin uitgezet totdat je een langer wachtwoord kiest en toegang op afstand weer aanzet.",
+          "common": "Dit wachtwoord staat op de lijst met wachtwoorden die heel veel mensen gebruiken, dus het is te makkelijk te raden voor toegang op afstand. Thuis werkt het, maar als je het opslaat, wordt het adres van je gezin uitgezet totdat je een ander kiest en toegang op afstand weer aanzet.",
+          "remove": "Toegang op afstand kan niet aan staan zonder wachtwoord. Als je het weghaalt, wordt het adres van je gezin uitgezet totdat je een nieuw wachtwoord instelt en toegang op afstand weer aanzet.",
           "confirmRemove": "Weghalen en adres sluiten"
         }
       },
@@ -2992,29 +2992,30 @@
       "lead": {
         "off": {
           "title": "Toegang op afstand staat uit",
-          "body": "De editor en de gezinsafstandsbediening gaan alleen open op de wifi thuis.",
-          "paused": "Je adres is gesloten totdat je toegang op afstand weer aanzet. Het blijft van jou."
+          "body": "De editor en de gezinsafstandsbediening werken alleen op je wifi thuis.",
+          "paused": "Je adres staat uit totdat je toegang op afstand weer aanzet. Het blijft van jou."
         },
         "blocked": {
           "title": "Toegang op afstand kan nog niet worden ingesteld",
-          "noPassword": "Home Screens heeft geen wachtwoord.",
-          "shortPassword": "Je wachtwoord is hiervoor te kort.",
-          "commonPassword": "Je wachtwoord is er een dat heel veel mensen gebruiken.",
-          "unknownPassword": "Home Screens heeft je wachtwoord nog niet gezien.",
-          "onlyAllowedNetworks": "“{switchName}” staat aan."
+          "noPassword": "Toegang op afstand heeft een wachtwoord van {min} tekens of meer nodig, en Home Screens heeft nog geen wachtwoord.",
+          "shortPassword": "Toegang op afstand heeft een wachtwoord van {min} tekens of meer nodig, en dat van jou is korter.",
+          "commonPassword": "Je wachtwoord is te makkelijk te raden voor toegang op afstand.",
+          "unknownPassword": "Toegang op afstand heeft een wachtwoord van {min} tekens of meer nodig. Typ dat van jou hieronder, zodat Home Screens het kan controleren.",
+          "onlyAllowedNetworks": "“{switchName}” staat aan.",
+          "checkTitle": "Eén korte controle voordat je toegang op afstand instelt"
         },
         "linking": {
           "title": "Bezig met koppelen aan je account",
-          "body": "Rond het af op de website. Deze pagina gaat vanzelf verder als je klaar bent."
+          "body": "Rond het af op de website. Deze pagina wordt bijgewerkt als je klaar bent."
         },
         "linked": {
           "title": "Gekoppeld aan je account",
-          "chooseAddress": "Er is nog één ding te doen op de website: het adres van je gezin kiezen.",
+          "chooseAddress": "Er is nog één stap te doen op de website: het adres van je gezin kiezen.",
           "ready": "Je account en het adres van je gezin zijn klaar."
         },
         "unreachable": {
           "title": "Gekoppeld, maar de dienst voor toegang op afstand is nu niet bereikbaar",
-          "body": "Home Screens probeert het vanzelf opnieuw."
+          "body": "Home Screens blijft het proberen."
         },
         "ended": {
           "title": "Toegang op afstand is gestopt",
@@ -3022,63 +3023,63 @@
         },
         "cannotRun": {
           "title": "Toegang op afstand kan op deze computer niet draaien",
-          "body": "Het hulpprogramma voor toegang op afstand bestaat niet voor de computer waarop Home Screens draait. Back-upopslag werkt hier wel gewoon. Wil je hier ook toegang op afstand gebruiken, dan kan degene die Home Screens heeft ingesteld cloudflared installeren en Home Screens starten met HS_REMOTE_HELPER_PATH ingesteld op de plek waar het staat."
+          "body": "Toegang op afstand werkt niet op de computer waarop Home Screens draait. Back-upopslag werkt hier wel gewoon. Wil je hier ook toegang op afstand gebruiken, dan kan degene die Home Screens heeft ingesteld cloudflared installeren en Home Screens starten met HS_REMOTE_HELPER_PATH ingesteld op de plek waar het staat."
         },
         "settingUp": {
           "title": "Toegang op afstand wordt ingesteld…",
-          "body": "Dit duurt ongeveer een minuut. Je kunt deze pagina verlaten, het gaat vanzelf door."
+          "body": "Dit duurt ongeveer een minuut. Je kunt deze pagina verlaten terwijl het wordt afgerond."
         },
         "failed": {
           "title": "Toegang op afstand staat nog niet aan",
-          "body": "Het instellen is halverwege gestopt. Thuis is er niets veranderd, en je bent nog steeds gekoppeld."
+          "body": "Het instellen is niet afgerond. Thuis is er niets veranderd, en je bent nog steeds gekoppeld."
         },
         "on": {
           "title": "Toegang op afstand staat aan",
-          "body": "Je gezin kan de editor en de gezinsafstandsbediening overal vandaan openen, na het aanmelden.",
+          "body": "Je gezin kan zich overal vandaan aanmelden bij de editor en de gezinsafstandsbediening.",
           "notConnectedTitle": "Toegang op afstand staat aan, maar je adres is nu niet bereikbaar",
-          "pausedTitle": "Toegang op afstand staat aan, maar aanmelden van buitenaf is gepauzeerd",
+          "pausedTitle": "Toegang op afstand staat aan, maar aanmelden via je adres is gepauzeerd",
           "pausedBody": "Het kan weer om {time}. Thuis aanmelden werkt gewoon."
         },
         "stopped": {
-          "password": "Home Screens heeft je adres gesloten omdat het wachtwoord niet meer sterk genoeg is voor toegang van buitenaf.",
-          "networks": "“{switchName}” is aangezet, en die twee kunnen niet samen aan staan.",
-          "subscription": "Home Screens heeft je adres gesloten toen het abonnement afliep.",
-          "closedByService": "Je adres is gesloten vanuit je account op de website.",
-          "badRouting": "Home Screens heeft je adres gesloten om je huis veilig te houden.",
-          "sorted": "Home Screens heeft je adres een tijdje geleden gesloten. Wat in de weg zat, is inmiddels in orde gemaakt."
+          "password": "Home Screens heeft je adres uitgezet omdat het wachtwoord niet meer sterk genoeg is voor toegang op afstand.",
+          "networks": "“{switchName}” is aangezet, en dat kan niet tegelijk met toegang op afstand aan staan.",
+          "subscription": "Home Screens heeft je adres uitgezet toen het abonnement afliep.",
+          "closedByService": "Je adres is uitgezet vanuit je account op de website.",
+          "badRouting": "Home Screens heeft je adres uitgezet om je huis veilig te houden.",
+          "sorted": "Home Screens heeft je adres een tijdje geleden uitgezet. Het probleem is inmiddels opgelost."
         },
         "keyRefused": {
-          "title": "De dienst voor toegang op afstand kent deze Home Screens nu niet",
-          "body": "Je adres is voorlopig dicht, en Home Screens blijft het vanzelf navragen. Als de dienst alleen even de draad kwijt was, komt alles terug zonder dat je iets hoeft te doen. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
-          "bodyClosed": "Je adres is dicht en blijft dicht. Home Screens blijft het vanzelf navragen, en zodra de dienst deze Home Screens weer kent, kun je toegang op afstand hier weer aanzetten. Als hij deze Home Screens na een dag nog steeds niet kent, wordt de koppeling hier weggehaald en kun je opnieuw koppelen.",
-          "keepClosed": "Mijn adres dicht houden",
-          "keepClosedHint": "Je adres is nu dicht. Het gaat vanzelf weer open zodra de dienst deze Home Screens weer kent, tenzij je ervoor kiest het dicht te houden."
+          "title": "De dienst voor toegang op afstand herkent deze Home Screens nu niet",
+          "body": "Je adres staat voorlopig uit, en Home Screens blijft het controleren. Als de dienst alleen even een storing had, komt alles automatisch terug. Als dit langer dan een dag duurt, wordt deze Home Screens losgemaakt van je account en kun je hem opnieuw koppelen.",
+          "bodyClosed": "Je adres staat uit en blijft uit. Home Screens blijft het controleren, en zodra de dienst deze Home Screens weer herkent, kun je toegang op afstand hier weer aanzetten. Als dit langer dan een dag duurt, wordt deze Home Screens losgemaakt van je account en kun je hem opnieuw koppelen.",
+          "keepClosed": "Mijn adres uit laten",
+          "keepClosedHint": "Je adres staat nu uit. Het gaat automatisch weer aan zodra de dienst deze Home Screens weer herkent, tenzij je ervoor kiest het uit te laten."
         }
       },
       "notices": {
         "noPassword": {
           "title": "Stel eerst een wachtwoord in",
-          "body": "Van buitenaf is het wachtwoord het enige slot op de deur. Zonder wachtwoord kan iedereen die je adres vindt de editor openen. Het moet {min} tekens of meer hebben."
+          "body": "Buitenshuis is het wachtwoord het enige dat je Home Screens beschermt. Zonder wachtwoord kan iedereen die je adres vindt de editor openen. Gebruik {min} tekens of meer."
         },
         "shortPassword": {
           "title": "Kies een langer wachtwoord",
-          "body": "Van buitenaf is het wachtwoord het enige slot op de deur, dus het moet {min} tekens of meer hebben. Drie of vier woorden achter elkaar werken goed en zijn makkelijk te onthouden. Thuis blijft je wachtwoord werken tot je het wijzigt."
+          "body": "Buitenshuis is het wachtwoord het enige dat je Home Screens beschermt, dus het moet {min} tekens of meer hebben. Drie of vier woorden achter elkaar werken goed en zijn makkelijk te onthouden. Thuis blijft je huidige wachtwoord werken tot je het wijzigt."
         },
         "commonPassword": {
-          "title": "Kies een wachtwoord dat alleen van jou is",
-          "body": "Dat van jou staat op de lijst met wachtwoorden die heel veel mensen gebruiken, en die probeert een vreemde het eerst. Kies een ander met {min} tekens of meer. Thuis blijft je wachtwoord werken tot je het wijzigt."
+          "title": "Kies een wachtwoord dat moeilijker te raden is",
+          "body": "Dat van jou staat op de lijst met wachtwoorden die heel veel mensen gebruiken, en die probeert een vreemde het eerst. Kies een ander met {min} tekens of meer. Thuis blijft je huidige wachtwoord werken tot je het wijzigt."
         },
         "unknownPassword": {
-          "title": "Meld je één keer af en weer aan",
-          "body": "Je wachtwoord is ingesteld voordat toegang op afstand er was, en Home Screens bewaart nooit een leesbare kopie. Daarom weet het nog niet of dat van jou lang genoeg is. Dat blijkt de volgende keer dat je je thuis aanmeldt. Meld je af, meld je weer aan en kom terug naar deze pagina."
+          "title": "Typ je wachtwoord om het te controleren",
+          "body": "Home Screens bewaart geen leesbare kopie van je wachtwoord en weet dus pas hoe lang het is als je het intypt. Er wordt niets gewijzigd of verstuurd."
         },
         "onlyAllowedNetworks": {
           "title": "Zet eerst “{switchName}” uit",
-          "body": "Die schakelaar weigert alles wat niet op je lijst met netwerken staat, en iemand die niet thuis is staat daar nooit op. De twee kunnen dus niet tegelijk aan staan. Zet hem uit bij {place} en kom dan terug."
+          "body": "Die schakelaar blokkeert elk netwerk dat niet op je lijst staat, en iemand die niet thuis is staat daar nooit op. Hij kan dus niet tegelijk met toegang op afstand aan staan. Zet hem uit bij {place} en kom dan terug."
         },
         "expired": {
           "title": "Die code is verlopen",
-          "body": "Er is niets gekoppeld. Maak een nieuwe code en typ de nieuwe op de website. Wat je daar al hebt gedaan, blijft bewaard."
+          "body": "Er is niets gekoppeld. Maak een nieuwe code en typ die op de website. Wat je daar al hebt gedaan, blijft bewaard."
         },
         "refused": {
           "title": "Home Screens is niet gekoppeld",
@@ -3086,43 +3087,43 @@
         },
         "unlinkedElsewhere": {
           "title": "Deze Home Screens is niet meer gekoppeld",
-          "body": "Hij is op de website losgemaakt van je account, of een andere Home Screens heeft zijn plaats ingenomen. Thuis is er niets veranderd. Koppel hem opnieuw om toegang op afstand hier weer te gebruiken."
+          "body": "Hij is op de website losgemaakt van je account, of een andere Home Screens heeft hem vervangen. Thuis is er niets veranderd. Koppel hem opnieuw om toegang op afstand hier weer te gebruiken."
         },
         "serviceUnreachable": {
           "title": "De dienst voor toegang op afstand is niet bereikbaar",
-          "body": "Home Screens kon de dienst voor toegang op afstand zojuist niet bereiken. Thuis blijft alles werken. Het ligt bijna altijd aan het internet thuis: kijk of andere dingen in huis online zijn."
+          "body": "Thuis blijft alles werken. Het ligt meestal aan het internet thuis: kijk of andere dingen in huis online zijn."
         },
         "helperTooOld": {
           "title": "Werk Home Screens bij om toegang op afstand te houden",
-          "body": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Die van jou werkt nog tot {day}, daarna gaat je adres niet meer open. Bijwerken duurt een paar minuten.",
-          "bodyElsewhere": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Die van jou werkt nog tot {day}, daarna gaat je adres niet meer open. Haal de nieuwste Home Screens op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
+          "body": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Die van jou werkt nog tot {day}, daarna werkt je adres niet meer. Bijwerken duurt een paar minuten.",
+          "bodyElsewhere": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Die van jou werkt nog tot {day}, daarna werkt je adres niet meer. Werk Home Screens bij op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
         },
         "notConnected": {
           "title": "Je adres is nu niet verbonden",
-          "body": "Home Screens probeert het om de paar seconden opnieuw en je adres komt vanzelf terug, je hoeft hier niets te doen. Thuis blijft alles werken. Het ligt bijna altijd aan het internet thuis: kijk of andere dingen in huis online zijn."
+          "body": "Home Screens probeert het om de paar seconden opnieuw, en je adres komt automatisch terug. Thuis blijft alles werken. Het ligt meestal aan het internet thuis: kijk of andere dingen in huis online zijn."
         },
         "signInPaused": {
-          "title": "Te veel verkeerde wachtwoorden van buitenaf",
-          "body": "Er is van buitenaf {tries} keer in {minutes} minuten een verkeerd wachtwoord ingevuld, dus Home Screens neemt tot {time} geen wachtwoorden van buitenaf meer aan. Niemand is binnengekomen. Thuis verandert er niets: aanmelden werkt zoals altijd, en wie al aangemeld is, thuis of onderweg, blijft aangemeld. Denk je dat iemand aan het raden is, dan helpt een langer wachtwoord het best."
+          "title": "Te veel verkeerde wachtwoorden",
+          "body": "Er is via je adres {tries} keer in {minutes} minuten een verkeerd wachtwoord ingevuld, dus aanmelden via je adres is gepauzeerd tot {time}. Niemand is binnengekomen. Thuis aanmelden werkt nog gewoon, en wie al aangemeld is, blijft aangemeld. Denk je dat iemand aan het raden is, gebruik dan een langer wachtwoord."
         },
         "failed-unreachable": {
           "title": "De dienst voor toegang op afstand was niet bereikbaar",
-          "body": "Home Screens kon de dienst niet bereiken om je adres klaar te maken. Kijk of Home Screens online is en probeer het dan opnieuw."
+          "body": "Home Screens kon de dienst niet bereiken om je adres in te stellen. Kijk of Home Screens online is en probeer het dan opnieuw."
         },
         "failed-tooMany": {
           "title": "Te veel pogingen achter elkaar",
-          "body": "Na zoveel pogingen vraagt de dienst voor toegang op afstand om een pauze. Wacht een uur en probeer het dan opnieuw."
+          "body": "De dienst voor toegang op afstand beperkt hoe vaak je het achter elkaar kunt proberen. Wacht een uur en probeer het dan opnieuw."
         },
         "failed-download": {
-          "title": "Het hulpprogramma voor toegang op afstand kon niet worden opgehaald",
+          "title": "Het hulpprogramma voor toegang op afstand kon niet worden gedownload",
           "body": "Het downloaden stopte halverwege. Kijk of Home Screens online is en probeer het dan opnieuw."
         },
         "failed-notReal": {
-          "title": "Het hulpprogramma dat aankwam is niet het echte",
-          "body": "Home Screens heeft het weggegooid zonder het te starten. Probeer het opnieuw. Blijft het gebeuren, laat toegang op afstand dan uit en laat het ons weten."
+          "title": "Het gedownloade hulpprogramma is niet door de veiligheidscontrole gekomen",
+          "body": "Home Screens heeft het verwijderd zonder het te starten. Probeer het opnieuw. Blijft het gebeuren, laat toegang op afstand dan uit en laat het ons weten."
         },
         "failed-storage": {
-          "title": "Het hulpprogramma voor toegang op afstand kon niet worden bewaard",
+          "title": "Het hulpprogramma voor toegang op afstand kon niet worden opgeslagen",
           "body": "Home Screens kon een bestand dat het nodig heeft niet opslaan, waarschijnlijk omdat de opslag vol is. Maak wat ruimte vrij en probeer het dan opnieuw."
         },
         "failed-doorTaken": {
@@ -3135,15 +3136,15 @@
         },
         "failed-notConnected": {
           "title": "Het hulpprogramma voor toegang op afstand kreeg geen verbinding",
-          "body": "Het is gestart, maar kwam nooit door tot de dienst voor toegang op afstand. Kijk of andere dingen in huis online zijn en probeer het dan opnieuw. Sommige netwerken, zoals op een school of op het werk, laten het niet door."
+          "body": "Het is gestart, maar kon de dienst voor toegang op afstand niet bereiken. Kijk of andere dingen in huis online zijn en probeer het dan opnieuw. Sommige netwerken, zoals op een school of op het werk, blokkeren het."
         },
         "failed-notAnswering": {
-          "title": "Je adres reageert van buitenaf nog niet",
+          "title": "Je adres werkt nog niet",
           "body": "Home Screens heeft het een paar minuten geprobeerd. Een nieuw adres heeft soms even nodig voordat het overal werkt, dus wacht een paar minuten en probeer het opnieuw."
         },
         "stopped-password": {
           "title": "Toegang op afstand heeft zichzelf uitgezet",
-          "body": "Het wachtwoord is veranderd of weggehaald, en van buitenaf is dat het enige slot op de deur. Je adres, je koppeling en je abonnement blijven bewaard. Zet toegang op afstand hieronder weer aan."
+          "body": "Het wachtwoord is veranderd of weggehaald, en toegang op afstand heeft een sterk wachtwoord nodig. Je adres, je koppeling en je abonnement blijven bewaard. Zet toegang op afstand hieronder weer aan."
         },
         "stopped-networks": {
           "title": "“{switchName}” heeft toegang op afstand uitgezet",
@@ -3151,55 +3152,55 @@
         },
         "stopped-subscription": {
           "title": "Toegang op afstand is gestopt toen je abonnement afliep",
-          "body": "Je hebt verlengd, dus Home Screens opent je adres vanzelf weer. Dat duurt ongeveer een minuut, en je adres is hetzelfde als eerst. Is het daarna nog steeds dicht, zet toegang op afstand dan hieronder weer aan.",
-          "unknown": "Home Screens kan de dienst voor toegang op afstand nu niet bereiken en weet dus niet of je abonnement weer loopt. Het kijkt vanzelf opnieuw."
+          "body": "Je hebt verlengd, dus Home Screens zet je adres weer aan. Dat duurt ongeveer een minuut, en je adres is hetzelfde als eerst. Staat het daarna nog steeds uit, zet toegang op afstand dan hieronder weer aan.",
+          "unknown": "Home Screens kan de dienst voor toegang op afstand nu niet bereiken en weet dus niet of je abonnement weer actief is. Het controleert dit automatisch opnieuw."
         },
         "stopped-closedByService": {
-          "title": "Je adres is op de website gesloten",
-          "body": "Het is gesloten vanuit je account, niet vanaf hier, en thuis is er niets veranderd. Zet toegang op afstand hieronder weer aan om het opnieuw te openen."
+          "title": "Je adres is op de website uitgezet",
+          "body": "Het is uitgezet vanuit je account, niet vanaf hier, en thuis is er niets veranderd. Zet toegang op afstand hieronder weer aan om het opnieuw te gebruiken."
         },
         "stopped-badRouting": {
-          "title": "Toegang op afstand is gesloten om je huis veilig te houden",
-          "body": "De dienst voor toegang op afstand probeerde bezoekers ergens anders heen te sturen dan naar de deur van deze Home Screens voor bezoekers van buitenaf. Daarom heeft Home Screens je adres meteen gesloten. Thuis is er niets veranderd. Laat het ons weten voordat je toegang op afstand weer aanzet."
+          "title": "Toegang op afstand is uitgezet om je huis veilig te houden",
+          "body": "De dienst voor toegang op afstand probeerde bezoekers ergens anders heen te sturen dan naar deze Home Screens. Daarom heeft Home Screens je adres meteen uitgezet. Thuis is er niets veranderd. Laat het ons weten voordat je toegang op afstand weer aanzet."
         },
         "failed-busy": {
-          "title": "Je adres wordt nog klaargemaakt",
-          "body": "De dienst voor toegang op afstand is nog bezig met wat net is gestart. Wacht een minuut en probeer het dan opnieuw."
+          "title": "Je adres wordt nog ingesteld",
+          "body": "De dienst voor toegang op afstand is nog bezig met het vorige verzoek. Wacht een minuut en probeer het dan opnieuw."
         },
         "failed-doorMoved": {
-          "title": "Home Screens wacht op de verkeerde plek op bezoekers",
-          "body": "Toegang op afstand stuurt bezoekers naar poort 3001 op deze computer, en deze Home Screens is ingesteld om ergens anders op ze te wachten. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan opnieuw."
+          "title": "Home Screens gebruikt de verkeerde poort",
+          "body": "Toegang op afstand stuurt bezoekers naar poort 3001 op deze computer, en deze Home Screens is ingesteld op een andere poort. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan nog een keer."
         },
         "updateNeeded": {
           "title": "Werk Home Screens bij om toegang op afstand te gebruiken",
-          "body": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Bijwerken duurt een paar minuten.",
-          "bodyElsewhere": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Haal de nieuwste Home Screens op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
+          "body": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Bijwerken duurt een paar minuten.",
+          "bodyElsewhere": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Werk Home Screens bij op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
         }
       },
       "intro": {
-        "title": "Eén abonnement, twee dingen die Home Screens thuis niet zelf kan",
+        "title": "Wat je krijgt met Home Screens Plus",
         "get": "Home Screens Plus nemen",
         "haveAccount": "Ik heb al een account",
-        "paidNote": "Home Screens Plus is een betaalde extra. Je account, de prijs en het betalen staan allemaal op de website van Home Screens, die in een nieuw tabblad opengaat. Home Screens thuis krijgt nooit een betaalkaart te zien, en thuis werkt alles hetzelfde zonder.",
-        "worksHeading": "Werkt van buitenaf",
+        "paidNote": "Home Screens Plus is een betaald abonnement. Afsluiten en betalen doe je op de website van Home Screens, die in een nieuw tabblad opengaat. Je betaalgegevens komen nooit bij deze Home Screens terecht, en thuis werkt alles hetzelfde zonder Plus.",
+        "worksHeading": "Werkt overal",
         "works": {
           "editor": "De editor en Instellingen",
           "remote": "De gezinsafstandsbediening",
           "remoteDetail": "Klusjes, lijsten, kalender, notities, maaltijden, timers en foto's",
-          "kids": "Klusjes van de kinderen, zodra een volwassene is aangemeld",
+          "kids": "Klusjes van de kinderen, nadat een volwassene zich heeft aangemeld",
           "pictures": "Afbeeldingen toevoegen tot 50 MB per stuk"
         },
         "staysHeading": "Blijft thuis",
         "stays": {
           "walls": "Displays aan de muur",
-          "wallsDetail": "Een display kan van buitenaf niet worden getoond of toegevoegd",
+          "wallsDetail": "Een display kan buitenshuis niet worden getoond of toegevoegd",
           "kids": "Klusjes van de kinderen zonder aanmelden",
           "big": "Afbeeldingen, video's en back-ups boven 50 MB",
           "slow": "Alles wat langer duurt dan ongeveer twee minuten",
           "slowDetail": "Zoals een grote back-up terugzetten"
         },
         "howLabel": "Zo werkt het.",
-        "howBody": "Home Screens houdt één lijn open naar de dienst voor toegang op afstand, dus er wordt niets opengezet op je router. Wat je van buitenaf doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het doorgeeft.",
+        "howBody": "Home Screens maakt zelf verbinding met de dienst voor toegang op afstand, dus je hoeft niets open te zetten op je router. Wat je buitenshuis doet, gaat op weg naar je huis via Cloudflare, het bedrijf dat het doorgeeft.",
         "gives": {
           "remoteTitle": "Toegang op afstand",
           "remoteBody": "Open de editor en de gezinsafstandsbediening als je niet thuis bent.",
@@ -3209,56 +3210,56 @@
       },
       "code": {
         "title": "Je eenmalige code",
-        "body": "De website vraagt om deze code, zodat hij weet welke Home Screens van jou is.",
+        "body": "Typ deze code op de website, zodat de website weet welke Home Screens van jou is.",
         "open": "Website openen",
         "goodFor": {
-          "one": "Nog {count} minuut geldig, en hij werkt één keer.",
-          "other": "Nog {count} minuten geldig, en hij werkt één keer."
+          "one": "Werkt één keer en is nog {count} minuut geldig.",
+          "other": "Werkt één keer en is nog {count} minuten geldig."
         },
         "appearsAs": "Deze Home Screens komt op de website te staan als “{name}”.",
         "waiting": "Wachten tot je klaar bent op de website…",
-        "check": "Op de website meld je je aan en typ je daarna deze code, of hij staat er al ingevuld. Controleer voordat je daar ja zegt of dezelfde code en de naam “{name}” worden getoond.",
+        "check": "Meld je aan op de website en typ daarna deze code (misschien is hij al ingevuld). Controleer voordat je bevestigt of de website dezelfde code en de naam “{name}” toont.",
         "cancelling": "Annuleren…"
       },
       "chooseAddress": {
         "title": "Kies het adres van je gezin",
-        "body": "Het adres van je gezin is het enige dat nog gekozen moet worden. Je kiest het op de website, en deze pagina gaat vanzelf verder als dat is gebeurd.",
+        "body": "Kies het adres van je gezin op de website. Deze pagina wordt bijgewerkt als je klaar bent.",
         "button": "Je adres kiezen op de website"
       },
       "ready": {
         "title": "Het adres van je gezin",
-        "notOpenYet": "Dit adres gaat nog niet open.",
+        "notOpenYet": "Dit adres werkt nog niet.",
         "takes": {
-          "fetched": "Als je toegang op afstand aanzet, wordt er een klein hulpprogramma opgehaald van ongeveer 40 MB. Dat duurt ongeveer een minuut.",
+          "fetched": "Als je toegang op afstand aanzet, wordt er een klein hulpprogramma gedownload van ongeveer 40 MB. Dat duurt ongeveer een minuut.",
           "provided": "Toegang op afstand aanzetten duurt ongeveer een minuut."
         },
         "turnOn": "Toegang op afstand aanzetten"
       },
       "ended": {
         "title": "Thuis is er niets veranderd",
-        "body": "Je displays, je klusjes, je afbeeldingen en al het andere dat je gezin in Home Screens bewaart, zijn precies zoals ze waren. Het adres om van buitenaf binnen te komen is dicht.",
-        "backups": "Er worden ook geen back-ups meer naar buiten gestuurd. Dat begint weer zodra je verlengt.",
+        "body": "Je displays, klusjes, afbeeldingen en al het andere in Home Screens zijn precies zoals ze waren. Alleen je adres werkt niet meer.",
+        "backups": "Back-ups worden ook niet meer naar de opslag buitenshuis gestuurd. Dat begint weer zodra je verlengt.",
         "addressLabel": "Je adres",
-        "closed": "gesloten",
-        "renewBody": "Verleng op de website en hetzelfde adres gaat binnen een minuut weer open, zonder dat je hier iets hoeft in te stellen.",
+        "closed": "uit",
+        "renewBody": "Verleng op de website en hetzelfde adres werkt binnen een minuut weer. Je hoeft hier niets in te stellen.",
         "renew": "Verlengen op de website"
       },
       "remove": {
         "title": "Stoppen en verwijderen",
-        "body": "Haalt Home Screens Plus van deze Home Screens af.",
+        "body": "Verwijdert Home Screens Plus van deze Home Screens.",
         "button": "Stoppen en verwijderen…",
         "removing": "Verwijderen…",
         "confirmTitle": "Home Screens Plus van deze Home Screens verwijderen?",
-        "confirmBody": "Thuis verandert er niets, en niets van wat je gezin in Home Screens bewaart wordt aangeraakt.",
+        "confirmBody": "Thuis verandert er niets, en alles wat je gezin in Home Screens bewaart, blijft bewaard.",
         "does": {
-          "fetched": "Dit sluit je adres, verwijdert het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account.",
-          "provided": "Dit sluit je adres, stopt het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account.",
+          "fetched": "Dit zet je adres uit, verwijdert het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account.",
+          "provided": "Dit zet je adres uit, stopt het hulpprogramma voor toegang op afstand en maakt deze Home Screens los van je account.",
           "none": "Dit maakt deze Home Screens los van je account."
         },
-        "keeps": "Je account, je abonnement en je adres blijven onaangeroerd, dus je kunt hier of op een nieuwe Home Screens opnieuw koppelen.",
+        "keeps": "Je account, je abonnement en je adres blijven bewaard, dus je kunt hier of op een nieuwe Home Screens opnieuw koppelen.",
         "confirmDoes": {
-          "fetched": "Je adres gaat meteen dicht, het hulpprogramma voor toegang op afstand wordt verwijderd en deze Home Screens wordt losgemaakt van je account.",
-          "provided": "Je adres gaat meteen dicht, het hulpprogramma voor toegang op afstand wordt gestopt en deze Home Screens wordt losgemaakt van je account.",
+          "fetched": "Je adres werkt meteen niet meer, het hulpprogramma voor toegang op afstand wordt verwijderd en deze Home Screens wordt losgemaakt van je account.",
+          "provided": "Je adres werkt meteen niet meer, het hulpprogramma voor toegang op afstand wordt gestopt en deze Home Screens wordt losgemaakt van je account.",
           "none": "Deze Home Screens wordt losgemaakt van je account."
         },
         "confirmSubscription": "Je abonnement wordt niet opgezegd. Ga naar je account op de website om te stoppen met betalen.",
@@ -3267,28 +3268,28 @@
       "steps": {
         "title": "Instellen",
         "setUp": {
-          "name": "Je adres wordt klaargemaakt",
+          "name": "Je adres wordt ingesteld",
           "done": "Je adres is klaar"
         },
         "fetch": {
-          "name": "Het hulpprogramma voor toegang op afstand wordt opgehaald",
-          "done": "Hulpprogramma voor toegang op afstand opgehaald",
-          "detail": "Een klein programma dat de lijn naar je adres openhoudt. Ongeveer 40 MB."
+          "name": "Het hulpprogramma voor toegang op afstand wordt gedownload",
+          "done": "Hulpprogramma voor toegang op afstand gedownload",
+          "detail": "Een klein programma dat je adres verbonden houdt. Ongeveer 40 MB."
         },
         "check": {
-          "name": "Er wordt gecontroleerd of dit het echte is",
-          "done": "Gecontroleerd: het is het echte"
+          "name": "Er wordt gecontroleerd of de download veilig is",
+          "done": "De download is veilig"
         },
         "start": {
           "name": "Het hulpprogramma voor toegang op afstand wordt gestart",
           "done": "Hulpprogramma voor toegang op afstand gestart"
         },
         "try": {
-          "name": "Je adres wordt van buitenaf getest",
-          "done": "Je adres reageert van buitenaf",
+          "name": "Je adres wordt getest",
+          "done": "Je adres werkt",
           "detail": "Een nieuw adres heeft soms een minuut of twee nodig voordat het werkt."
         },
-        "retrying": "Dat lukte nu even niet. Home Screens blijft het vanzelf proberen, dus je hoeft hier niets te doen."
+        "retrying": "Dat lukte niet. Home Screens blijft het proberen, dus je hoeft hier niets te doen."
       },
       "address": {
         "open": "Openen",
@@ -3301,20 +3302,20 @@
         "connected": "Verbonden sinds {when}",
         "tryingAgain": "Nieuwe poging… laatst verbonden {when}",
         "connecting": "Bezig met verbinden…",
-        "lastOpenedLabel": "Laatst van buitenaf geopend",
+        "lastOpenedLabel": "Laatst buitenshuis geopend",
         "notOpenedYet": "Niet sinds Home Screens voor het laatst is gestart",
-        "signInPaused": "Aanmelden van buitenaf is gepauzeerd tot {time}"
+        "signInPaused": "Aanmelden via je adres is gepauzeerd tot {time}"
       },
       "away": {
-        "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet van buitenaf kan worden gesloten.",
+        "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet per ongeluk kan worden uitgezet.",
         "turnOn": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden aangezet, op je eigen wifi.",
         "cancel": "Je bent nu niet thuis, dus deze knop is vergrendeld. Het instellen kan alleen thuis worden gestopt, op je eigen wifi.",
         "remove": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden verwijderd, op je eigen wifi."
       },
       "switch": {
         "label": "Toegang op afstand",
-        "on": "Zet dit uit om je adres een tijdje te sluiten, als niemand het nodig heeft of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
-        "off": "{address} gaat een paar seconden nadat je dit aanzet weer open. Een telefoon die het adres probeerde terwijl het gesloten was, heeft misschien een minuut of twee langer nodig. Uitzetten stopt je abonnement niet.",
+        "on": "Zet dit uit om je adres te pauzeren als niemand het nodig heeft of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
+        "off": "{address} werkt weer een paar seconden nadat je dit aanzet. Een telefoon die het adres probeerde terwijl het uit stond, heeft misschien een minuut of twee langer nodig. Uitzetten stopt je abonnement niet.",
         "blocked": "Deze schakelaar werkt weer zodra het probleem hierboven is opgelost."
       },
       "plan": {
@@ -3330,7 +3331,7 @@
         "offBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard, zodat een kapotte geheugenkaart of een kwijtgeraakte Home Screens je nooit je schermen, klusjes en afbeeldingen kost. Het hoort bij je abonnement.",
         "stoppedBody": "Er wordt niets verstuurd, omdat je abonnement is afgelopen. Verleng het en je back-ups worden weer verstuurd.",
         "lastSent": "Laatst verstuurd",
-        "notYet": "Nog niet. Hij gaat mee met de volgende back-up.",
+        "notYet": "Nog niet. Hij wordt met de volgende back-up meegestuurd.",
         "space": "Ruimte",
         "spaceValue": {
           "one": "{used} van {limit} gebruikt · {count} back-up",
@@ -3338,6 +3339,12 @@
         },
         "open": "{place} openen",
         "needsSchedule": "Back-upopslag verstuurt je automatische back-ups. Zet die eerst aan bij {place}."
+      },
+      "passwordCheck": {
+        "label": "Je wachtwoord voor Home Screens",
+        "button": "Wachtwoord controleren",
+        "passed": "Je wachtwoord is lang genoeg voor toegang op afstand.",
+        "failed": "Het wachtwoord kon niet worden gecontroleerd. Probeer het opnieuw."
       }
     },
     "shared": {

@@ -105,7 +105,7 @@ function updateNotice(id: ViewNotice['id'], words: 'helperTooOld' | 'updateNeede
 }
 
 /** What a notice's one button does. */
-export type NoticeAction = 'setPassword' | 'changePassword' | 'signOut' | 'openSecurity' | 'openUpdates' | 'newCode' | 'tryAgain';
+export type NoticeAction = 'setPassword' | 'changePassword' | 'checkPassword' | 'openSecurity' | 'openUpdates' | 'newCode' | 'tryAgain';
 
 export interface ViewNotice {
   /** Names the notice for tests and for the page's `data-testid`. */
@@ -202,7 +202,8 @@ const BLOCK_NOTICES: Record<RemoteAccessBlock, ViewNotice> = {
   noPassword: notice('noPassword', 'warning', 'setPassword'),
   shortPassword: notice('shortPassword', 'warning', 'changePassword'),
   commonPassword: notice('commonPassword', 'warning', 'changePassword'),
-  unknownPassword: notice('unknownPassword', 'info', 'signOut', false),
+  // Not a button: the notice holds the box the password is typed into, and the hub learns the rest from that.
+  unknownPassword: notice('unknownPassword', 'info', 'checkPassword', false),
   onlyAllowedNetworks: notice('onlyAllowedNetworks', 'warning', 'openSecurity'),
 };
 
@@ -436,7 +437,8 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
     body: 'intro',
     // A computer the helper cannot run on still links, for backup storage: the lead says which half works here.
     lead: status.helper === 'none' ? lead('neutral', 'cannotRun.title', 'cannotRun.body')
-      : block ? lead('warning', 'blocked.title', `blocked.${block}`) : lead('neutral', 'off.title', 'off.body'),
+      // A password nobody has typed yet is one quick check away, not something wrong.
+      : block ? lead('warning', block === 'unknownPassword' ? 'blocked.checkTitle' : 'blocked.title', `blocked.${block}`) : lead('neutral', 'off.title', 'off.body'),
     notices: status.helper === 'none' ? [] : notices,
     // With no helper nothing can come in from outside, so the password and the network rule are in the way of nothing.
     canStart: atHome && status.serviceConfigured && (status.helper === 'none' || !block),

@@ -2987,7 +2987,7 @@
         "dockerCheck": "Sprawdź, czy to naprawdę adres twojego urządzenia. W niektórych konfiguracjach Docker przekazuje każdego odwiedzającego pod tym samym adresem i wtedy te ograniczenia nie odróżniają jednego urządzenia od drugiego.",
         "remoteAccessConfirm": {
           "title": "Wyłączyć dostęp zdalny?",
-          "body": "Opcja „{switchName}” i dostęp zdalny nie mogą być włączone jednocześnie. Zapisanie tej zmiany zamyka adres twojej rodziny, dopóki nie włączysz dostępu zdalnego ponownie. Twoje powiązanie i subskrypcja zostają.",
+          "body": "Opcja „{switchName}” i dostęp zdalny nie mogą być włączone jednocześnie. Zapisanie tej zmiany wyłącza adres twojej rodziny, dopóki nie włączysz dostępu zdalnego ponownie. Twoje powiązanie i subskrypcja zostają.",
           "confirm": "Zapisz i zamknij adres"
         }
       },
@@ -3023,9 +3023,9 @@
         "wallsOff": "Wyświetlacz, który jest teraz wyłączony, poprosi o wpuszczenie, gdy wróci.",
         "wallsSeeList": "Zobacz listę",
         "remoteAccess": {
-          "short": "Dostęp zdalny wymaga hasła o długości co najmniej {min} znaków, a to jest krótsze. W domu zadziała, ale jego zapisanie zamyka adres twojej rodziny, dopóki nie wybierzesz dłuższego hasła i nie włączysz dostępu zdalnego ponownie.",
-          "common": "Tego hasła używa bardzo wiele osób, więc nie jest bezpieczne przy dostępie zdalnym. W domu zadziała, ale jego zapisanie zamyka adres twojej rodziny, dopóki nie wybierzesz innego hasła i nie włączysz dostępu zdalnego ponownie.",
-          "remove": "Dostęp zdalny nie może być włączony bez hasła. Usunięcie hasła zamyka adres twojej rodziny, dopóki nie ustawisz nowego hasła i nie włączysz dostępu zdalnego ponownie.",
+          "short": "Dostęp zdalny wymaga hasła, które ma co najmniej tyle znaków: {min}, a to jest krótsze. W domu zadziała, ale jego zapisanie wyłącza adres twojej rodziny, dopóki nie wybierzesz dłuższego hasła i nie włączysz dostępu zdalnego ponownie.",
+          "common": "To hasło jest na liście haseł, których używa bardzo wiele osób, więc przy dostępie zdalnym zbyt łatwo je odgadnąć. W domu zadziała, ale jego zapisanie wyłącza adres twojej rodziny, dopóki nie wybierzesz innego hasła i nie włączysz dostępu zdalnego ponownie.",
+          "remove": "Dostęp zdalny nie może być włączony bez hasła. Usunięcie hasła wyłącza adres twojej rodziny, dopóki nie ustawisz nowego hasła i nie włączysz dostępu zdalnego ponownie.",
           "confirmRemove": "Usuń hasło i zamknij adres"
         }
       },
@@ -3066,29 +3066,30 @@
       "lead": {
         "off": {
           "title": "Dostęp zdalny jest wyłączony",
-          "body": "Edytor i Rodzinny pilot otwierają się tylko w twojej domowej sieci Wi-Fi.",
-          "paused": "Twój adres jest zamknięty, dopóki nie włączysz dostępu zdalnego z powrotem. Nadal należy do ciebie."
+          "body": "Edytor i Rodzinny pilot działają tylko w twojej domowej sieci Wi-Fi.",
+          "paused": "Twój adres jest wyłączony, dopóki nie włączysz dostępu zdalnego z powrotem. Nadal należy do ciebie."
         },
         "blocked": {
           "title": "Dostępu zdalnego nie można jeszcze skonfigurować",
-          "noPassword": "Home Screens nie ma hasła.",
-          "shortPassword": "Twoje hasło jest na to za krótkie.",
-          "commonPassword": "Twojego hasła używa bardzo wiele osób.",
-          "unknownPassword": "Home Screens nie zna jeszcze twojego hasła.",
-          "onlyAllowedNetworks": "Opcja „{switchName}” jest włączona."
+          "noPassword": "Dostęp zdalny wymaga hasła, które ma co najmniej tyle znaków: {min}, a Home Screens nie ma jeszcze hasła.",
+          "shortPassword": "Dostęp zdalny wymaga hasła, które ma co najmniej tyle znaków: {min}, a twoje jest krótsze.",
+          "commonPassword": "Twoje hasło jest zbyt łatwe do odgadnięcia jak na dostęp zdalny.",
+          "unknownPassword": "Dostęp zdalny wymaga hasła, które ma co najmniej tyle znaków: {min}. Wpisz swoje poniżej, żeby Home Screens mógł je sprawdzić.",
+          "onlyAllowedNetworks": "Opcja „{switchName}” jest włączona.",
+          "checkTitle": "Szybkie sprawdzenie przed konfiguracją dostępu zdalnego"
         },
         "linking": {
           "title": "Trwa powiązywanie z twoim kontem",
-          "body": "Dokończ na stronie internetowej. Gdy to zrobisz, ta strona sama przejdzie dalej."
+          "body": "Dokończ na stronie internetowej. Gdy skończysz, ta strona się odświeży."
         },
         "linked": {
           "title": "Powiązano z twoim kontem",
-          "chooseAddress": "Na stronie internetowej została jeszcze jedna rzecz: wybór adresu twojej rodziny.",
+          "chooseAddress": "Na stronie internetowej został jeszcze jeden krok: wybór adresu twojej rodziny.",
           "ready": "Twoje konto i adres twojej rodziny są gotowe."
         },
         "unreachable": {
           "title": "Powiązano, ale teraz nie można połączyć się z usługą dostępu zdalnego",
-          "body": "Home Screens próbuje ponownie bez twojej pomocy."
+          "body": "Home Screens próbuje dalej."
         },
         "ended": {
           "title": "Dostęp zdalny przestał działać",
@@ -3096,63 +3097,63 @@
         },
         "cannotRun": {
           "title": "Na tym komputerze dostęp zdalny nie może działać",
-          "body": "Pomocnik dostępu zdalnego nie ma wersji na komputer, na którym działa Home Screens. Przechowywanie kopii zapasowych działa tu mimo to. Aby korzystać tu także z dostępu zdalnego, osoba, która instalowała Home Screens, może zainstalować cloudflared i uruchomić Home Screens ze zmienną HS_REMOTE_HELPER_PATH wskazującą miejsce, w którym jest cloudflared."
+          "body": "Dostęp zdalny nie obsługuje komputera, na którym działa Home Screens. Przechowywanie kopii zapasowych nadal tu działa. Aby korzystać tu także z dostępu zdalnego, osoba, która instalowała Home Screens, może zainstalować cloudflared i uruchomić Home Screens ze zmienną HS_REMOTE_HELPER_PATH wskazującą miejsce, w którym jest cloudflared."
         },
         "settingUp": {
           "title": "Konfigurowanie dostępu zdalnego…",
-          "body": "To potrwa około minuty. Możesz opuścić tę stronę, a konfigurowanie będzie trwać dalej."
+          "body": "To potrwa około minuty. Możesz opuścić tę stronę, a konfigurowanie i tak się dokończy."
         },
         "failed": {
           "title": "Dostęp zdalny jeszcze nie działa",
-          "body": "Konfigurowanie zatrzymało się w połowie. W domu nic się nie zmieniło, a powiązanie z kontem zostaje."
+          "body": "Konfigurowanie nie zostało dokończone. W domu nic się nie zmieniło, a powiązanie z kontem zostaje."
         },
         "on": {
           "title": "Dostęp zdalny jest włączony",
-          "body": "Twoja rodzina może po zalogowaniu otwierać edytor i Rodzinnego pilota z dowolnego miejsca.",
+          "body": "Twoja rodzina może logować się do edytora i Rodzinnego pilota z dowolnego miejsca.",
           "notConnectedTitle": "Dostęp zdalny jest włączony, ale z twoim adresem nie można się teraz połączyć",
-          "pausedTitle": "Dostęp zdalny jest włączony, ale logowanie z zewnątrz jest wstrzymane",
+          "pausedTitle": "Dostęp zdalny jest włączony, ale logowanie przez twój adres jest wstrzymane",
           "pausedBody": "Ruszy znowu o {time}. Logowanie w domu nadal działa."
         },
         "stopped": {
-          "password": "Twój adres został zamknięty przez Home Screens, bo hasło nie jest już dość silne na połączenia z zewnątrz.",
-          "networks": "Włączono opcję „{switchName}”, a obie rzeczy nie mogą działać jednocześnie.",
-          "subscription": "Twój adres został zamknięty przez Home Screens, gdy skończyła się subskrypcja.",
-          "closedByService": "Twój adres zamknięto z twojego konta na stronie internetowej.",
-          "badRouting": "Twój adres został zamknięty przez Home Screens, żeby chronić twój dom.",
-          "sorted": "Jakiś czas temu twój adres został zamknięty przez Home Screens. Przeszkoda została już usunięta."
+          "password": "Home Screens wyłączył twój adres, bo hasło nie jest już dość silne jak na dostęp zdalny.",
+          "networks": "Włączono opcję „{switchName}”, a nie może ona być włączona jednocześnie z dostępem zdalnym.",
+          "subscription": "Home Screens wyłączył twój adres, gdy skończyła się subskrypcja.",
+          "closedByService": "Twój adres wyłączono z twojego konta na stronie internetowej.",
+          "badRouting": "Home Screens wyłączył twój adres, żeby chronić twój dom.",
+          "sorted": "Jakiś czas temu Home Screens wyłączył twój adres. Problem został już rozwiązany."
         },
         "keyRefused": {
           "title": "Usługa dostępu zdalnego nie rozpoznaje teraz tej kopii Home Screens",
-          "body": "Twój adres jest na razie zamknięty, a Home Screens sam pyta dalej. Jeśli usługa tylko na chwilę się pogubiła, wszystko wróci bez twojej pomocy. Jeśli po dobie nadal nie będzie rozpoznawać tej kopii Home Screens, powiązanie zostanie tu usunięte i będzie można powiązać ją od nowa.",
-          "bodyClosed": "Twój adres jest zamknięty i taki pozostanie. Home Screens sam pyta dalej, a gdy usługa znów rozpozna tę kopię Home Screens, będzie można tutaj ponownie włączyć dostęp zdalny. Jeśli po dobie nadal nie będzie rozpoznawać tej kopii Home Screens, powiązanie zostanie tu usunięte i będzie można powiązać ją od nowa.",
-          "keepClosed": "Zostaw mój adres zamknięty",
-          "keepClosedHint": "Twój adres jest teraz zamknięty. Otworzy się sam, gdy usługa znów rozpozna tę kopię Home Screens, chyba że zdecydujesz się zostawić go zamknięty."
+          "body": "Twój adres jest na razie wyłączony, a Home Screens wciąż sprawdza. Jeśli usługa miała tylko chwilowy problem, wszystko wróci automatycznie. Jeśli potrwa to dłużej niż dobę, powiązanie tej kopii Home Screens zostanie usunięte i będzie można powiązać ją od nowa.",
+          "bodyClosed": "Twój adres jest wyłączony i taki pozostanie. Home Screens wciąż sprawdza, a gdy usługa znów rozpozna tę kopię Home Screens, będzie można tutaj ponownie włączyć dostęp zdalny. Jeśli potrwa to dłużej niż dobę, powiązanie tej kopii Home Screens zostanie usunięte i będzie można powiązać ją od nowa.",
+          "keepClosed": "Zostaw mój adres wyłączony",
+          "keepClosedHint": "Twój adres jest teraz wyłączony. Włączy się automatycznie, gdy usługa znów rozpozna tę kopię Home Screens, chyba że zdecydujesz się zostawić go wyłączony."
         }
       },
       "notices": {
         "noPassword": {
           "title": "Najpierw ustaw hasło",
-          "body": "Poza domem hasło jest jedynym zamkiem w drzwiach. Bez niego każdy, kto trafi na twój adres, mógłby otworzyć edytor. Hasło musi mieć co najmniej tyle znaków: {min}."
+          "body": "Poza domem hasło jest jedyną ochroną twojego Home Screens. Bez niego każdy, kto trafi na twój adres, mógłby otworzyć edytor. Hasło powinno mieć co najmniej tyle znaków: {min}."
         },
         "shortPassword": {
           "title": "Wybierz dłuższe hasło",
-          "body": "Poza domem hasło jest jedynym zamkiem w drzwiach, więc musi mieć co najmniej tyle znaków: {min}. Dobrze sprawdzają się trzy lub cztery słowa pod rząd, bo łatwo je zapamiętać. W domu twoje obecne hasło działa, dopóki go nie zmienisz."
+          "body": "Poza domem hasło jest jedyną ochroną twojego Home Screens, więc musi mieć co najmniej tyle znaków: {min}. Dobrze sprawdzają się trzy lub cztery słowa pod rząd, bo łatwo je zapamiętać. W domu twoje obecne hasło działa, dopóki go nie zmienisz."
         },
         "commonPassword": {
-          "title": "Wybierz hasło, które jest tylko twoje",
+          "title": "Wybierz hasło trudniejsze do odgadnięcia",
           "body": "Twoje hasło jest na liście haseł, których używa bardzo wiele osób, a takie hasła obcy sprawdza najpierw. Wybierz inne, które ma co najmniej tyle znaków: {min}. W domu twoje obecne hasło działa, dopóki go nie zmienisz."
         },
         "unknownPassword": {
-          "title": "Wyloguj się i zaloguj ponownie, jeden raz",
-          "body": "Twoje hasło ustawiono, zanim pojawił się dostęp zdalny, a Home Screens nigdy nie trzyma kopii hasła, którą dałoby się odczytać, więc nie wie jeszcze, czy twoje jest dość długie. Dowie się tego przy twoim następnym logowaniu w domu. Wyloguj się, zaloguj ponownie i wróć na tę stronę."
+          "title": "Wpisz hasło, żeby je sprawdzić",
+          "body": "Home Screens nie przechowuje twojego hasła w postaci, którą da się odczytać, więc nie wie, ile ma ono znaków, dopóki go nie wpiszesz. Nic się nie zmienia i nic nie jest nigdzie wysyłane."
         },
         "onlyAllowedNetworks": {
           "title": "Najpierw wyłącz opcję „{switchName}”",
-          "body": "Ten przełącznik odrzuca wszystko, czego nie ma na twojej liście sieci, a kogoś, kto jest poza domem, nigdy na niej nie ma, więc obie rzeczy nie mogą działać jednocześnie. Wyłącz go w sekcji {place}, a potem wróć tutaj."
+          "body": "Ten przełącznik blokuje każdą sieć, której nie ma na twojej liście, a osoba poza domem nigdy nie łączy się z sieci z tej listy, więc nie może on być włączony jednocześnie z dostępem zdalnym. Wyłącz go w sekcji {place}, a potem wróć tutaj."
         },
         "expired": {
           "title": "Ten kod stracił ważność",
-          "body": "Nic nie zostało powiązane. Utwórz nowy kod i wpisz go na stronie internetowej. To, co już tam zrobiono, zostaje."
+          "body": "Nic nie zostało powiązane. Utwórz nowy kod i wpisz go na stronie internetowej. To, co już tam zrobiono, jest zapisane."
         },
         "refused": {
           "title": "Nie powiązano Home Screens",
@@ -3160,43 +3161,43 @@
         },
         "unlinkedElsewhere": {
           "title": "Ta kopia Home Screens nie jest już powiązana",
-          "body": "Powiązanie usunięto z twojego konta na stronie internetowej albo miejsce tej kopii Home Screens zajęła inna. W domu nic się nie zmieniło. Żeby znów korzystać tu z dostępu zdalnego, powiąż ją ponownie."
+          "body": "Powiązanie usunięto z twojego konta na stronie internetowej albo tę kopię Home Screens zastąpiła inna. W domu nic się nie zmieniło. Żeby znów korzystać tu z dostępu zdalnego, powiąż ją ponownie."
         },
         "serviceUnreachable": {
           "title": "Nie można połączyć się z usługą dostępu zdalnego",
-          "body": "Przed chwilą nie udało się połączyć z usługą dostępu zdalnego. W domu wszystko działa dalej. Prawie zawsze chodzi o domowy internet: sprawdź, czy inne urządzenia w domu mają połączenie."
+          "body": "W domu wszystko działa dalej. Zwykle chodzi o domowy internet: sprawdź, czy inne urządzenia w domu mają połączenie."
         },
         "helperTooOld": {
           "title": "Zaktualizuj Home Screens, żeby zachować dostęp zdalny",
-          "body": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie się otwierać. Aktualizacja zajmuje kilka minut.",
-          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie się otwierać. Pobierz najnowszą wersję Home Screens na komputerze, na którym działa, tak samo jak przy instalacji."
+          "body": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie działać. Aktualizacja zajmuje kilka minut.",
+          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie działać. Zaktualizuj Home Screens na komputerze, na którym działa, tak samo jak przy instalacji."
         },
         "notConnected": {
           "title": "Twój adres nie jest teraz połączony",
-          "body": "Home Screens próbuje ponownie co kilka sekund i twój adres wróci sam, nie trzeba tu nic robić. W domu wszystko działa dalej. Prawie zawsze chodzi o domowy internet: sprawdź, czy inne urządzenia w domu mają połączenie."
+          "body": "Home Screens próbuje ponownie co kilka sekund, a twój adres wróci automatycznie. W domu wszystko działa dalej. Zwykle chodzi o domowy internet: sprawdź, czy inne urządzenia w domu mają połączenie."
         },
         "signInPaused": {
-          "title": "Za dużo błędnych haseł z zewnątrz",
-          "body": "Błędne hasło wpisano z zewnątrz {tries} razy w ciągu {minutes} min, więc Home Screens nie przyjmuje haseł z zewnątrz do {time}. Żadna z tych prób się nie powiodła. W domu nic się nie zmienia: logowanie działa jak zwykle, a każdy, kto już się zalogował, w domu czy poza nim, pozostaje zalogowany. Jeśli podejrzewasz, że ktoś zgaduje hasło, najlepszą odpowiedzią jest dłuższe hasło."
+          "title": "Za dużo błędnych haseł",
+          "body": "Przez twój adres wpisano błędne hasło {tries} razy w ciągu {minutes} min, więc logowanie przez twój adres jest wstrzymane do {time}. Nikt nie dostał się do środka. Logowanie w domu nadal działa, a każdy, kto już się zalogował, pozostaje zalogowany. Jeśli podejrzewasz, że ktoś zgaduje hasło, ustaw dłuższe."
         },
         "failed-unreachable": {
           "title": "Nie udało się połączyć z usługą dostępu zdalnego",
-          "body": "Nie udało się z nią połączyć, żeby przygotować twój adres. Sprawdź, czy Home Screens ma połączenie z internetem, a potem spróbuj ponownie."
+          "body": "Nie udało się z nią połączyć, żeby skonfigurować twój adres. Sprawdź, czy Home Screens ma połączenie z internetem, a potem spróbuj ponownie."
         },
         "failed-tooMany": {
           "title": "Za dużo prób pod rząd",
-          "body": "Po tylu próbach usługa dostępu zdalnego prosi o przerwę. Odczekaj godzinę, a potem spróbuj ponownie."
+          "body": "Usługa dostępu zdalnego ogranicza liczbę prób pod rząd. Odczekaj godzinę, a potem spróbuj ponownie."
         },
         "failed-download": {
           "title": "Nie udało się pobrać pomocnika dostępu zdalnego",
           "body": "Pobieranie zatrzymało się w połowie. Sprawdź, czy Home Screens ma połączenie z internetem, a potem spróbuj ponownie."
         },
         "failed-notReal": {
-          "title": "Pobrany pomocnik nie jest prawdziwy",
-          "body": "Plik został wyrzucony bez uruchamiania. Spróbuj ponownie. Jeśli to się powtarza, zostaw dostęp zdalny wyłączony i daj nam znać."
+          "title": "Pobrany pomocnik nie przeszedł kontroli bezpieczeństwa",
+          "body": "Home Screens usunął go bez uruchamiania. Spróbuj ponownie. Jeśli to się powtarza, zostaw dostęp zdalny wyłączony i daj nam znać."
         },
         "failed-storage": {
-          "title": "Nie udało się zachować pomocnika dostępu zdalnego",
+          "title": "Nie udało się zapisać pomocnika dostępu zdalnego",
           "body": "Nie udało się zapisać pliku, którego potrzebuje Home Screens, najpewniej dlatego, że pamięć jest pełna. Zwolnij trochę miejsca, a potem spróbuj ponownie."
         },
         "failed-doorTaken": {
@@ -3209,15 +3210,15 @@
         },
         "failed-notConnected": {
           "title": "Pomocnik dostępu zdalnego nie mógł się połączyć",
-          "body": "Uruchomił się, ale nie dotarł do usługi dostępu zdalnego. Sprawdź, czy inne urządzenia w domu mają połączenie, a potem spróbuj ponownie. Niektóre sieci, na przykład w szkole lub w pracy, go nie przepuszczają."
+          "body": "Uruchomił się, ale nie mógł połączyć się z usługą dostępu zdalnego. Sprawdź, czy inne urządzenia w domu mają połączenie, a potem spróbuj ponownie. Niektóre sieci, na przykład w szkole lub w pracy, go blokują."
         },
         "failed-notAnswering": {
-          "title": "Twój adres nie odpowiada jeszcze z zewnątrz",
+          "title": "Twój adres jeszcze nie działa",
           "body": "Próby trwały kilka minut. Nowy adres może potrzebować chwili, zanim zacznie działać wszędzie, więc odczekaj kilka minut i spróbuj ponownie."
         },
         "stopped-password": {
           "title": "Dostęp zdalny sam się wyłączył",
-          "body": "Hasło zostało zmienione lub usunięte, a poza domem jest ono jedynym zamkiem w drzwiach. Twój adres, powiązanie i subskrypcja zostają. Włącz dostęp zdalny ponownie poniżej."
+          "body": "Hasło zostało zmienione lub usunięte, a dostęp zdalny wymaga silnego hasła. Twój adres, powiązanie i subskrypcja zostają. Włącz dostęp zdalny ponownie poniżej."
         },
         "stopped-networks": {
           "title": "Dostęp zdalny został wyłączony przez opcję „{switchName}”",
@@ -3225,55 +3226,55 @@
         },
         "stopped-subscription": {
           "title": "Dostęp zdalny przestał działać, gdy skończyła się twoja subskrypcja",
-          "body": "Subskrypcja jest odnowiona, więc Home Screens samodzielnie otwiera twój adres z powrotem. Trwa to około minuty, a adres jest ten sam co wcześniej. Jeśli potem nadal będzie zamknięty, włącz dostęp zdalny ponownie poniżej.",
-          "unknown": "Home Screens nie może teraz połączyć się z usługą dostępu zdalnego, więc nie wie, czy twoja subskrypcja znów działa. Sprawdzi to ponownie bez twojej pomocy."
+          "body": "Subskrypcja jest odnowiona, więc Home Screens włącza twój adres z powrotem. Trwa to około minuty, a adres jest ten sam co wcześniej. Jeśli potem nadal będzie wyłączony, włącz dostęp zdalny ponownie poniżej.",
+          "unknown": "Home Screens nie może teraz połączyć się z usługą dostępu zdalnego, więc nie wie, czy twoja subskrypcja znów jest aktywna. Sprawdzi to ponownie automatycznie."
         },
         "stopped-closedByService": {
-          "title": "Twój adres zamknięto na stronie internetowej",
-          "body": "Zamknięto go z twojego konta, nie stąd, i w domu nic się nie zmieniło. Żeby otworzyć go znowu, włącz dostęp zdalny ponownie poniżej."
+          "title": "Twój adres wyłączono na stronie internetowej",
+          "body": "Wyłączono go z twojego konta, nie stąd, i w domu nic się nie zmieniło. Żeby znów z niego korzystać, włącz dostęp zdalny ponownie poniżej."
         },
         "stopped-badRouting": {
-          "title": "Dostęp zdalny zamknięto, żeby chronić twój dom",
-          "body": "Usługa dostępu zdalnego próbowała skierować odwiedzających gdzie indziej niż do wejścia, które ta kopia Home Screens ma dla połączeń z zewnątrz, więc twój adres został od razu zamknięty. W domu nic się nie zmieniło. Daj nam znać, zanim włączysz dostęp zdalny ponownie."
+          "title": "Dostęp zdalny wyłączono, żeby chronić twój dom",
+          "body": "Usługa dostępu zdalnego próbowała skierować odwiedzających gdzie indziej niż do tej kopii Home Screens, więc Home Screens od razu wyłączył twój adres. W domu nic się nie zmieniło. Daj nam znać, zanim włączysz dostęp zdalny ponownie."
         },
         "failed-busy": {
-          "title": "Twój adres jest jeszcze przygotowywany",
-          "body": "Usługa dostępu zdalnego wciąż kończy to, co zaczęło się przed chwilą. Odczekaj minutę, a potem spróbuj ponownie."
+          "title": "Twój adres jest jeszcze konfigurowany",
+          "body": "Usługa dostępu zdalnego wciąż kończy poprzednie zadanie. Odczekaj minutę, a potem spróbuj ponownie."
         },
         "failed-doorMoved": {
-          "title": "Home Screens czeka na odwiedzających w złym miejscu",
-          "body": "Dostęp zdalny kieruje odwiedzających na port 3001 tego komputera, a tę kopię Home Screens ustawiono tak, żeby czekała na nich gdzie indziej. Usuń ustawienie HS_REMOTE_PORT w miejscu, w którym uruchamiany jest Home Screens, uruchom go ponownie, a potem spróbuj jeszcze raz."
+          "title": "Home Screens używa niewłaściwego portu",
+          "body": "Dostęp zdalny kieruje odwiedzających na port 3001 tego komputera, a tę kopię Home Screens ustawiono tak, żeby używała innego. Usuń ustawienie HS_REMOTE_PORT w miejscu, w którym uruchamiany jest Home Screens, uruchom go ponownie, a potem spróbuj jeszcze raz."
         },
         "updateNeeded": {
           "title": "Zaktualizuj Home Screens, żeby korzystać z dostępu zdalnego",
           "body": "Dostęp zdalny wymaga nowszej wersji Home Screens. Aktualizacja zajmuje kilka minut.",
-          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Pobierz najnowszą wersję Home Screens na komputerze, na którym działa, tak samo jak przy instalacji."
+          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Zaktualizuj Home Screens na komputerze, na którym działa, tak samo jak przy instalacji."
         }
       },
       "intro": {
-        "title": "Jedna subskrypcja, dwie rzeczy, których Home Screens w domu nie zrobi samodzielnie",
+        "title": "Co daje Home Screens Plus",
         "get": "Przejdź na Home Screens Plus",
         "haveAccount": "Mam już konto",
-        "paidNote": "Home Screens Plus to płatny dodatek. Konto, cena i płatność są na stronie internetowej Home Screens, która otwiera się w nowej karcie. Home Screens w domu nigdy nie widzi karty płatniczej, a w domu wszystko działa tak samo bez tego dodatku.",
-        "worksHeading": "Działa z zewnątrz",
+        "paidNote": "Home Screens Plus to płatna subskrypcja. Rejestrujesz się i płacisz na stronie internetowej Home Screens, która otwiera się w nowej karcie. Dane twojej karty płatniczej nigdy nie trafiają do tej kopii Home Screens, a w domu wszystko działa tak samo bez Plus.",
+        "worksHeading": "Działa z dowolnego miejsca",
         "works": {
           "editor": "Edytor i Ustawienia",
           "remote": "Rodzinny pilot",
           "remoteDetail": "Obowiązki, listy, kalendarz, notatki, posiłki, minutniki i zdjęcia",
-          "kids": "Obowiązki dzieci, gdy zaloguje się ktoś dorosły",
+          "kids": "Obowiązki dzieci, po zalogowaniu się kogoś dorosłego",
           "pictures": "Dodawanie obrazów do 50 MB każdy"
         },
         "staysHeading": "Zostaje w domu",
         "stays": {
           "walls": "Wyświetlacze ścienne",
-          "wallsDetail": "Z zewnątrz nie można pokazać ani dodać wyświetlacza",
+          "wallsDetail": "Poza domem nie można pokazać ani dodać wyświetlacza",
           "kids": "Obowiązki dzieci bez logowania",
           "big": "Obrazy, filmy i kopie zapasowe powyżej 50 MB",
           "slow": "Wszystko, co trwa dłużej niż mniej więcej dwie minuty",
           "slowDetail": "Na przykład przywracanie dużej kopii zapasowej"
         },
         "howLabel": "Jak to działa.",
-        "howBody": "Home Screens utrzymuje jedno otwarte połączenie z usługą dostępu zdalnego, więc na twoim routerze nic nie jest otwierane. To, co robisz z zewnątrz, w drodze do twojego domu przechodzi przez Cloudflare, czyli firmę, która przenosi ten ruch.",
+        "howBody": "Home Screens sam łączy się z usługą dostępu zdalnego, więc nie musisz niczego otwierać na routerze. To, co robisz poza domem, w drodze do twojego domu przechodzi przez Cloudflare, czyli firmę, która przenosi ten ruch.",
         "gives": {
           "remoteTitle": "Dostęp zdalny",
           "remoteBody": "Otwieraj edytor i Rodzinny pilot, gdy jesteś poza domem.",
@@ -3283,27 +3284,27 @@
       },
       "code": {
         "title": "Twój kod jednorazowy",
-        "body": "Strona internetowa prosi o ten kod, żeby wiedzieć, która kopia Home Screens jest twoja.",
+        "body": "Wpisz ten kod na stronie internetowej, żeby wiedziała, która kopia Home Screens jest twoja.",
         "open": "Otwórz stronę internetową",
         "goodFor": {
-          "one": "Ważny jeszcze przez {count} minutę i działa tylko raz.",
+          "one": "Działa tylko raz, jeszcze przez {count} minutę.",
           "few": "Ważny jeszcze przez {count} minuty i działa tylko raz.",
           "many": "Ważny jeszcze przez {count} minut i działa tylko raz.",
-          "other": "Ważny jeszcze przez {count} minuty i działa tylko raz."
+          "other": "Działa tylko raz, jeszcze przez {count} min."
         },
         "appearsAs": "Ta kopia Home Screens pojawi się na stronie internetowej pod nazwą „{name}”.",
         "waiting": "Oczekiwanie, aż dokończysz na stronie internetowej…",
-        "check": "Na stronie internetowej zaloguj się, a potem wpisz ten kod albo sprawdź, czy jest już wpisany. Zanim się tam zgodzisz, upewnij się, że strona pokazuje ten sam kod i nazwę „{name}”.",
+        "check": "Na stronie internetowej zaloguj się, a potem wpisz ten kod (może być już wpisany). Zanim potwierdzisz, upewnij się, że strona pokazuje ten sam kod i nazwę „{name}”.",
         "cancelling": "Anulowanie…"
       },
       "chooseAddress": {
         "title": "Wybierz adres swojej rodziny",
-        "body": "Do wybrania został już tylko adres twojej rodziny. Wybierasz go na stronie internetowej, a gdy to zrobisz, ta strona sama przejdzie dalej.",
+        "body": "Wybierz adres swojej rodziny na stronie internetowej. Gdy skończysz, ta strona się odświeży.",
         "button": "Wybierz adres na stronie internetowej"
       },
       "ready": {
         "title": "Adres twojej rodziny",
-        "notOpenYet": "Ten adres jeszcze się nie otwiera.",
+        "notOpenYet": "Ten adres jeszcze nie działa.",
         "takes": {
           "fetched": "Włączenie dostępu zdalnego pobiera mały program pomocniczy, około 40 MB, i trwa około minuty.",
           "provided": "Włączenie dostępu zdalnego trwa około minuty."
@@ -3312,11 +3313,11 @@
       },
       "ended": {
         "title": "W domu nic się nie zmieniło",
-        "body": "Twoje wyświetlacze, obowiązki, obrazy i wszystko inne, co twoja rodzina trzyma w Home Screens, jest dokładnie takie, jak było. Adres do wchodzenia z zewnątrz jest zamknięty.",
+        "body": "Twoje wyświetlacze, obowiązki, obrazy i wszystko inne w Home Screens jest dokładnie takie, jak było. Przestał działać tylko twój adres.",
         "backups": "Kopie zapasowe też nie są już wysyłane poza dom. Wysyłanie zacznie się znowu po odnowieniu subskrypcji.",
         "addressLabel": "Twój adres",
-        "closed": "zamknięty",
-        "renewBody": "Odnów subskrypcję na stronie internetowej, a ten sam adres otworzy się znowu w ciągu minuty. Tutaj nie trzeba nic konfigurować.",
+        "closed": "wyłączony",
+        "renewBody": "Odnów subskrypcję na stronie internetowej, a ten sam adres zacznie znów działać w ciągu minuty. Tutaj nie trzeba nic konfigurować.",
         "renew": "Odnów na stronie internetowej"
       },
       "remove": {
@@ -3325,16 +3326,16 @@
         "button": "Zatrzymaj i usuń…",
         "removing": "Usuwanie…",
         "confirmTitle": "Usunąć Home Screens Plus z tej kopii Home Screens?",
-        "confirmBody": "W domu nic się nie zmienia i nic, co twoja rodzina trzyma w Home Screens, nie zostaje naruszone.",
+        "confirmBody": "W domu nic się nie zmienia, a wszystko, co twoja rodzina trzyma w Home Screens, zostaje.",
         "does": {
-          "fetched": "Zamyka twój adres, usuwa pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem.",
-          "provided": "Zamyka twój adres, zatrzymuje pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem.",
+          "fetched": "Wyłącza twój adres, usuwa pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem.",
+          "provided": "Wyłącza twój adres, zatrzymuje pomocnika dostępu zdalnego i kończy powiązanie tej kopii Home Screens z twoim kontem.",
           "none": "Kończy powiązanie tej kopii Home Screens z twoim kontem."
         },
-        "keeps": "Twoje konto, subskrypcja i adres zostają nietknięte, więc możesz powiązać je ponownie tutaj albo z nową kopią Home Screens.",
+        "keeps": "Twoje konto, subskrypcja i adres zostają, więc możesz powiązać je ponownie tutaj albo z nową kopią Home Screens.",
         "confirmDoes": {
-          "fetched": "Twój adres zostanie od razu zamknięty, pomocnik dostępu zdalnego zostanie usunięty, a powiązanie tej kopii Home Screens z twoim kontem się skończy.",
-          "provided": "Twój adres zostanie od razu zamknięty, pomocnik dostępu zdalnego zostanie zatrzymany, a powiązanie tej kopii Home Screens z twoim kontem się skończy.",
+          "fetched": "Twój adres od razu przestanie działać, pomocnik dostępu zdalnego zostanie usunięty, a powiązanie tej kopii Home Screens z twoim kontem się skończy.",
+          "provided": "Twój adres od razu przestanie działać, pomocnik dostępu zdalnego zostanie zatrzymany, a powiązanie tej kopii Home Screens z twoim kontem się skończy.",
           "none": "Powiązanie tej kopii Home Screens z twoim kontem zostaje zakończone."
         },
         "confirmSubscription": "Twoja subskrypcja nie zostaje anulowana. Żeby przestać płacić, przejdź do swojego konta na stronie internetowej.",
@@ -3343,28 +3344,28 @@
       "steps": {
         "title": "Konfigurowanie",
         "setUp": {
-          "name": "Przygotowywanie twojego adresu",
+          "name": "Konfigurowanie twojego adresu",
           "done": "Twój adres jest gotowy"
         },
         "fetch": {
           "name": "Pobieranie pomocnika dostępu zdalnego",
           "done": "Pobrano pomocnika dostępu zdalnego",
-          "detail": "Mały program, który utrzymuje otwarte połączenie z twoim adresem. Około 40 MB."
+          "detail": "Mały program, który utrzymuje połączenie z twoim adresem. Około 40 MB."
         },
         "check": {
-          "name": "Sprawdzanie, czy jest prawdziwy",
-          "done": "Sprawdzono, że jest prawdziwy"
+          "name": "Sprawdzanie, czy pobrany plik jest bezpieczny",
+          "done": "Pobrany plik jest bezpieczny"
         },
         "start": {
           "name": "Uruchamianie pomocnika dostępu zdalnego",
           "done": "Uruchomiono pomocnika dostępu zdalnego"
         },
         "try": {
-          "name": "Sprawdzanie twojego adresu z zewnątrz",
-          "done": "Twój adres odpowiada z zewnątrz",
+          "name": "Testowanie twojego adresu",
+          "done": "Twój adres działa",
           "detail": "Nowy adres może potrzebować minuty lub dwóch, zanim zacznie działać."
         },
-        "retrying": "Tym razem się nie udało. Home Screens próbuje dalej bez twojej pomocy, więc nie trzeba tu nic robić."
+        "retrying": "Nie udało się. Home Screens próbuje dalej, więc nie trzeba tu nic robić."
       },
       "address": {
         "open": "Otwórz",
@@ -3377,21 +3378,21 @@
         "connected": "Połączono: {when}",
         "tryingAgain": "Ponowna próba… Ostatnie połączenie: {when}",
         "connecting": "Próba połączenia…",
-        "lastOpenedLabel": "Ostatnie otwarcie z zewnątrz",
+        "lastOpenedLabel": "Ostatnie otwarcie poza domem",
         "notOpenedYet": "Ani razu od ostatniego uruchomienia Home Screens",
-        "signInPaused": "Logowanie z zewnątrz jest wstrzymane do {time}"
+        "signInPaused": "Logowanie przez twój adres jest wstrzymane do {time}"
       },
       "away": {
-        "switch": "Jesteś teraz poza domem, więc ten przełącznik jest zablokowany. Dostęp zdalny można wyłączyć lub włączyć tylko w domu, w swojej sieci Wi-Fi, żeby adresu, z którego korzystasz, nie dało się zamknąć z zewnątrz.",
+        "switch": "Jesteś teraz poza domem, więc ten przełącznik jest zablokowany. Dostęp zdalny można wyłączyć lub włączyć tylko w domu, w swojej sieci Wi-Fi, żeby adresu, z którego korzystasz, nie dało się wyłączyć przez pomyłkę.",
         "turnOn": "Jesteś teraz poza domem, więc ten przycisk jest zablokowany. Dostęp zdalny można włączyć tylko w domu, w swojej sieci Wi-Fi.",
         "cancel": "Jesteś teraz poza domem, więc ten przycisk jest zablokowany. Konfigurowanie można zatrzymać tylko w domu, w swojej sieci Wi-Fi.",
         "remove": "Jesteś teraz poza domem, więc ten przycisk jest zablokowany. Dostęp zdalny można usunąć tylko w domu, w swojej sieci Wi-Fi."
       },
       "switch": {
         "label": "Dostęp zdalny",
-        "on": "Wyłącz, żeby na jakiś czas zamknąć swój adres, gdy nikt go nie potrzebuje albo gdy chcesz coś sprawdzić. Twój adres zostaje zachowany i w domu nic się nie zmienia.",
-        "off": "Adres {address} otworzy się znowu kilka sekund po włączeniu. Telefon, który próbował go otworzyć, gdy był zamknięty, może potrzebować jeszcze minuty lub dwóch. Wyłączenie nie zatrzymuje subskrypcji.",
-        "blocked": "Ten przełącznik zadziała znowu, gdy sprawa opisana powyżej zostanie załatwiona."
+        "on": "Wyłącz, żeby wstrzymać swój adres, gdy nikt go nie potrzebuje albo gdy chcesz coś sprawdzić. Twój adres zostaje zachowany i w domu nic się nie zmienia.",
+        "off": "Adres {address} zacznie znów działać kilka sekund po włączeniu. Telefon, który próbował go otworzyć, gdy był wyłączony, może potrzebować jeszcze minuty lub dwóch. Wyłączenie nie zatrzymuje subskrypcji.",
+        "blocked": "Ten przełącznik zadziała znowu, gdy problem opisany powyżej zostanie rozwiązany."
       },
       "plan": {
         "active": "Twoja subskrypcja jest aktywna",
@@ -3416,6 +3417,12 @@
         },
         "open": "Otwórz sekcję {place}",
         "needsSchedule": "Wysyłane są twoje automatyczne kopie zapasowe. Najpierw włącz je w sekcji {place}."
+      },
+      "passwordCheck": {
+        "label": "Twoje hasło do Home Screens",
+        "button": "Sprawdź hasło",
+        "passed": "Twoje hasło jest wystarczająco długie do dostępu zdalnego.",
+        "failed": "Nie udało się sprawdzić hasła. Spróbuj ponownie."
       }
     },
     "shared": {

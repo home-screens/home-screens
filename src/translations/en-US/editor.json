@@ -2917,7 +2917,7 @@
         "dockerCheck": "Check that this really is your device's address. Some Docker setups pass every visitor on as the same address, and then these limits cannot tell one device from another.",
         "remoteAccessConfirm": {
           "title": "Turn remote access off?",
-          "body": "“{switchName}” and remote access can't both be on. Saving this closes your family's address until you turn remote access back on. Your link and your subscription are kept.",
+          "body": "“{switchName}” and remote access can't both be on. Saving this turns off your family's address until you turn remote access back on. Your link and your subscription are kept.",
           "confirm": "Save and close the address"
         }
       },
@@ -2949,9 +2949,9 @@
         "wallsOff": "A display that is switched off right now will ask to be let in when it comes back.",
         "wallsSeeList": "See the list",
         "remoteAccess": {
-          "short": "Remote access needs a password of {min} characters or more, and this one is shorter. It works at home, but saving it closes your family's address until you pick a longer one and turn remote access back on.",
-          "common": "This password is one that lots of people use, so it isn't safe for remote access. It works at home, but saving it closes your family's address until you pick a different one and turn remote access back on.",
-          "remove": "Remote access can't be on without a password. Removing it closes your family's address until you set a new password and turn remote access back on.",
+          "short": "Remote access needs a password of {min} characters or more, and this one is shorter. It works at home, but saving it turns off your family's address until you pick a longer one and turn remote access back on.",
+          "common": "This password is on the list lots of people use, so it is too easy to guess for remote access. It works at home, but saving it turns off your family's address until you pick a different one and turn remote access back on.",
+          "remove": "Remote access can't be on without a password. Removing it turns off your family's address until you set a new password and turn remote access back on.",
           "confirmRemove": "Remove and close the address"
         }
       },
@@ -2981,7 +2981,7 @@
     "remoteAccessPage": {
       "description": "Open Home Screens from anywhere, and keep a locked copy of your backups away from home.",
       "loadFailed": "Couldn't check remote access. Reload the page to try again.",
-      "needsAttention": "Home Screens Plus needs a look",
+      "needsAttention": "Home Screens Plus needs attention",
       "homeOnly": "Linking can only be started at home, on your own Wi-Fi.",
       "actions": {
         "openSecurity": "Open Security",
@@ -2992,29 +2992,30 @@
       "lead": {
         "off": {
           "title": "Remote access is off",
-          "body": "The editor and the family remote open only on your home Wi-Fi.",
-          "paused": "Your address is closed until you turn remote access back on. It is still yours."
+          "body": "The editor and the family remote only work on your home Wi-Fi.",
+          "paused": "Your address is off until you turn remote access back on. It is still yours."
         },
         "blocked": {
           "title": "Remote access can't be set up yet",
-          "noPassword": "Home Screens has no password.",
-          "shortPassword": "Your password is too short for it.",
-          "commonPassword": "Your password is one that lots of people use.",
-          "unknownPassword": "Home Screens has not seen your password yet.",
-          "onlyAllowedNetworks": "“{switchName}” is on."
+          "noPassword": "Remote access needs a password with {min} characters or more, and Home Screens has no password yet.",
+          "shortPassword": "Remote access needs a password with {min} characters or more, and yours is shorter.",
+          "commonPassword": "Your password is too easy to guess for remote access.",
+          "unknownPassword": "Remote access needs a password with {min} characters or more. Type yours below so Home Screens can check it.",
+          "onlyAllowedNetworks": "“{switchName}” is on.",
+          "checkTitle": "One quick check before you set up remote access"
         },
         "linking": {
           "title": "Linking to your account",
-          "body": "Finish on the website. This page moves on by itself when you do."
+          "body": "Finish on the website. This page updates when you are done."
         },
         "linked": {
           "title": "Linked to your account",
-          "chooseAddress": "One thing is left to do on the website: choosing your family's address.",
+          "chooseAddress": "One step is left on the website: choosing your family's address.",
           "ready": "Your account and your family's address are ready."
         },
         "unreachable": {
           "title": "Linked, but the remote access service can't be reached right now",
-          "body": "Home Screens is trying again by itself."
+          "body": "Home Screens keeps trying."
         },
         "ended": {
           "title": "Remote access has stopped",
@@ -3022,63 +3023,63 @@
         },
         "cannotRun": {
           "title": "Remote access can't run on this computer",
-          "body": "The remote access helper has no version for the computer Home Screens is running on. Backup storage works here all the same. To use remote access here too, whoever set up Home Screens can install cloudflared and start Home Screens with HS_REMOTE_HELPER_PATH set to where it is."
+          "body": "Remote access doesn't support the computer Home Screens is running on. Backup storage still works here. To use remote access here too, whoever set up Home Screens can install cloudflared and start Home Screens with HS_REMOTE_HELPER_PATH set to where it is."
         },
         "settingUp": {
           "title": "Setting up remote access…",
-          "body": "This takes about a minute. You can leave this page and it carries on."
+          "body": "This takes about a minute. You can leave this page while it finishes."
         },
         "failed": {
           "title": "Remote access isn't on yet",
-          "body": "Setting up stopped part way. Nothing at home has changed, and you are still linked."
+          "body": "Setup didn't finish. Nothing at home has changed, and you are still linked."
         },
         "on": {
           "title": "Remote access is on",
-          "body": "Your family can open the editor and the family remote from anywhere, after signing in.",
+          "body": "Your family can sign in to the editor and the family remote from anywhere.",
           "notConnectedTitle": "Remote access is on, but your address can't be reached right now",
-          "pausedTitle": "Remote access is on, but signing in from outside is paused",
+          "pausedTitle": "Remote access is on, but signing in through your address is paused",
           "pausedBody": "It starts again at {time}. Signing in at home still works."
         },
         "stopped": {
-          "password": "Home Screens closed your address because its password is no longer strong enough for outside.",
-          "networks": "“{switchName}” was switched on, and the two can't be on together.",
-          "subscription": "Home Screens closed your address when the subscription ended.",
-          "closedByService": "Your address was closed from your account on the website.",
-          "badRouting": "Home Screens closed your address to keep your home safe.",
-          "sorted": "Home Screens closed your address a while ago. What was in the way has been put right."
+          "password": "Home Screens turned your address off because the password is no longer strong enough for remote access.",
+          "networks": "“{switchName}” was turned on, and it can't be on at the same time as remote access.",
+          "subscription": "Home Screens turned your address off when the subscription ended.",
+          "closedByService": "Your address was turned off from your account on the website.",
+          "badRouting": "Home Screens turned your address off to keep your home safe.",
+          "sorted": "Home Screens turned your address off a while ago. The problem has been fixed."
         },
         "keyRefused": {
-          "title": "The remote access service doesn't know this Home Screens right now",
-          "body": "Your address is closed for now, and Home Screens keeps asking by itself. If the service only lost track for a moment, everything comes back without you doing anything. If it still doesn't know this Home Screens after a day, the link is taken off here and you can link again.",
-          "bodyClosed": "Your address is closed and stays closed. Home Screens keeps asking by itself, and once the service knows this Home Screens again you can turn remote access back on here. If it still doesn't know this Home Screens after a day, the link is taken off here and you can link again.",
-          "keepClosed": "Keep my address closed",
-          "keepClosedHint": "Your address is closed now. It opens again by itself once the service knows this Home Screens again, unless you choose to keep it closed."
+          "title": "The remote access service doesn't recognize this Home Screens right now",
+          "body": "Your address is off for now, and Home Screens keeps checking. If the service only had a brief problem, everything comes back automatically. If this lasts longer than a day, this Home Screens is unlinked and you can link it again.",
+          "bodyClosed": "Your address is off and stays off. Home Screens keeps checking, and once the service recognizes this Home Screens again you can turn remote access back on here. If this lasts longer than a day, this Home Screens is unlinked and you can link it again.",
+          "keepClosed": "Keep my address off",
+          "keepClosedHint": "Your address is off now. It turns back on automatically once the service recognizes this Home Screens again, unless you choose to keep it off."
         }
       },
       "notices": {
         "noPassword": {
           "title": "Set a password first",
-          "body": "From outside your home, the password is the only lock on the door. Without one, anybody who found your address could open the editor. It needs {min} characters or more."
+          "body": "Away from home, the password is all that protects your Home Screens. Without one, anyone who found your address could open the editor. Use {min} characters or more."
         },
         "shortPassword": {
           "title": "Pick a longer password",
-          "body": "From outside your home, the password is the only lock on the door, so it needs {min} characters or more. Three or four words in a row work well and are easy to remember. Your password keeps working at home until you change it."
+          "body": "Away from home, the password is all that protects your Home Screens, so it needs {min} characters or more. Three or four words in a row work well and are easy to remember. Your current password keeps working at home until you change it."
         },
         "commonPassword": {
-          "title": "Pick a password that is yours alone",
-          "body": "Yours is on the list of passwords that lots of people use, and those are the first ones a stranger tries. Pick a different one with {min} characters or more. Your password keeps working at home until you change it."
+          "title": "Pick a password that is harder to guess",
+          "body": "Yours is on the list of passwords lots of people use, and those are the first ones a stranger tries. Pick a different one with {min} characters or more. Your current password keeps working at home until you change it."
         },
         "unknownPassword": {
-          "title": "Sign out and sign in again once",
-          "body": "Your password was set before remote access came along, and Home Screens never keeps a copy it can read, so it does not know yet whether yours is long enough. It finds out the next time you sign in at home. Sign out, sign back in, and come back to this page."
+          "title": "Type your password to check it",
+          "body": "Home Screens doesn't keep a readable copy of your password, so it can't tell how long yours is until you type it. Nothing is changed or sent anywhere."
         },
         "onlyAllowedNetworks": {
           "title": "Turn off “{switchName}” first",
-          "body": "That switch turns away everything that isn't on your list of networks, and somebody away from home is never on it, so the two can't be on together. Turn it off in {place}, then come back."
+          "body": "That switch blocks every network that isn't on your list, and someone away from home is never on it, so it can't be on at the same time as remote access. Turn it off in {place}, then come back."
         },
         "expired": {
-          "title": "That code ran out",
-          "body": "Nothing was linked. Make a new code and type the new one on the website; anything you already did there is kept."
+          "title": "That code expired",
+          "body": "Nothing was linked. Make a new code and type it on the website. Anything you already did there is saved."
         },
         "refused": {
           "title": "Home Screens wasn't linked",
@@ -3086,64 +3087,64 @@
         },
         "unlinkedElsewhere": {
           "title": "This Home Screens is no longer linked",
-          "body": "It was unlinked from your account on the website, or another Home Screens took its place. Nothing at home has changed. To use remote access here again, link it again."
+          "body": "It was unlinked from your account on the website, or another Home Screens replaced it. Nothing at home has changed. To use remote access here again, link it again."
         },
         "serviceUnreachable": {
           "title": "Can't reach the remote access service",
-          "body": "Home Screens could not reach the remote access service just now. Everything at home keeps working. This is nearly always the home internet: see whether other things in the house are online."
+          "body": "Everything at home keeps working. This is usually the home internet: check whether other things in the house are online."
         },
         "helperTooOld": {
           "title": "Update Home Screens to keep remote access",
-          "body": "Remote access needs a newer Home Screens than this one. Yours keeps working until {day}, then your address stops opening. Updating takes a few minutes.",
-          "bodyElsewhere": "Remote access needs a newer Home Screens than this one. Yours keeps working until {day}, then your address stops opening. Get the newest Home Screens on the computer that runs it, the same way it was installed."
+          "body": "Remote access needs a newer version of Home Screens. Yours keeps working until {day}, then your address stops working. Updating takes a few minutes.",
+          "bodyElsewhere": "Remote access needs a newer version of Home Screens. Yours keeps working until {day}, then your address stops working. Update Home Screens on the computer that runs it, the same way it was installed."
         },
         "notConnected": {
           "title": "Your address is not connected right now",
-          "body": "Home Screens tries again every few seconds and your address comes back by itself, with nothing to do here. Everything at home keeps working. This is nearly always the home internet: see whether other things in the house are online."
+          "body": "Home Screens retries every few seconds, and your address comes back automatically. Everything at home keeps working. This is usually the home internet: check whether other things in the house are online."
         },
         "signInPaused": {
-          "title": "Too many wrong passwords from outside",
-          "body": "The wrong password was typed {tries} times from outside in {minutes} minutes, so Home Screens has stopped taking passwords from outside until {time}. None of them got in. At home nothing changes: signing in works as usual, and anybody already signed in, at home or away, stays signed in. If you think someone is guessing, a longer password is the best answer."
+          "title": "Too many wrong passwords",
+          "body": "The wrong password was typed {tries} times in {minutes} minutes through your address, so signing in through your address is paused until {time}. Nobody got in. Signing in at home still works, and anyone already signed in stays signed in. If you think someone is guessing, use a longer password."
         },
         "failed-unreachable": {
           "title": "Couldn't reach the remote access service",
-          "body": "Home Screens could not reach it to get your address ready. Check that Home Screens is online, then try again."
+          "body": "Home Screens could not reach it to set up your address. Check that Home Screens is online, then try again."
         },
         "failed-tooMany": {
           "title": "Too many tries in a row",
-          "body": "The remote access service asks for a rest after this many tries. Wait an hour, then try again."
+          "body": "The remote access service limits how many tries you get in a row. Wait an hour, then try again."
         },
         "failed-download": {
-          "title": "Couldn't fetch the remote access helper",
+          "title": "Couldn't download the remote access helper",
           "body": "The download stopped part way. Check that Home Screens is online, then try again."
         },
         "failed-notReal": {
-          "title": "The helper that arrived isn't the real one",
-          "body": "Home Screens threw it away without running it. Try again. If it keeps happening, leave remote access off and let us know."
+          "title": "The downloaded helper didn't pass its safety check",
+          "body": "Home Screens deleted it without running it. Try again. If it keeps happening, leave remote access off and let us know."
         },
         "failed-storage": {
-          "title": "Couldn't keep the remote access helper",
-          "body": "Home Screens could not save a file it needs, most likely because its storage is full. Free some space, then try again."
+          "title": "Couldn't save the remote access helper",
+          "body": "Home Screens could not save a file it needs, most likely because its storage is full. Free up some space, then try again."
         },
         "failed-doorTaken": {
           "title": "Another program is in the way",
-          "body": "Something else on this computer is already using what remote access needs to let visitors in. Restarting the computer usually clears it. Then try again."
+          "body": "Another program on this computer is already using what remote access needs to let visitors in. Restarting the computer usually fixes it. Then try again."
         },
         "failed-wontRun": {
           "title": "The remote access helper won't start",
-          "body": "It stopped as soon as it started, several times in a row. Try again, and if it keeps happening, restart Home Screens first."
+          "body": "It stopped right after starting, several times in a row. Try again, and if it keeps happening, restart Home Screens first."
         },
         "failed-notConnected": {
           "title": "The remote access helper couldn't connect",
-          "body": "It started but never got through to the remote access service. See whether other things in the house are online, then try again. Some networks, such as one at a school or a workplace, don't let it through."
+          "body": "It started but couldn't reach the remote access service. Check whether other things in the house are online, then try again. Some networks, such as one at a school or a workplace, block it."
         },
         "failed-notAnswering": {
-          "title": "Your address isn't answering from outside yet",
+          "title": "Your address isn't working yet",
           "body": "Home Screens kept trying for a few minutes. A new address can take a little while to start working everywhere, so wait a few minutes and try again."
         },
         "stopped-password": {
           "title": "Remote access turned itself off",
-          "body": "The password was changed or removed, and from outside it is the only lock on the door. Your address, your link and your subscription are all kept. Turn remote access back on below."
+          "body": "The password was changed or removed, and remote access needs a strong one. Your address, your link and your subscription are all kept. Turn remote access back on below."
         },
         "stopped-networks": {
           "title": "Remote access was turned off by “{switchName}”",
@@ -3151,55 +3152,55 @@
         },
         "stopped-subscription": {
           "title": "Remote access stopped when your subscription ended",
-          "body": "You have renewed, so Home Screens is opening your address again by itself. It takes about a minute, and your address is the same as before. If it is still closed after that, turn remote access back on below.",
-          "unknown": "Home Screens can't reach the remote access service right now, so it doesn't know whether your subscription is running again. It checks again by itself."
+          "body": "You have renewed, so Home Screens is turning your address back on. It takes about a minute, and your address is the same as before. If it is still off after that, turn remote access back on below.",
+          "unknown": "Home Screens can't reach the remote access service right now, so it can't tell whether your subscription is active again. It checks again automatically."
         },
         "stopped-closedByService": {
-          "title": "Your address was closed on the website",
-          "body": "It was closed from your account, not from here, and nothing at home has changed. Turn remote access back on below to open it again."
+          "title": "Your address was turned off on the website",
+          "body": "It was turned off from your account, not from here, and nothing at home has changed. Turn remote access back on below to use it again."
         },
         "stopped-badRouting": {
-          "title": "Remote access was closed to keep your home safe",
-          "body": "The remote access service tried to send visitors somewhere other than this Home Screens' front door for outside, so Home Screens closed your address straight away. Nothing at home has changed. Please let us know before you turn remote access back on."
+          "title": "Remote access was turned off to keep your home safe",
+          "body": "The remote access service tried to send visitors somewhere other than this Home Screens, so Home Screens turned your address off right away. Nothing at home has changed. Please let us know before you turn remote access back on."
         },
         "failed-busy": {
-          "title": "Your address is still being made ready",
-          "body": "The remote access service is still finishing what was started a moment ago. Wait a minute, then try again."
+          "title": "Your address is still being set up",
+          "body": "The remote access service is still finishing the last request. Wait a minute, then try again."
         },
         "failed-doorMoved": {
-          "title": "Home Screens is waiting for visitors in the wrong place",
-          "body": "Remote access sends visitors to port 3001 on this computer, and this Home Screens was told to wait for them somewhere else. Take the HS_REMOTE_PORT setting away where Home Screens is started, restart it, then try again."
+          "title": "Home Screens is using the wrong port",
+          "body": "Remote access sends visitors to port 3001 on this computer, and this Home Screens was set to use a different one. Remove the HS_REMOTE_PORT setting where Home Screens is started, restart it, then try again."
         },
         "updateNeeded": {
           "title": "Update Home Screens to use remote access",
-          "body": "Remote access needs a newer Home Screens than this one. Updating takes a few minutes.",
-          "bodyElsewhere": "Remote access needs a newer Home Screens than this one. Get the newest Home Screens on the computer that runs it, the same way it was installed."
+          "body": "Remote access needs a newer version of Home Screens. Updating takes a few minutes.",
+          "bodyElsewhere": "Remote access needs a newer version of Home Screens. Update Home Screens on the computer that runs it, the same way it was installed."
         }
       },
       "intro": {
-        "title": "One subscription, two things Home Screens at home cannot do by itself",
+        "title": "What you get with Home Screens Plus",
         "get": "Get Home Screens Plus",
         "haveAccount": "I already have an account",
-        "paidNote": "Home Screens Plus is a paid extra. Your account, the price and paying are all on the Home Screens website, which opens in a new tab. Home Screens at home never sees a card, and everything at home works the same without it.",
-        "worksHeading": "Works from outside",
+        "paidNote": "Home Screens Plus is a paid subscription. You sign up and pay on the Home Screens website, which opens in a new tab. Your card details never reach this Home Screens, and everything at home works the same without Plus.",
+        "worksHeading": "Works from anywhere",
         "works": {
           "editor": "The editor and Settings",
           "remote": "The family remote",
           "remoteDetail": "Chores, lists, calendar, notes, meals, timers and photos",
-          "kids": "Kids' chores, once a grown-up has signed in",
+          "kids": "Kids' chores, after a grown-up signs in",
           "pictures": "Adding pictures up to 50 MB each"
         },
         "staysHeading": "Stays at home",
         "stays": {
           "walls": "Wall displays",
-          "wallsDetail": "A display can't be shown or added from outside",
+          "wallsDetail": "A display can't be shown or added away from home",
           "kids": "Kids' chores without signing in",
           "big": "Pictures, videos and backups over 50 MB",
           "slow": "Anything that takes longer than about two minutes",
           "slowDetail": "Such as restoring a big backup"
         },
         "howLabel": "How it works.",
-        "howBody": "Home Screens keeps one line open to the remote access service, so nothing is opened on your router. What you do from outside passes through Cloudflare, the company that carries it, on its way to your home.",
+        "howBody": "Home Screens connects out to the remote access service, so you don't open anything on your router. What you do away from home travels through Cloudflare, the company that carries it, on its way to your home.",
         "gives": {
           "remoteTitle": "Remote access",
           "remoteBody": "Open the editor and the family remote when you are away from home.",
@@ -3209,56 +3210,56 @@
       },
       "code": {
         "title": "Your one-time code",
-        "body": "The website asks for this code, so it knows which Home Screens is yours.",
+        "body": "Type this code on the website so it knows which Home Screens is yours.",
         "open": "Open the website",
         "goodFor": {
-          "one": "Good for {count} more minute, and it works once.",
-          "other": "Good for {count} more minutes, and it works once."
+          "one": "Works once, for {count} more minute.",
+          "other": "Works once, for {count} more minutes."
         },
         "appearsAs": "This Home Screens will appear on the website as “{name}”.",
         "waiting": "Waiting for you to finish on the website…",
-        "check": "On the website you sign in, then type this code or find it already filled in. Before you say yes there, check that it shows this same code and the name “{name}”.",
+        "check": "On the website, sign in, then type this code (it may already be filled in). Before you confirm, check that the website shows this same code and the name “{name}”.",
         "cancelling": "Cancelling…"
       },
       "chooseAddress": {
         "title": "Choose your family's address",
-        "body": "Your family's address is the one thing still to pick. You choose it on the website, and this page moves on by itself when you have.",
+        "body": "Choose your family's address on the website. This page updates when you are done.",
         "button": "Choose your address on the website"
       },
       "ready": {
         "title": "Your family's address",
-        "notOpenYet": "This address does not open yet.",
+        "notOpenYet": "This address doesn't work yet.",
         "takes": {
-          "fetched": "Turning remote access on fetches a small helper program, about 40 MB, and takes about a minute.",
+          "fetched": "Turning remote access on downloads a small helper program, about 40 MB, and takes about a minute.",
           "provided": "Turning remote access on takes about a minute."
         },
         "turnOn": "Turn on remote access"
       },
       "ended": {
         "title": "Nothing at home has changed",
-        "body": "Your displays, your chores, your pictures and everything else your family keeps in Home Screens are exactly as they were. The address for getting in from outside is closed.",
-        "backups": "Backups have stopped being sent away from home too. They start again once you renew.",
+        "body": "Your displays, chores, pictures and everything else in Home Screens are exactly as they were. Only your address has stopped working.",
+        "backups": "Backups are no longer sent away from home either. They start again once you renew.",
         "addressLabel": "Your address",
-        "closed": "closed",
-        "renewBody": "Renew on the website and the same address opens again within a minute, with nothing to set up here.",
+        "closed": "off",
+        "renewBody": "Renew on the website and the same address works again within a minute. There is nothing to set up here.",
         "renew": "Renew on the website"
       },
       "remove": {
         "title": "Stop and remove",
-        "body": "Takes Home Screens Plus off this Home Screens.",
+        "body": "Removes Home Screens Plus from this Home Screens.",
         "button": "Stop and remove…",
         "removing": "Removing…",
         "confirmTitle": "Remove Home Screens Plus from this Home Screens?",
-        "confirmBody": "Nothing at home changes, and nothing your family keeps in Home Screens is touched.",
+        "confirmBody": "Nothing at home changes, and everything your family keeps in Home Screens stays.",
         "does": {
-          "fetched": "It closes your address, removes the remote access helper and unlinks this Home Screens from your account.",
-          "provided": "It closes your address, stops the remote access helper and unlinks this Home Screens from your account.",
+          "fetched": "It turns off your address, removes the remote access helper and unlinks this Home Screens from your account.",
+          "provided": "It turns off your address, stops the remote access helper and unlinks this Home Screens from your account.",
           "none": "It unlinks this Home Screens from your account."
         },
-        "keeps": "Your account, your subscription and your address are not touched, so you can link again here or on a new Home Screens.",
+        "keeps": "Your account, your subscription and your address are kept, so you can link again here or on a new Home Screens.",
         "confirmDoes": {
-          "fetched": "Your address closes straight away, the remote access helper is removed and this Home Screens is unlinked from your account.",
-          "provided": "Your address closes straight away, the remote access helper is stopped and this Home Screens is unlinked from your account.",
+          "fetched": "Your address stops working right away, the remote access helper is removed and this Home Screens is unlinked from your account.",
+          "provided": "Your address stops working right away, the remote access helper is stopped and this Home Screens is unlinked from your account.",
           "none": "This Home Screens is unlinked from your account."
         },
         "confirmSubscription": "Your subscription is not cancelled. To stop paying, go to your account on the website.",
@@ -3267,28 +3268,28 @@
       "steps": {
         "title": "Setting up",
         "setUp": {
-          "name": "Getting your address ready",
+          "name": "Setting up your address",
           "done": "Your address is ready"
         },
         "fetch": {
-          "name": "Fetching the remote access helper",
-          "done": "Fetched the remote access helper",
-          "detail": "A small program that keeps the line to your address open. About 40 MB."
+          "name": "Downloading the remote access helper",
+          "done": "Downloaded the remote access helper",
+          "detail": "A small program that keeps your address connected. About 40 MB."
         },
         "check": {
-          "name": "Checking it is the real one",
-          "done": "Checked it is the real one"
+          "name": "Checking the download is safe",
+          "done": "The download is safe"
         },
         "start": {
           "name": "Starting the remote access helper",
           "done": "Started the remote access helper"
         },
         "try": {
-          "name": "Trying your address from outside",
-          "done": "Your address answers from outside",
+          "name": "Testing your address",
+          "done": "Your address works",
           "detail": "A new address can take a minute or two to start working."
         },
-        "retrying": "That didn't work just now. Home Screens keeps trying by itself, so there is nothing to do here."
+        "retrying": "That didn't work. Home Screens keeps trying, so there is nothing to do here."
       },
       "address": {
         "open": "Open",
@@ -3301,21 +3302,21 @@
         "connected": "Connected since {when}",
         "tryingAgain": "Trying again… last connected {when}",
         "connecting": "Trying to connect…",
-        "lastOpenedLabel": "Last opened from outside",
+        "lastOpenedLabel": "Last opened away from home",
         "notOpenedYet": "Not since Home Screens last started",
-        "signInPaused": "Signing in from outside is paused until {time}"
+        "signInPaused": "Signing in through your address is paused until {time}"
       },
       "away": {
-        "switch": "You are away from home right now, so this switch is locked. Remote access can only be turned off or on at home, on your own Wi-Fi, so the address you are using can't be closed from outside.",
+        "switch": "You are away from home right now, so this switch is locked. Remote access can only be turned off or on at home, on your own Wi-Fi, so the address you are using can't be turned off by mistake.",
         "turnOn": "You are away from home right now, so this button is locked. Remote access can only be turned on at home, on your own Wi-Fi.",
         "cancel": "You are away from home right now, so this button is locked. Setting up can only be stopped at home, on your own Wi-Fi.",
         "remove": "You are away from home right now, so this button is locked. Remote access can only be removed at home, on your own Wi-Fi."
       },
       "switch": {
         "label": "Remote access",
-        "on": "Turn it off to close your address for a while, when nobody needs it or while you look into something. Your address is kept and nothing at home changes.",
-        "off": "{address} opens again a few seconds after you turn this on. A phone that tried it while it was closed may need a minute or two more. Turning it off does not stop your subscription.",
-        "blocked": "This switch works again once the thing above is sorted out."
+        "on": "Turn it off to pause your address when nobody needs it or while you look into something. Your address is kept and nothing at home changes.",
+        "off": "{address} works again a few seconds after you turn this on. A phone that tried it while it was off may need a minute or two more. Turning it off does not stop your subscription.",
+        "blocked": "This switch works again once the problem above is fixed."
       },
       "plan": {
         "active": "Your subscription is active",
@@ -3330,7 +3331,7 @@
         "offBody": "A locked copy of each backup, kept away from home, so a broken memory card or a lost Home Screens never costs you your screens, chores and pictures. It comes with your subscription.",
         "stoppedBody": "Nothing is being sent, because your subscription has ended. Renew it and backups are sent again.",
         "lastSent": "Last sent",
-        "notYet": "Not yet. It goes with the next backup.",
+        "notYet": "Not yet. It is sent with the next backup.",
         "space": "Space",
         "spaceValue": {
           "one": "{used} of {limit} used · {count} backup",
@@ -3338,6 +3339,12 @@
         },
         "open": "Open {place}",
         "needsSchedule": "Backup storage sends your automatic backups. Turn those on first, on {place}."
+      },
+      "passwordCheck": {
+        "label": "Your Home Screens password",
+        "button": "Check password",
+        "passed": "Your password is long enough for remote access.",
+        "failed": "Couldn't check the password. Try again."
       }
     },
     "shared": {

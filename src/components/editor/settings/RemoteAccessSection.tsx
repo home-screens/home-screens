@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Check, CloudUpload, ExternalLink, Globe, Info, Minus, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, CloudUpload, ExternalLink, Globe, Info, Minus, type LucideIcon } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import Notice from '@/components/ui/Notice';
+import { SETTINGS_INPUT_SM_CLASS } from '@/components/ui/input-classes';
 import Spinner, { LoadingLine } from '@/components/ui/Spinner';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
@@ -30,7 +31,7 @@ import { AddressPanel, TurnOnStepsPanel } from './RemoteAccessOnParts';
 import { BackupStoragePanel, PlanStrip, PlusMark } from './PlusPageParts';
 import { plusTileShown } from './PlusBackupTile';
 import { useAwayBackups } from './useAwayBackups';
-import { useRemoteAccessStatus } from './useRemoteAccessStatus';
+import { keepRemoteAccessStatus, useRemoteAccessStatus } from './useRemoteAccessStatus';
 
 const PAGE = 'settings.remoteAccessPage';
 
@@ -79,6 +80,63 @@ function OutsideList({ heading, icon: Icon, iconClass, rows }: {
 }
 
 /**
+ * The box a grown-up types the password into once, on a hub that has a
+ * password it never saw typed since it began noting whether a password is
+ * fit for remote access. The hub looks at it and answers the page's status;
+ * nothing is changed. `onPassed` hears a password that is fine.
+ */
+function PasswordCheck({ onPassed }: { onPassed: () => void }) {
+  const t = useTranslate('editor');
+  const tCore = useTranslate('core');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const check = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const res = await editorFetch('/api/remote-access/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.password === 'string' && data.password !== 'unknown') {
+        if (data.password === 'ok') onPassed();
+        keepRemoteAccessStatus(data as RemoteAccessStatus);
+      } else if (res.status === 429) setProblem(tCore('login.errors.tooManyTries', { count: Number(data.retryAfterMinutes) || 15 }));
+      else setProblem(data.code === 'wrong_password' ? tCore('login.errors.wrongPassword') : t(`${PAGE}.passwordCheck.failed`));
+    } catch (error) {
+      if (!isSessionExpired(error)) setProblem(t(`${PAGE}.passwordCheck.failed`));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="mt-2.5" onSubmit={(e) => { e.preventDefault(); if (password && !busy) void check(); }} data-testid="remote-access-password-check">
+      <label className="mb-1 block text-xs text-hs-text-muted" htmlFor="remote-access-password">{t(`${PAGE}.passwordCheck.label`)}</label>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          id="remote-access-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => { setPassword(e.target.value); setProblem(null); }}
+          aria-invalid={problem !== null}
+          aria-describedby={problem ? 'remote-access-password-problem' : undefined}
+          className={`${SETTINGS_INPUT_SM_CLASS} max-w-64`}
+        />
+        <Button type="submit" variant="primary" size="sm" disabled={!password || busy}>{t(`${PAGE}.passwordCheck.button`)}</Button>
+        {busy && <Spinner className="text-hs-text-muted" />}
+      </div>
+      {problem && <p id="remote-access-password-problem" className="mt-1.5 text-xs text-hs-danger" role="alert">{problem}</p>}
+    </form>
+  );
+}
+
+/**
  * Settings > Remote access, on a hub that offers it. The page links this
  * Home Screens to an account on the Home Screens website and says where that
  * stands; the account, the price, paying and choosing the address all happen
@@ -107,6 +165,8 @@ export default function RemoteAccessSection() {
   // What went wrong with the last press, and the state the page was in then:
   // once the page has moved on the words are about something that is over.
   const [failure, setFailure] = useState<{ words: string; during: RemoteAccessBody | null } | null>(null);
+  // The password was typed on this page a moment ago and is fine: said once, while the page stays open.
+  const [passwordPassed, setPasswordPassed] = useState(false);
 
   if (!status) {
     return loadFailed
@@ -176,17 +236,6 @@ export default function RemoteAccessSection() {
     if (sure) await run('remove', actions.remove);
   }
 
-  async function signOut(): Promise<void> {
-    try {
-      await editorFetch('/api/auth/logout', { method: 'POST' });
-    } catch {
-      // The sign-in page is where this ends up either way.
-    }
-    // Back to this page once signed in again, which is when the hub learns
-    // what it needed to know.
-    window.location.href = `/login?from=${encodeURIComponent(window.location.pathname + window.location.search)}`;
-  }
-
   function noticeAction(action: NoticeAction, strong: boolean) {
     const variant = strong ? 'warning' : 'secondary';
     switch (action) {
@@ -214,8 +263,9 @@ export default function RemoteAccessSection() {
             {t(`${PAGE}.actions.openUpdates`)}
           </Button>
         );
-      case 'signOut':
-        return <Button variant={variant} size="sm" onClick={() => void signOut()}>{t('settings.securityPage.actions.logOut')}</Button>;
+      case 'checkPassword':
+        // The notice holds the box itself.
+        return undefined;
       case 'tryAgain':
         return (
           <Button variant={variant} size="sm" disabled={busy !== null} onClick={() => void run('on', actions.turnOn)} data-testid="remote-access-try-again">
@@ -261,8 +311,13 @@ export default function RemoteAccessSection() {
           testId={`remote-access-notice-${notice.id}`}
         >
           {t(notice.bodyKey, words)}
+          {notice.action === 'checkPassword' && <PasswordCheck onPassed={() => setPasswordPassed(true)} />}
         </Notice>
       ))}
+
+      {passwordPassed && status.password === 'ok' && (
+        <Notice tone="success" icon={CheckCircle2} role="status" testId="remote-access-password-passed">{t(`${PAGE}.passwordCheck.passed`)}</Notice>
+      )}
 
       {failure && failure.during === view.body && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
 

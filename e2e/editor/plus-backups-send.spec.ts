@@ -79,7 +79,7 @@ test('turning it on asks for a backup password, shows the code, and the next bac
   await step2.getByRole('button', { name: 'Turn on' }).click();
   await expect(step2).toHaveCount(0);
   await expect(storage).toContainText('On');
-  await expect(storage).toContainText('Not yet. It goes with the next backup.');
+  await expect(storage).toContainText('Not yet. It is sent with the next backup.');
 
   // Turning on never hands the code out a second time.
   const again = await request.put('/api/remote-access/backups', { data: { prepare: true } });

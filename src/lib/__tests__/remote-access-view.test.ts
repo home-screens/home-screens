@@ -67,14 +67,14 @@ describe('what the Remote access page shows', () => {
     ['none', 'noPassword', 'setPassword', 'warning', true],
     ['short', 'shortPassword', 'changePassword', 'warning', true],
     ['common', 'commonPassword', 'changePassword', 'warning', true],
-    ['unknown', 'unknownPassword', 'signOut', 'info', false],
+    ['unknown', 'unknownPassword', 'checkPassword', 'info', false],
   ] as const)('a password that is %s: one notice, its one button, and both start buttons greyed out', (password, id, action, tone, strong) => {
     const view = remoteAccessView({ ...OFF, password });
     expect(view.body).toBe('intro');
     expect(view.canStart).toBe(false);
     expect(view.lead).toEqual({
       tone: 'warning',
-      titleKey: 'settings.remoteAccessPage.lead.blocked.title',
+      titleKey: `settings.remoteAccessPage.lead.blocked.${password === 'unknown' ? 'checkTitle' : 'title'}`,
       bodyKey: `settings.remoteAccessPage.lead.blocked.${id}`,
     });
     expect(view.notices).toEqual([{

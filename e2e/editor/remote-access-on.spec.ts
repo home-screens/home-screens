@@ -44,7 +44,7 @@ test.use({ isolateFamily: false });
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
 
 const SWITCH_PART = '[data-field-id="remoteAccess.switch"]';
-const NEEDS_A_LOOK = 'nav [title="Home Screens Plus needs a look"]';
+const NEEDS_A_LOOK = 'nav [title="Home Screens Plus needs attention"]';
 
 const pageState = (page: import('@playwright/test').Page) => page.getByTestId('remote-access-page');
 const setUps = (service: FakeRemoteService) => service.calls.filter((call) => call.includes('/v1/hub/set-up')).length;
@@ -65,7 +65,7 @@ test('turning on walks the real steps and ends at "on", with the address, and no
   await expect(pageState(page)).toHaveAttribute('data-state', /settingUp|on/);
   await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is on');
-  await expect(page.getByTestId('remote-access-lead')).toContainText('after signing in');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('from anywhere');
 
   // The address, with the family remote's beside it.
   const address = hub.door.replace('http://', '');
@@ -143,8 +143,8 @@ test('the switch closes the address and tells the service, and opens it again on
   await page.getByRole('switch', { name: 'Remote access' }).click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'off');
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is off');
-  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is closed until you turn remote access back on. It is still yours.');
-  await expect(page.getByTestId('remote-access-switch-hint')).toContainText('opens again a few seconds after you turn this on');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is off until you turn remote access back on. It is still yours.');
+  await expect(page.getByTestId('remote-access-switch-hint')).toContainText('works again a few seconds after you turn this on');
   await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
   expect(await doorIsOpen(hub)).toBe(false);
   expect(helpersRunning(hub)).toEqual([]);
@@ -185,7 +185,7 @@ test('a helper the service says is too old: the page says the day and where to u
   const notice = page.getByTestId('remote-access-notice-helperTooOld');
   await expect(notice).toBeVisible({ timeout: 30_000 });
   await expect(notice).toContainText('Update Home Screens to keep remote access');
-  await expect(notice).toContainText('Yours keeps working until February 2, 2027, then your address stops opening.');
+  await expect(notice).toContainText('Yours keeps working until February 2, 2027, then your address stops working.');
   // Nothing is closed for it: it is a warning with a date.
   await expect(pageState(page)).toHaveAttribute('data-state', 'on');
   expect(await doorIsOpen(hub)).toBe(true);
@@ -243,7 +243,7 @@ test('a password changed to a short one asks first, then turns remote access off
     await signIn(page.request, shorter);
     await page.reload();
     await expect(pageState(page)).toHaveAttribute('data-state', 'off');
-    await expect(page.getByTestId('remote-access-lead')).toContainText('its password is no longer strong enough for outside');
+    await expect(page.getByTestId('remote-access-lead')).toContainText('the password is no longer strong enough for remote access');
     // While the password is in the way the switch is too.
     await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
     expect((await page.request.post('/api/remote-access/on')).status()).toBe(409);
@@ -256,7 +256,7 @@ test('a password changed to a short one asks first, then turns remote access off
   await signIn(page.request);
   await page.reload();
   await expect(pageState(page)).toHaveAttribute('data-state', 'off');
-  await expect(page.getByTestId('remote-access-lead')).toContainText('What was in the way has been put right.');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('The problem has been fixed.');
   await expect(page.getByTestId('remote-access-lead')).not.toContainText('no longer strong enough');
   const notice = page.getByTestId('remote-access-notice-stopped-password');
   await expect(notice).toContainText('Remote access turned itself off');
@@ -287,7 +287,7 @@ test('the password window asks before a password that would close the address is
     await page.getByRole('button', { name: 'Change password' }).first().click();
     await fillAndSave();
     await expect(question).toContainText('Remote access needs a password of 12 characters or more, and this one is shorter.');
-    await expect(question).toContainText('saving it closes your family\'s address');
+    await expect(question).toContainText('saving it turns off your family\'s address');
     // No: the password is not changed and the address stays open.
     await question.getByRole('button', { name: 'Cancel' }).click();
     await expect(question).toHaveCount(0);
@@ -371,7 +371,7 @@ test('Security asks when a save would close the address, whichever of the switch
     // No: nothing is saved and the address stays open.
     await save.click();
     await expect(question).toContainText('“Only allow these networks” and remote access can\'t both be on.');
-    await expect(question).toContainText('Saving this closes your family\'s address');
+    await expect(question).toContainText('Saving this turns off your family\'s address');
     await expect(question).toContainText('Your link and your subscription are kept.');
     await question.getByRole('button', { name: 'Cancel' }).click();
     expect((await (await page.request.get('/api/auth/ip-allowlist')).json()).restrictAccess).toBe(false);
@@ -388,7 +388,7 @@ test('Security asks when a save would close the address, whichever of the switch
 
     await page.goto(PAGE_URL);
     await expect(pageState(page)).toHaveAttribute('data-state', 'off');
-    await expect(page.getByTestId('remote-access-lead')).toContainText('“Only allow these networks” was switched on, and the two can\'t be on together.');
+    await expect(page.getByTestId('remote-access-lead')).toContainText('“Only allow these networks” was turned on, and it can\'t be on at the same time as remote access.');
     await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
     // Nothing was unlinked.
     expect((await readStatus(page.request)).linked?.step).toBe('ready');
@@ -427,10 +427,10 @@ test('a helper told to send visitors past the door is stopped at once, and the p
   service.helper = 'elsewhere';
   await page.getByTestId('remote-access-turn-on').click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'off', { timeout: 30_000 });
-  await expect(page.getByTestId('remote-access-lead')).toContainText('Home Screens closed your address to keep your home safe.');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Home Screens turned your address off to keep your home safe.');
   const notice = page.getByTestId('remote-access-notice-stopped-badRouting');
-  await expect(notice).toContainText('Remote access was closed to keep your home safe');
-  await expect(notice).toContainText('tried to send visitors somewhere other than this Home Screens\' front door for outside');
+  await expect(notice).toContainText('Remote access was turned off to keep your home safe');
+  await expect(notice).toContainText('tried to send visitors somewhere other than this Home Screens');
   await expect(notice).toContainText('Please let us know before you turn remote access back on.');
   // Nothing is left running, the door is shut, and the address was never counted as working.
   expect(helpersRunning(hub)).toEqual([]);
@@ -464,7 +464,7 @@ test('an address closed on the website, and a subscription that ends, each stop 
 
   service.closeAddress();
   await expect(pageState(page)).toHaveAttribute('data-state', 'off', { timeout: 40_000 });
-  await expect(page.getByTestId('remote-access-notice-stopped-closedByService')).toContainText('Your address was closed on the website');
+  await expect(page.getByTestId('remote-access-notice-stopped-closedByService')).toContainText('Your address was turned off on the website');
   expect(helpersRunning(hub)).toEqual([]);
   expect(await doorIsOpen(hub)).toBe(false);
 
@@ -495,7 +495,7 @@ test('a service that cannot be asked stops at the first step, and "Try again" ca
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access isn\'t on yet');
   await expect(page.getByTestId('remote-access-step-setUp')).toHaveAttribute('data-step-state', 'failed');
   await expect(page.getByTestId('remote-access-step-fetch')).toHaveCount(0);
-  await expect(page.locator(SWITCH_PART)).toContainText('Getting your address ready');
+  await expect(page.locator(SWITCH_PART)).toContainText('Setting up your address');
   const notice = page.getByTestId('remote-access-notice-failed-unreachable');
   await expect(notice).toContainText('Couldn\'t reach the remote access service');
   // Nothing half-running.
@@ -595,14 +595,14 @@ test('ten wrong passwords from outside pause signing in from there, and the page
     await page.reload();
     await expect(pageState(page)).toHaveAttribute('data-state', 'on');
     const lead = page.getByTestId('remote-access-lead');
-    await expect(lead).toContainText('Remote access is on, but signing in from outside is paused');
+    await expect(lead).toContainText('Remote access is on, but signing in through your address is paused');
     await expect(lead).toContainText(/It starts again at \d{1,2}:\d{2} [AP]M\. Signing in at home still works\./);
     const notice = page.getByTestId('remote-access-notice-signInPaused');
-    await expect(notice).toContainText('Too many wrong passwords from outside');
-    await expect(notice).toContainText(/typed 10 times from outside in 15 minutes, so Home Screens has stopped taking passwords from outside until \d{1,2}:\d{2} [AP]M\./);
-    await expect(notice).toContainText('anybody already signed in, at home or away, stays signed in');
+    await expect(notice).toContainText('Too many wrong passwords');
+    await expect(notice).toContainText(/typed 10 times in 15 minutes through your address, so signing in through your address is paused until \d{1,2}:\d{2} [AP]M\./);
+    await expect(notice).toContainText('anyone already signed in stays signed in');
     await expect(notice.getByRole('button', { name: 'Change password' })).toBeVisible();
-    await expect(page.getByTestId('remote-access-sign-in-paused')).toContainText(/Signing in from outside is paused until \d{1,2}:\d{2} [AP]M/);
+    await expect(page.getByTestId('remote-access-sign-in-paused')).toContainText(/Signing in through your address is paused until \d{1,2}:\d{2} [AP]M/);
     await expect(page.locator(NEEDS_A_LOOK)).toBeVisible();
     // Remote access itself is untouched.
     await expect(page.getByRole('switch', { name: 'Remote access' })).toBeChecked();
@@ -624,7 +624,7 @@ test('ten wrong passwords from outside pause signing in from there, and the page
     await awayBrowser.addCookies([doorCookieForBrowser(cookie, hub.door)]);
     const awayPage = await awayBrowser.newPage();
     await awayPage.goto(PAGE_URL);
-    await expect(awayPage.getByTestId('remote-access-notice-signInPaused')).toContainText('Too many wrong passwords from outside');
+    await expect(awayPage.getByTestId('remote-access-notice-signInPaused')).toContainText('Too many wrong passwords');
     await awayBrowser.close();
   } finally {
     await stranger.dispose();
@@ -640,7 +640,7 @@ test('ten wrong passwords from outside pause signing in from there, and the page
   await expect(pageState(page)).toHaveAttribute('data-state', 'on');
   await expect(page.getByTestId('remote-access-notice-signInPaused')).toHaveCount(0);
   await expect(page.getByTestId('remote-access-sign-in-paused')).toHaveCount(0);
-  await expect(page.getByTestId('remote-access-lead')).toContainText('Your family can open the editor');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Your family can sign in to the editor');
   await expect(page.locator(NEEDS_A_LOOK)).toHaveCount(0);
 });
 
@@ -667,10 +667,10 @@ test('stop and remove says what it does, stops the helper, deletes its secret an
   await turnOnFromPage(page);
   const noSecrets = watchForSecrets(page, service);
 
-  await expect(page.getByText('It closes your address, stops the remote access helper and unlinks this Home Screens from your account.')).toBeVisible();
+  await expect(page.getByText('It turns off your address, stops the remote access helper and unlinks this Home Screens from your account.')).toBeVisible();
   await page.getByTestId('remote-access-remove').click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Your address closes straight away, the remote access helper is stopped and this Home Screens is unlinked from your account.');
+  await expect(dialog).toContainText('Your address stops working right away, the remote access helper is stopped and this Home Screens is unlinked from your account.');
   await expect(dialog).toContainText('Your subscription is not cancelled.');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect(helpersRunning(hub)).toHaveLength(1);

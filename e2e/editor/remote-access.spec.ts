@@ -1,4 +1,4 @@
-import { readFileSync, rmSync, statSync } from 'fs';
+import { readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import path from 'path';
 import type { Page } from '@playwright/test';
 import { test as base, expect } from '../fixtures';
@@ -85,7 +85,7 @@ test('the sidebar has the row straight under Security, and with no password the 
 
   const lead = page.getByTestId('remote-access-lead');
   await expect(lead).toContainText("Remote access can't be set up yet");
-  await expect(lead).toContainText('Home Screens has no password.');
+  await expect(lead).toContainText('Home Screens has no password yet.');
   const notice = page.getByTestId('remote-access-notice-noPassword');
   await expect(notice).toContainText('Set a password first');
   await expect(notice).toContainText('12 characters or more');
@@ -112,7 +112,7 @@ test('a password that is too short, or one lots of people use, each gets its own
 
   expect((await page.request.post('/api/auth/password', { data: { currentPassword: 'mypassword8', newPassword: 'password1234' } })).ok()).toBe(true);
   await page.reload();
-  await expect(page.getByTestId('remote-access-notice-commonPassword')).toContainText('Pick a password that is yours alone');
+  await expect(page.getByTestId('remote-access-notice-commonPassword')).toContainText('Pick a password that is harder to guess');
 
   // A good one, kept for the rest of the file.
   expect((await page.request.post('/api/auth/password', { data: { currentPassword: 'password1234', newPassword: PASSWORD } })).ok()).toBe(true);
@@ -120,6 +120,40 @@ test('a password that is too short, or one lots of people use, each gets its own
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is off');
   await expect(page.getByTestId('remote-access-get')).toBeEnabled();
   await expect(page.getByTestId('remote-access-have-account')).toBeEnabled();
+});
+
+test('a password the hub never saw typed is checked right on the page, with no signing out', async ({ page, offeringServer }) => {
+  await signIn(page);
+  // The password as a hub from before the note was kept holds it: set, and nothing known about its length.
+  const authFile = path.join(offeringServer.sandboxDir, 'data', 'auth.json');
+  const state = JSON.parse(readFileSync(authFile, 'utf8'));
+  delete state.fitForOutside;
+  delete state.unfitForOutside;
+  writeFileSync(authFile, JSON.stringify(state));
+
+  await page.goto(PAGE_URL);
+  const lead = page.getByTestId('remote-access-lead');
+  await expect(lead).toContainText('One quick check before you set up remote access');
+  await expect(lead).toContainText('12 characters or more');
+  const notice = page.getByTestId('remote-access-notice-unknownPassword');
+  await expect(notice).toContainText('Type your password to check it');
+  await expect(page.getByTestId('remote-access-get')).toBeDisabled();
+  const check = notice.getByRole('button', { name: 'Check password' });
+  await expect(check).toBeDisabled();
+
+  // A wrong one is said to be wrong, and nothing moves on.
+  await notice.getByLabel('Your Home Screens password').fill('not the password');
+  await check.click();
+  await expect(notice.getByRole('alert')).toHaveText("That password isn't right.");
+  await expect(page.getByTestId('remote-access-get')).toBeDisabled();
+
+  // The right one: the box goes, the page says so, and the buttons work.
+  await notice.getByLabel('Your Home Screens password').fill(PASSWORD);
+  await notice.getByLabel('Your Home Screens password').press('Enter');
+  await expect(page.getByTestId('remote-access-password-passed')).toHaveText('Your password is long enough for remote access.');
+  await expect(notice).toHaveCount(0);
+  await expect(lead).toContainText('Remote access is off');
+  await expect(page.getByTestId('remote-access-get')).toBeEnabled();
 });
 
 test('the settings search finds the page', async ({ page }) => {
@@ -141,7 +175,7 @@ test('linking: the code shows, the website says yes, and the page moves on by it
   await expect(page.getByText(`This Home Screens will appear on the website as “${code.label}”.`)).toBeVisible();
   await expect(page.getByTestId('remote-access-code')).toContainText(code.userCode);
   await expect(page.getByTestId('remote-access-lead')).toContainText('Linking to your account');
-  await expect(page.getByText('Good for 30 more minutes, and it works once.')).toBeVisible();
+  await expect(page.getByText('Works once, for 30 more minutes.')).toBeVisible();
   await expect(page.getByText('Waiting for you to finish on the website…')).toBeVisible();
 
   // "Open the website" lands on the website's page with the code filled in.
@@ -199,9 +233,9 @@ test('a service that cannot be reached is said plainly, and the link is kept', a
   service.down = true;
   await page.goto(PAGE_URL);
   await expect(page.getByTestId('remote-access-notice-serviceUnreachable')).toContainText("Can't reach the remote access service", { timeout: 40_000 });
-  await expect(page.getByTestId('remote-access-lead')).toContainText('Home Screens is trying again by itself.');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Home Screens keeps trying.');
   // The sidebar row says it needs a look.
-  await expect(page.locator('nav').getByTitle('Home Screens Plus needs a look')).toBeVisible();
+  await expect(page.locator('nav').getByTitle('Home Screens Plus needs attention')).toBeVisible();
   expect(readFileSync(linkFile(offeringServer), 'utf8')).toContain('hsk_');
   service.down = false;
 });
@@ -280,7 +314,7 @@ test('a code that ran out says so, and "Make a new code" shows a new one', async
 
   service.expire();
   const notice = page.getByTestId('remote-access-notice-expired');
-  await expect(notice).toContainText('That code ran out', { timeout: 15_000 });
+  await expect(notice).toContainText('That code expired', { timeout: 15_000 });
 
   await notice.getByRole('button', { name: 'Make a new code' }).click();
   await expect(page.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'code');

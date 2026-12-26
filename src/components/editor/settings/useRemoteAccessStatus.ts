@@ -63,6 +63,16 @@ async function ask(url: string, method: 'GET' | 'POST' | 'DELETE'): Promise<Remo
   return status;
 }
 
+/**
+ * Keeps a status the hub answered to something the page asked itself. It
+ * counts as a change, so a read that set off before it cannot put the old
+ * state back.
+ */
+export function keepRemoteAccessStatus(status: RemoteAccessStatus): void {
+  newestChange = ++asks;
+  useRemoteAccessStore.getState().setStatus(status);
+}
+
 async function refresh(): Promise<void> {
   try {
     await ask(STATUS_URL, 'GET');

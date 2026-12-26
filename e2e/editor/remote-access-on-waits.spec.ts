@@ -44,7 +44,7 @@ test('a helper that never connects, and an address that never answers, each give
     expect(await doorIsOpen(first)).toBe(false);
 
     await expect(two.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'failed', { timeout: 220_000 });
-    await expect(two.getByTestId('remote-access-notice-failed-notAnswering')).toContainText('Your address isn\'t answering from outside yet');
+    await expect(two.getByTestId('remote-access-notice-failed-notAnswering')).toContainText('Your address isn\'t working yet');
     await expect(two.getByTestId('remote-access-step-try')).toHaveAttribute('data-step-state', 'failed');
     expect(helpersRunning(second)).toEqual([]);
     expect(await doorIsOpen(second)).toBe(false);

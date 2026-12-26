@@ -2917,7 +2917,7 @@
         "dockerCheck": "Kontrollera att det här verkligen är din enhets adress. Vissa Docker-installationer skickar vidare alla besökare som samma adress, och då kan de här begränsningarna inte skilja en enhet från en annan.",
         "remoteAccessConfirm": {
           "title": "Stänga av fjärråtkomst?",
-          "body": "”{switchName}” och fjärråtkomst kan inte vara på samtidigt. Om du sparar det här stängs din familjs adress tills du slår på fjärråtkomst igen. Din länk och din prenumeration finns kvar.",
+          "body": "”{switchName}” och fjärråtkomst kan inte vara på samtidigt. Om du sparar det här stängs din familjs adress av tills du slår på fjärråtkomst igen. Din koppling och ditt abonnemang finns kvar.",
           "confirm": "Spara och stäng adressen"
         }
       },
@@ -2949,9 +2949,9 @@
         "wallsOff": "En display som är avstängd just nu ber om att bli insläppt när den kommer tillbaka.",
         "wallsSeeList": "Visa listan",
         "remoteAccess": {
-          "short": "Fjärråtkomst kräver ett lösenord på minst {min} tecken, och det här är kortare. Det fungerar hemma, men om du sparar det stängs din familjs adress tills du väljer ett längre och slår på fjärråtkomst igen.",
-          "common": "Det här lösenordet är ett som många använder, så det är inte säkert för fjärråtkomst. Det fungerar hemma, men om du sparar det stängs din familjs adress tills du väljer ett annat och slår på fjärråtkomst igen.",
-          "remove": "Fjärråtkomst kan inte vara på utan lösenord. Om du tar bort det stängs din familjs adress tills du väljer ett nytt lösenord och slår på fjärråtkomst igen.",
+          "short": "Fjärråtkomst kräver ett lösenord på minst {min} tecken, och det här är kortare. Det fungerar hemma, men om du sparar det stängs din familjs adress av tills du väljer ett längre och slår på fjärråtkomst igen.",
+          "common": "Det här lösenordet finns på listan över lösenord som många använder, så det är för lätt att gissa för fjärråtkomst. Det fungerar hemma, men om du sparar det stängs din familjs adress av tills du väljer ett annat och slår på fjärråtkomst igen.",
+          "remove": "Fjärråtkomst kan inte vara på utan lösenord. Om du tar bort det stängs din familjs adress av tills du väljer ett nytt lösenord och slår på fjärråtkomst igen.",
           "confirmRemove": "Ta bort och stäng adressen"
         }
       },
@@ -2981,7 +2981,7 @@
     "remoteAccessPage": {
       "description": "Öppna Home Screens var som helst ifrån, och ha en låst kopia av dina säkerhetskopior utanför hemmet.",
       "loadFailed": "Det gick inte att kontrollera fjärråtkomsten. Ladda om sidan för att försöka igen.",
-      "needsAttention": "Home Screens Plus behöver ses över",
+      "needsAttention": "Home Screens Plus behöver åtgärdas",
       "homeOnly": "Kopplingen går bara att starta hemma, på ditt eget Wi-Fi.",
       "actions": {
         "openSecurity": "Öppna Säkerhet",
@@ -2992,29 +2992,30 @@
       "lead": {
         "off": {
           "title": "Fjärråtkomsten är avstängd",
-          "body": "Redigeraren och familjens fjärrkontroll går bara att öppna på ditt Wi-Fi hemma.",
-          "paused": "Din adress är stängd tills du slår på fjärråtkomsten igen. Den är fortfarande din."
+          "body": "Redigeraren och familjens fjärrkontroll fungerar bara på ditt Wi-Fi hemma.",
+          "paused": "Din adress är avstängd tills du slår på fjärråtkomsten igen. Den är fortfarande din."
         },
         "blocked": {
           "title": "Fjärråtkomsten går inte att ställa in än",
-          "noPassword": "Home Screens har inget lösenord.",
-          "shortPassword": "Ditt lösenord är för kort för det.",
-          "commonPassword": "Ditt lösenord är ett som många använder.",
-          "unknownPassword": "Home Screens har inte sett ditt lösenord än.",
-          "onlyAllowedNetworks": "”{switchName}” är på."
+          "noPassword": "Fjärråtkomsten kräver ett lösenord med minst {min} tecken, och Home Screens har inget lösenord än.",
+          "shortPassword": "Fjärråtkomsten kräver ett lösenord med minst {min} tecken, och ditt är kortare.",
+          "commonPassword": "Ditt lösenord är för lätt att gissa för fjärråtkomst.",
+          "unknownPassword": "Fjärråtkomsten kräver ett lösenord med minst {min} tecken. Skriv in ditt här nedanför så att Home Screens kan kontrollera det.",
+          "onlyAllowedNetworks": "”{switchName}” är på.",
+          "checkTitle": "En snabb kontroll innan du ställer in fjärråtkomsten"
         },
         "linking": {
           "title": "Kopplar till ditt konto",
-          "body": "Gör klart på webbplatsen. Den här sidan går vidare av sig själv när du är klar."
+          "body": "Gör klart på webbplatsen. Den här sidan uppdateras när du är klar."
         },
         "linked": {
           "title": "Kopplad till ditt konto",
-          "chooseAddress": "En sak återstår att göra på webbplatsen: att välja familjens adress.",
+          "chooseAddress": "Ett steg återstår på webbplatsen: att välja familjens adress.",
           "ready": "Ditt konto och familjens adress är klara."
         },
         "unreachable": {
           "title": "Kopplad, men det går inte att nå fjärråtkomsttjänsten just nu",
-          "body": "Home Screens försöker igen av sig självt."
+          "body": "Home Screens fortsätter att försöka."
         },
         "ended": {
           "title": "Fjärråtkomsten har stoppats",
@@ -3022,63 +3023,63 @@
         },
         "cannotRun": {
           "title": "Fjärråtkomsten kan inte köras på den här datorn",
-          "body": "Hjälpprogrammet för fjärråtkomst finns inte i någon version för datorn som Home Screens körs på. Lagring av säkerhetskopior fungerar här ändå. Vill du använda fjärråtkomst här också kan den som installerade Home Screens installera cloudflared och starta Home Screens med HS_REMOTE_HELPER_PATH satt till platsen där det ligger."
+          "body": "Fjärråtkomst stöds inte på datorn som Home Screens körs på. Lagring av säkerhetskopior fungerar här ändå. Vill du använda fjärråtkomst här också kan den som installerade Home Screens installera cloudflared och starta Home Screens med HS_REMOTE_HELPER_PATH satt till platsen där det ligger."
         },
         "settingUp": {
           "title": "Ställer in fjärråtkomsten…",
-          "body": "Det tar ungefär en minut. Du kan lämna den här sidan, det fortsätter ändå."
+          "body": "Det tar ungefär en minut. Du kan lämna den här sidan medan det blir klart."
         },
         "failed": {
           "title": "Fjärråtkomsten är inte på än",
-          "body": "Inställningen avbröts halvvägs. Inget hemma har ändrats, och kopplingen till ditt konto finns kvar."
+          "body": "Inställningen blev inte klar. Inget hemma har ändrats, och kopplingen till ditt konto finns kvar."
         },
         "on": {
           "title": "Fjärråtkomsten är på",
-          "body": "Familjen kan öppna redigeraren och familjens fjärrkontroll var som helst ifrån, efter att ha loggat in.",
+          "body": "Familjen kan logga in i redigeraren och familjens fjärrkontroll var de än är.",
           "notConnectedTitle": "Fjärråtkomsten är på, men din adress går inte att nå just nu",
-          "pausedTitle": "Fjärråtkomsten är på, men inloggning utifrån är pausad",
+          "pausedTitle": "Fjärråtkomsten är på, men inloggning via din adress är pausad",
           "pausedBody": "Den börjar fungera igen kl. {time}. Det går fortfarande att logga in hemma."
         },
         "stopped": {
-          "password": "Home Screens stängde din adress eftersom lösenordet inte längre är starkt nog för att användas utifrån.",
-          "networks": "”{switchName}” slogs på, och de två kan inte vara på samtidigt.",
-          "subscription": "Home Screens stängde din adress när abonnemanget gick ut.",
-          "closedByService": "Din adress stängdes från ditt konto på webbplatsen.",
-          "badRouting": "Home Screens stängde din adress för att skydda ditt hem.",
-          "sorted": "Home Screens stängde din adress för ett tag sedan. Det som var i vägen är åtgärdat."
+          "password": "Home Screens stängde av din adress eftersom lösenordet inte längre är starkt nog för fjärråtkomst.",
+          "networks": "”{switchName}” slogs på, och det kan inte vara på samtidigt som fjärråtkomsten.",
+          "subscription": "Home Screens stängde av din adress när abonnemanget gick ut.",
+          "closedByService": "Din adress stängdes av från ditt konto på webbplatsen.",
+          "badRouting": "Home Screens stängde av din adress för att skydda ditt hem.",
+          "sorted": "Home Screens stängde av din adress för ett tag sedan. Problemet är åtgärdat."
         },
         "keyRefused": {
           "title": "Fjärråtkomsttjänsten känner inte igen det här Home Screens just nu",
-          "body": "Din adress är stängd tills vidare, och Home Screens fortsätter att fråga av sig självt. Om tjänsten bara tappade bort sig en stund kommer allt tillbaka utan att du behöver göra något. Om den fortfarande inte känner igen det här Home Screens efter ett dygn tas kopplingen bort här, och du kan koppla det igen.",
-          "bodyClosed": "Din adress är stängd och förblir stängd. Home Screens fortsätter att fråga av sig självt, och när tjänsten känner igen det här Home Screens på nytt kan du slå på fjärråtkomsten här igen. Om den fortfarande inte känner igen det här Home Screens efter ett dygn tas kopplingen bort här, och du kan koppla det igen.",
-          "keepClosed": "Håll min adress stängd",
-          "keepClosedHint": "Din adress är stängd nu. Den öppnas av sig själv när tjänsten känner igen det här Home Screens på nytt, om du inte väljer att hålla den stängd."
+          "body": "Din adress är avstängd tills vidare, och Home Screens fortsätter att kontrollera. Om tjänsten bara hade ett tillfälligt problem kommer allt tillbaka automatiskt. Om det håller i sig längre än ett dygn kopplas det här Home Screens bort, och du kan koppla det igen.",
+          "bodyClosed": "Din adress är avstängd och förblir avstängd. Home Screens fortsätter att kontrollera, och när tjänsten känner igen det här Home Screens på nytt kan du slå på fjärråtkomsten här igen. Om det håller i sig längre än ett dygn kopplas det här Home Screens bort, och du kan koppla det igen.",
+          "keepClosed": "Håll min adress avstängd",
+          "keepClosedHint": "Din adress är avstängd nu. Den slås på igen automatiskt när tjänsten känner igen det här Home Screens på nytt, om du inte väljer att hålla den avstängd."
         }
       },
       "notices": {
         "noPassword": {
           "title": "Välj ett lösenord först",
-          "body": "Utifrån är lösenordet det enda låset på dörren. Utan lösenord skulle vem som helst som hittade din adress kunna öppna redigeraren. Det behöver ha minst {min} tecken."
+          "body": "Utanför hemmet är lösenordet det enda som skyddar ditt Home Screens. Utan lösenord skulle vem som helst som hittade din adress kunna öppna redigeraren. Använd minst {min} tecken."
         },
         "shortPassword": {
           "title": "Välj ett längre lösenord",
-          "body": "Utifrån är lösenordet det enda låset på dörren, så det behöver ha minst {min} tecken. Tre eller fyra ord efter varandra fungerar bra och är lätta att komma ihåg. Ditt lösenord fortsätter fungera hemma tills du byter det."
+          "body": "Utanför hemmet är lösenordet det enda som skyddar ditt Home Screens, så det behöver ha minst {min} tecken. Tre eller fyra ord efter varandra fungerar bra och är lätta att komma ihåg. Ditt nuvarande lösenord fortsätter fungera hemma tills du byter det."
         },
         "commonPassword": {
-          "title": "Välj ett lösenord som bara är ditt",
-          "body": "Ditt finns på listan över lösenord som många använder, och det är dem en främling provar först. Välj ett annat med minst {min} tecken. Ditt lösenord fortsätter fungera hemma tills du byter det."
+          "title": "Välj ett lösenord som är svårare att gissa",
+          "body": "Ditt finns på listan över lösenord som många använder, och det är dem en främling provar först. Välj ett annat med minst {min} tecken. Ditt nuvarande lösenord fortsätter fungera hemma tills du byter det."
         },
         "unknownPassword": {
-          "title": "Logga ut och logga in igen en gång",
-          "body": "Ditt lösenord valdes innan fjärråtkomsten fanns, och Home Screens sparar aldrig en kopia som går att läsa. Därför vet det inte än om ditt lösenord är tillräckligt långt. Det får det veta nästa gång du loggar in hemma. Logga ut, logga in igen och kom tillbaka till den här sidan."
+          "title": "Skriv in ditt lösenord för att kontrollera det",
+          "body": "Home Screens sparar ingen läsbar kopia av ditt lösenord och kan därför inte veta hur långt det är förrän du skriver in det. Inget ändras eller skickas någonstans."
         },
         "onlyAllowedNetworks": {
           "title": "Stäng av ”{switchName}” först",
-          "body": "Det reglaget stänger ute allt som inte finns på din lista över nätverk, och den som inte är hemma finns aldrig på den, så de två kan inte vara på samtidigt. Stäng av det i {place} och kom sedan tillbaka."
+          "body": "Det reglaget blockerar alla nätverk som inte finns på din lista, och den som inte är hemma finns aldrig på den, så det kan inte vara på samtidigt som fjärråtkomsten. Stäng av det i {place} och kom sedan tillbaka."
         },
         "expired": {
           "title": "Den koden har gått ut",
-          "body": "Inget kopplades. Skapa en ny kod och skriv in den nya på webbplatsen. Det du redan har gjort där finns kvar."
+          "body": "Inget kopplades. Skapa en ny kod och skriv in den på webbplatsen. Det du redan har gjort där är sparat."
         },
         "refused": {
           "title": "Home Screens kopplades inte",
@@ -3086,40 +3087,40 @@
         },
         "unlinkedElsewhere": {
           "title": "Det här Home Screens är inte längre kopplat",
-          "body": "Kopplingen togs bort från ditt konto på webbplatsen, eller så tog ett annat Home Screens dess plats. Inget hemma har ändrats. Koppla det igen om du vill använda fjärråtkomst här."
+          "body": "Kopplingen togs bort från ditt konto på webbplatsen, eller så ersattes det av ett annat Home Screens. Inget hemma har ändrats. Koppla det igen om du vill använda fjärråtkomst här."
         },
         "serviceUnreachable": {
           "title": "Det går inte att nå fjärråtkomsttjänsten",
-          "body": "Home Screens kunde inte nå fjärråtkomsttjänsten nyss. Allt hemma fungerar som vanligt. Det här beror nästan alltid på internet hemma: se efter om annat i huset är uppkopplat."
+          "body": "Allt hemma fungerar som vanligt. Det här beror oftast på internet hemma: kontrollera om annat i huset är uppkopplat."
         },
         "helperTooOld": {
           "title": "Uppdatera Home Screens för att behålla fjärråtkomsten",
-          "body": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Din fungerar fram till {day}, sedan går din adress inte längre att öppna. Uppdateringen tar några minuter.",
-          "bodyElsewhere": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Din fungerar fram till {day}, sedan går din adress inte längre att öppna. Hämta den senaste versionen av Home Screens på datorn som kör det, på samma sätt som det installerades."
+          "body": "Fjärråtkomsten kräver en nyare version av Home Screens. Din fungerar fram till {day}, sedan slutar din adress att fungera. Uppdateringen tar några minuter.",
+          "bodyElsewhere": "Fjärråtkomsten kräver en nyare version av Home Screens. Din fungerar fram till {day}, sedan slutar din adress att fungera. Uppdatera Home Screens på datorn som kör det, på samma sätt som det installerades."
         },
         "notConnected": {
           "title": "Din adress är inte ansluten just nu",
-          "body": "Home Screens försöker igen med några sekunders mellanrum och din adress kommer tillbaka av sig själv, utan att du behöver göra något här. Allt hemma fungerar som vanligt. Det här beror nästan alltid på internet hemma: se efter om annat i huset är uppkopplat."
+          "body": "Home Screens försöker igen med några sekunders mellanrum, och din adress kommer tillbaka automatiskt. Allt hemma fungerar som vanligt. Det här beror oftast på internet hemma: kontrollera om annat i huset är uppkopplat."
         },
         "signInPaused": {
-          "title": "För många felaktiga lösenord utifrån",
-          "body": "Fel lösenord skrevs in {tries} gånger utifrån på {minutes} minuter, så Home Screens tar inte emot lösenord utifrån förrän {time}. Inget av dem släpptes in. Hemma ändras ingenting: det går att logga in som vanligt, och alla som redan är inloggade, hemma eller borta, är fortfarande inloggade. Om du tror att någon gissar är ett längre lösenord det bästa svaret."
+          "title": "För många felaktiga lösenord",
+          "body": "Fel lösenord skrevs in {tries} gånger på {minutes} minuter via din adress, så inloggning via din adress är pausad till {time}. Ingen kom in. Det går fortfarande att logga in hemma, och alla som redan är inloggade förblir inloggade. Om du tror att någon gissar, byt till ett längre lösenord."
         },
         "failed-unreachable": {
           "title": "Det gick inte att nå fjärråtkomsttjänsten",
-          "body": "Home Screens kunde inte nå den för att göra i ordning din adress. Kontrollera att Home Screens är uppkopplat och försök sedan igen."
+          "body": "Home Screens kunde inte nå den för att ställa in din adress. Kontrollera att Home Screens är uppkopplat och försök sedan igen."
         },
         "failed-tooMany": {
           "title": "För många försök i rad",
-          "body": "Fjärråtkomsttjänsten vill ha en paus efter så här många försök. Vänta en timme och försök sedan igen."
+          "body": "Fjärråtkomsttjänsten begränsar hur många försök du får göra i rad. Vänta en timme och försök sedan igen."
         },
         "failed-download": {
-          "title": "Det gick inte att hämta hjälpprogrammet för fjärråtkomst",
+          "title": "Det gick inte att ladda ner hjälpprogrammet för fjärråtkomst",
           "body": "Nedladdningen avbröts halvvägs. Kontrollera att Home Screens är uppkopplat och försök sedan igen."
         },
         "failed-notReal": {
-          "title": "Hjälpprogrammet som kom fram är inte det äkta",
-          "body": "Home Screens slängde det utan att köra det. Försök igen. Om det fortsätter hända, låt fjärråtkomsten vara avstängd och hör av dig till oss."
+          "title": "Det nedladdade hjälpprogrammet klarade inte säkerhetskontrollen",
+          "body": "Home Screens raderade det utan att köra det. Försök igen. Om det fortsätter hända, låt fjärråtkomsten vara avstängd och hör av dig till oss."
         },
         "failed-storage": {
           "title": "Det gick inte att spara hjälpprogrammet för fjärråtkomst",
@@ -3131,19 +3132,19 @@
         },
         "failed-wontRun": {
           "title": "Hjälpprogrammet för fjärråtkomst startar inte",
-          "body": "Det stannade så fort det startade, flera gånger i rad. Försök igen, och om det fortsätter hända, starta om Home Screens först."
+          "body": "Det stannade direkt efter start, flera gånger i rad. Försök igen, och om det fortsätter hända, starta om Home Screens först."
         },
         "failed-notConnected": {
           "title": "Hjälpprogrammet för fjärråtkomst kunde inte ansluta",
-          "body": "Det startade men kom aldrig fram till fjärråtkomsttjänsten. Se efter om annat i huset är uppkopplat och försök sedan igen. Vissa nätverk, till exempel på en skola eller en arbetsplats, släpper inte igenom det."
+          "body": "Det startade men kunde inte nå fjärråtkomsttjänsten. Kontrollera om annat i huset är uppkopplat och försök sedan igen. Vissa nätverk, till exempel på en skola eller en arbetsplats, blockerar det."
         },
         "failed-notAnswering": {
-          "title": "Din adress svarar inte utifrån än",
+          "title": "Din adress fungerar inte än",
           "body": "Home Screens fortsatte försöka i några minuter. Det kan ta en liten stund innan en ny adress fungerar överallt, så vänta några minuter och försök igen."
         },
         "stopped-password": {
           "title": "Fjärråtkomsten stängde av sig själv",
-          "body": "Lösenordet ändrades eller togs bort, och utifrån är det det enda låset på dörren. Din adress, din koppling och ditt abonnemang finns kvar. Slå på fjärråtkomsten igen här nedanför."
+          "body": "Lösenordet ändrades eller togs bort, och fjärråtkomsten kräver ett starkt lösenord. Din adress, din koppling och ditt abonnemang finns kvar. Slå på fjärråtkomsten igen här nedanför."
         },
         "stopped-networks": {
           "title": "Fjärråtkomsten stängdes av på grund av ”{switchName}”",
@@ -3151,37 +3152,37 @@
         },
         "stopped-subscription": {
           "title": "Fjärråtkomsten stoppades när ditt abonnemang gick ut",
-          "body": "Du har förnyat, så Home Screens öppnar din adress igen av sig självt. Det tar ungefär en minut, och din adress är densamma som förut. Om den fortfarande är stängd efter det, slå på fjärråtkomsten igen här nedanför.",
-          "unknown": "Home Screens kan inte nå fjärråtkomsttjänsten just nu, så det vet inte om ditt abonnemang är igång igen. Det kontrollerar igen av sig självt."
+          "body": "Du har förnyat, så Home Screens slår på din adress igen. Det tar ungefär en minut, och din adress är densamma som förut. Om den fortfarande är avstängd efter det, slå på fjärråtkomsten igen här nedanför.",
+          "unknown": "Home Screens kan inte nå fjärråtkomsttjänsten just nu, så det går inte att se om ditt abonnemang är aktivt igen. Det kontrolleras igen automatiskt."
         },
         "stopped-closedByService": {
-          "title": "Din adress stängdes på webbplatsen",
-          "body": "Den stängdes från ditt konto, inte härifrån, och inget hemma har ändrats. Slå på fjärråtkomsten igen här nedanför för att öppna den igen."
+          "title": "Din adress stängdes av på webbplatsen",
+          "body": "Den stängdes av från ditt konto, inte härifrån, och inget hemma har ändrats. Slå på fjärråtkomsten igen här nedanför för att använda den igen."
         },
         "stopped-badRouting": {
-          "title": "Fjärråtkomsten stängdes för att skydda ditt hem",
-          "body": "Fjärråtkomsttjänsten försökte skicka besökare någon annanstans än till dörren som det här Home Screens har för besök utifrån, så Home Screens stängde din adress direkt. Inget hemma har ändrats. Hör av dig till oss innan du slår på fjärråtkomsten igen."
+          "title": "Fjärråtkomsten stängdes av för att skydda ditt hem",
+          "body": "Fjärråtkomsttjänsten försökte skicka besökare någon annanstans än till det här Home Screens, så Home Screens stängde av din adress direkt. Inget hemma har ändrats. Hör av dig till oss innan du slår på fjärråtkomsten igen."
         },
         "failed-busy": {
-          "title": "Din adress håller fortfarande på att göras i ordning",
-          "body": "Fjärråtkomsttjänsten håller fortfarande på med det som startades nyss. Vänta en minut och försök sedan igen."
+          "title": "Din adress håller fortfarande på att ställas in",
+          "body": "Fjärråtkomsttjänsten håller fortfarande på med det förra försöket. Vänta en minut och försök sedan igen."
         },
         "failed-doorMoved": {
-          "title": "Home Screens väntar på besökare på fel ställe",
-          "body": "Fjärråtkomsten skickar besökare till port 3001 på den här datorn, och det här Home Screens är inställt på att vänta på dem någon annanstans. Ta bort inställningen HS_REMOTE_PORT där Home Screens startas, starta om det och försök sedan igen."
+          "title": "Home Screens använder fel port",
+          "body": "Fjärråtkomsten skickar besökare till port 3001 på den här datorn, och det här Home Screens är inställt på en annan port. Ta bort inställningen HS_REMOTE_PORT där Home Screens startas, starta om det och försök sedan igen."
         },
         "updateNeeded": {
           "title": "Uppdatera Home Screens för att använda fjärråtkomst",
-          "body": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Uppdateringen tar några minuter.",
-          "bodyElsewhere": "Fjärråtkomsten kräver en nyare version av Home Screens än den här. Hämta den senaste versionen av Home Screens på datorn som kör det, på samma sätt som det installerades."
+          "body": "Fjärråtkomsten kräver en nyare version av Home Screens. Uppdateringen tar några minuter.",
+          "bodyElsewhere": "Fjärråtkomsten kräver en nyare version av Home Screens. Uppdatera Home Screens på datorn som kör det, på samma sätt som det installerades."
         }
       },
       "intro": {
-        "title": "Ett abonnemang, två saker som Home Screens hemma inte klarar på egen hand",
+        "title": "Det här får du med Home Screens Plus",
         "get": "Skaffa Home Screens Plus",
         "haveAccount": "Jag har redan ett konto",
-        "paidNote": "Home Screens Plus är ett tillval som kostar pengar. Ditt konto, priset och betalningen finns på Home Screens webbplats, som öppnas i en ny flik. Home Screens hemma hos dig ser aldrig något kort, och allt hemma fungerar likadant utan Plus.",
-        "worksHeading": "Fungerar utifrån",
+        "paidNote": "Home Screens Plus är ett abonnemang som kostar pengar. Du registrerar dig och betalar på Home Screens webbplats, som öppnas i en ny flik. Dina kortuppgifter når aldrig det här Home Screens, och allt hemma fungerar likadant utan Plus.",
+        "worksHeading": "Fungerar var du än är",
         "works": {
           "editor": "Redigeraren och Inställningar",
           "remote": "Familjens fjärrkontroll",
@@ -3192,14 +3193,14 @@
         "staysHeading": "Stannar hemma",
         "stays": {
           "walls": "Displayer på väggen",
-          "wallsDetail": "En display går inte att visa eller lägga till utifrån",
+          "wallsDetail": "En display går inte att visa eller lägga till när du inte är hemma",
           "kids": "Barnens sysslor utan inloggning",
           "big": "Bilder, videor och säkerhetskopior över 50 MB",
           "slow": "Allt som tar längre än ungefär två minuter",
           "slowDetail": "Till exempel att återställa en stor säkerhetskopia"
         },
         "howLabel": "Så fungerar det.",
-        "howBody": "Home Screens håller en enda linje öppen till fjärråtkomsttjänsten, så inget öppnas i din router. Det du gör utifrån går genom Cloudflare, företaget som förmedlar det, på väg hem till dig.",
+        "howBody": "Home Screens ansluter själv till fjärråtkomsttjänsten, så du behöver inte öppna något i din router. Det du gör när du inte är hemma går genom Cloudflare, företaget som förmedlar det, på väg hem till dig.",
         "gives": {
           "remoteTitle": "Fjärråtkomst",
           "remoteBody": "Öppna redigeraren och familjens fjärrkontroll när du inte är hemma.",
@@ -3209,38 +3210,38 @@
       },
       "code": {
         "title": "Din engångskod",
-        "body": "Webbplatsen frågar efter den här koden för att veta vilken Home Screens som är din.",
+        "body": "Skriv in den här koden på webbplatsen så att den vet vilket Home Screens som är ditt.",
         "open": "Öppna webbplatsen",
         "goodFor": {
-          "one": "Gäller i {count} minut till och fungerar en gång.",
-          "other": "Gäller i {count} minuter till och fungerar en gång."
+          "one": "Fungerar en gång, i {count} minut till.",
+          "other": "Fungerar en gång, i {count} minuter till."
         },
         "appearsAs": "Det här Home Screens kommer att heta ”{name}” på webbplatsen.",
         "waiting": "Väntar på att du gör klart på webbplatsen…",
-        "check": "På webbplatsen loggar du in och skriver sedan in den här koden, om den inte redan är ifylld. Innan du säger ja där, kontrollera att den visar samma kod som här och namnet ”{name}”.",
+        "check": "Logga in på webbplatsen och skriv sedan in den här koden (den kan redan vara ifylld). Innan du bekräftar, kontrollera att webbplatsen visar samma kod som här och namnet ”{name}”.",
         "cancelling": "Avbryter…"
       },
       "chooseAddress": {
         "title": "Välj familjens adress",
-        "body": "Familjens adress är det enda som återstår att välja. Du väljer den på webbplatsen, och den här sidan går vidare av sig själv när du har gjort det.",
+        "body": "Välj familjens adress på webbplatsen. Den här sidan uppdateras när du är klar.",
         "button": "Välj din adress på webbplatsen"
       },
       "ready": {
         "title": "Familjens adress",
-        "notOpenYet": "Den här adressen går inte att öppna än.",
+        "notOpenYet": "Den här adressen fungerar inte än.",
         "takes": {
-          "fetched": "När du slår på fjärråtkomsten hämtas ett litet hjälpprogram på ungefär 40 MB. Det tar ungefär en minut.",
+          "fetched": "När du slår på fjärråtkomsten laddas ett litet hjälpprogram på ungefär 40 MB ner. Det tar ungefär en minut.",
           "provided": "Det tar ungefär en minut att slå på fjärråtkomsten."
         },
         "turnOn": "Slå på fjärråtkomst"
       },
       "ended": {
         "title": "Inget hemma har ändrats",
-        "body": "Dina displayer, dina sysslor, dina bilder och allt annat som familjen har sparat i Home Screens är precis som förut. Adressen för att komma in utifrån är stängd.",
-        "backups": "Säkerhetskopior skickas inte heller från hemmet längre. Det börjar igen när du förnyar.",
+        "body": "Dina displayer, sysslor, bilder och allt annat i Home Screens är precis som förut. Det är bara din adress som har slutat fungera.",
+        "backups": "Säkerhetskopior skickas inte heller utanför hemmet längre. Det börjar igen när du förnyar.",
         "addressLabel": "Din adress",
-        "closed": "stängd",
-        "renewBody": "Förnya på webbplatsen så öppnas samma adress igen inom en minut, utan att något behöver ställas in här.",
+        "closed": "avstängd",
+        "renewBody": "Förnya på webbplatsen så fungerar samma adress igen inom en minut. Du behöver inte ställa in något här.",
         "renew": "Förnya på webbplatsen"
       },
       "remove": {
@@ -3249,16 +3250,16 @@
         "button": "Stoppa och ta bort…",
         "removing": "Tar bort…",
         "confirmTitle": "Ta bort Home Screens Plus från det här Home Screens?",
-        "confirmBody": "Inget hemma ändras, och inget som familjen har sparat i Home Screens rörs.",
+        "confirmBody": "Inget hemma ändras, och allt som familjen har sparat i Home Screens finns kvar.",
         "does": {
-          "fetched": "Din adress stängs, hjälpprogrammet för fjärråtkomst tas bort och det här Home Screens kopplas bort från ditt konto.",
-          "provided": "Din adress stängs, hjälpprogrammet för fjärråtkomst stoppas och det här Home Screens kopplas bort från ditt konto.",
+          "fetched": "Din adress stängs av, hjälpprogrammet för fjärråtkomst tas bort och det här Home Screens kopplas bort från ditt konto.",
+          "provided": "Din adress stängs av, hjälpprogrammet för fjärråtkomst stoppas och det här Home Screens kopplas bort från ditt konto.",
           "none": "Det här Home Screens kopplas bort från ditt konto."
         },
-        "keeps": "Ditt konto, ditt abonnemang och din adress rörs inte, så du kan koppla igen här eller på ett nytt Home Screens.",
+        "keeps": "Ditt konto, ditt abonnemang och din adress finns kvar, så du kan koppla igen här eller på ett nytt Home Screens.",
         "confirmDoes": {
-          "fetched": "Din adress stängs direkt, hjälpprogrammet för fjärråtkomst tas bort och det här Home Screens kopplas bort från ditt konto.",
-          "provided": "Din adress stängs direkt, hjälpprogrammet för fjärråtkomst stoppas och det här Home Screens kopplas bort från ditt konto.",
+          "fetched": "Din adress slutar fungera direkt, hjälpprogrammet för fjärråtkomst tas bort och det här Home Screens kopplas bort från ditt konto.",
+          "provided": "Din adress slutar fungera direkt, hjälpprogrammet för fjärråtkomst stoppas och det här Home Screens kopplas bort från ditt konto.",
           "none": "Det här Home Screens kopplas bort från ditt konto."
         },
         "confirmSubscription": "Ditt abonnemang sägs inte upp. Om du vill sluta betala går du till ditt konto på webbplatsen.",
@@ -3267,28 +3268,28 @@
       "steps": {
         "title": "Ställer in",
         "setUp": {
-          "name": "Gör i ordning din adress",
+          "name": "Ställer in din adress",
           "done": "Din adress är klar"
         },
         "fetch": {
-          "name": "Hämtar hjälpprogrammet för fjärråtkomst",
-          "done": "Hjälpprogrammet för fjärråtkomst är hämtat",
-          "detail": "Ett litet program som håller linjen till din adress öppen. Ungefär 40 MB."
+          "name": "Laddar ner hjälpprogrammet för fjärråtkomst",
+          "done": "Hjälpprogrammet för fjärråtkomst är nedladdat",
+          "detail": "Ett litet program som håller din adress ansluten. Ungefär 40 MB."
         },
         "check": {
-          "name": "Kontrollerar att det är det äkta",
-          "done": "Kontrollerat: det är det äkta"
+          "name": "Kontrollerar att det nedladdade programmet är säkert",
+          "done": "Det nedladdade programmet är säkert"
         },
         "start": {
           "name": "Startar hjälpprogrammet för fjärråtkomst",
           "done": "Hjälpprogrammet för fjärråtkomst är startat"
         },
         "try": {
-          "name": "Provar din adress utifrån",
-          "done": "Din adress svarar utifrån",
+          "name": "Testar din adress",
+          "done": "Din adress fungerar",
           "detail": "Det kan ta en minut eller två innan en ny adress börjar fungera."
         },
-        "retrying": "Det fungerade inte nyss. Home Screens fortsätter försöka av sig självt, så du behöver inte göra något här."
+        "retrying": "Det fungerade inte. Home Screens fortsätter att försöka, så du behöver inte göra något här."
       },
       "address": {
         "open": "Öppna",
@@ -3301,21 +3302,21 @@
         "connected": "Ansluten sedan {when}",
         "tryingAgain": "Försöker igen… senast ansluten {when}",
         "connecting": "Försöker ansluta…",
-        "lastOpenedLabel": "Senast öppnad utifrån",
+        "lastOpenedLabel": "Senast öppnad utanför hemmet",
         "notOpenedYet": "Inte sedan Home Screens senast startade",
-        "signInPaused": "Inloggning utifrån är pausad till {time}"
+        "signInPaused": "Inloggning via din adress är pausad till {time}"
       },
       "away": {
-        "switch": "Du är inte hemma just nu, så det här reglaget är låst. Fjärråtkomsten går bara att stänga av eller slå på hemma, på ditt eget Wi-Fi, så att adressen du använder inte kan stängas utifrån.",
+        "switch": "Du är inte hemma just nu, så det här reglaget är låst. Fjärråtkomsten går bara att stänga av eller slå på hemma, på ditt eget Wi-Fi, så att du inte råkar stänga av adressen du använder.",
         "turnOn": "Du är inte hemma just nu, så den här knappen är låst. Fjärråtkomsten går bara att slå på hemma, på ditt eget Wi-Fi.",
         "cancel": "Du är inte hemma just nu, så den här knappen är låst. Inställningen går bara att avbryta hemma, på ditt eget Wi-Fi.",
         "remove": "Du är inte hemma just nu, så den här knappen är låst. Fjärråtkomsten går bara att ta bort hemma, på ditt eget Wi-Fi."
       },
       "switch": {
         "label": "Fjärråtkomst",
-        "on": "Stäng av för att stänga din adress ett tag, när ingen behöver den eller medan du undersöker något. Din adress finns kvar och inget hemma ändras.",
-        "off": "{address} öppnas igen några sekunder efter att du slår på det här. En mobil som provade adressen medan den var stängd kan behöva en minut eller två till. Abonnemanget avslutas inte av att du stänger av.",
-        "blocked": "Det här reglaget fungerar igen när det här ovanför är löst."
+        "on": "Stäng av för att pausa din adress när ingen behöver den eller medan du undersöker något. Din adress finns kvar och inget hemma ändras.",
+        "off": "{address} fungerar igen några sekunder efter att du slår på det här. En mobil som provade adressen medan den var avstängd kan behöva en minut eller två till. Abonnemanget avslutas inte av att du stänger av.",
+        "blocked": "Det här reglaget fungerar igen när problemet här ovanför är löst."
       },
       "plan": {
         "active": "Ditt abonnemang är aktivt",
@@ -3338,6 +3339,12 @@
         },
         "open": "Öppna {place}",
         "needsSchedule": "Det är dina automatiska säkerhetskopior som skickas till Home Screens Plus. Slå på dem först, i {place}."
+      },
+      "passwordCheck": {
+        "label": "Ditt lösenord till Home Screens",
+        "button": "Kontrollera lösenordet",
+        "passed": "Ditt lösenord är tillräckligt långt för fjärråtkomst.",
+        "failed": "Det gick inte att kontrollera lösenordet. Försök igen."
       }
     },
     "shared": {

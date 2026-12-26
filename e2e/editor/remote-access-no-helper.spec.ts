@@ -45,9 +45,9 @@ test('the page says remote access cannot run here, and the hub still links for b
   await page.goto('/editor/settings?section=defaults&page=remoteAccess');
   const lead = page.getByTestId('remote-access-lead');
   await expect(lead).toContainText('Remote access can\'t run on this computer');
-  await expect(lead).toContainText('Backup storage works here all the same');
+  await expect(lead).toContainText('Backup storage still works here');
   // What works from outside is not this computer's to offer.
-  await expect(page.getByText('Works from outside')).toHaveCount(0);
+  await expect(page.getByText('Works from anywhere')).toHaveCount(0);
   expect((await page.request.post('/api/remote-access/on')).status()).toBe(409);
   expect(service.calls).toEqual([]);
 
@@ -62,7 +62,7 @@ test('the page says remote access cannot run here, and the hub still links for b
   await expect(page.getByText('Choose your family\'s address')).toHaveCount(0);
   await expect(page.locator('[data-testid^="remote-access-notice-"]')).toHaveCount(0);
   await expect(page.getByText('It unlinks this Home Screens from your account.')).toBeVisible();
-  await expect(page.getByText('closes your address')).toHaveCount(0);
+  await expect(page.getByText('turns off your address')).toHaveCount(0);
 
   // All well: the sidebar's row carries the quiet dot, not a count.
   await expect(page.getByRole('button', { name: 'Home Screens Plus' }).first()).toHaveAttribute('title', 'Your subscription is active');

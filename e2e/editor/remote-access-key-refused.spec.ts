@@ -54,24 +54,24 @@ test('an address that would open again by itself can be kept closed, and then st
   const known = [...service.hubKeys];
   service.hubKeys.clear();
   await expect(pageState(page)).toHaveAttribute('data-state', 'waiting', { timeout: 60_000 });
-  await expect(page.getByTestId('remote-access-lead')).toContainText('doesn\'t know this Home Screens right now');
-  await expect(page.getByTestId('remote-access-lead')).toContainText('everything comes back without you doing anything');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('doesn\'t recognize this Home Screens right now');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('everything comes back automatically');
   await expect.poll(() => doorIsOpen(hub)).toBe(false);
   const keepClosed = page.getByTestId('remote-access-keep-closed');
-  await expect(keepClosed).toHaveText('Keep my address closed');
+  await expect(keepClosed).toHaveText('Keep my address off');
   await expect(keepClosed).toBeEnabled();
   await shot(page, 'panel-keep-closed-en.png');
 
   await setLocale(page.request, 'de-DE');
   await page.reload();
-  await expect(page.getByTestId('remote-access-keep-closed')).toHaveText('Adresse geschlossen lassen');
+  await expect(page.getByTestId('remote-access-keep-closed')).toHaveText('Adresse abgeschaltet lassen');
   await shot(page, 'panel-keep-closed-de.png');
   await setLocale(page.request, 'en-US');
   await page.reload();
 
   await page.getByTestId('remote-access-keep-closed').click();
   await expect(page.getByTestId('remote-access-keep-closed')).toHaveCount(0);
-  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is closed and stays closed.');
+  await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is off and stays off.');
   await shot(page, 'panel-kept-closed-en.png');
 
   // The service knows the hub again: the page comes back, and the address does not.
