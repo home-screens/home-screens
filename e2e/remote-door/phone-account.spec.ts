@@ -156,8 +156,8 @@ test('a phone that joined at home and then comes through the account is one phon
   expect((await outside.post('/api/phone/home', { headers: withKey(atHome.key) })).status()).toBe(401);
   expect(await answer(await outside.post('/api/phone/sign-in', { headers: withKey(atHome.key), data: { pass: `hst_${'x'.repeat(40)}`, platform: 'ios' } }))).toEqual([403, 'phone.passRefused']);
 
-  // Beside a pass it says which phone this is: the same id and seal key, and no name is needed.
-  const merged = await outside.post('/api/phone/sign-in', { headers: withKey(atHome.key), data: { pass: service.givePass('sign-in-joined-at-home'), platform: 'ios' } });
+  // Beside a pass it says which phone this is: the same id and seal key, and the name it had at home, whatever name was sent.
+  const merged = await outside.post('/api/phone/sign-in', { headers: withKey(atHome.key), data: { pass: service.givePass('sign-in-joined-at-home'), name: 'Sent with the pass', platform: 'ios' } });
   expect(merged.status()).toBe(200);
   const through = await merged.json() as { id: string; key: string; sealKey: string; view: unknown };
   expect(through).toMatchObject({ id: atHome.id, sealKey: atHome.sealKey, view: { kind: 'grownUp' } });

@@ -436,7 +436,9 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
  * another when it next can. Two exceptions keep the seal key, and the key for
  * home with it:
  * - `sameSeal`: the phone proved which one it is with its key for home, and
- *   gets its key for outside. Nothing from before is kept good at this door:
+ *   gets its key for outside. It keeps the name it had at home as well,
+ *   whatever was sent: the apps always send one, for a hub that does not
+ *   take the key. Nothing from before is kept good at this door:
  *   a key for outside it had was not what it sent.
  * - a phone that has no key at this door yet.
  */
@@ -467,7 +469,8 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn, door, sam
     previous: keepSeal
       ? (phone.previous?.door === door ? null : phone.previous)
       : earlier?.door === door ? earlier : { secretHash: held as string, sealKey: phone.sealKey, since: Date.now(), door },
-    name: phone.signIn === signIn ? phone.name : name ?? phone.name,
+    // A phone the household already sees in its list is not renamed by coming through the account as well.
+    name: sameSeal || phone.signIn === signIn ? phone.name : name ?? phone.name,
     platform,
     signIn,
     view,
