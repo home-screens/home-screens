@@ -6,6 +6,7 @@ import { providerHealthStore, type ProviderHealthEntry } from '@/lib/provider-he
 import { useDisplaySharedState, type DisplaySharedState } from '@/hooks/useDisplaySharedState';
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { NOTES_STATE_KEYS } from '@/lib/notes-state';
+import { FAMILY_STATE_KEY_LIST } from '@/lib/family-state';
 import { SYSTEM_STATE_KEY_LIST } from '@/lib/system-state';
 
 /** Where the live values came from: drives source-aware copy (the bus
@@ -94,9 +95,9 @@ export function useEditorSharedState(
       states.set(key, entry);
       if (reportedAt === null || entry.updatedAt > reportedAt) reportedAt = entry.updatedAt;
     }
-    // The notes board's counts and the computer's own readings are on every
-    // editor's bus, set up or not, so they say nothing about whether anything
-    // is sending state here. A bus holding only those is still no source: the
+    // The notes board's counts, the family's birthdays and the computer's own
+    // readings are on every editor's bus, set up or not, so they say nothing
+    // about whether anything is sending state here. A bus holding only those is still no source: the
     // verdicts stay neutral.
     let sending = false;
     for (const key of states.keys()) {
@@ -118,7 +119,7 @@ export function useEditorSharedState(
   }, [display, local, localHealth]);
 }
 
-const ALWAYS_PUBLISHED_KEYS: ReadonlySet<string> = new Set([...Object.values(NOTES_STATE_KEYS), ...SYSTEM_STATE_KEY_LIST]);
+const ALWAYS_PUBLISHED_KEYS: ReadonlySet<string> = new Set([...Object.values(NOTES_STATE_KEYS), ...FAMILY_STATE_KEY_LIST, ...SYSTEM_STATE_KEY_LIST]);
 const EMPTY_BUS: ReadonlyMap<string, SharedStateEntry> = new Map();
 const serverSnapshot = () => EMPTY_BUS;
 const EMPTY_HEALTH: ReadonlyMap<string, ProviderHealthEntry> = new Map();

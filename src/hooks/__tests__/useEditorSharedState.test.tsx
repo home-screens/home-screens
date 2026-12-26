@@ -13,6 +13,7 @@ import { sharedStateStore } from '@/lib/shared-state-store';
 import type { DisplaySharedState } from '@/hooks/useDisplaySharedState';
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { useEditorSharedState } from '../useEditorSharedState';
+import { collectProvidedStateKeys } from '@/lib/provided-state-keys';
 
 // The hub-snapshot half is a poll loop over editorFetch; isolate it so each
 // test dictates exactly what the display reported.
@@ -74,6 +75,20 @@ describe('useEditorSharedState', () => {
       sharedStateStore.publish('notes.count', '0');
       sharedStateStore.publish('system.temperature', '131');
       sharedStateStore.publish('system.attention', 'false');
+    });
+    expect(result.current.source).toBeNull();
+    expect(result.current.states).toBeNull();
+  });
+
+  // Whatever needs no setting is published in every editor, so none of it may
+  // count: the list is the one the condition picker offers with nothing set
+  // up, and a host fact added there later is held to the same rule here.
+  it('stays neutral while the local bus holds only what every editor publishes with nothing set up', () => {
+    const always = collectProvidedStateKeys([], { t: ((key: string) => key) as never }).map((entry) => entry.key);
+    expect(always).toContain('family.birthday_today');
+    const { result } = renderHook(() => useEditorSharedState('main'));
+    act(() => {
+      for (const key of always) sharedStateStore.publish(key, '');
     });
     expect(result.current.source).toBeNull();
     expect(result.current.states).toBeNull();
