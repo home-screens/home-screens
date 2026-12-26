@@ -57,8 +57,18 @@ export type PhonePlatform = 'ios' | 'android';
 
 export interface PhoneEntry {
   id: string;
-  /** SHA-256 of the key's secret, hex. The key itself is never kept. */
-  secretHash: string;
+  /**
+   * The key that is good at each door: SHA-256 of its secret, hex, or null
+   * where the phone has none. The keys themselves are never kept. A key is
+   * good at its own door and nowhere else: one for home opens nothing from
+   * outside, so a key read off the home Wi-Fi is worth nothing there, and one
+   * for outside is not taken at home. A phone that joined at home with the
+   * password has `home` alone, one that came through the account `remote`,
+   * and one that asked for the other as well has both (`giveHomeKey` and
+   * `createPhone` in `phone-keys.ts`). One id, one name, one view and one
+   * seal key, whichever it holds.
+   */
+  keys: Record<Door, string | null>;
   /** Locks this phone's notifications. Kept readable because the hub needs it, and never answered again. */
   sealKey: string;
   name: string;
@@ -86,22 +96,37 @@ export interface PhoneEntry {
    * have arrived, and the phone then still holds this one. `since` is when it
    * was kept: it is good for `EARLIER_KEY_LIFE_MS` and no longer, so a new
    * key that is never used cannot leave the old one good for ever. Read it
-   * through `earlierKeys`, which knows that. Never answered.
+   * through `earlierKeys`, which knows that. `door` is the one that key was
+   * good at, and still is. Never answered.
    */
-  previous: { secretHash: string; sealKey: string; since: number } | null;
+  previous: { secretHash: string; sealKey: string; since: number; door: Door } | null;
   /**
    * What the app calls this copy of itself, when it said so while signing in
    * with the password. Asking again from the same copy takes the earlier
    * entry's place. Never answered by a route and never logged.
    */
   installId: string | null;
-  /**
-   * The door its key was made at, and the only one that key is good at: one
-   * made at home opens nothing from outside, so a key read off the home Wi-Fi
-   * is worth nothing there, and one made through the remote door is not taken
-   * at home. The key from before (`previous`) is for the same door.
-   */
-  door: Door;
+}
+
+/**
+ * What a sign-in on the family's pages keeps of the phone's key at the door
+ * it was asked at (`SessionPayload.key`): enough to tell that key from the
+ * next one, and nothing the key or its hash could be had from.
+ */
+export function keyMarkOf(secretHash: string): string {
+  return crypto.createHash('sha256').update(`home-screens/session-key/1:${secretHash}`).digest('hex').slice(0, 24);
+}
+
+/**
+ * Whether a sign-in marked `mark` is still good at `door`: the key the phone
+ * had there when it was made is the key it has there now. A key for home that
+ * was ended or asked for again takes what it opened with it, and nothing at
+ * the other door. A new key from the account ends the sign-ins at both doors
+ * by itself (`viewChanges`), as soon as it is made and again when it is used.
+ */
+export function keyStillGood(phone: Pick<PhoneEntry, 'keys'>, door: Door, mark: unknown): boolean {
+  const held = phone.keys[door];
+  return typeof mark === 'string' && held !== null && keyMarkOf(held) === mark;
 }
 
 /**
@@ -243,14 +268,34 @@ function fileSignature(): string {
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
+/**
+ * A phone's key for each door, as the file has it. Only a key that says it
+ * is for home is taken there.
+ *
+ * An entry written before a phone could hold two has one key (`secretHash`)
+ * and the door it was made at (`door`, or nothing for one from before keys
+ * had a door, which was made through the remote door). It is read as that
+ * door's key, so a phone that was signed in stays signed in, and is written
+ * back in the shape of today with the next save.
+ */
+function keysOf(phone: { keys?: { home?: unknown; remote?: unknown }; secretHash?: unknown; door?: unknown }): Record<Door, string | null> {
+  if (phone.keys === undefined && isText(phone.secretHash)) {
+    return phone.door === 'home' ? { home: phone.secretHash, remote: null } : { home: null, remote: phone.secretHash };
+  }
+  return { home: isText(phone.keys?.home) ? phone.keys.home : null, remote: isText(phone.keys?.remote) ? phone.keys.remote : null };
+}
+
 /** One saved phone, with anything missing filled in the quiet way, or null when it could not prove anybody. */
 function cleanPhone(value: unknown): PhoneEntry | null {
   if (!value || typeof value !== 'object') return null;
   const phone = value as Partial<PhoneEntry>;
-  if (!isText(phone.id) || !isText(phone.secretHash) || !isText(phone.sealKey)) return null;
+  if (!isText(phone.id) || !isText(phone.sealKey)) return null;
+  const keys = keysOf(phone);
+  // One with no key at all proves nobody.
+  if (keys.home === null && keys.remote === null) return null;
   return {
     id: phone.id,
-    secretHash: phone.secretHash,
+    keys,
     sealKey: phone.sealKey,
     name: isText(phone.name) ? phone.name : 'iPhone',
     platform: phone.platform === 'android' ? 'android' : 'ios',
@@ -271,12 +316,11 @@ function cleanPhone(value: unknown): PhoneEntry | null {
     viewChanges: Number.isSafeInteger(phone.viewChanges) ? phone.viewChanges! : 0,
     signIn: isText(phone.signIn) ? phone.signIn : null,
     // One with no time on it cannot be told to be young, so it is not kept.
+    // An earlier key that says nothing of a door is from before keys had one each: only the account ever made one, through the remote door.
     previous: phone.previous && isText(phone.previous.secretHash) && isText(phone.previous.sealKey) && Number.isSafeInteger(phone.previous.since)
-      ? { secretHash: phone.previous.secretHash, sealKey: phone.previous.sealKey, since: phone.previous.since }
+      ? { secretHash: phone.previous.secretHash, sealKey: phone.previous.sealKey, since: phone.previous.since, door: phone.previous.door === 'home' ? 'home' : 'remote' }
       : null,
     installId: isText(phone.installId) ? phone.installId : null,
-    // Only a key that says it was made at home is taken there.
-    door: phone.door === 'home' ? 'home' : 'remote',
   };
 }
 

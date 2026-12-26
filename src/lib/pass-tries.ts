@@ -16,42 +16,39 @@
 import type { NextRequest } from 'next/server';
 import { createRateLimiter } from './api-utils';
 import { guessKey } from './guess-key';
-import { isRemoteRequest } from './remote-request';
 
 const EVERYBODY = 'everybody';
 const EVERYBODY_TRIES = 30;
 /** How long to wait when only passes still being asked about are in the way. */
 const BUSY_MS = 1000;
 
-const makeSide = (tries: number) => ({
-  tries,
-  byAddress: createRateLimiter(tries, 15 * 60 * 1000),
+/** Wrong passes from one visitor in a quarter of an hour. A pass is taken through the remote door only, so every visitor is one from outside. */
+const TRIES = 5;
+
+const makeCounts = () => ({
+  byAddress: createRateLimiter(TRIES, 15 * 60 * 1000),
   everybody: createRateLimiter(EVERYBODY_TRIES, 60 * 1000),
   asking: new Map<string, number>(),
 });
 
-const makeSides = () => ({ home: makeSide(10), outside: makeSide(5) });
-
-const KEY = Symbol.for('home-screens.pass-tries.v1');
-const globals = globalThis as typeof globalThis & { [KEY]?: ReturnType<typeof makeSides> };
-const sides = globals[KEY] ??= makeSides();
-
-const sideOf = (request: NextRequest) => (isRemoteRequest(request) ? sides.outside : sides.home);
+const KEY = Symbol.for('home-screens.pass-tries.v2');
+const globals = globalThis as typeof globalThis & { [KEY]?: ReturnType<typeof makeCounts> };
+const counts = globals[KEY] ??= makeCounts();
 
 /** How long this visitor has to wait before a pass is looked at, or 0. */
 export function passWaitMs(request: NextRequest): number {
-  const { tries, byAddress, everybody, asking } = sideOf(request);
+  const { byAddress, everybody, asking } = counts;
   const visitor = guessKey(request);
   const wait = Math.max(byAddress.retryAfterMs(visitor), everybody.retryAfterMs(EVERYBODY));
   if (wait > 0) return wait;
-  const full = byAddress.count(visitor) + (asking.get(visitor) ?? 0) >= tries
+  const full = byAddress.count(visitor) + (asking.get(visitor) ?? 0) >= TRIES
     || everybody.count(EVERYBODY) + (asking.get(EVERYBODY) ?? 0) >= EVERYBODY_TRIES;
   return full ? BUSY_MS : 0;
 }
 
 /** Runs `check`, which answers whether the pass was a wrong one. Ask `passWaitMs` right before, with nothing awaited in between. */
 export async function countPassTry(request: NextRequest, check: () => Promise<{ wrong: boolean }>): Promise<void> {
-  const { byAddress, everybody, asking } = sideOf(request);
+  const { byAddress, everybody, asking } = counts;
   const visitor = guessKey(request);
   for (const who of [visitor, EVERYBODY]) asking.set(who, (asking.get(who) ?? 0) + 1);
   try {
@@ -71,5 +68,5 @@ export async function countPassTry(request: NextRequest, check: () => Promise<{ 
 
 /** @internal Starts every count again from none. */
 export function __resetPassTriesForTests(): void {
-  Object.assign(sides, makeSides());
+  Object.assign(counts, makeCounts());
 }

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type os from 'os';
 import { homeAddresses, pickLanIpv4 } from '../hub-address';
 
@@ -45,7 +45,7 @@ describe('pickLanIpv4', () => {
 });
 
 describe('homeAddresses', () => {
-  const pi = { ip: '192.168.1.20', name: 'kitchen', named: true, port: 3000, docker: false };
+  const pi = { ip: '192.168.1.20', name: 'kitchen', named: true, port: 3000, docker: false, set: null as string | null };
 
   it('gives the address on the home network, then the name, both in plain http on the hub\'s own port', () => {
     expect(homeAddresses(pi)).toEqual(['http://192.168.1.20:3000', 'http://kitchen.local:3000']);
@@ -72,5 +72,37 @@ describe('homeAddresses', () => {
 
   it('tells nothing from inside a container, where both are the container\'s own', () => {
     expect(homeAddresses({ ...pi, ip: '172.17.0.2', docker: true })).toEqual([]);
+  });
+
+  it('in a container gives what the household set, when that is a home address, and nothing else', () => {
+    const box = { ...pi, ip: '172.17.0.2', docker: true };
+    expect(homeAddresses({ ...box, set: 'http://192.168.1.50:3000' })).toEqual(['http://192.168.1.50:3000']);
+    expect(homeAddresses({ ...box, set: 'http://nas.local:8080' })).toEqual(['http://nas.local:8080']);
+    // Not ones the app takes at home: https, a name on the internet, an address on the internet.
+    for (const set of ['https://192.168.1.50', 'https://home.example.com', 'http://home.example.com', 'http://8.8.8.8:3000']) {
+      expect(homeAddresses({ ...box, set }), set).toEqual([]);
+    }
+  });
+
+  it('puts what the household set beside its own, each once, a number before a name', () => {
+    expect(homeAddresses({ ...pi, set: 'http://kitchen.local:3000' })).toEqual(['http://192.168.1.20:3000', 'http://kitchen.local:3000']);
+    expect(homeAddresses({ ...pi, set: 'http://10.0.0.7:8080' })).toEqual(['http://10.0.0.7:8080', 'http://192.168.1.20:3000', 'http://kitchen.local:3000']);
+    expect(homeAddresses({ ...pi, set: 'https://home.example.com' })).toEqual(['http://192.168.1.20:3000', 'http://kitchen.local:3000']);
+  });
+
+  it('reads what the household set from HS_PUBLIC_URL, and in a container gives that or nothing', () => {
+    vi.stubEnv('HS_INSTALL_TYPE', 'docker');
+    try {
+      vi.stubEnv('HS_PUBLIC_URL', 'http://192.168.1.50:3000/');
+      expect(homeAddresses()).toEqual(['http://192.168.1.50:3000']);
+      vi.stubEnv('HS_PUBLIC_URL', 'http://nas.local:8080');
+      expect(homeAddresses()).toEqual(['http://nas.local:8080']);
+      for (const set of ['https://home.example.com', 'http://8.8.8.8:3000', 'not an address', '']) {
+        vi.stubEnv('HS_PUBLIC_URL', set);
+        expect(homeAddresses(), set).toEqual([]);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

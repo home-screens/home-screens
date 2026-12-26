@@ -9,7 +9,7 @@ import { addressAsked, doorOf, readSession, sessionCookieIn, sessionOnOpenHub, s
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { createPhone, phoneUsingKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
-import { signInMark, type PhoneEntry, type PhonePlatform } from './phone-keys-file';
+import { keyMarkOf, signInMark, type PhoneEntry, type PhonePlatform } from './phone-keys-file';
 import { isPhoneApp } from './phone-app';
 import { kidMayActFor, limitedAnswer, PHONE_UNKNOWN, sessionMay, type SessionKind } from './phone-session-policy';
 import { noteRefusedKey } from './display-key-refusals';
@@ -313,8 +313,10 @@ export async function passwordSignInCookie(request: Request, rememberMe: boolean
   const { cookieSecret } = state;
   if (!cookieSecret) throw new RefusalError(500, 'auth_state_invalid', 'Auth state invalid');
   const signed = { ...state, cookieSecret };
-  const phone = (await sessionFrom(request))?.phone;
-  if (phone) return signedCookie(signed, request, PHONE_PASSWORD_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges, password: true });
+  const held = await sessionFrom(request);
+  const phone = held?.phone;
+  // It ends with the phone's own sign-in there would: at that door, and with the key that one was asked for with.
+  if (phone) return signedCookie(signed, request, PHONE_PASSWORD_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges, door: held.payload.door, key: held.payload.key, password: true });
   if (isPhoneApp(request.headers.get('user-agent'))) return signedCookie(signed, request, SETUP_SESSION_AGE, { setup: true });
   return signedCookie(signed, request, rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE, {});
 }
@@ -539,12 +541,16 @@ export async function issuePhoneKey(request: Request, name: string, platform: Ph
   return { ...made, open };
 }
 
-/** The `Set-Cookie` that signs a phone in to the family's pages for a day, or until the phone is removed, at the address it asked at. */
+/** The `Set-Cookie` that signs a phone in to the family's pages for a day, at the address and the door it asked at, or until the phone is removed or the key it asked with has ended. */
 export async function phoneSessionCookie(phone: PhoneEntry, request: Request): Promise<string> {
   const state = await getCachedAuthState();
   const secret = sessionSecret(state);
   if (!secret) throw phoneUnknown();
-  return signedCookie({ ...state, cookieSecret: secret }, request, PHONE_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges });
+  const door = doorOf(request);
+  const held = phone.keys[door];
+  // No key at this door, so nothing was proved here.
+  if (held === null) throw phoneUnknown();
+  return signedCookie({ ...state, cookieSecret: secret }, request, PHONE_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges, door, key: keyMarkOf(held) });
 }
 
 /**

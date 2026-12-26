@@ -79,7 +79,7 @@ function answersToItsName(): boolean {
   return process.platform === 'darwin' || fs.existsSync('/run/avahi-daemon/socket');
 }
 
-/** What this computer says of itself: its address and name on the home network, and where the hub answers. */
+/** What this computer says of itself: its address and name on the home network, where the hub answers, and what the household told it. */
 function thisComputer() {
   return {
     ip: pickLanIpv4(),
@@ -87,21 +87,28 @@ function thisComputer() {
     named: answersToItsName(),
     port: Number(process.env.PORT) || 3000,
     docker: process.env.HS_INSTALL_TYPE === 'docker',
+    set: publicOrigin(),
   };
 }
 
 /**
- * The hub's own addresses at home, for the phone app, by the port it answers
- * plain http on: its address on the home network, then its `.local` name
- * when something on this computer answers for that name (`named`). None from
- * inside a container, where both are the container's own. `tell` stands in
- * for the computer in tests.
+ * Every home address this hub knows itself by, for the phone app, which takes
+ * plain http at a private address or a `.local` name and nothing else
+ * (`homeAddressesForApp`). The one list for the "On your phone" page, for
+ * `home` in `GET /api/phone/me` and for `POST /api/phone/home`.
+ *
+ * What the household set (`HS_PUBLIC_URL`), when that is a home address by the
+ * app's rule; then the hub's address on the home network and its `.local` name
+ * when something on this computer answers for that name (`named`), both by the
+ * port it answers plain http on. From inside a container those last two are
+ * the container's own, so there the list is what the household set or nothing.
+ * `tell` stands in for the computer in tests.
  */
 export function homeAddresses(tell: ReturnType<typeof thisComputer> = thisComputer()): string[] {
-  if (tell.docker) return [];
   const name = tell.name.toLowerCase().replace(/\.local\.?$/, '').split('.')[0];
   return homeAddressesForApp([
-    tell.ip ? `http://${tell.ip}:${tell.port}` : null,
-    tell.named && name ? `http://${name}.local:${tell.port}` : null,
+    tell.set,
+    !tell.docker && tell.ip ? `http://${tell.ip}:${tell.port}` : null,
+    !tell.docker && tell.named && name ? `http://${name}.local:${tell.port}` : null,
   ]);
 }

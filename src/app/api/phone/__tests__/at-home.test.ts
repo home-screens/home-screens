@@ -190,7 +190,7 @@ describe('a key is good at one door', () => {
     expect(await checkPhoneKey(`Bearer ${phone.key}`, '192.168.7.200', 'home')).toMatchObject({ ok: true });
     // Refused outside, it is as good as ever at home.
     expect((await getMe(phone.key)).status).toBe(200);
-    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ id: phone.id, door: 'home' }]);
+    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ id: phone.id, keys: { home: expect.any(String), remote: null } }]);
   });
 
   it('takes a key made through the remote door only there', async () => {
@@ -198,19 +198,67 @@ describe('a key is good at one door', () => {
     expect((await getMe(phone.key, OUTSIDE)).status).toBe(200);
     expect(await said(await getMe(phone.key))).toEqual([401, 'phone.unknown']);
     expect(await said(await session.POST(ask('/api/phone/session', { method: 'POST', key: phone.key })))).toEqual([401, 'phone.unknown']);
-    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ id: phone.id, door: 'remote' }]);
+    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ id: phone.id, keys: { home: null, remote: expect.any(String) } }]);
     // The proof is by the phone's seal key, whichever key it holds: at home it is still shown whose hub this is.
     expect(await (await askHello(phone.id)).json()).toEqual({ app: 1, proof: proofForPhone(phone, NONCE, HOME, HOME_PROOF_USE) });
   });
 
-  it('reads a key with no door on it, from before keys had one, as made through the remote door', async () => {
+  it('takes a key only at the door the file says it is for, and reads an entry with no key for either door as nobody', async () => {
     const phone = await join();
     const file = await saved<PhonesFile>('phone-keys.json');
-    delete file.phones[0].door;
+    const { home } = file.phones[0].keys as { home: string };
+    // The same key, written down as one for outside: no good at home any more.
+    file.phones[0].keys = { home: null, remote: home };
     await fs.writeFile(data('phone-keys.json'), JSON.stringify(file));
     __resetPhoneKeysForTests();
     expect(await said(await getMe(phone.key))).toEqual([401, 'phone.unknown']);
     expect((await getMe(phone.key, OUTSIDE)).status).toBe(200);
+    // Nothing that says which door: not a phone at all.
+    for (const keys of [undefined, {}, { home: null, remote: null }, { home: 7 }]) {
+      file.phones[0].keys = keys;
+      await fs.writeFile(data('phone-keys.json'), JSON.stringify(file));
+      __resetPhoneKeysForTests();
+      expect(await said(await getMe(phone.key))).toEqual([401, 'phone.unknown']);
+      expect(await said(await getMe(phone.key, OUTSIDE))).toEqual([401, 'phone.unknown']);
+    }
+  });
+
+  it('keeps a phone that was written down before a phone could hold two keys, at the door its key was made at', async () => {
+    const atHome = await join('Joined at home');
+    const outside = await join('Away iPhone', OUTSIDE);
+    const veryOld = await join('From before doors', OUTSIDE);
+    const file = await saved<PhonesFile>('phone-keys.json');
+    // As a hub from before wrote them: one key, the door it was made at, or no door at all.
+    const [home, away, old] = file.phones.map((phone) => phone.keys as { home: string | null; remote: string | null });
+    const since = Date.now();
+    file.phones = file.phones.map(({ keys: _keys, ...rest }) => rest);
+    Object.assign(file.phones[0], { secretHash: home.home, door: 'home' });
+    Object.assign(file.phones[1], { secretHash: away.remote, door: 'remote', previous: { secretHash: 'a'.repeat(64), sealKey: outside.sealKey, since } });
+    Object.assign(file.phones[2], { secretHash: old.remote });
+    await fs.writeFile(data('phone-keys.json'), JSON.stringify(file));
+    __resetPhoneKeysForTests();
+
+    // The next save writes them in the shape of today, the earlier key with its door, and nothing of the old one.
+    expect((await setView(atHome.key, { view: KID })).status).toBe(200);
+    const now = await saved<PhonesFile>('phone-keys.json');
+    expect(now.phones).toMatchObject([
+      { id: atHome.id, view: KID_VIEW, keys: { home: home.home, remote: null } },
+      { id: outside.id, keys: { home: null, remote: away.remote }, previous: { secretHash: 'a'.repeat(64), since, door: 'remote' } },
+      { id: veryOld.id, keys: { home: null, remote: old.remote } },
+    ]);
+    for (const phone of now.phones) {
+      expect(phone).not.toHaveProperty('secretHash');
+      expect(phone).not.toHaveProperty('door');
+    }
+    __resetPhoneKeysForTests();
+    // Each is still signed in, where it was.
+    expect(await (await getMe(atHome.key)).json()).toMatchObject({ id: atHome.id, name: 'Joined at home' });
+    expect(await said(await getMe(atHome.key, OUTSIDE))).toEqual([401, 'phone.unknown']);
+    for (const phone of [outside, veryOld]) {
+      expect(await (await getMe(phone.key, OUTSIDE)).json()).toMatchObject({ id: phone.id });
+      expect(await said(await getMe(phone.key))).toEqual([401, 'phone.unknown']);
+    }
+    expect((await getMe(veryOld.key, OUTSIDE)).status).toBe(200);
   });
 
   it('ties the sign-in on the pages to the door and the address it was asked at', async () => {
@@ -271,7 +319,7 @@ describe('joining at home with the password', () => {
     const made = await res.json() as Made;
     expect(Object.keys(made).sort()).toEqual(['hub', 'hubName', 'id', 'key', 'sealKey']);
     expect(res.headers.get('set-cookie')).toMatch(/^hs-session=;.*Max-Age=0/);
-    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ name: 'Dana iPhone', installId: 'install-0001', door: 'home', view: GROWN_UP }]);
+    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ name: 'Dana iPhone', installId: 'install-0001', keys: { home: expect.any(String), remote: null }, view: GROWN_UP }]);
     expect(await (await getMe(made.key)).json()).toMatchObject({ name: 'Dana iPhone', view: GROWN_UP, kidLock: 'password' });
   });
 
@@ -398,7 +446,7 @@ describe('a hub with no password', () => {
     expect(made.view).toEqual(GROWN_UP);
     expect(made.key).toMatch(new RegExp(`^hsp_${made.id}_[0-9a-f]{64}$`));
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ id: made.id, name: 'Kid tablet', platform: 'android', door: 'home', installId: 'install-0001' }]);
+    expect((await saved<PhonesFile>('phone-keys.json')).phones).toMatchObject([{ id: made.id, name: 'Kid tablet', platform: 'android', keys: { home: expect.any(String), remote: null }, installId: 'install-0001' }]);
     // The key is what the phone's own routes still ask for, and it proves the hub at home.
     expect(await (await getMe(made.key)).json()).toMatchObject({ id: made.id, view: GROWN_UP, kidLock: 'none', push: { on: false, can: false } });
     expect(await said(await me.GET(ask('/api/phone/me')))).toEqual([401, 'phone.unknown']);

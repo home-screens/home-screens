@@ -7,9 +7,10 @@ import { hubName } from '@/lib/hub-name';
 import { passWaitMs } from '@/lib/pass-tries';
 import { issuePhoneKeyForPass } from '@/lib/phone-account';
 import { answerPhoneApp } from '@/lib/phone-answer';
-import { waitAnswer } from '@/lib/phone-auth';
+import { onlyFromOutside, waitAnswer } from '@/lib/phone-auth';
 import { cleanPhoneName } from '@/lib/phone-settings';
 import { RefusalError } from '@/lib/refusal';
+import { isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,11 @@ export const dynamic = 'force-dynamic';
  * pass is the only proof, so nobody has to be signed in, and it is good for
  * this and once (`phone-account.ts`). The phone's key here, in `Authorization`,
  * only says which phone it is.
+ *
+ * A pass is for the remote door. At home this answers `403
+ * phone.onlyFromOutside` whatever came with it, before anything is counted or
+ * the account's service is asked: the only ways to a key for home are joining
+ * at home (`/api/phone/keys`) and `POST /api/phone/home` through the door.
  */
 export async function POST(request: NextRequest): Promise<Response> {
   return answerPhoneApp(request, () => signIn(request));
@@ -26,6 +32,7 @@ export async function POST(request: NextRequest): Promise<Response> {
 
 async function signIn(request: NextRequest): Promise<Response> {
   try {
+    if (!isRemoteRequest(request)) throw onlyFromOutside();
     const waitMs = passWaitMs(request);
     if (waitMs > 0) return waitAnswer(waitMs);
     const body = await parseJsonBody<{ pass?: unknown; name?: unknown; platform?: unknown } | null>(request, { maxBytes: SMALL_BODY_BYTES });

@@ -12,7 +12,7 @@ import { currentSignInMark, isAuthEnabled, noPhonePassword, phonesSignedOutSince
 import { doorOf } from './session-cookie';
 import { countPassTry, passWaitMs } from './pass-tries';
 import { waitAnswer } from './phone-auth';
-import { createPhone, phoneUsingKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
+import { createPhone, phoneUsingKey, phoneWithHomeKey, refuseBeforeAsking, removePhone, signInTurnedAway, turnAway, type NewPhone } from './phone-keys';
 import { phonesUnder, phonesUnreadable, type PhonePlatform } from './phone-keys-file';
 import { RefusalError } from './refusal';
 import { linkedService } from './remote-access-link';
@@ -75,6 +75,15 @@ async function signInOf(request: NextRequest, pass: string): Promise<{ signIn: s
  * it signed in to the account again. One that is not good is ignored: the pass
  * is the proof, so it is neither counted nor refused.
  *
+ * Through the remote door a phone that joined at home may send its key for
+ * home there instead, and is then that phone, with a key for outside as well
+ * from now on. It is the one time a key for home is read on a request from
+ * outside, and it opens nothing: it is looked at here and nowhere else, it
+ * changes nothing until the account's service has vouched for the pass, and
+ * an account sign-in from before everybody was signed out here is refused
+ * with it as without. Somebody holding only that key gets nothing for it, and
+ * it names only a phone that has no account sign-in yet or has the pass's own.
+ *
  * The service takes a while to answer, and everything may change meanwhile. A
  * phone removed by then is on the list `createPhone` asks. A sign-in in force
  * that is no longer the one from before means everybody was signed out while
@@ -87,20 +96,34 @@ export async function issuePhoneKeyForPass(request: NextRequest, pass: string, n
   if (mark === null) throw noPhonePassword();
   // Sending a key along is using it: a new one that arrives here ends the one before, and that is saved.
   const door = doorOf(request);
-  const known = (await phoneUsingKey(request.headers.get('authorization'), mark, door))?.id ?? null;
-  refuseBeforeAsking(mark, known !== null);
+  const authorization = request.headers.get('authorization');
+  const known = (await phoneUsingKey(authorization, mark, door))?.id ?? null;
+  // Only looked at: nothing is used up, ended or counted by sending a key for home here.
+  const heldAtHome = known === null && door === 'remote' ? phoneWithHomeKey(authorization, mark) : null;
+  // The account sign-in that phone came with, before anything can change it. Null for one that only ever joined at home.
+  const cameWith = heldAtHome === null ? null : phonesUnder(mark).find((phone) => phone.id === heldAtHome)?.signIn ?? null;
+  refuseBeforeAsking(mark, known !== null || heldAtHome !== null);
   const { signIn, ageMs } = await signInOf(request, pass);
   await refuseWhenChanged(mark, signIn);
   // From before everybody was signed out here, by a phone this hub may never have seen or that had signed itself
   // out by then. One with a good key here came in after that, or its key would be over.
   if (known === null && await phonesSignedOutSince(ageMs)) throw signInTurnedAway();
   // The phone was removed meanwhile, under a sign-in the hub knew it by. This one is the same phone's.
-  if (known !== null && !phonesUnder(mark).some((phone) => phone.id === known) && !phonesUnreadable()) {
+  // A key for home names a phone only when that phone has no account sign-in yet, or has this one (an answer that
+  // got lost can be asked for again). It travels the home network in the clear, so whoever read another phone's is
+  // not that phone: the pass decides alone then, exactly as if no key had been sent.
+  const atHome = heldAtHome !== null && (cameWith === null || cameWith === signIn) ? heldAtHome : null;
+  const named = known ?? atHome;
+  if (named !== null && !phonesUnder(mark).some((phone) => phone.id === named) && !phonesUnreadable()) {
     await turnAway(signIn);
     throw signInTurnedAway();
   }
+  // Its key for home ended while the service was asked: it says nothing any more, and the pass decides alone.
+  // Or it was given to another account sign-in meanwhile.
+  const sameStill = (id: string) => { const now = phonesUnder(mark).find((phone) => phone.id === id)?.signIn ?? null; return now === null || now === signIn; };
+  const joinedAtHome = atHome !== null && phoneWithHomeKey(authorization, mark) === atHome && sameStill(atHome);
 
-  const made = await createPhone({ name, platform, mark, signIn, known, door });
+  const made = await createPhone({ name, platform, mark, signIn, known: known ?? (joinedAtHome ? atHome : null), door, joinedAtHome });
   await refuseWhenChanged(mark, signIn, made.phone.id);
   // Removed while the key was being saved.
   if (!phonesUnder(mark).some((phone) => phone.id === made.phone.id)) throw signInTurnedAway();

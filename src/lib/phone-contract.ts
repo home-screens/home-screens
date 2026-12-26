@@ -96,6 +96,8 @@ export function phoneContract(sealVectors: unknown) {
       withKey: REMOTE_PHONE_ROUTES.map(({ method, path, maxBodyBytes }) => ({ method, path, maxBodyBytes })),
       /** Answered only at a home address, and refused through the remote door. */
       atHomeOnly: [{ method: 'PUT', path: '/api/phone/kid-pin' }],
+      /** Answered only through the remote door, to the key for outside. At a home address: 403 phone.onlyFromOutside, whatever key came with it. */
+      fromOutsideOnly: [{ method: 'POST', path: '/api/phone/home' }, { method: 'DELETE', path: '/api/phone/home' }],
     },
     /** Every code the app's routes refuse with, and its status. `error` beside it is in the household's language. */
     refusals: Object.fromEntries(Object.entries(PHONE_REFUSALS).map(([code, { status }]) => [code, status]).sort(([a], [b]) => String(a).localeCompare(String(b)))),

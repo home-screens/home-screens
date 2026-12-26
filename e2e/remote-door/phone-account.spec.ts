@@ -31,7 +31,8 @@ test.beforeAll(async ({ playwright }) => {
   door = `http://127.0.0.1:${doorPort}`;
   const atHome = await playwright.request.newContext({ baseURL: server.baseURL, extraHTTPHeaders: { origin: server.baseURL } });
   const early = await atHome.post('/api/phone/sign-in', { data: { pass: service.givePass('sign-in-too-early'), name: 'Too soon', platform: 'ios' } });
-  expect([early.status(), (await early.json()).code]).toEqual([409, 'phone.noPassword']);
+  // A pass is for the door: at home it is not looked at, and is not used up.
+  expect([early.status(), (await early.json()).code]).toEqual([403, 'phone.onlyFromOutside']);
   expect(service.passes.size).toBe(1);
   expect((await atHome.post('/api/auth/password', { data: { newPassword: PASSWORD } })).ok()).toBe(true);
   await atHome.dispose();
@@ -138,6 +139,36 @@ test('a phone removed on the account is signed out here too, and one that is sti
   await expect.poll(() => meStatus(removed.key)).toBe(401);
   expect(await meStatus(kept.key)).toBe(200);
   expect(await answer(await signIn('sign-in-removed'))).toEqual([403, 'phone.signInAgain']);
+});
+
+test('a phone that joined at home and then comes through the account is one phone, with a key for each door', async () => {
+  const home = server.baseURL;
+  const inApp = { 'content-type': 'application/json', 'user-agent': 'HomeScreensApp/1.0 (iPhone)' };
+  const typed = await fetch(`${home}/api/auth/login`, { method: 'POST', headers: { ...inApp, origin: home }, body: JSON.stringify({ password: PASSWORD }) });
+  expect(typed.status).toBe(200);
+  const joined = await fetch(`${home}/api/phone/keys`, { method: 'POST', headers: { ...inApp, origin: home, cookie: (typed.headers.get('set-cookie') ?? '').split(';')[0] }, body: JSON.stringify({ name: 'Joined at home', platform: 'ios' }) });
+  expect(joined.status).toBe(200);
+  const atHome = await joined.json() as { id: string; key: string; sealKey: string };
+  const meAtHome = async (key: string) => (await fetch(`${home}/api/phone/me`, { headers: withKey(key) })).status;
+
+  // Its key for home opens nothing through the door, and gets nothing there without a pass the account vouches for.
+  expect(await meStatus(atHome.key)).toBe(401);
+  expect((await outside.post('/api/phone/home', { headers: withKey(atHome.key) })).status()).toBe(401);
+  expect(await answer(await outside.post('/api/phone/sign-in', { headers: withKey(atHome.key), data: { pass: `hst_${'x'.repeat(40)}`, platform: 'ios' } }))).toEqual([403, 'phone.passRefused']);
+
+  // Beside a pass it says which phone this is: the same id and seal key, and no name is needed.
+  const merged = await outside.post('/api/phone/sign-in', { headers: withKey(atHome.key), data: { pass: service.givePass('sign-in-joined-at-home'), platform: 'ios' } });
+  expect(merged.status()).toBe(200);
+  const through = await merged.json() as { id: string; key: string; sealKey: string; view: unknown };
+  expect(through).toMatchObject({ id: atHome.id, sealKey: atHome.sealKey, view: { kind: 'grownUp' } });
+  expect(through.key).not.toBe(atHome.key);
+  expect([await meStatus(through.key), await meAtHome(atHome.key), await meStatus(atHome.key), await meAtHome(through.key)]).toEqual([200, 200, 401, 401]);
+  expect(await (await outside.get('/api/phone/me', { headers: withKey(through.key) })).json()).toMatchObject({ id: atHome.id, name: 'Joined at home' });
+  const list = JSON.parse(readFileSync(dataFile('phone-keys.json'), 'utf8')) as { phones: { id: string }[] };
+  expect(list.phones.filter(({ id }) => id === atHome.id)).toHaveLength(1);
+  // Both keys last through a restart.
+  await server.restart();
+  expect([await meStatus(through.key), await meAtHome(atHome.key)]).toEqual([200, 200]);
 });
 
 test('nothing of the pass, the hub key or the account sign-in is in the audit log', () => {

@@ -75,6 +75,9 @@ function refuseKidKey(phone: PhoneEntry, request: NextRequest): void {
   throw new RefusalError(403, code, error);
 }
 
+/** What is asked at a home address and is answered through the remote door only. */
+export const onlyFromOutside = () => new RefusalError(403, 'phone.onlyFromOutside', 'This only works at the address your home has on the internet.');
+
 /**
  * Wraps a route the phone app calls with its key, and hands the handler the
  * phone. Nothing else opens these: not a session, a wall's cookie, the
@@ -87,9 +90,21 @@ function refuseKidKey(phone: PhoneEntry, request: NextRequest): void {
 export function withPhoneAuth<C = unknown>(
   handler: (request: NextRequest, phone: PhoneEntry, context: C) => Promise<Response>,
   errorMsg: string,
+  { fromOutsideOnly = false }: {
+    /**
+     * A route that is asked through the remote door and nowhere else
+     * (`/api/phone/home`). At home it is refused before the key is looked
+     * at, whatever key came with it: a key for outside is never sent to a
+     * home address, so none is tried, counted or told apart there.
+     */
+    fromOutsideOnly?: boolean;
+  } = {},
 ) {
   return (request: NextRequest, context?: C): Promise<Response> => answerPhoneApp(request, async () => {
     try {
+      if (fromOutsideOnly && doorOf(request) !== 'remote') {
+        throw onlyFromOutside();
+      }
       const phone = await requirePhone(request);
       return await handler(request, phone, context as C);
     } catch (error) {

@@ -1,5 +1,5 @@
 import { isRemoteRequest } from './remote-request';
-import { phonesUnder, signInMark, type PhoneEntry } from './phone-keys-file';
+import { keyStillGood, phonesUnder, signInMark, type PhoneEntry } from './phone-keys-file';
 import type { SessionKind } from './phone-session-policy';
 import { verifySignedPayload } from './signed-payload';
 
@@ -28,8 +28,16 @@ export interface SessionPayload {
    * page sends them must be of no use at the one the family has now.
    */
   host?: string;
-  /** The phone's `viewChanges` when it was made. Switching to kid view or back ends every sign-in from before. */
+  /** The phone's `viewChanges` when it was made. Switching to kid view or back ends every sign-in from before, at both doors. */
   view?: number;
+  /**
+   * With `phone`: the door it was asked for at, and the mark of the key the
+   * phone had there then (`keyMarkOf`). It is good at that door only, and
+   * over when that key is: a phone's key for home can end by itself, and
+   * what was opened with it ends with it and nothing else does.
+   */
+  door?: Door;
+  key?: string;
   /**
    * Somebody typed the password on that phone's pages. It opens everything,
    * and still ends with the phone or its next switch of view, so a phone
@@ -56,9 +64,10 @@ export function addressAsked(headers: Pick<Headers, 'get'>): string {
  * The sign-in this cookie holds for a request sent to `host` (`addressAsked`)
  * that came in at `door`, or null when it is forged, out of date, from before
  * everyone was signed out, or made for a phone that has been removed or has
- * changed its view since, or for a phone at another address or another door:
- * what a phone's key opens it opens at the door the key was made at, and a
- * sign-in traded for that key is worth no more.
+ * changed its view since, or for a phone at another address or another door,
+ * or with a key of the phone's that has ended since: what a phone's key opens
+ * it opens at the door the key is for, and a sign-in traded for that key is
+ * worth no more and lasts no longer.
  */
 export function readSession(cookie: string, { host, door }: { host: string; door: Door }, cookieSecret: string, sessionEpoch?: number): Session | null {
   const payload = verifySignedPayload(cookie, cookieSecret) as SessionPayload | null;
@@ -73,7 +82,7 @@ export function readSession(cookie: string, { host, door }: { host: string; door
   if (payload.host !== host) return null;
 
   const phone = phonesUnder(signInMark({ cookieSecret, sessionEpoch })).find((entry) => entry.id === payload.phone);
-  if (!phone || phone.viewChanges !== payload.view || phone.door !== door) return null;
+  if (!phone || phone.viewChanges !== payload.view || payload.door !== door || !keyStillGood(phone, door, payload.key)) return null;
   // A phone in kid view is never more than that, whatever its cookie says.
   if (phone.view.kind !== 'grownUp') return { kind: 'kid', payload, phone };
   return { kind: payload.password ? 'password' : 'phone', payload, phone };

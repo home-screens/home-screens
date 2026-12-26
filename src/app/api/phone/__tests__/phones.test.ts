@@ -272,6 +272,8 @@ describe('what a key opens', () => {
       choices: { rewards: false, allDone: false, notes: false, timers: false },
       push: { on: false, can: false },
       kidLock: 'password',
+      // Whatever this computer is called on its network: `home-as-well.test.ts` holds the list to what the hub knows.
+      home: expect.any(Array),
     });
     await isRefused(await me.GET(ask(`/api/phone/me?token=${key}&key=${key}&authorization=Bearer%20${key}`)));
     await isRefused(await me.GET(ask('/api/phone/me', { cookie: `hs-session=${key}; hs-display=${key}` })));
