@@ -46,7 +46,7 @@ const settle = () => pass(3_000);
 
 async function addPhone(name: string, { widgets = true, kid = false } = {}): Promise<PhoneEntry> {
   const mark = (await currentSignInMark())!;
-  const { phone } = await createPhone({ name, platform: 'android', mark });
+  const { phone } = await createPhone({ name, platform: 'android', mark, door: 'remote' });
   phone.view = kid ? { kind: 'kid', memberId: 'mia', everybody: false } : { kind: 'grownUp' };
   return (await changePhone(phone.id, mark, { push: { token: `${name}-token-`.padEnd(30, 'x'), environment: 'android', ...(widgets ? { widgets: true } : {}) } }))!;
 }

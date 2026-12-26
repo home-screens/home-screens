@@ -879,11 +879,13 @@
       "grownUps": "Dla dorosłych",
       "kidViewOn": {
         "label": "Daj ten telefon dziecku",
-        "description": "Widok dla dzieci pokazuje tylko obowiązki i nagrody, dopóki nie wpiszesz hasła."
+        "description": "Widok dla dzieci pokazuje tylko obowiązki i nagrody, dopóki nie wpiszesz hasła.",
+        "descriptionPin": "Widok dla dzieci pokazuje tylko obowiązki i nagrody, dopóki nie wpiszesz PIN-u do widoku dla dzieci."
       },
       "kidViewOff": {
         "label": "Wyłącz widok dla dzieci",
-        "description": "Dla dorosłych. Wymaga hasła."
+        "description": "Dla dorosłych. Wymaga hasła.",
+        "descriptionPin": "Dla dorosłych. Wymaga PIN-u do widoku dla dzieci."
       }
     },
     "withPassword": {

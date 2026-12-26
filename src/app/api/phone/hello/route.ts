@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { errorResponse, parseJsonBody, SMALL_BODY_BYTES, withoutDetail } from '@/lib/api-utils';
-import { currentSignInMark, phoneUnknown } from '@/lib/auth';
+import { currentSignInMark, isAuthEnabled, phoneUnknown } from '@/lib/auth';
 import { PHONE_APP_VERSION } from '@/lib/phone-app';
 import { answerPhoneApp } from '@/lib/phone-answer';
-import { earlierKeys, phonesUnder } from '@/lib/phone-keys-file';
-import { isProofNonce, proofForPhone } from '@/lib/phone-proof';
+import { earlierKeys, goneKeyFor, phonesUnder } from '@/lib/phone-keys-file';
+import { goneAnswer, HOME_PROOF_USE, isProofNonce, PROOF_USE, proofForPhone } from '@/lib/phone-proof';
+import { PHONE_UNKNOWN } from '@/lib/phone-session-policy';
 import { RefusalError } from '@/lib/refusal';
 import { isRemoteRequest } from '@/lib/remote-request';
 
@@ -16,13 +17,23 @@ export const dynamic = 'force-dynamic';
  * to tell a Home Screens that is too old for it from one that is not. Open to
  * everybody, so it says nothing about the household.
  *
- * No app asks this today: both read `app` off the answer to the POST below,
- * and it is there for one that wants to know before anybody has signed in.
+ * At home it also says whether the hub has a password (`password`), which
+ * anybody there can see by opening a page: a phone joining at home asks for
+ * one, or joins with a tap. Through the remote door it never says, where a
+ * hub with no password lets nothing in anyway.
+ *
  * The other direction is checked here: an app too old for this hub is
  * refused `426 app.tooOld` on every `/api/phone/*` route (`phone-answer.ts`).
  */
 export async function GET(request: NextRequest): Promise<Response> {
-  return answerPhoneApp(request, async () => NextResponse.json({ app: PHONE_APP_VERSION }));
+  return answerPhoneApp(request, async () => {
+    try {
+      const atHome = isRemoteRequest(request) ? {} : { password: await isAuthEnabled() };
+      return NextResponse.json({ app: PHONE_APP_VERSION, ...atHome }, { headers: { 'Cache-Control': 'no-store' } });
+    } catch (error) {
+      return withoutDetail(errorResponse(error, 'Failed to answer the phone'));
+    }
+  });
 }
 
 /**
@@ -34,9 +45,16 @@ export async function GET(request: NextRequest): Promise<Response> {
  * carries a second proof made with those (`previousProof`), and the phone
  * takes whichever matches the keys it has.
  *
- * Only through the remote door. There the address in the request is the one
- * it was sent to. At home a request can name any address it likes, and one
- * passed on from somebody else's hub would get an answer in that hub's name.
+ * Through the remote door the address in the request is the one it was sent
+ * to. At home a request can name any address it likes, and one passed on from
+ * somebody else's hub would get an answer in that hub's name. So the proof is
+ * made for one of two uses, by the door the question came through and by
+ * nothing the question says (`isRemoteRequest`): what is answered at home is
+ * never good for an address on the internet.
+ *
+ * At home, a phone this hub took off its list is shown that this hub is the
+ * one saying so (`gone`, `GonePhone`): it has no account to ask, and would
+ * otherwise say "cannot be reached" for good. Never through the remote door.
  */
 export async function POST(request: NextRequest): Promise<Response> {
   return answerPhoneApp(request, () => prove(request));
@@ -44,19 +62,25 @@ export async function POST(request: NextRequest): Promise<Response> {
 
 async function prove(request: NextRequest): Promise<Response> {
   try {
-    if (!isRemoteRequest(request)) throw new RefusalError(403, 'phone.onlyFromOutside', 'This can only be asked at the address your home has on the internet.');
+    const atHome = !isRemoteRequest(request);
     const body = await parseJsonBody<{ phone?: unknown; nonce?: unknown } | null>(request, { maxBytes: SMALL_BODY_BYTES });
     if (body instanceof NextResponse) return body;
     const host = request.headers.get('host');
     if (typeof body?.phone !== 'string' || !isProofNonce(body.nonce) || !host) throw new RefusalError(400, 'phone.badRequest', 'This question makes no sense here.');
-    const phone = phonesUnder(await currentSignInMark()).find(({ id }) => id === body.phone);
-    if (!phone) throw phoneUnknown();
+    const { phone: id, nonce } = body;
+    const mark = await currentSignInMark();
+    const phone = phonesUnder(mark).find((entry) => entry.id === id);
+    if (!phone) {
+      const goneKey = atHome ? goneKeyFor(id, mark) : null;
+      throw goneKey ? new RefusalError(401, PHONE_UNKNOWN.code, PHONE_UNKNOWN.error, { extra: { gone: goneAnswer(goneKey, id, nonce, host) } }) : phoneUnknown();
+    }
+    const use = atHome ? HOME_PROOF_USE : PROOF_USE;
     const earlier = earlierKeys(phone);
     return NextResponse.json({
       app: PHONE_APP_VERSION,
-      proof: proofForPhone(phone, body.nonce, host),
+      proof: proofForPhone(phone, nonce, host, use),
       // The phone may still hold the keys from before the account gave it new ones, while those have not had their time.
-      ...(earlier ? { previousProof: proofForPhone({ id: phone.id, sealKey: earlier.sealKey }, body.nonce, host) } : {}),
+      ...(earlier ? { previousProof: proofForPhone({ id: phone.id, sealKey: earlier.sealKey }, nonce, host, use) } : {}),
     }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return withoutDetail(errorResponse(error, 'Failed to answer the phone'));

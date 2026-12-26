@@ -3,13 +3,13 @@ import type { NextRequest } from 'next/server';
 import { readFileSync, statSync } from 'fs';
 import path from 'path';
 import { ADDRESS_NOT_ALLOWED, CROSS_ORIGIN } from '@/lib/access-refusals';
-import { authPosture } from '@/lib/auth-posture';
+import { authPosture, sessionSecret } from '@/lib/auth-posture';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { getDataRoot } from '@/lib/data-root';
 import { isIpAllowed } from '@/lib/ip-allowlist';
 import { APP_TOO_OLD_STATUS, appTooOldBody, tooOldForPhoneRoutes } from '@/lib/phone-app';
 import { limitedAnswer, limitedPage, provenByKey, sessionMay } from '@/lib/phone-session-policy';
-import { addressAsked, doorOf, readSession, sessionCookieName } from '@/lib/session-cookie';
+import { addressAsked, doorOf, readSession, sessionCookieName, sessionOnOpenHub } from '@/lib/session-cookie';
 import { statSignature } from '@/lib/stat-signature';
 import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } from '@/lib/same-origin';
 
@@ -17,7 +17,7 @@ import { isDisallowedCrossOriginWrite, MUTATING_METHODS, parseAllowedOrigins } f
 
 interface AuthConfig {
   enabled: boolean;
-  /** What a session cookie is signed with; null when the file holds none, and then no cookie is good. */
+  /** What a session cookie is signed with (`sessionSecret`); null when the file holds none, and then no cookie is good. */
   cookieSecret: string | null;
   sessionEpoch: number | undefined;
   ipAllowlist: string[];
@@ -69,7 +69,7 @@ function getAuthConfig(): AuthConfig {
     // src/lib/auth.ts so the gate and the routes behind it always agree.
     const state = JSON.parse(readFileSync(filePath, 'utf-8'));
     ({ enabled, ipAllowlist, ipRestrictAccess } = authPosture(state));
-    if (typeof state?.cookieSecret === 'string' && state.cookieSecret) cookieSecret = state.cookieSecret;
+    cookieSecret = sessionSecret(state);
     if (typeof state?.sessionEpoch === 'number') sessionEpoch = state.sessionEpoch;
   } catch (e: unknown) {
     // ENOENT = file doesn't exist → auth disabled (default state)
@@ -316,20 +316,25 @@ export function proxy(request: NextRequest) {
   }
 
   // ─── Auth cookie gate ───────────────────────
-  // If auth is not enabled, let everything through
-  if (!config.enabled) return NextResponse.next();
-
-  const sessionCookie = request.cookies.get(sessionCookieName(doorOf(request)))?.value;
-  const session = sessionCookie && config.cookieSecret ? readSession(sessionCookie, addressAsked(request.headers), config.cookieSecret, config.sessionEpoch) : null;
+  const door = doorOf(request);
+  const sessionCookie = request.cookies.get(sessionCookieName(door))?.value;
+  const carried = sessionCookie && config.cookieSecret ? readSession(sessionCookie, { host: addressAsked(request.headers), door }, config.cookieSecret, config.sessionEpoch) : null;
+  // With no password everything is open, and the one sign-in that still
+  // counts is a phone's in kid view, which only takes away.
+  const session = config.enabled ? carried : sessionOnOpenHub(carried);
 
   // Before asking whether the route is protected at all. What a phone may do
   // is a list, so a route that is open at home, or one added tomorrow with no
   // guard, is not on it until somebody puts it there.
   if (session && !provenByKey(pathname) && !sessionMay(session.kind, method, pathname)) {
     return pathname.startsWith('/api/')
-      ? refuse(limitedAnswer(session.kind), 403)
+      // With no password the one sign-in that counts is a phone's in kid view, which is left with the PIN there.
+      ? refuse(limitedAnswer(session.kind, { withPin: !config.enabled }), 403)
       : NextResponse.redirect(new URL(limitedPage(session.kind, pathname + request.nextUrl.search), request.url));
   }
+
+  // If auth is not enabled, let everything else through
+  if (!config.enabled) return NextResponse.next();
 
   if (!isProtectedRoute(pathname, method)) return NextResponse.next();
 

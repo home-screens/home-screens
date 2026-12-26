@@ -306,7 +306,7 @@ describe('what a child\'s phone may do on the kids\' page', () => {
 describe('getting round kid view', () => {
   it('is not done by asking for the grown-up view just as a grown-up switches the phone', async () => {
     const mark = await currentSignInMark();
-    const { phone } = await createPhone({ name: 'Racer', platform: 'ios', mark: mark! });
+    const { phone } = await createPhone({ name: 'Racer', platform: 'ios', mark: mark!, door: 'home' });
     const seen = phone.viewChanges;
     await changePhoneView(phone.id, mark, { kind: 'kid', memberId: null, everybody: true });
     await expect(changePhoneView(phone.id, mark, { kind: 'grownUp' }, seen)).rejects.toMatchObject({ status: 403, code: 'phone.kidView' });

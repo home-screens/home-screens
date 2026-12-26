@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { sessionIn } from '@/lib/auth';
+import { kidLock, sessionIn } from '@/lib/auth';
 import { isPhoneApp } from '@/lib/phone-app';
 import { readConfig } from '@/lib/config';
 import { readChoreSnapshot } from '@/lib/chore-data';
@@ -44,9 +44,11 @@ export default async function ChoresPage() {
   const inKidView = view?.kind === 'kid';
   // A grown-up gets a handed-over phone back in the app's own settings.
   const inApp = isPhoneApp(asked.get('user-agent'));
+  // What a grown-up gets it back with: the password, or on a hub with none the household's PIN.
+  const withPin = (await kidLock().catch(() => 'password')) !== 'password';
 
   if (!choreConfig) {
-    return <ChoresEmptyState inApp={inApp} inKidView={inKidView} />;
+    return <ChoresEmptyState inApp={inApp} inKidView={inKidView} withPin={withPin} />;
   }
 
   // Same 16px gutter /remote gives the tab, plus the phone's own safe areas so
@@ -65,7 +67,7 @@ export default async function ChoresPage() {
         <CustomIconSeed icons={customIcons} />
         <StorageProblemBanner forKids />
         <ChoresTab config={choreConfig} choreData={choreData} family={family} onlyMemberId={onlyMemberId} headerAction={inApp && inKidView ? <GrownUpsButton /> : undefined} />
-        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow inKidView={inKidView} /></div>}
+        {inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow inKidView={inKidView} withPin={withPin} /></div>}
         <RemoteToast />
       </div>
     </div>

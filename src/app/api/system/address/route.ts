@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
 import { trustedForwardedHost, VIA_TRUSTED_PROXY_HEADER } from '@/lib/client-ip';
-import { pickLanIpv4, publicOrigin } from '@/lib/hub-address';
+import { homeAddresses, pickLanIpv4, publicOrigin } from '@/lib/hub-address';
 import { getInstallType } from '@/lib/host-capabilities';
 import { isRemoteRequest } from '@/lib/remote-request';
 
@@ -22,6 +22,14 @@ export interface HubAddressResponse {
    * address at home, or null with `unknown` when the hub cannot tell it.
    */
   outside?: true;
+  /**
+   * Every address at home the hub can tell by itself, for the phone app,
+   * which takes plain http at a private address or a `.local` name and
+   * nothing else: its address on the home network, and its name there when
+   * something on this computer answers for that name. Empty in a container,
+   * which cannot tell either.
+   */
+  home: string[];
 }
 
 /**
@@ -36,11 +44,12 @@ function answerFromOutside(request: NextRequest): HubAddressResponse {
     forwardedHost: request.headers.get('x-forwarded-host'),
     viaTrustedProxy: request.headers.get(VIA_TRUSTED_PROXY_HEADER) === '1',
   }) ?? request.headers.get('host');
-  if (set && new URL(set).host !== openAt?.toLowerCase()) return { origin: set, outside: true };
+  const home = homeAddresses();
+  if (set && new URL(set).host !== openAt?.toLowerCase()) return { origin: set, outside: true, home };
   const ip = getInstallType() === 'docker' ? null : pickLanIpv4();
-  if (!ip) return { origin: null, unknown: true, outside: true };
+  if (!ip) return { origin: null, unknown: true, outside: true, home };
   const port = Number(process.env.PORT) || 3000;
-  return { origin: new URL(`http://${ip}:${port}`).origin, outside: true };
+  return { origin: new URL(`http://${ip}:${port}`).origin, outside: true, home };
 }
 
 /**
@@ -55,15 +64,16 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   // An address the household set wins: it is the only one a hub behind a
   // proxy or in a container can be sure of.
   const set = publicOrigin();
-  if (set) return NextResponse.json({ origin: set } satisfies HubAddressResponse);
+  const home = homeAddresses();
+  if (set) return NextResponse.json({ origin: set, home } satisfies HubAddressResponse);
   // Inside a container the only address in sight is the container's own,
   // which no phone can open. Better to offer none than that one.
   if (getInstallType() === 'docker') {
-    return NextResponse.json({ origin: null, unknown: true } satisfies HubAddressResponse);
+    return NextResponse.json({ origin: null, unknown: true, home } satisfies HubAddressResponse);
   }
   const ip = pickLanIpv4();
-  if (!ip) return NextResponse.json({ origin: null } satisfies HubAddressResponse);
+  if (!ip) return NextResponse.json({ origin: null, home } satisfies HubAddressResponse);
   const url = request.nextUrl;
   const port = url.port ? `:${url.port}` : '';
-  return NextResponse.json({ origin: `${url.protocol}//${ip}${port}` } satisfies HubAddressResponse);
+  return NextResponse.json({ origin: `${url.protocol}//${ip}${port}`, home } satisfies HubAddressResponse);
 }, 'Failed to resolve the hub address');

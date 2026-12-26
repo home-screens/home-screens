@@ -849,11 +849,13 @@
       "grownUps": "Voor volwassenen",
       "kidViewOn": {
         "label": "Deze telefoon aan een kind geven",
-        "description": "De kinderweergave laat alleen klusjes en beloningen zien tot je het wachtwoord typt."
+        "description": "De kinderweergave laat alleen klusjes en beloningen zien tot je het wachtwoord typt.",
+        "descriptionPin": "De kinderweergave laat alleen klusjes en beloningen zien tot je de pincode voor de kinderweergave typt."
       },
       "kidViewOff": {
         "label": "Kinderweergave uitzetten",
-        "description": "Voor volwassenen. Het wachtwoord is nodig."
+        "description": "Voor volwassenen. Het wachtwoord is nodig.",
+        "descriptionPin": "Voor volwassenen. De pincode voor de kinderweergave is nodig."
       }
     },
     "withPassword": {

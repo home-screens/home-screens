@@ -22,13 +22,22 @@
  * cannot see, so even a very old one may still be good. The list is bounded
  * the other way round. Once it is full no new phone comes in through the
  * account, and the password still works.
+ *
+ * A key is good at one door, the one it was made at (`PhoneEntry.door`), and
+ * `phoneAndKey` is the one place that holds it to that.
+ *
+ * Of a phone a grown-up takes off the list, or that a new password ends, one
+ * thing is kept (`GonePhone`, `keepWhatIsLeft`): enough to show that phone at
+ * home that this hub is the one saying so, since it has no account to ask.
  */
 import crypto from 'node:crypto';
 import { createJsonStore } from './json-store';
 import { logger } from './logger';
 import {
+  MAX_GONE_PHONES,
   PHONE_KEYS_PATH,
   earlierKeys,
+  gonePhonesKept,
   hasUnsavedPhones,
   notePhonesChanged,
   notePhonesSaved,
@@ -36,11 +45,14 @@ import {
   phoneKeysFile,
   phonesUnder,
   phonesUnreadable,
+  sealKeyInUse,
   type PhoneEntry,
   type PhoneKeysFile,
   type PhonePlatform,
 } from './phone-keys-file';
+import { goneKeyOf } from './phone-proof';
 import { limitedAnswer, sameView, type PhoneView } from './phone-session-policy';
+import type { Door } from './session-cookie';
 import { RefusalError } from './refusal';
 import { safeEqual } from './signed-payload';
 
@@ -81,6 +93,7 @@ function dropEarlierKeysThatAreOver(file: PhoneKeysFile, now: number): void {
 async function save(): Promise<void> {
   const file = phoneKeysFile();
   dropEarlierKeysThatAreOver(file, Date.now());
+  if (file.gone.length > 0) file.gone = gonePhonesKept(file).slice(-MAX_GONE_PHONES);
   const upTo = phoneChanges();
   lastFlushAt = Date.now();
   await store.write(file);
@@ -99,11 +112,12 @@ export function looksLikePhoneKey(authorization: string | null | undefined): boo
 }
 
 /** Which of a phone's keys a header holds: the one it has now, or the one from before the account gave it a new one. */
-function phoneAndKey(authorization: string | null | undefined, mark: string | null): { phone: PhoneEntry; key: 'now' | 'earlier' } | null {
+function phoneAndKey(authorization: string | null | undefined, mark: string | null, door: Door): { phone: PhoneEntry; key: 'now' | 'earlier' } | null {
   const match = PHONE_BEARER.exec(authorization ?? '');
   if (!match) return null;
   const phone = phonesUnder(mark).find((entry) => entry.id === match[1]);
-  if (!phone) return null;
+  // At any other door than the one it was made at, a key is one nobody knows.
+  if (!phone || phone.door !== door) return null;
   const hash = hashSecret(match[2]);
   if (safeEqual(hash, phone.secretHash)) return { phone, key: 'now' };
   // The key from before the account gave it a new one, while nobody has used the new one and its time is not up.
@@ -113,11 +127,12 @@ function phoneAndKey(authorization: string | null | undefined, mark: string | nu
 
 /**
  * The phone whose key this `Authorization` header holds, among those signed
- * in under `mark`. Only looks: nothing is changed by asking. A request that
- * acts on the key goes through `phoneUsingKey`.
+ * in under `mark`, for a request that came in at `door`. Only looks: nothing
+ * is changed by asking. A request that acts on the key goes through
+ * `phoneUsingKey`.
  */
-export function phoneWithKey(authorization: string | null | undefined, mark: string | null): PhoneEntry | null {
-  return phoneAndKey(authorization, mark)?.phone ?? null;
+export function phoneWithKey(authorization: string | null | undefined, mark: string | null, door: Door): PhoneEntry | null {
+  return phoneAndKey(authorization, mark, door)?.phone ?? null;
 }
 
 /**
@@ -131,8 +146,8 @@ export function phoneWithKey(authorization: string | null | undefined, mark: str
  * is good again after a restart, until the new one is used once more or its
  * time is up (`EARLIER_KEY_LIFE_MS`).
  */
-export async function phoneUsingKey(authorization: string | null | undefined, mark: string | null): Promise<PhoneEntry | null> {
-  const found = phoneAndKey(authorization, mark);
+export async function phoneUsingKey(authorization: string | null | undefined, mark: string | null, door: Door): Promise<PhoneEntry | null> {
+  const found = phoneAndKey(authorization, mark, door);
   if (!found) return null;
   const { phone } = found;
   if (found.key === 'now' && phone.previous) {
@@ -149,6 +164,45 @@ export interface NewPhone {
   /** Both are answered once, to the phone itself, and never again. */
   key: string;
   sealKey: string;
+  /** What this hub calls itself to the phones (`PhoneKeysFile.hubId`). */
+  hub: string;
+}
+
+/** This hub's id for the phones, made up the first time one is needed. In memory until the caller saves. */
+function hubIdOf(file: PhoneKeysFile): string {
+  file.hubId ??= crypto.randomUUID();
+  return file.hubId;
+}
+
+/**
+ * Keep the one thing a hub keeps of phones it takes off its list, in memory:
+ * what `POST /api/phone/hello` at home answers them with, and for a copy of
+ * the app that said its name, the kid view it was in. The newest entry of a
+ * phone, and of a copy of the app, is the one that says.
+ */
+function keepWhatIsLeft(phones: readonly PhoneEntry[], { leftByItself = false }: { leftByItself?: boolean } = {}): void {
+  const file = phoneKeysFile();
+  const now = Date.now();
+  for (const phone of phones) {
+    const view = phone.view.kind === 'kid' ? phone.view : null;
+    file.gone = file.gone
+      .filter((gone) => gone.id !== phone.id)
+      .map((gone) => (phone.installId !== null && gone.installId === phone.installId ? { ...gone, installId: null, view: null } : gone))
+      // An entry with no key was only ever for the kid view of a copy of the app, and a later one says that now.
+      .filter((gone) => gone.goneKey !== null || (gone.installId !== null && gone.view !== null));
+    // A phone that signed itself out knows that it left and is shown nothing. One in kid view is still remembered as that.
+    if (leftByItself && (phone.installId === null || view === null)) continue;
+    // While the phone may still hold the keys from before, those are the ones it would check the answer with.
+    file.gone.push({ id: phone.id, goneKey: leftByItself ? null : goneKeyOf(sealKeyInUse(phone, now)), since: now, installId: phone.installId, view });
+  }
+  file.gone = gonePhonesKept(file, now).slice(-MAX_GONE_PHONES);
+}
+
+/** This copy of the app is a grown-up's now: nothing kept from before puts it back in kid view. */
+function forgetKidViewOf(installId: string | null): void {
+  if (installId === null) return;
+  const file = phoneKeysFile();
+  file.gone = file.gone.map((gone) => (gone.installId === installId && gone.view ? { ...gone, view: null } : gone));
 }
 
 function newSecrets(): { secret: string; secretHash: string; sealKey: string } {
@@ -227,6 +281,14 @@ export interface PhoneSigningIn {
   known?: string | null;
   /** What the app calls this copy of itself, for a sign-in with the password. */
   installId?: string | null;
+  /** The door the phone asked at. Its key is good there and nowhere else. */
+  door: Door;
+  /**
+   * Joined with no sign-in, on a hub with no password. Nobody typed anything
+   * that says a grown-up is holding the phone, so a copy of the app that was
+   * in kid view when it went comes back in kid view.
+   */
+  open?: boolean;
 }
 
 export const INSTALL_ID = /^[\w-]{8,64}$/;
@@ -249,7 +311,7 @@ export function installIdFrom(raw: unknown): string | null {
  * holds the key for. Its key was never handed over or is being thrown away by
  * the phone asking, so it stops at once.
  */
-export async function createPhone({ name, platform, mark, signIn = null, known = null, installId = null }: PhoneSigningIn): Promise<NewPhone> {
+export async function createPhone({ name, platform, mark, signIn = null, known = null, installId = null, door, open = false }: PhoneSigningIn): Promise<NewPhone> {
   refuseUnreadable();
   if (signIn !== null) {
     if (isTurnedAway(signIn, mark)) throw signInTurnedAway();
@@ -269,9 +331,17 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
   const file = phoneKeysFile();
   if (file.signedInWith !== mark) {
     turnAwayThoseOf(file.phones);
+    keepWhatIsLeft(file.phones);
     file.signedInWith = mark;
     file.phones = [];
   }
+  const replaced = file.phones.filter(sameInstall);
+  // The entry this copy of the app had says which view it was in, and what was kept of one that went says so after it.
+  const kidBefore = !open || installId === null
+    ? null
+    : replaced.length > 0
+      ? replaced.map((entry) => entry.view).find((view) => view.kind === 'kid') ?? null
+      : gonePhonesKept(file).findLast((gone) => gone.installId === installId)?.view ?? null;
   const phone: PhoneEntry = {
     id: crypto.randomBytes(12).toString('hex'),
     ...secrets,
@@ -283,13 +353,15 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     choices: { rewards: false, allDone: false, notes: false, timers: false },
     quiet: null,
     push: null,
-    view: { kind: 'grownUp' },
+    view: kidBefore ?? { kind: 'grownUp' },
     viewChanges: 0,
     signIn,
     previous: null,
     installId: signIn === null ? installId : null,
+    door,
   };
-  const replaced = file.phones.filter(sameInstall);
+  if (phone.view.kind === 'grownUp') forgetKidViewOf(phone.installId);
+  const hub = hubIdOf(file);
   file.phones = [...file.phones.filter((entry) => !sameInstall(entry)), phone];
   notePhonesChanged();
   try {
@@ -304,7 +376,7 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     }
     throw error;
   }
-  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey };
+  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey, hub };
 }
 
 /**
@@ -336,6 +408,7 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name:
   const before = { secretHash: phone.secretHash, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
   Object.assign(phone, secrets, {
     previous: earlierKeys(phone) ?? { secretHash: phone.secretHash, sealKey: phone.sealKey, since: Date.now() }, name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
+  const hub = hubIdOf(file);
   notePhonesChanged();
   try {
     await save();
@@ -347,7 +420,7 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name:
     }
     throw error;
   }
-  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey };
+  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey, hub };
 }
 
 /** Out of the working copy, at once. The phone that was taken out, or null when it was not there. */
@@ -368,14 +441,21 @@ function takeOut(id: string): PhoneEntry | null {
  *
  * `forGood` is a grown-up's removal: the account sign-in it came with is
  * turned away from then on, and anything else that came with the same one
- * goes too. A phone that signs itself out may come back.
+ * goes too. What `keepWhatIsLeft` keeps is kept of it, so that at home the
+ * phone can tell its own hub said so. A phone that signs itself out may come
+ * back, knows that it left, and leaves nothing to be shown: only, when it was
+ * in kid view, that its copy of the app was, so that it comes back in it.
  */
 export async function removePhone(id: string, { forGood }: { forGood: boolean }): Promise<boolean> {
   const phone = takeOut(id);
   if (phone && forGood) {
     turnAwayThoseOf([phone]);
     const file = phoneKeysFile();
-    if (phone.signIn !== null) file.phones = file.phones.filter((entry) => entry.signIn !== phone.signIn);
+    const same = phone.signIn === null ? [] : file.phones.filter((entry) => entry.signIn === phone.signIn);
+    file.phones = file.phones.filter((entry) => !same.includes(entry));
+    keepWhatIsLeft([phone, ...same]);
+  } else if (phone) {
+    keepWhatIsLeft([phone], { leftByItself: true });
   }
   if (!phone && !hasUnsavedPhones()) return false;
   await save();
@@ -394,6 +474,7 @@ export async function removeAllPhones(): Promise<void> {
   const file = phoneKeysFile();
   if (file.phones.length === 0 && !hasUnsavedPhones()) return;
   turnAwayThoseOf(file.phones);
+  keepWhatIsLeft(file.phones);
   file.phones = [];
   file.signedInWith = null;
   notePhonesChanged();
@@ -442,6 +523,7 @@ export async function changePhoneView(id: string, mark: string | null, view: Pho
   const before = phone.view;
   phone.view = view;
   phone.viewChanges += 1;
+  if (view.kind === 'grownUp') forgetKidViewOf(phone.installId);
   notePhonesChanged();
   try {
     await save();

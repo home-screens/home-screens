@@ -13,8 +13,14 @@ import { looksLikePhoneKey, touchPhone } from './phone-keys';
 import type { PhoneEntry } from './phone-keys-file';
 import { kidKeyMay, limitedAnswer } from './phone-session-policy';
 import { RefusalError } from './refusal';
+import { doorOf, type Door } from './session-cookie';
 
-/** Wrong keys from one address in a quarter of an hour before it is told to wait, as for passwords. */
+/**
+ * Wrong keys from one address in a quarter of an hour before it is told to
+ * wait, as for passwords. Counted apart at home and from outside, as wrong
+ * passwords are: `guessKey` gives a guess from outside a key no home address
+ * can share.
+ */
 const guesses = createRateLimiter(10, 15 * 60 * 1000);
 
 type PhoneKeyAnswer =
@@ -29,9 +35,13 @@ type PhoneKeyAnswer =
  * A good key is never told to wait because of somebody else's guesses. It is
  * 256 random bits, so what the limit saves is noise and not the key, and
  * through a tunnel a household can share one address with a stranger.
+ *
+ * `door` is the one the request came through. A key is good only at the door
+ * it was made at: one made at home is a key nobody knows from outside, and the
+ * other way round, and is counted as a wrong one like any other.
  */
-export async function checkPhoneKey(authorization: string | null | undefined, guesser: string): Promise<PhoneKeyAnswer> {
-  const phone = await phoneFromKey(authorization);
+export async function checkPhoneKey(authorization: string | null | undefined, guesser: string, door: Door): Promise<PhoneKeyAnswer> {
+  const phone = await phoneFromKey(authorization, door);
   if (phone) return { ok: true, phone };
   const waitMs = guesses.retryAfterMs(guesser);
   if (waitMs === 0 && looksLikePhoneKey(authorization)) guesses.recordFailure(guesser);
@@ -51,7 +61,7 @@ export function waitAnswer(waitMs: number): NextResponse {
  * what makes the app forget its key and sign in again.
  */
 async function requirePhone(request: NextRequest): Promise<PhoneEntry> {
-  const answer = await checkPhoneKey(request.headers.get('authorization'), guessKey(request));
+  const answer = await checkPhoneKey(request.headers.get('authorization'), guessKey(request), doorOf(request));
   if (!answer.ok) throw answer.waitMs > 0 ? waitAnswer(answer.waitMs) : phoneUnknown();
   await touchPhone(answer.phone);
   refuseKidKey(answer.phone, request);
@@ -68,7 +78,8 @@ function refuseKidKey(phone: PhoneEntry, request: NextRequest): void {
 /**
  * Wraps a route the phone app calls with its key, and hands the handler the
  * phone. Nothing else opens these: not a session, a wall's cookie, the
- * display key, an allowed network, or a hub with no password. A phone in kid
+ * display key, an allowed network, or a hub with no password (there a phone
+ * gets its key for the asking at home, and still needs it here). A phone in kid
  * view gets only what `KID_KEY_ROUTES` lists. An app too old for this hub is
  * told so first, and a refusal is said in the household's language
  * (`phone-answer.ts`).

@@ -374,7 +374,7 @@ describe('the remote stamp', () => {
   it('marks a request that carries the open door\'s secret, and names the visitor the tunnel named', () => {
     setDoorSecret(SECRET);
     const req = request({ [DOOR_SECRET_HEADER]: SECRET, 'x-forwarded-for': '10.0.0.1, 203.0.113.9' });
-    stampClientIp(req, []);
+    expect(stampClientIp(req, [])).toBe(true);
     expect(req.headers[REMOTE_HEADER]).toBe('1');
     expect(isRemoteRequest(asRequest(req))).toBe(true);
     expect(req.headers[CLIENT_IP_HEADER]).toBe('203.0.113.9');
@@ -383,40 +383,44 @@ describe('the remote stamp', () => {
     expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
   });
 
-  // A secret that does not prove the door is never trusted for anything: the
-  // request is marked as from outside, which only takes trust away, and what
-  // it says about who the visitor is is not believed.
-  it('believes nothing on a wrong secret but that it is from outside, and still removes the header', () => {
+  // A secret that does not prove the door says nothing about which door the
+  // request came in at. A phone's key and the proof it is shown are each good
+  // at one door, so such a request is neither: it goes no further, and every
+  // mark it sent in the hub's place is removed.
+  const marks = [REMOTE_HEADER, CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER, DOOR_SECRET_HEADER];
+  const madeUp = { [REMOTE_HEADER]: '0', [CLIENT_IP_HEADER]: '127.0.0.1', [VIA_TRUSTED_PROXY_HEADER]: '1', 'x-forwarded-for': '203.0.113.9' };
+
+  it('passes a request with a wrong secret on to nothing, and still removes the header', () => {
     setDoorSecret(SECRET);
-    const req = request({ [DOOR_SECRET_HEADER]: 'a-guess', 'x-forwarded-for': '203.0.113.9' });
-    stampClientIp(req, []);
-    expect(req.headers[REMOTE_HEADER]).toBe('1');
-    expect(req.headers[CLIENT_IP_HEADER]).toBe('127.0.0.1');
-    expect(req.headers[VIA_TRUSTED_PROXY_HEADER]).toBe('0');
-    expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
+    const req = request({ ...madeUp, [DOOR_SECRET_HEADER]: 'a-guess' });
+    expect(stampClientIp(req, [])).toBe(false);
+    expect(marks.map((mark) => req.headers[mark])).toEqual([undefined, undefined, undefined, undefined, undefined]);
   });
 
   it('does not take the secret from another computer', () => {
     setDoorSecret(SECRET);
-    const req = request({ [DOOR_SECRET_HEADER]: SECRET, 'x-forwarded-for': '203.0.113.9' }, '192.168.1.50');
-    stampClientIp(req, []);
-    expect(req.headers[REMOTE_HEADER]).toBe('1');
-    expect(req.headers[CLIENT_IP_HEADER]).toBe('192.168.1.50');
-    expect(req.headers[VIA_TRUSTED_PROXY_HEADER]).toBe('0');
+    const req = request({ ...madeUp, [DOOR_SECRET_HEADER]: SECRET }, '192.168.1.50');
+    expect(stampClientIp(req, [])).toBe(false);
+    expect(marks.map((mark) => req.headers[mark])).toEqual([undefined, undefined, undefined, undefined, undefined]);
   });
 
   it('never takes a request the door passed on for one from home because the door closed behind it', () => {
     expect(getDoorSecret()).toBeNull();
     const req = request({ [DOOR_SECRET_HEADER]: SECRET });
-    stampClientIp(req, []);
-    expect(req.headers[REMOTE_HEADER]).toBe('1');
-    expect(isRemoteRequest(asRequest(req))).toBe(true);
+    expect(stampClientIp(req, [])).toBe(false);
+    expect(isRemoteRequest(asRequest(req))).toBe(false);
+    expect(req.headers[REMOTE_HEADER]).toBeUndefined();
     expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
+  });
+
+  it('takes a secret sent twice, or one that is not text, for no secret at all', () => {
+    setDoorSecret(SECRET);
+    expect(stampClientIp(request({ [DOOR_SECRET_HEADER]: [SECRET, SECRET] as unknown as string }), [])).toBe(false);
   });
 
   it('overwrites a mark the caller sent on an ordinary request', () => {
     const req = request({ [REMOTE_HEADER]: '1' }, '192.168.1.50');
-    stampClientIp(req, []);
+    expect(stampClientIp(req, [])).toBe(true);
     expect(req.headers[REMOTE_HEADER]).toBe('0');
   });
 });

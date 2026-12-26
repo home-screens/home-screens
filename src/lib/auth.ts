@@ -3,9 +3,9 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { createJsonStore } from './json-store';
 import { getDataRoot } from './data-root';
-import { authPosture, hasPassword } from './auth-posture';
+import { authPosture, hasPassword, sessionSecret } from './auth-posture';
 import { statSignature } from './stat-signature';
-import { addressAsked, doorOf, readSession, sessionCookieIn, sessionSetCookie, type Door, type Session, type SessionPayload } from './session-cookie';
+import { addressAsked, doorOf, readSession, sessionCookieIn, sessionOnOpenHub, sessionSetCookie, type Door, type Session, type SessionPayload } from './session-cookie';
 import { safeEqual, signPayload } from './signed-payload';
 import { findWall, touchWall, type WallEntry } from './display-walls';
 import { createPhone, phoneUsingKey, removeAllPhones, removePhone, type NewPhone } from './phone-keys';
@@ -62,6 +62,19 @@ export interface AuthState {
    * same way. It keeps the reason and nothing of the password.
    */
   unfitForOutside?: OutsidePasswordNote;
+  /**
+   * On a hub with no password: what the phones that joined at home are tied
+   * to, and their sign-ins signed with (`sessionSecret`). Made when the first
+   * one joins. Setting a password forgets it, and so does taking one away, so
+   * either ends every phone.
+   */
+  openSecret?: string;
+  /**
+   * On a hub with no password: the household's PIN for leaving kid view,
+   * hashed as the password is. Forgotten when a password is set, which is the
+   * lock from then on.
+   */
+  kidPin?: { hash: string; salt: string };
 }
 
 /* ─── Constants ──────────────────────────────── */
@@ -111,6 +124,20 @@ export async function readAuthState(): Promise<AuthState> {
 async function writeAuthState(state: AuthState): Promise<void> {
   await authStore.write(state);
   cachedState = null;
+}
+
+/**
+ * Change the file as it is once every write before this one has landed, so a
+ * change worked out from an older reading never undoes one made meanwhile (a
+ * password being set, most of all). `change` gives back what it was given
+ * when there is nothing to do, and nothing is written.
+ */
+async function changeAuthState(change: (current: AuthState) => AuthState): Promise<AuthState> {
+  // Read first for the plain refusal a file that cannot be opened gets.
+  await readAuthState();
+  const state = await authStore.updateAtomic(change);
+  cachedState = null;
+  return state;
 }
 
 /* ─── Cached reads (requireSession hot path) ─────── */
@@ -308,6 +335,9 @@ export async function setPassword(newPassword: string): Promise<string> {
     salt,
     cookieSecret,
     displayToken,
+    // The phones that joined while there was no password end with it, and the password is the lock for kid view now.
+    openSecret: undefined,
+    kidPin: undefined,
     ...(hasPassword(existing) ? { phonesSignedOutAt: Date.now() } : {}),
     ...standingNotes(salt, remotePasswordProblem(newPassword)),
   });
@@ -327,8 +357,10 @@ export async function clearPassword(): Promise<void> {
     ipBypassAuth: existing.ipBypassAuth,
     ipRestrictAccess: existing.ipRestrictAccess,
     phonesSignedOutAt: hasPassword(existing) ? Date.now() : existing.phonesSignedOutAt,
+    // Asked on a hub that had no password, nothing changes for the phones that joined it at home, or for their PIN.
+    ...(hasPassword(existing) ? {} : { openSecret: existing.openSecret, kidPin: existing.kidPin }),
   });
-  await removeAllPhones();
+  if (hasPassword(existing) || !existing.openSecret) await removeAllPhones();
 }
 
 /* ─── Display Token ─────────────────────────── */
@@ -394,10 +426,75 @@ export async function phonesSignedOutSince(ms: number): Promise<boolean> {
   return phonesSignedOutAt !== undefined && phonesSignedOutAt <= now && now - phonesSignedOutAt < ms;
 }
 
-/** The sign-in in force now, as phones are tied to it. Null when no phone can be signed in. */
+/**
+ * The sign-in in force now, as phones are tied to it. Null when no phone can
+ * be signed in: a hub with no password that no phone has joined at home yet.
+ */
 export async function currentSignInMark(): Promise<string | null> {
   const state = await getCachedAuthState();
-  return hasPassword(state) ? signInMark(state) : null;
+  return signInMark({ cookieSecret: sessionSecret(state), sessionEpoch: state.sessionEpoch });
+}
+
+/**
+ * The same, for a phone about to join at home with no sign-in: a hub with no
+ * password is open to everybody at home, its pages ask nobody to sign in, and
+ * the app is no stricter than a browser there. The secret such phones are
+ * tied to is made here the first time. Null on a hub that has a password.
+ */
+async function openSignInMark(): Promise<string | null> {
+  const made = crypto.randomBytes(32).toString('hex');
+  // Two phones joining at the same moment get the one secret, and a password that is on its way to the file is not undone.
+  const state = await changeAuthState((current) => (hasPassword(current) || current.openSecret ? current : { ...current, openSecret: made }));
+  if (hasPassword(state)) return null;
+  return signInMark({ cookieSecret: sessionSecret(state), sessionEpoch: state.sessionEpoch });
+}
+
+/* ─── Kid view's lock ──────────────────────── */
+
+/** A PIN as this hub takes one: digits only, so a phone can ask for it on a number pad. */
+export const KID_PIN_DIGITS = { min: 4, max: 8 } as const;
+export const KID_PIN = new RegExp(`^[0-9]{${KID_PIN_DIGITS.min},${KID_PIN_DIGITS.max}}$`);
+
+/**
+ * How kid view is left on this hub: with the password, or on a hub with none
+ * with the household's PIN, or with nothing yet. The hub keeps and checks
+ * either.
+ */
+export type KidLock = 'password' | 'pin' | 'none';
+
+export async function kidLock(): Promise<KidLock> {
+  const state = await getCachedAuthState();
+  if (hasPassword(state)) return 'password';
+  return state.kidPin ? 'pin' : 'none';
+}
+
+/**
+ * Set the household's PIN, or change it. False on a hub with a password,
+ * where the password is the lock and no PIN is kept, also when one was set
+ * while this was being worked out.
+ */
+export async function setKidPin(pin: string): Promise<boolean> {
+  if (hasPassword(await readAuthState())) return false;
+  const salt = crypto.randomBytes(32).toString('hex');
+  const hash = await scryptHash(pin, salt);
+  const state = await changeAuthState((current) => (hasPassword(current) ? current : { ...current, kidPin: { hash, salt } }));
+  return !hasPassword(state);
+}
+
+/**
+ * The refusal to put a phone in kid view on a hub that has nothing to leave
+ * it by, whoever asks. `toPhone` is for the phone's own routes, whose answers
+ * are put in the household's language (`words`); Settings shows it as it is.
+ */
+export function noKidLock({ toPhone }: { toPhone: boolean }): RefusalError {
+  return new RefusalError(400, 'phone.badRequest', 'Set a PIN for kid view first.', toPhone ? { extra: { words: 'refusals.phone.pinFirst' } } : {});
+}
+
+/** Whether this is the household's PIN. False when there is none, and on a hub with a password. */
+export async function verifyKidPin(pin: string): Promise<boolean> {
+  const state = await readAuthState();
+  if (hasPassword(state) || !state.kidPin) return false;
+  return safeEqual(await scryptHash(pin, state.kidPin.salt), state.kidPin.hash);
 }
 
 /**
@@ -405,11 +502,12 @@ export async function currentSignInMark(): Promise<string | null> {
  * nowhere else: not a query string, which ends up in logs, and never a cookie,
  * so neither a wall nor a browser that is signed in can pass for a phone.
  * Null for a key that is wrong, was removed or ended with a password change,
- * and on a hub with no password, where no phone can be signed in.
+ * and for one made at another door than `door`, the one this request came
+ * through: a key is good only where it was made.
  */
-export async function phoneFromKey(authorization: string | null | undefined): Promise<PhoneEntry | null> {
+export async function phoneFromKey(authorization: string | null | undefined, door: Door): Promise<PhoneEntry | null> {
   if (!authorization) return null;
-  return phoneUsingKey(authorization, await currentSignInMark());
+  return phoneUsingKey(authorization, await currentSignInMark(), door);
 }
 
 /**
@@ -418,41 +516,56 @@ export async function phoneFromKey(authorization: string | null | undefined): Pr
  * stolen sign-in could hold the body back until the password was changed and
  * get a key that is good for the new one, so it is asked again here, between
  * two looks at which sign-in is in force.
+ *
+ * On a hub with no password there is nothing to type: at home anybody gets a
+ * key, as anybody there gets the pages (`open`), and from outside nobody does.
+ * The key is good at the door it was asked at and nowhere else.
  */
-export async function issuePhoneKey(request: Request, name: string, platform: PhonePlatform, installId: string | null = null): Promise<NewPhone> {
-  const mark = await currentSignInMark();
-  if (mark === null) {
-    throw noPhonePassword();
-  }
-  await requirePasswordSession(request);
-  const made = await createPhone({ name, platform, mark, installId });
+export async function issuePhoneKey(request: Request, name: string, platform: PhonePlatform, installId: string | null = null): Promise<NewPhone & { open: boolean }> {
+  const door = doorOf(request);
+  const open = !(await isAuthEnabled());
+  if (open && door !== 'home') throw noPhonePassword();
+  const mark = open ? await openSignInMark() : await currentSignInMark();
+  // A password was set, or taken away, in the moment between: the sign-in below, or its absence, says the rest.
+  if (mark === null) throw open ? new Response(JSON.stringify({ error: 'Authentication required' }), { status: 401, headers: { 'Content-Type': 'application/json' } }) : noPhonePassword();
+  if (!open) await requirePasswordSession(request);
+  const made = await createPhone({ name, platform, mark, installId, door, open });
   // Everyone was signed out while the key was being saved: it was good for a
   // sign-in that is over, so it is not handed out.
   if (await currentSignInMark() !== mark) {
     await removePhone(made.phone.id, { forGood: false });
     throw phoneUnknown();
   }
-  return made;
+  return { ...made, open };
 }
 
 /** The `Set-Cookie` that signs a phone in to the family's pages for a day, or until the phone is removed, at the address it asked at. */
 export async function phoneSessionCookie(phone: PhoneEntry, request: Request): Promise<string> {
   const state = await getCachedAuthState();
-  if (!state.cookieSecret) throw phoneUnknown();
-  return signedCookie({ ...state, cookieSecret: state.cookieSecret }, request, PHONE_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges });
+  const secret = sessionSecret(state);
+  if (!secret) throw phoneUnknown();
+  return signedCookie({ ...state, cookieSecret: secret }, request, PHONE_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges });
 }
 
 /**
- * The sign-in a request's headers hold, or null for none, a bad one, or a hub
- * with no password. Takes `Cookie` and `Host`, and reads the cookie under the
- * name it has at the door the request came through: the hub's own stamp says
- * which, and the remote door, which asks before any stamp is on, says so itself.
+ * The sign-in a request's headers hold, or null for none or a bad one. Takes
+ * `Cookie` and `Host`, and reads the cookie under the name it has at the door
+ * the request came through: the hub's own stamp says which, and the remote
+ * door, which asks before any stamp is on, says so itself.
+ *
+ * On a hub with no password everything is open to everybody at home, and a
+ * sign-in can only take away: the one a phone in kid view was given is read,
+ * so that the phone stays on the kids' page, and any other is as if it was
+ * not there (`sessionOnOpenHub`).
  */
 export async function sessionIn(headers: Pick<Headers, 'get'>, door: Door = doorOf({ headers })): Promise<Session | null> {
   const state = await getCachedAuthState();
-  if (!hasPassword(state) || !state.cookieSecret) return null;
+  const secret = sessionSecret(state);
+  if (!secret) return null;
   const token = sessionCookieIn(headers.get('cookie') ?? '', door);
-  return token ? readSession(token, addressAsked(headers), state.cookieSecret, state.sessionEpoch) : null;
+  if (!token) return null;
+  const session = readSession(token, { host: addressAsked(headers), door }, secret, state.sessionEpoch);
+  return hasPassword(state) ? session : sessionOnOpenHub(session);
 }
 
 /** The sign-in a request carries. It may still be one that is not for this request (`isFor`). */
@@ -465,8 +578,8 @@ function isFor(session: Session, request: Request): boolean {
   return sessionMay(session.kind, request.method, new URL(request.url).pathname);
 }
 
-function limitedRefusal(kind: SessionKind): RefusalError {
-  const { code, error } = limitedAnswer(kind);
+async function limitedRefusal(kind: SessionKind): Promise<RefusalError> {
+  const { code, error } = limitedAnswer(kind, { withPin: await kidLock() !== 'password' });
   return new RefusalError(403, code, error);
 }
 
@@ -479,7 +592,7 @@ function limitedRefusal(kind: SessionKind): RefusalError {
  */
 export async function refuseLimitedSession(request: Request): Promise<Session | null> {
   const session = await sessionFrom(request);
-  if (session && !isFor(session, request)) throw limitedRefusal(session.kind);
+  if (session && !isFor(session, request)) throw await limitedRefusal(session.kind);
   return session;
 }
 
@@ -506,7 +619,7 @@ export async function requireKidMayActFor(request: Request, memberId: unknown): 
     if (isRemoteRequest(request)) throw new RefusalError(401, 'auth.signInNeeded', 'Authentication required');
     return;
   }
-  if (session.kind === 'kid' && !kidMayActFor(session.phone!.view, memberId)) throw limitedRefusal('kid');
+  if (session.kind === 'kid' && !kidMayActFor(session.phone!.view, memberId)) throw await limitedRefusal('kid');
 }
 
 /**
@@ -518,7 +631,7 @@ export async function requireKidMayActFor(request: Request, memberId: unknown): 
 export async function requirePasswordSession(request: Request): Promise<void> {
   await requireSession(request);
   const session = await sessionFrom(request);
-  if (session && session.kind !== 'password' && session.kind !== 'setup') throw limitedRefusal(session.kind);
+  if (session && session.kind !== 'password' && session.kind !== 'setup') throw await limitedRefusal(session.kind);
 }
 
 /**
@@ -529,7 +642,8 @@ export async function requirePasswordSession(request: Request): Promise<void> {
  */
 export async function hasEditorSession(request: Request): Promise<boolean> {
   const state = await getCachedAuthState();
-  if (!hasPassword(state)) return true; // auth disabled: nothing to escalate
+  // Auth disabled: nothing to escalate, but a phone in kid view is still never a grown-up.
+  if (!hasPassword(state)) return (await sessionFrom(request))?.kind !== 'kid';
   return isGrownUp(await sessionFrom(request), request);
 }
 
@@ -582,7 +696,11 @@ export async function carriesDisplayKey(request: Request): Promise<boolean> {
  */
 export async function requireSession(request: Request): Promise<void> {
   const state = await getCachedAuthState();
-  if (!hasPassword(state)) return; // auth disabled
+  if (!hasPassword(state)) {
+    // Auth disabled. The one sign-in there is, a phone's in kid view, is still held to the kids' page.
+    if (await refuseLimitedSession(request)) throw await limitedRefusal('kid');
+    return;
+  }
 
   // passwordHash set but cookieSecret missing = corrupt state → fail closed
   if (!state.cookieSecret) {
@@ -600,7 +718,7 @@ export async function requireSession(request: Request): Promise<void> {
     });
   }
   // The kids' page writes only where nobody has to be signed in.
-  if (session.kind === 'kid') throw limitedRefusal('kid');
+  if (session.kind === 'kid') throw await limitedRefusal('kid');
 }
 
 /**
@@ -612,7 +730,11 @@ export async function requireSession(request: Request): Promise<void> {
 export async function requireDisplayAuth(request: Request, clientIp?: string): Promise<void> {
   let state = await getCachedAuthState();
   const posture = authPosture(state);
-  if (!posture.enabled) return; // auth disabled
+  if (!posture.enabled) {
+    // Auth disabled. The one sign-in there is, a phone's in kid view, is still held to what the kids' page asks for.
+    await refuseLimitedSession(request);
+    return;
+  }
   const session = await refuseLimitedSession(request);
 
   // IP bypass: trusted IPs skip display auth entirely. Never for a request

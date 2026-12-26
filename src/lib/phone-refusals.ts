@@ -64,6 +64,10 @@ export const PHONE_REFUSALS: Readonly<Record<string, PhoneRefusal>> = Object.fro
   ['auth.passwordSignInNeeded', { status: 403, words: 'refusals.auth.passwordSignInNeeded' }],
   // Older than the dotted names, and the apps know it by this one.
   ['rate_limited', { status: 429, words: 'refusals.phone.tooManyTries' }],
+  // Named by the apps before the hub had it (`PUT /api/phone/kid-pin` on a hub
+  // that has a password), in the shape of the older codes it sits beside in
+  // their handling of a view (`invalid_password`, `password_required`).
+  ['password_set', { status: 409, words: 'refusals.phone.passwordSet' }],
 ]);
 
 /**

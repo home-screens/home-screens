@@ -849,11 +849,13 @@
       "grownUps": "Para mayores",
       "kidViewOn": {
         "label": "Dejar este móvil a un niño",
-        "description": "La vista infantil solo muestra tareas y recompensas hasta que escribas la contraseña."
+        "description": "La vista infantil solo muestra tareas y recompensas hasta que escribas la contraseña.",
+        "descriptionPin": "La vista infantil solo muestra tareas y recompensas hasta que escribas el PIN de la vista infantil."
       },
       "kidViewOff": {
         "label": "Desactivar la vista infantil",
-        "description": "Para mayores. Hace falta la contraseña."
+        "description": "Para mayores. Hace falta la contraseña.",
+        "descriptionPin": "Para mayores. Hace falta el PIN de la vista infantil."
       }
     },
     "withPassword": {

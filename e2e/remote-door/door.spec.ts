@@ -220,9 +220,14 @@ test('what a Pi\'s own scripts ask for stays at home, even for a signed-in grown
 
 test('a visitor cannot write the hub\'s own marks on a request', async () => {
   const res = await outside.get('/api/chores', {
-    headers: { 'x-hs-remote': '0', 'x-hs-door': 'a-guess', 'x-hs-client-ip': '127.0.0.1', 'x-middleware-subrequest': 'src/proxy:src/proxy:src/proxy' },
+    headers: { 'x-hs-remote': '0', 'x-hs-client-ip': '127.0.0.1', 'x-middleware-subrequest': 'src/proxy:src/proxy:src/proxy' },
   });
   expect(res.status()).toBe(401);
+  // The door's own secret, made up: the request reaches nothing, at the door as on the hub's own port.
+  for (const base of [door, home]) {
+    const pretending = await outside.get(`${base}/api/chores`, { headers: { 'x-hs-remote': '0', 'x-hs-door': 'a-guess', 'x-hs-client-ip': '127.0.0.1' } });
+    expect([pretending.status(), await pretending.json()], base).toEqual([400, { error: 'Home Screens could not take that request.' }]);
+  }
 });
 
 // Last on purpose: it changes the hub's password.

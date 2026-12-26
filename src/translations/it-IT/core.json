@@ -176,6 +176,8 @@
     },
     "phone": {
       "kidView": "Questo telefono è nella vista bambini. Un grande può farlo tornare come prima con la password.",
+      "kidViewPin": "Questo telefono è nella vista bambini. Un grande può farlo tornare come prima con il PIN della vista bambini.",
+      "wrongPin": "Questo PIN non è giusto.",
       "unknown": "Questo telefono non ha più l'accesso. Accedi di nuovo nell'app Home Screens.",
       "badRequest": "Home Screens non ha capito. Riprova e, se succede ancora, aggiorna l'app.",
       "nameMissing": "Dai un nome a questo telefono.",
@@ -201,6 +203,10 @@
       "unreadable": "In questo momento Home Screens non riesce a leggere il suo elenco dei telefoni che hanno fatto l'accesso. Chiedi a un grande di controllare Home Screens a casa.",
       "tooLarge": "È troppo da inviare in una volta. Prova con qualcosa di più piccolo.",
       "notAnswering": "Home Screens non risponde in questo momento. Riprova tra un attimo.",
+      "pinShape": "Un PIN ha da {min} a {max} numeri.",
+      "pinFirst": "Scegli prima un PIN per la vista bambini.",
+      "pinAtHome": "Il PIN si può scegliere solo a casa, con il tuo Wi-Fi.",
+      "passwordSet": "Questo Home Screens ha una password. Dalla vista bambini si esce con la password.",
       "tooManyTries": "Troppi tentativi. Riprova più tardi."
     },
     "auth": {

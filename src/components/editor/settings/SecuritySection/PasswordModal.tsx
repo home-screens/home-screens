@@ -244,7 +244,7 @@ export default function PasswordModal({ mode, onClose, onStatusChange, onDisplay
 
         <ModalBody>
           {/* Say what the password covers before asking for one. Reached from
-              "Ask for a password on the family remote", the dialog has to
+              "Home Screens password" on the On your phone page, the dialog has to
               answer the question that row raised; Security's own page never
               mentioned the remote at all. */}
           {mode === 'set' && (

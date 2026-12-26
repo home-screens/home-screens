@@ -64,9 +64,9 @@ The chart is empty until it knows your family. That part is done from a phone, i
 
 Open **Settings > On your phone**. It shows two addresses with QR codes: **Kids' chores** and **Family remote**. Scan them with the phones in the house, or click **Print** and stick the codes on the fridge next to the display.
 
-{% screenshot name="settings-phone" caption="Two addresses, both open on any phone on your home Wi-Fi. Nothing to install." /%}
+{% screenshot name="settings-phone" caption="Two addresses that open in the browser of any phone on your home Wi-Fi. Nothing to install." /%}
 
-The same page has **Ask for a password on the family remote**. Turn it on once you are happy with the setup, so guests on your Wi-Fi cannot change things. The kids' page stays open on purpose.
+The same page has **Home Screens password** at the foot, with **Set up**. Set one once you are happy with the setup, so guests on your Wi-Fi cannot change things. The kids' page stays open on purpose.
 
 ## What you have now
 

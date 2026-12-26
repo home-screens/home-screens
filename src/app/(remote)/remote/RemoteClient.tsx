@@ -553,7 +553,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 {hasChores
                   ? <ChoresTab config={initialData.choreConfig!} choreData={initialData.choreData} isAdmin />
                   : <TabNotSetUp kind="chores" />}
-                {initialData.signIn.inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow /></div>}
+                {initialData.signIn.inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow withPin={initialData.signIn.kidViewWithPin} /></div>}
               </div>
               <div className="h-20" />
             </>

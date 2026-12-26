@@ -475,7 +475,8 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     secret,
     password: passwordForOutside,
     signedIn: async (headers) => (await sessionIn(headers, 'remote'))?.kind ?? null,
-    phoneKey: checkPhoneKey,
+    // Whatever reaches this door came from outside, so only a key made here is good.
+    phoneKey: (authorization, guesser) => checkPhoneKey(authorization, guesser, 'remote'),
     phoneWords: bodyInHouseholdWords,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
     arrived: (reachCheck) => {

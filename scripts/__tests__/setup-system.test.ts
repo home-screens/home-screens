@@ -77,6 +77,8 @@ beforeAll(() => {
   // The groups of whoever runs the tests differ by machine; say none of the ones asked about.
   stub('id', 'if [ "$1" = "-nG" ]; then echo tester; else exec /usr/bin/id "$@"; fi');
   stub('nmcli', 'exit 0');
+  // Raspberry Pi OS comes with avahi, which is what tells the phone app where this Home Screens is.
+  stub('avahi-daemon', 'exit 0');
   stub('fc-cache', 'exit 0');
   // An SD card.
   stub('findmnt', 'echo /dev/mmcblk0p2');
@@ -131,7 +133,7 @@ describe('upgrade.sh setup-system', () => {
       'packages', 'session-packages', 'fontconfig', 'journal-group', 'emoji-font', 'service', 'reporter', 'boot-target',
       'lightdm', 'gdm3', 'sddm', 'legacy-kiosk', 'autologin', 'kiosk-conf', 'launcher', 'labwc-rc', 'bash-profile',
       'plymouth-packages', 'plymouth-delay', 'brcmfmac-modprobe', 'wifi-memory', 'wifi-nm-conf', 'mask-suspend',
-      'wifi-watchdog', 'wifi-watchdog-service', 'wifi-watchdog-timer',
+      'wifi-watchdog', 'wifi-watchdog-service', 'wifi-watchdog-timer', 'announce',
       'kiosk-check', 'kiosk-check-service', 'kiosk-check-timer', 'journald', 'zram-sysctl',
       'disable-services', 'mask-services', 'disable-fstrim.timer', 'disable-e2scrub_all.timer', 'fd-limits',
       'tmpfs-mounts', 'wifi-dispatcher', 'disable-systemd-networkd-wait-online.service',
@@ -169,6 +171,25 @@ describe('upgrade.sh setup-system', () => {
         .replaceAll('{{PORT}}', '3000'),
     );
     expect(sudoCalls).toContain('sudo systemctl enable home-screens.service');
+  });
+
+  it('announces this Home Screens on the home network, with the port and the main wall\'s name', () => {
+    expect(written.get('/etc/avahi/services/home-screens.service')).toBe([
+      '<?xml version="1.0" standalone="no"?>',
+      '<!DOCTYPE service-group SYSTEM "avahi-service.dtd">',
+      '<!-- Written by Home Screens (upgrade.sh setup-system). Lets the phone app find this Home Screens at home. -->',
+      '<service-group>',
+      '  <name>Main</name>',
+      '  <service>',
+      '    <type>_home-screens._tcp</type>',
+      '    <port>3000</port>',
+      '  </service>',
+      '</service-group>',
+      '',
+    ].join('\n'));
+    expect(sudoCalls).toContain('sudo chmod 0644 /etc/avahi/services/home-screens.service');
+    // avahi reads its services folder again by itself: nothing is restarted for it.
+    expect(sudoCalls.filter((call) => call.includes('avahi-daemon'))).toEqual([]);
   });
 
   it('lets the service read the system log, so the diagnostics download has its log files', () => {

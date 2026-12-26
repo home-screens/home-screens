@@ -849,11 +849,13 @@
       "grownUps": "Para adultos",
       "kidViewOn": {
         "label": "Entregar este celular a uma criança",
-        "description": "O modo criança mostra só tarefas e recompensas até você digitar a senha."
+        "description": "O modo criança mostra só tarefas e recompensas até você digitar a senha.",
+        "descriptionPin": "O modo criança mostra só tarefas e recompensas até você digitar o PIN do modo criança."
       },
       "kidViewOff": {
         "label": "Desativar o modo criança",
-        "description": "Para adultos. É preciso a senha."
+        "description": "Para adultos. É preciso a senha.",
+        "descriptionPin": "Para adultos. É preciso o PIN do modo criança."
       }
     },
     "withPassword": {

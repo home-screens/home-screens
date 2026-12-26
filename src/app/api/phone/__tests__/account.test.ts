@@ -23,7 +23,7 @@ import * as view from '../view/route';
 import * as phones from '../../phones/route';
 import * as onePhone from '../../phones/[id]/route';
 import * as auditLog from '@/lib/audit';
-import { clearAuthCache, clearPassword, passwordForOutside, readAuthState, sessionIn, setPassword } from '@/lib/auth';
+import { clearAuthCache, clearPassword, currentSignInMark, passwordForOutside, readAuthState, sessionIn, setPassword } from '@/lib/auth';
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetPassTriesForTests } from '@/lib/pass-tries';
 import { checkPhoneKey } from '@/lib/phone-auth';
@@ -150,11 +150,13 @@ describe('signing in with a pass', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(res.headers.get('set-cookie')).toBeNull();
     const phone = await res.json() as Made;
-    expect(Object.keys(phone).sort()).toEqual(['hubName', 'id', 'key', 'sealKey', 'view']);
+    expect(Object.keys(phone).sort()).toEqual(['hub', 'hubName', 'id', 'key', 'sealKey', 'view']);
     expect(phone.view).toEqual({ kind: 'grownUp' });
     expect(Buffer.from(phone.sealKey, 'base64')).toHaveLength(32);
     expect(asked).toEqual([{ url: 'https://service.example/v1/hub/pass', authorization: `Bearer ${HUB_KEY}`, body: { pass } }]);
-    expect((await getMe(phone.key)).status).toBe(200);
+    // A hub that is linked to an account has somewhere to send notifications, and says so.
+    const itself = await getMe(phone.key);
+    expect([itself.status, await itself.json()]).toEqual([200, expect.objectContaining({ push: { on: false, can: true }, kidLock: 'password' })]);
     expect(await sessionIn(new Headers({ cookie: await phoneCookie(phone.key) }))).toMatchObject({ kind: 'phone' });
     expect((await saved()).phones).toMatchObject([{ name: 'Dana iPhone', signIn: DANA }]);
     expect((await fs.stat(data('phone-keys.json'))).mode & 0o777).toBe(0o600);
@@ -184,6 +186,21 @@ describe('what is refused before the service is asked', () => {
   it('a hub with no password', async () => {
     await resetScript();
     await isRefused(await sendPass(passFor(DANA)), 'phone.noPassword', 409);
+  });
+
+  it('a hub with no password that phones have joined at home, at home as from outside', async () => {
+    await clearPassword();
+    const joined = await keys.POST(ask('/api/phone/keys', { method: 'POST', body: { name: 'Kid tablet', platform: 'android', installId: 'install-0001' } }));
+    expect(joined.status).toBe(200);
+    const { key } = await joined.json() as Made;
+    // The phones that joined at home are tied to a sign-in of their own there. It is no password.
+    expect(await currentSignInMark()).not.toBeNull();
+    await isRefused(await sendPass(passFor(DANA)), 'phone.noPassword', 409);
+    await isRefused(await sendPass(passFor(DANA), { key }), 'phone.noPassword', 409);
+    await isRefused(await signInRoute.POST(new NextRequest('http://localhost/api/phone/sign-in', { method: 'POST', headers: { 'x-hs-remote': '1', [CLIENT_IP_HEADER]: '203.0.113.9' }, body: JSON.stringify({ pass: passFor(DANA), name: 'Dana iPhone', platform: 'ios' }) })), 'phone.noPassword', 409);
+    // Nothing was made of it, and the phone that joined at home is as it was.
+    expect((await saved()).phones).toMatchObject([{ name: 'Kid tablet', signIn: null }]);
+    expect((await getMe(key)).status).toBe(200);
   });
 
   it('a hub that is not linked, does not offer remote access, or cannot read its link', async () => {
@@ -910,7 +927,7 @@ describe('through the remote door', () => {
         res.end('{}');
       });
     });
-    const keyChecks = vi.fn(checkPhoneKey);
+    const keyChecks = vi.fn((authorization: string, guesser: string) => checkPhoneKey(authorization, guesser, 'remote'));
     const door = createRemoteDoor({ appPort: await listen(hub), secret: 's', password: passwordForOutside, signedIn: async () => null, phoneKey: keyChecks });
     const port = await listen(door);
     const knock = (method: string, url: string, body = '', headers: Record<string, string> = {}) => new Promise<number>((resolve, reject) => {

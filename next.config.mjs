@@ -101,6 +101,30 @@ const nextConfig = {
     const scriptSrc = isDev
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
       : "script-src 'self' 'unsafe-inline'";
+    // The family's pages as the phone app's web view loads them, and the
+    // sign-in page it shows. Everything they ask for is this hub's own: no
+    // script, style, font, frame, form or request of any kind goes to another
+    // address, a hop of a redirect included, and no socket either. The app's
+    // web view on Android cannot hold a page to that by itself, and at home
+    // the page arrives over plain http. One exception, and only for a
+    // picture: the painting a wall is showing ("On the wall now") comes
+    // straight from Wikimedia Commons, over https.
+    const phonePages = [
+      "default-src 'self'",
+      scriptSrc,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' blob: data: https://commons.wikimedia.org https://upload.wikimedia.org",
+      "media-src 'self' blob:",
+      // `next dev` keeps a socket open to reload the page.
+      isDev ? "connect-src 'self' ws: wss:" : "connect-src 'self'",
+      "font-src 'self' data:",
+      "manifest-src 'self'",
+      "worker-src 'self'",
+      "frame-src 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; ');
     return [
       {
         source: '/(.*)',
@@ -139,6 +163,11 @@ const nextConfig = {
         headers: [
           { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; sandbox" },
         ],
+      })),
+      // After the rule for every page: the last one that matches is sent.
+      ...['/remote', '/remote/:path*', '/chores', '/chores/:path*', '/login'].map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy', value: phonePages }],
       })),
     ];
   },

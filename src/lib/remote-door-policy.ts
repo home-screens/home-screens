@@ -111,6 +111,8 @@ export const REMOTE_PHONE_ROUTES: readonly PhoneRoute[] = [
   { method: 'DELETE', path: '/api/phone/me', maxBodyBytes: PHONE_BODY_BYTES },
   { method: 'PUT', path: '/api/phone/push', maxBodyBytes: PHONE_BODY_BYTES },
   { method: 'PUT', path: '/api/phone/view', maxBodyBytes: PHONE_BODY_BYTES },
+  // Never set from outside. Listed so that the route says so itself (`400 phone.badRequest`), in words the app can show.
+  { method: 'PUT', path: '/api/phone/kid-pin', maxBodyBytes: PHONE_BODY_BYTES },
 ];
 
 /** The phone route a request names, or null. The door looks at a key only when there is one. */

@@ -10,7 +10,10 @@
  * The mark is a header stamped by `server-ip-patch.ts` on every request,
  * over anything the caller sent: `1` only when the request carried the
  * door's secret, which is made at boot, kept in memory and never leaves the
- * hub. A caller can neither claim the mark nor remove it.
+ * hub. A caller can neither claim the mark nor remove it, and a request that
+ * carries a secret that is not the door's is answered at the stamp and
+ * reaches nothing: a phone's key and the proof it is shown are each good at
+ * one door, so nothing a caller sends decides which door it is.
  *
  * No imports, so the proxy, a route or a page can read it.
  */

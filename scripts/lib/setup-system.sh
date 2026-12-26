@@ -455,6 +455,20 @@ hs_step_wifi_watchdog() {
   fi
 }
 
+# Lets the phone app find this Home Screens on the home network by itself:
+# an avahi service file saying `_home-screens._tcp`, the port, and the
+# household's name for it (lib/announce-service.cjs). avahi-daemon reads its
+# services folder again by itself when a file there changes, so there is
+# nothing to restart. Raspberry Pi OS comes with avahi; a computer without it
+# is left alone, and the app is given the address by hand there. A wall
+# renamed in the editor is announced under its new name from the next update.
+hs_step_announce() {
+  local desired
+  command -v avahi-daemon > /dev/null 2>&1 || [ -d /etc/avahi/services ] || return 0
+  desired="$(node "${SCRIPT_DIR}/lib/announce-service.cjs" "${CONFIG_FILE}" "${PORT}")" || return 0
+  hs_install_file /etc/avahi/services/home-screens.service 0644 announce <<< "${desired}" || true
+}
+
 # Kiosk check: says in plain words whether this computer's own screen is
 # showing Home Screens, 90 seconds after start and every five minutes. The
 # sign-in, labwc and Chromium run in no unit, so nothing else notices a black
@@ -642,6 +656,7 @@ hs_setup_system() {
   hs_step_wifi_network_manager
   hs_step_mask_suspend
   hs_step_wifi_watchdog
+  hs_step_announce
   hs_step_kiosk_check
   hs_step_journald
   hs_step_swap

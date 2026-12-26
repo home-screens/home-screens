@@ -2,7 +2,6 @@
 
 import { Suspense, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import HomeScreensLogo from '@/components/brand/HomeScreensLogo';
@@ -392,12 +391,15 @@ function LoginForm() {
 
         {fromWall && (
           <div className="text-center mt-6">
-            <Link
+            {/* A whole page load, not a soft one: this page's own
+                Content-Security-Policy lets nothing in from another address,
+                and a wall reached without a reload would keep it. */}
+            <a
               href={from}
               className="text-xs text-hs-text-secondary hover:text-hs-text-muted transition-colors"
             >
               {t('login.backToDisplay')}
-            </Link>
+            </a>
           </div>
         )}
       </div>

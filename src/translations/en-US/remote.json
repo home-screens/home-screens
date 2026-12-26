@@ -849,11 +849,13 @@
       "grownUps": "Grown-ups",
       "kidViewOn": {
         "label": "Hand this phone to a child",
-        "description": "Kid view shows only chores and rewards until you type the password."
+        "description": "Kid view shows only chores and rewards until you type the password.",
+        "descriptionPin": "Kid view shows only chores and rewards until you type the PIN for kid view."
       },
       "kidViewOff": {
         "label": "Turn off kid view",
-        "description": "For grown-ups. It takes the password."
+        "description": "For grown-ups. It takes the password.",
+        "descriptionPin": "For grown-ups. It takes the PIN for kid view."
       }
     },
     "withPassword": {
