@@ -10,6 +10,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
 import { sharedStateStore } from '@/lib/shared-state-store';
+import { deriveFamilyState } from '@/lib/family-state';
 import type { DisplaySharedState } from '@/hooks/useDisplaySharedState';
 import type { SharedStateEntry } from '@/lib/shared-state-types';
 import { useEditorSharedState } from '../useEditorSharedState';
@@ -74,6 +75,18 @@ describe('useEditorSharedState', () => {
       sharedStateStore.publish('notes.count', '0');
       sharedStateStore.publish('system.temperature', '131');
       sharedStateStore.publish('system.attention', 'false');
+    });
+    expect(result.current.source).toBeNull();
+    expect(result.current.states).toBeNull();
+  });
+
+  // The family's birthdays are published for an empty family too ("false"
+  // and blanks), so they say no more about whether anything is sending.
+  it('stays neutral while the local bus holds only the birthdays of a family with nobody in it', () => {
+    const { result } = renderHook(() => useEditorSharedState('main'));
+    act(() => {
+      const facts = deriveFamilyState([], new Date(), { timezone: 'UTC', locale: 'en-US' });
+      for (const [key, value] of Object.entries(facts)) sharedStateStore.publish(key, String(value));
     });
     expect(result.current.source).toBeNull();
     expect(result.current.states).toBeNull();
