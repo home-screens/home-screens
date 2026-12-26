@@ -66,6 +66,9 @@ describe('what a phone\'s key opens from outside', () => {
       'DELETE /api/phone/me 8192',
       'PUT /api/phone/push 8192',
       'PUT /api/phone/view 8192',
+      // A stolen key for outside gets a key that is good at home only, for the same phone, and ends the one the phone had.
+      'POST /api/phone/home 8192',
+      'DELETE /api/phone/home 8192',
       // Worth nothing to anybody: the route refuses it from outside itself, in words the app can show.
       'PUT /api/phone/kid-pin 8192',
     ]);

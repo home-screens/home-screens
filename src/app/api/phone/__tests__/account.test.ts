@@ -80,10 +80,12 @@ async function service(input: string | URL | Request, init?: RequestInit): Promi
 /* ─── The app and the grown-up ────────────────── */
 
 let visitor = 0;
-function ask(url: string, init: { method?: string; key?: string; cookie?: string; body?: unknown; from?: string } = {}): NextRequest {
+function ask(url: string, init: { method?: string; key?: string; cookie?: string; body?: unknown; from?: string; atHome?: boolean } = {}): NextRequest {
   return new NextRequest(`http://localhost${url}`, {
     method: init.method ?? 'GET',
     headers: {
+      // Through the remote door, where a pass is taken, unless a test says at home: the hub's own stamp says which.
+      ...(init.atHome ? {} : { 'x-hs-remote': '1' }),
       [CLIENT_IP_HEADER]: init.from ?? `10.${visitor >> 8}.${visitor & 255}.1`,
       ...(init.key ? { authorization: `Bearer ${init.key}` } : {}),
       ...(init.cookie ? { cookie: init.cookie } : {}),
@@ -157,7 +159,7 @@ describe('signing in with a pass', () => {
     // A hub that is linked to an account has somewhere to send notifications, and says so.
     const itself = await getMe(phone.key);
     expect([itself.status, await itself.json()]).toEqual([200, expect.objectContaining({ push: { on: false, can: true }, kidLock: 'password' })]);
-    expect(await sessionIn(new Headers({ cookie: await phoneCookie(phone.key) }))).toMatchObject({ kind: 'phone' });
+    expect(await sessionIn(new Headers({ cookie: await phoneCookie(phone.key), 'x-hs-remote': '1' }))).toMatchObject({ kind: 'phone' });
     expect((await saved()).phones).toMatchObject([{ name: 'Dana iPhone', signIn: DANA }]);
     expect((await fs.stat(data('phone-keys.json'))).mode & 0o777).toBe(0o600);
   });
@@ -188,9 +190,25 @@ describe('what is refused before the service is asked', () => {
     await isRefused(await sendPass(passFor(DANA)), 'phone.noPassword', 409);
   });
 
-  it('a hub with no password that phones have joined at home, at home as from outside', async () => {
+  it('a pass at home, whatever comes with it, before anything is counted or the service is asked', async () => {
+    const atHome = (body: unknown, key?: string) => signInRoute.POST(ask('/api/phone/sign-in', { method: 'POST', atHome: true, key, body }));
+    const phone = await comeIn(DANA);
+    asked = [];
+    const good = { pass: passFor(DANA), name: 'Dana iPhone', platform: 'ios' };
+    for (const key of [undefined, phone.key, `hsp_${phone.id}_${'0'.repeat(64)}`]) await isRefused(await atHome(good, key), 'phone.onlyFromOutside', 403);
+    // Far past any limit, with passes that are wrong, and with nothing that makes sense: the same answer, and nobody is made to wait.
+    for (let i = 0; i < 40; i += 1) await isRefused(await atHome({ pass: `hst_${'z'.repeat(40)}`, platform: 'ios' }), 'phone.onlyFromOutside', 403);
+    for (const body of [{}, { pass: 7 }, 'nonsense']) await isRefused(await atHome(body), 'phone.onlyFromOutside', 403);
+    expect(asked).toEqual([]);
+    // The pass was not used up, and the phone is as it was.
+    expect((await sendPass(good.pass, { key: phone.key })).status).toBe(200);
+    expect((await saved()).phones).toHaveLength(1);
+    asked = [];
+  });
+
+  it('a hub with no password that phones have joined at home', async () => {
     await clearPassword();
-    const joined = await keys.POST(ask('/api/phone/keys', { method: 'POST', body: { name: 'Kid tablet', platform: 'android', installId: 'install-0001' } }));
+    const joined = await keys.POST(ask('/api/phone/keys', { method: 'POST', atHome: true, body: { name: 'Kid tablet', platform: 'android', installId: 'install-0001' } }));
     expect(joined.status).toBe(200);
     const { key } = await joined.json() as Made;
     // The phones that joined at home are tied to a sign-in of their own there. It is no password.
@@ -200,7 +218,7 @@ describe('what is refused before the service is asked', () => {
     await isRefused(await signInRoute.POST(new NextRequest('http://localhost/api/phone/sign-in', { method: 'POST', headers: { 'x-hs-remote': '1', [CLIENT_IP_HEADER]: '203.0.113.9' }, body: JSON.stringify({ pass: passFor(DANA), name: 'Dana iPhone', platform: 'ios' }) })), 'phone.noPassword', 409);
     // Nothing was made of it, and the phone that joined at home is as it was.
     expect((await saved()).phones).toMatchObject([{ name: 'Kid tablet', signIn: null }]);
-    expect((await getMe(key)).status).toBe(200);
+    expect((await me.GET(ask('/api/phone/me', { key, atHome: true }))).status).toBe(200);
   });
 
   it('a hub that is not linked, does not offer remote access, or cannot read its link', async () => {
@@ -225,6 +243,7 @@ describe('what is refused before the service is asked', () => {
 
   it('a pass that does not look like one, a bad name or another kind of phone', async () => {
     for (const pass of ['', 'hst_', 'hsp_aaaaaaaaaaaaaaaaaaaaaaaa', `hst_${'a'.repeat(201)}`, `hst_${'a'.repeat(30)}\n`]) await isRefused(await sendPass(pass), 'phone.passRefused', 403);
+    __resetPassTriesForTests();
     for (const pass of [undefined, 7, null, {}]) await isRefused(await sendPass(pass), 'phone.badRequest', 400);
     await isRefused(await sendPass(passFor(DANA), { platform: 'toaster' }), 'phone.badRequest', 400);
     await isRefused(await sendPass(passFor(DANA), { name: ' ' }), 'phone.nameMissing', 400);
@@ -286,12 +305,12 @@ describe('what the service answers', () => {
 describe('guessing', () => {
   const bad = (from?: string) => sendPass(`hst_${'z'.repeat(40)}`, from ? { from } : {});
 
-  it('makes a visitor wait after ten wrong ones, before the service is asked, and leaves the password alone', async () => {
-    for (let i = 0; i < 10; i += 1) await isRefused(await bad(), 'phone.passRefused', 403);
+  it('makes a visitor wait after five wrong ones, before the service is asked, and leaves the password alone', async () => {
+    for (let i = 0; i < 5; i += 1) await isRefused(await bad(), 'phone.passRefused', 403);
     const waiting = await sendPass(passFor(DANA));
     expect(Number(waiting.headers.get('retry-after'))).toBeGreaterThan(60);
     await isRefused(waiting, 'rate_limited', 429);
-    expect(asked).toHaveLength(10);
+    expect(asked).toHaveLength(5);
     expect(await grownUp()).toContain('hs-session=');
     await comeIn(DANA, { from: '10.99.0.1' });
   });
@@ -309,7 +328,7 @@ describe('guessing', () => {
     for (let i = 0; i < 12; i += 1) await isTurnedAway(DANA);
     const other = await comeIn(SAM);
     // A good key is no way round the limit either.
-    for (let i = 0; i < 10; i += 1) await isRefused(await sendPass(`hst_${'z'.repeat(40)}`, { key: other.key }), 'phone.passRefused', 403);
+    for (let i = 0; i < 5; i += 1) await isRefused(await sendPass(`hst_${'z'.repeat(40)}`, { key: other.key }), 'phone.passRefused', 403);
     await isRefused(await sendPass(passFor(SAM), { key: other.key }), 'rate_limited', 429);
     // Nor did any of it count as a wrong key.
     expect((await getMe(`hsp_${other.id}_${'0'.repeat(64)}`)).status).toBe(401);
@@ -318,8 +337,8 @@ describe('guessing', () => {
 
   it('lets no burst past the limit', async () => {
     const answers = await Promise.all(Array.from({ length: 25 }, () => bad()));
-    expect(answers.map((res) => res.status).sort()).toEqual([...Array(10).fill(403), ...Array(15).fill(429)]);
-    expect(asked).toHaveLength(10);
+    expect(answers.map((res) => res.status).sort()).toEqual([...Array(5).fill(403), ...Array(20).fill(429)]);
+    expect(asked).toHaveLength(5);
   });
 
   it('holds many addresses together for a minute and no longer', async () => {
@@ -341,7 +360,7 @@ describe('the same account sign-in', () => {
     __resetPhoneKeysForTests();
     expect((await getMe(first.key)).status).toBe(200);
     const cookie = await phoneCookie(first.key);
-    expect(await sessionIn(new Headers({ cookie }))).toMatchObject({ kind: 'phone' });
+    expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toMatchObject({ kind: 'phone' });
     // Asked again with neither answer arriving, the oldest is still the one it holds.
     const second = await comeIn(DANA, { key: first.key });
     expect((await getMe(first.key)).status).toBe(200);
@@ -350,7 +369,7 @@ describe('the same account sign-in', () => {
     // The new key arrives and is used: the old one is over, with what it opened, and that is in the file.
     expect((await getMe(second.key)).status).toBe(200);
     await isRefused(await getMe(first.key), 'phone.unknown', 401);
-    expect(await sessionIn(new Headers({ cookie }))).toBeNull();
+    expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toBeNull();
     expect((await saved()).phones).toMatchObject([{ id: first.id, previous: null }]);
     __resetPhoneKeysForTests();
     await isRefused(await getMe(first.key), 'phone.unknown', 401);
@@ -380,7 +399,7 @@ describe('the same account sign-in', () => {
       const fresh = await comeIn(DANA);
       const now = (await saved()).phones[0];
       expect(now.previous?.since).toBeGreaterThan(kept + EARLIER_KEY_LIFE_MS);
-      expect(await sessionIn(new Headers({ cookie }))).toBeNull();
+      expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toBeNull();
       expect((await getMe(fresh.key)).status).toBe(200);
       expect((await saved()).phones[0].previous).toBeNull();
     } finally {
@@ -432,7 +451,7 @@ describe('the same account sign-in', () => {
     expect(again.id).toBe(first.id);
     expect([again.key === first.key, again.sealKey === first.sealKey]).toEqual([false, false]);
     // What the old key opened before is over at once.
-    expect(await sessionIn(new Headers({ cookie }))).toBeNull();
+    expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toBeNull();
     expect(await (await getMe(again.key)).json()).toMatchObject({ push: { on: true } });
     await isRefused(await getMe(first.key), 'phone.unknown', 401);
     expect(await (await getMe(again.key)).json()).toMatchObject({ name: 'Dana iPhone', memberId: 'm1', choices: { notes: true }, quiet: { from: '21:00' } });
@@ -451,7 +470,7 @@ describe('the same account sign-in', () => {
     await view.PUT(ask('/api/phone/view', { method: 'PUT', key: first.key, body: { view: { kind: 'kid', memberId: 'm1' } } }));
     const again = await comeIn(DANA);
     expect(again.view).toEqual({ kind: 'kid', memberId: 'm1', everybody: false });
-    expect(await sessionIn(new Headers({ cookie: await phoneCookie(again.key) }))).toMatchObject({ kind: 'kid' });
+    expect(await sessionIn(new Headers({ cookie: await phoneCookie(again.key), 'x-hs-remote': '1' }))).toMatchObject({ kind: 'kid' });
   });
 
   it('ends in one phone when two come at the same moment', async () => {
@@ -502,10 +521,10 @@ describe('the same account sign-in', () => {
     });
     // The old key is still good while nobody has used the new one, so it may open the pages.
     const cookie = cookieOf(await session.POST(ask('/api/phone/session', { method: 'POST', key: first.key })));
-    expect(await sessionIn(new Headers({ cookie }))).toMatchObject({ kind: 'phone' });
+    expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toMatchObject({ kind: 'phone' });
     // The new key is used, and what the old one opened meanwhile ends with it.
     expect((await getMe((await again!).key)).status).toBe(200);
-    expect(await sessionIn(new Headers({ cookie }))).toBeNull();
+    expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toBeNull();
     await isRefused(await session.POST(ask('/api/phone/session', { method: 'POST', key: first.key })), 'phone.unknown', 401);
   });
 

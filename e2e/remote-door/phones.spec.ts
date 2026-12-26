@@ -176,6 +176,62 @@ test('a phone removed in Settings is out at once, everywhere', async ({ page }) 
   await expect(panel).toContainText('Outside iPhone');
 });
 
+test('a phone from outside gets a key for home through the door, and each key is good at its own door only', async () => {
+  const { id, key } = await signPhoneIn('Home as well');
+  const atHome = (method: string, url: string, headers: Record<string, string>) => fetch(`${home}${url}`, { method, headers });
+  const code = async (res: Response) => [res.status, (await res.json() as { code?: string }).code];
+
+  // At home the route is not there, for this key or any, whatever the request says of itself.
+  expect(await code(await atHome('POST', '/api/phone/home', withKey(key)))).toEqual([403, 'phone.onlyFromOutside']);
+  expect(await code(await atHome('POST', '/api/phone/home', { ...withKey(key), 'x-hs-remote': '1' }))).toEqual([403, 'phone.onlyFromOutside']);
+  expect(await code(await atHome('DELETE', '/api/phone/home', { ...withKey(key), 'x-hs-remote': '1' }))).toEqual([403, 'phone.onlyFromOutside']);
+  expect((await atHome('POST', '/api/phone/home', { ...withKey(key), 'x-hs-door': 'x' })).status).toBe(400);
+  // Nor through the door without the key for outside.
+  expect((await outside.post('/api/phone/home')).status()).toBe(401);
+  expect((await outside.post('/api/phone/home', { headers: withKey(`hsp_${id}_${'1'.repeat(64)}`) })).status()).toBe(401);
+
+  const given = await outside.post('/api/phone/home', { headers: withKey(key) });
+  expect(given.status()).toBe(200);
+  const { home: addresses, homeKey } = await given.json() as { home: string[]; homeKey: string };
+  expect(homeKey).toMatch(new RegExp(`^hsp_${id}_[0-9a-f]{64}$`));
+  expect(homeKey).not.toBe(key);
+  expect(addresses.length).toBeGreaterThan(0);
+  for (const address of addresses) expect(address).toMatch(/^http:\/\/[a-z0-9.-]+(:\d+)?$/);
+
+  // The key for home at home, the key for outside through the door, and neither at the other.
+  const mine = await atHome('GET', '/api/phone/me', withKey(homeKey));
+  expect(mine.status).toBe(200);
+  expect(await mine.json()).toMatchObject({ id, name: 'Home as well', home: addresses });
+  expect(await (await outside.get('/api/phone/me', { headers: withKey(key) })).json()).toMatchObject({ id, home: addresses });
+  expect((await atHome('GET', '/api/phone/me', withKey(key))).status).toBe(401);
+  for (const [method, url] of [['get', '/api/phone/me'], ['post', '/api/phone/session'], ['post', '/api/phone/home'], ['delete', '/api/phone/home']] as const) {
+    expect((await outside[method](url, { headers: withKey(homeKey) })).status(), `${method} ${url}`).toBe(401);
+  }
+
+  // The pages at home, asked for with the key for home, and kid view put on through the door ends them.
+  const cookie = cookieFrom((await atHome('POST', '/api/phone/session', withKey(homeKey))).headers.get('set-cookie') ?? undefined);
+  const inApp = { cookie, 'user-agent': 'HomeScreensApp/1.0 (iPhone)' };
+  const signedIn = async () => (await (await atHome('GET', '/api/auth/status', inApp)).json() as { byPhoneKey: boolean }).byPhoneKey;
+  expect(await signedIn()).toBe(true);
+  expect((await outside.put('/api/phone/view', { headers: withKey(key), data: { view: { kind: 'kid', everybody: true } } })).status()).toBe(200);
+  expect(await signedIn()).toBe(false);
+  expect(await (await atHome('GET', '/api/phone/me', withKey(homeKey))).json()).toMatchObject({ view: { kind: 'kid' } });
+  // A child turns it neither on nor off.
+  expect(await code(await fetch(`${door}/api/phone/home`, { method: 'POST', headers: withKey(key) }))).toEqual([403, 'phone.kidView']);
+  expect(await code(await fetch(`${door}/api/phone/home`, { method: 'DELETE', headers: withKey(key) }))).toEqual([403, 'phone.kidView']);
+  expect((await fetch(`${home}/api/phone/view`, { method: 'PUT', headers: { ...withKey(homeKey), 'content-type': 'application/json' }, body: JSON.stringify({ view: { kind: 'grownUp' }, password: PASSWORD }) })).status).toBe(200);
+  expect(await (await outside.get('/api/phone/me', { headers: withKey(key) })).json()).toMatchObject({ view: { kind: 'grownUp' } });
+
+  // Asked again: a new one, and the one before is over. Turned off: none, and the key for outside is as it was.
+  const again = await (await outside.post('/api/phone/home', { headers: withKey(key) })).json() as { homeKey: string };
+  expect((await atHome('GET', '/api/phone/me', withKey(homeKey))).status).toBe(401);
+  expect((await atHome('GET', '/api/phone/me', withKey(again.homeKey))).status).toBe(200);
+  expect(await (await outside.delete('/api/phone/home', { headers: withKey(key) })).json()).toEqual({ ok: true });
+  expect((await atHome('GET', '/api/phone/me', withKey(again.homeKey))).status).toBe(401);
+  expect(await (await outside.delete('/api/phone/home', { headers: withKey(key) })).json()).toEqual({ ok: true });
+  expect((await outside.get('/api/phone/me', { headers: withKey(key) })).status()).toBe(200);
+});
+
 test('"Sign everyone out" ends the phones too', async () => {
   const { key } = await signPhoneIn('Third iPhone');
   const login = await outside.post('/api/auth/login', { data: { password: PASSWORD } });

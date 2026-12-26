@@ -23,8 +23,13 @@
  * the other way round. Once it is full no new phone comes in through the
  * account, and the password still works.
  *
- * A key is good at one door, the one it was made at (`PhoneEntry.door`), and
- * `phoneAndKey` is the one place that holds it to that.
+ * A key is good at one door (`PhoneEntry.keys`), and `phoneAndKey` is the one
+ * place that holds it to that. A phone has a key for one door or for both:
+ * `giveHomeKey` gives one that came through the account its key for home, and
+ * a phone that joined at home gets its key for outside from `createPhone`
+ * when it comes through the account with that key beside its pass
+ * (`joinedAtHome`). `phoneWithHomeKey` is the one place a key for home is
+ * read on a request that came through the remote door, and only for that.
  *
  * Of a phone a grown-up takes off the list, or that a new password ends, one
  * thing is kept (`GonePhone`, `keepWhatIsLeft`): enough to show that phone at
@@ -116,13 +121,31 @@ function phoneAndKey(authorization: string | null | undefined, mark: string | nu
   const match = PHONE_BEARER.exec(authorization ?? '');
   if (!match) return null;
   const phone = phonesUnder(mark).find((entry) => entry.id === match[1]);
-  // At any other door than the one it was made at, a key is one nobody knows.
-  if (!phone || phone.door !== door) return null;
+  if (!phone) return null;
   const hash = hashSecret(match[2]);
-  if (safeEqual(hash, phone.secretHash)) return { phone, key: 'now' };
+  // At any other door than the one it is for, a key is one nobody knows.
+  const held = phone.keys[door];
+  if (held !== null && safeEqual(hash, held)) return { phone, key: 'now' };
   // The key from before the account gave it a new one, while nobody has used the new one and its time is not up.
   const earlier = earlierKeys(phone);
-  return earlier && safeEqual(hash, earlier.secretHash) ? { phone, key: 'earlier' } : null;
+  return earlier && earlier.door === door && safeEqual(hash, earlier.secretHash) ? { phone, key: 'earlier' } : null;
+}
+
+/**
+ * The phone whose key FOR HOME this header holds, for a request that came
+ * through the remote door, by its id. The one place a key for home is read
+ * there, and it opens nothing: the only caller is the account sign-in
+ * (`issuePhoneKeyForPass`), which uses it to tell which phone a pass belongs
+ * to once the account's service has vouched for the pass. Only the key the
+ * phone has now, never one from before. Only looks: nothing is changed, and a
+ * key that is not good is neither counted nor refused.
+ */
+export function phoneWithHomeKey(authorization: string | null | undefined, mark: string | null): string | null {
+  const match = PHONE_BEARER.exec(authorization ?? '');
+  if (!match) return null;
+  const phone = phonesUnder(mark).find((entry) => entry.id === match[1]);
+  const held = phone?.keys.home ?? null;
+  return phone && held !== null && safeEqual(hashSecret(match[2]), held) ? phone.id : null;
 }
 
 /**
@@ -137,9 +160,10 @@ export function phoneWithKey(authorization: string | null | undefined, mark: str
 
 /**
  * The phone a request comes from, by its key, and the one place where using
- * a new key ends the one before. A phone that sends its new key got it, so
- * the earlier key is over at once, and so is every sign-in made with it
- * meanwhile: counting a change of view ends those (`session-cookie.ts`).
+ * a new key ends the one before, at the door both are for. A phone that sends
+ * its new key got it, so the earlier key is over at once, and so is every
+ * sign-in made with it meanwhile: counting a change of view ends those
+ * (`session-cookie.ts`).
  * That is true in memory before this returns, and saved before it returns.
  *
  * A save that fails is logged and not thrown: the worst is that the old key
@@ -150,7 +174,7 @@ export async function phoneUsingKey(authorization: string | null | undefined, ma
   const found = phoneAndKey(authorization, mark, door);
   if (!found) return null;
   const { phone } = found;
-  if (found.key === 'now' && phone.previous) {
+  if (found.key === 'now' && phone.previous?.door === door) {
     phone.previous = null;
     phone.viewChanges += 1;
     notePhonesChanged();
@@ -284,6 +308,13 @@ export interface PhoneSigningIn {
   /** The door the phone asked at. Its key is good there and nowhere else. */
   door: Door;
   /**
+   * `known` was named by its key for home, sent through the remote door
+   * beside the pass (`phoneWithHomeKey`): a phone that joined at home and now
+   * comes through the account. It gets its key for outside and stays the phone
+   * it is, seal key and all.
+   */
+  joinedAtHome?: boolean;
+  /**
    * Joined with no sign-in, on a hub with no password. Nobody typed anything
    * that says a grown-up is holding the phone, so a copy of the app that was
    * in kid view when it went comes back in kid view.
@@ -311,14 +342,14 @@ export function installIdFrom(raw: unknown): string | null {
  * holds the key for. Its key was never handed over or is being thrown away by
  * the phone asking, so it stops at once.
  */
-export async function createPhone({ name, platform, mark, signIn = null, known = null, installId = null, door, open = false }: PhoneSigningIn): Promise<NewPhone> {
+export async function createPhone({ name, platform, mark, signIn = null, known = null, installId = null, door, open = false, joinedAtHome = false }: PhoneSigningIn): Promise<NewPhone> {
   refuseUnreadable();
   if (signIn !== null) {
     if (isTurnedAway(signIn, mark)) throw signInTurnedAway();
     const phones = phonesUnder(mark);
     const same = phones.filter((phone) => phone.signIn === signIn);
     const again = phones.find((phone) => phone.id === known) ?? same.find((phone) => phone.view.kind === 'kid') ?? same[0];
-    if (again) return giveNewKey(again, { name, platform, signIn });
+    if (again) return giveNewKey(again, { name, platform, signIn, door, sameSeal: joinedAtHome && again.id === known });
   }
 
   if (name === null) throw new RefusalError(400, 'phone.nameMissing', 'Give this phone a name.');
@@ -326,7 +357,7 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
   // The entries this one replaces make room for it.
   if (!phonesUnder(mark).some(sameInstall)) refuseWhenFull(mark);
   if (signIn !== null) refuseWhenListIsFull();
-  const { secret, ...secrets } = newSecrets();
+  const { secret, secretHash, sealKey } = newSecrets();
   const now = Date.now();
   const file = phoneKeysFile();
   if (file.signedInWith !== mark) {
@@ -344,7 +375,8 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
       : gonePhonesKept(file).findLast((gone) => gone.installId === installId)?.view ?? null;
   const phone: PhoneEntry = {
     id: crypto.randomBytes(12).toString('hex'),
-    ...secrets,
+    keys: { home: null, remote: null, [door]: secretHash },
+    sealKey,
     name,
     platform,
     memberId: null,
@@ -358,7 +390,6 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     signIn,
     previous: null,
     installId: signIn === null ? installId : null,
-    door,
   };
   if (phone.view.kind === 'grownUp') forgetKidViewOf(phone.installId);
   const hub = hubIdOf(file);
@@ -370,21 +401,26 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     // Its key is never handed over, so the entry would only be clutter, unless
     // the same phone asked again meanwhile and holds a newer key. What it
     // replaced comes back: the phone was told this did not happen.
-    if (phone.secretHash === secrets.secretHash && takeOut(phone.id)) {
+    if (phone.keys[door] === secretHash && takeOut(phone.id)) {
       const now = phoneKeysFile();
       if (now.signedInWith === mark) now.phones.push(...replaced.filter((entry) => !now.phones.some(({ id }) => id === entry.id)));
     }
     throw error;
   }
-  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey, hub };
+  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey, hub };
 }
 
 /**
- * A new key for a phone on the list, which comes with `signIn` from now on.
- * Every sign-in made with its old key stops, and so does the account sign-in
- * it had before: removing the phone would otherwise turn away one it no
- * longer uses, or leave the older one good. The rest of it stays, and so does
- * its name unless somebody has just signed in and typed one.
+ * A new key at `door` for a phone on the list, which comes with `signIn` from
+ * now on. Every sign-in made with its old key stops, and so does the account
+ * sign-in it had before: removing the phone would otherwise turn away one it
+ * no longer uses, or leave the older one good. The rest of it stays, and so
+ * does its name unless somebody has just signed in and typed one. Its key for
+ * home ends whenever its seal key is new, and stays otherwise.
+ *
+ * Anything else on the list that came with the same account sign-in is the
+ * same phone, and is folded into this one: it goes, with its keys, and if it
+ * was in kid view this one is.
  *
  * The old key itself stays good until the new one is first used (`previous`).
  * The answer carrying the new key can get lost on the way, and the phone would
@@ -393,9 +429,19 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
  * neither answer arriving, the oldest of them is the one the phone holds, and
  * its time goes on counting from when it was first kept: the old key is over
  * after `EARLIER_KEY_LIFE_MS` whether or not the new one is ever used.
+ *
+ * The seal key is new with the key, and the key for home ends with the old
+ * one: signing in to the account again is a new start, and a key for home that
+ * somebody asked for with a copied key must not outlive it. The phone asks for
+ * another when it next can. Two exceptions keep the seal key, and the key for
+ * home with it:
+ * - `sameSeal`: the phone proved which one it is with its key for home, and
+ *   gets its key for outside. Nothing from before is kept good at this door:
+ *   a key for outside it had was not what it sent.
+ * - a phone that has no key at this door yet.
  */
-async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name: string | null; platform: PhonePlatform; signIn: string }): Promise<NewPhone> {
-  const { secret, ...secrets } = newSecrets();
+async function giveNewKey(phone: PhoneEntry, { name, platform, signIn, door, sameSeal }: { name: string | null; platform: PhonePlatform; signIn: string; door: Door; sameSeal: boolean }): Promise<NewPhone> {
+  const { secret, secretHash, sealKey: newSealKey } = newSecrets();
   const file = phoneKeysFile();
   if (phone.signIn !== signIn) refuseWhenListIsFull();
 
@@ -405,22 +451,113 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn }: { name:
   file.phones = file.phones.filter((entry) => entry === phone || !isSame(entry));
   if (phone.signIn !== signIn) turnAwayThoseOf([phone]);
 
-  const before = { secretHash: phone.secretHash, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
-  Object.assign(phone, secrets, {
-    previous: earlierKeys(phone) ?? { secretHash: phone.secretHash, sealKey: phone.sealKey, since: Date.now() }, name: phone.signIn === signIn ? phone.name : name ?? phone.name, platform, signIn, view: (kid ?? phone).view, viewChanges: phone.viewChanges + 1, lastSeenAt: Date.now() });
+  const before = { keys: { ...phone.keys }, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
+  const viewBefore = phone.view;
+  const held = phone.keys[door];
+  const keepSeal = sameSeal || held === null;
+  const earlier = earlierKeys(phone);
+  const view = (kid ?? phone).view;
+  Object.assign(phone, {
+    // A new seal key is a new start: the key for home ends with the old one, and the phone asks for another when it
+    // next can (`giveHomeKey`). Otherwise one asked for with a key that was copied would outlive signing in again.
+    keys: keepSeal ? { ...phone.keys, [door]: secretHash } : { home: null, remote: null, [door]: secretHash },
+    sealKey: keepSeal ? phone.sealKey : newSealKey,
+    // The oldest key the phone may still hold at this door is the one kept. There is room for one: an earlier key
+    // for the other door gives way to this one, whose answer is the one on its way now.
+    previous: keepSeal
+      ? (phone.previous?.door === door ? null : phone.previous)
+      : earlier?.door === door ? earlier : { secretHash: held as string, sealKey: phone.sealKey, since: Date.now(), door },
+    name: phone.signIn === signIn ? phone.name : name ?? phone.name,
+    platform,
+    signIn,
+    view,
+    // A new seal key, or another view, ends what the pages had at both doors. A key for one more door ends nothing:
+    // what was asked for with the key that went ends with that key (`keyStillGood`).
+    viewChanges: keepSeal && sameView(viewBefore, view) ? phone.viewChanges : phone.viewChanges + 1,
+    lastSeenAt: Date.now(),
+  });
   const hub = hubIdOf(file);
   notePhonesChanged();
   try {
     await save();
   } catch (error) {
     // The new key is never handed over, so the old one goes on working.
-    if (phone.secretHash === secrets.secretHash) {
+    if (phone.keys[door] === secretHash) {
       Object.assign(phone, before);
       notePhonesChanged();
     }
     throw error;
   }
-  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: secrets.sealKey, hub };
+  return { phone, key: `hsp_${phone.id}_${secret}`, sealKey: phone.sealKey, hub };
+}
+
+/**
+ * End a phone's key for home in memory, and nothing else of the phone: its
+ * key for outside, its id, its seal key and its view stay. Every sign-in on
+ * the family's pages that was asked for with that key is over with it
+ * (`keyStillGood`), and those asked for through the remote door are not
+ * touched. True when there was something to end.
+ */
+function endHomeKeyOf(phone: PhoneEntry): boolean {
+  const had = phone.keys.home !== null || phone.previous?.door === 'home';
+  if (!had) return false;
+  phone.keys = { ...phone.keys, home: null };
+  if (phone.previous?.door === 'home') phone.previous = null;
+  notePhonesChanged();
+  return true;
+}
+
+/**
+ * A key for home for a phone that holds a key for outside: the same phone,
+ * with the same id, name, view and seal key. The caller has proved the phone
+ * by its key for outside, on a request that came through the remote door.
+ *
+ * Asking again ends the key for home it had, whatever comes of this: with
+ * `make` false (the hub knows no home address to use one at) none is made,
+ * and the one from before has ended all the same. Null when the phone was
+ * removed meanwhile, or has no key for outside. Throws when it could not be
+ * saved: then no new key is handed out, and the old one stays ended.
+ */
+export async function giveHomeKey(id: string, mark: string | null, { make }: { make: boolean }): Promise<{ phone: PhoneEntry; homeKey: string | null } | null> {
+  refuseUnreadable();
+  const phone = phonesUnder(mark).find((entry) => entry.id === id);
+  if (!phone || phone.keys.remote === null) return null;
+  endHomeKeyOf(phone);
+  let secret: string | null = null;
+  if (make) {
+    secret = crypto.randomBytes(32).toString('hex');
+    phone.keys = { ...phone.keys, home: hashSecret(secret) };
+    notePhonesChanged();
+  }
+  if (hasUnsavedPhones()) {
+    try {
+      await save();
+    } catch (error) {
+      // Never handed over, so it must not be good either.
+      if (secret !== null && phone.keys.home === hashSecret(secret)) {
+        phone.keys = { ...phone.keys, home: null };
+        notePhonesChanged();
+      }
+      throw error;
+    }
+  }
+  return { phone, homeKey: secret === null ? null : `hsp_${phone.id}_${secret}` };
+}
+
+/**
+ * End a phone's key for home, when the phone itself says it has turned home
+ * off. False when the phone was removed meanwhile. Throws when it could not
+ * be saved, since a restart would bring the key back; it is over in memory
+ * all the same.
+ */
+export async function endHomeKey(id: string, mark: string | null): Promise<boolean> {
+  refuseUnreadable();
+  const phone = phonesUnder(mark).find((entry) => entry.id === id);
+  if (!phone) return false;
+  // Only beside a key for outside: a phone with a key for home alone would be left with none.
+  if (phone.keys.remote !== null) endHomeKeyOf(phone);
+  if (hasUnsavedPhones()) await save();
+  return true;
 }
 
 /** Out of the working copy, at once. The phone that was taken out, or null when it was not there. */

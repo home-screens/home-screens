@@ -135,6 +135,16 @@
         "maxBodyBytes": 8192
       },
       {
+        "method": "POST",
+        "path": "/api/phone/home",
+        "maxBodyBytes": 8192
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/phone/home",
+        "maxBodyBytes": 8192
+      },
+      {
         "method": "PUT",
         "path": "/api/phone/kid-pin",
         "maxBodyBytes": 8192
@@ -144,6 +154,16 @@
       {
         "method": "PUT",
         "path": "/api/phone/kid-pin"
+      }
+    ],
+    "fromOutsideOnly": [
+      {
+        "method": "POST",
+        "path": "/api/phone/home"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/phone/home"
       }
     ]
   },

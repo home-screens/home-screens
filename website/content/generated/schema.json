@@ -12904,6 +12904,19 @@
       ]
     },
     {
+      "path": "/api/phone/home",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "phone"
+        },
+        {
+          "method": "DELETE",
+          "access": "phone"
+        }
+      ]
+    },
+    {
       "path": "/api/phone/keys",
       "methods": [
         {

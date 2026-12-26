@@ -24,11 +24,13 @@ import { seedDataFile } from '@/test-utils';
 const PASSWORD = 'a-long-password-for-tests';
 
 let visitor = 0;
-function ask(url: string, init: { method?: string; key?: string; cookie?: string; body?: unknown; agent?: string } = {}): NextRequest {
+function ask(url: string, init: { method?: string; key?: string; cookie?: string; body?: unknown; agent?: string; throughDoor?: boolean } = {}): NextRequest {
   return new NextRequest(`http://localhost${url}`, {
     method: init.method ?? 'GET',
     headers: {
       [CLIENT_IP_HEADER]: `192.168.9.${visitor}`,
+      // A pass is taken through the remote door only.
+      ...(init.throughDoor ? { 'x-hs-remote': '1' } : {}),
       ...(init.agent ? { 'user-agent': init.agent } : {}),
       ...(init.key ? { authorization: `Bearer ${init.key}` } : {}),
       ...(init.cookie ? { cookie: init.cookie } : {}),
@@ -70,7 +72,7 @@ describe('a refusal on the phone app\'s routes', () => {
   it('is said that way on the routes that are open before anybody is signed in too', async () => {
     const noSense = await said(await hello.POST(ask('/api/phone/hello', { method: 'POST', body: { phone: 'a'.repeat(24), nonce: 'x' } })));
     expect(noSense).toEqual([400, { error: expect.stringMatching(/^Home Screens konnte damit nichts anfangen\./), code: 'phone.badRequest' }]);
-    const notLinked = await said(await signInRoute.POST(ask('/api/phone/sign-in', { method: 'POST', body: { pass: `hst_${'p'.repeat(40)}`, name: 'iPhone', platform: 'ios' } })));
+    const notLinked = await said(await signInRoute.POST(ask('/api/phone/sign-in', { method: 'POST', throughDoor: true, body: { pass: `hst_${'p'.repeat(40)}`, name: 'iPhone', platform: 'ios' } })));
     expect([notLinked[0], notLinked[1].code]).toEqual([409, 'phone.hubNotLinked']);
     expect(notLinked[1].error).toMatch(/^Dieses Home Screens ist nicht mehr mit deinem Konto verknüpft\./);
   });
@@ -105,16 +107,16 @@ describe('an answer that left a phone route with no code', () => {
     expect(bodyWithCode({ error: 'Not here.' }, 404)).toEqual({ error: 'Not here.' });
   });
 
-  const raw = (url: string, body: string, init: { cookie?: string; key?: string } = {}) => new NextRequest(`http://localhost${url}`, {
+  const raw = (url: string, body: string, init: { cookie?: string; key?: string; throughDoor?: boolean } = {}) => new NextRequest(`http://localhost${url}`, {
     method: 'POST',
-    headers: { [CLIENT_IP_HEADER]: `192.168.9.${visitor}`, ...(init.cookie ? { cookie: init.cookie } : {}), ...(init.key ? { authorization: `Bearer ${init.key}` } : {}) },
+    headers: { [CLIENT_IP_HEADER]: `192.168.9.${visitor}`, ...(init.throughDoor ? { 'x-hs-remote': '1' } : {}), ...(init.cookie ? { cookie: init.cookie } : {}), ...(init.key ? { authorization: `Bearer ${init.key}` } : {}) },
     body,
   });
 
   it('says a body that is not JSON was not understood, in the household\'s language', async () => {
     const answers = [
       await keys.POST(raw('/api/phone/keys', '{ not json', { cookie: await grownUp() })),
-      await signInRoute.POST(raw('/api/phone/sign-in', 'pass=1')),
+      await signInRoute.POST(raw('/api/phone/sign-in', 'pass=1', { throughDoor: true })),
     ];
     for (const answer of answers) {
       const [status, body] = await said(answer);
@@ -123,7 +125,7 @@ describe('an answer that left a phone route with no code', () => {
   });
 
   it('says a body that is too large is too much, with a code of its own', async () => {
-    const [status, body] = await said(await signInRoute.POST(raw('/api/phone/sign-in', JSON.stringify({ pass: 'x'.repeat(200_000) }))));
+    const [status, body] = await said(await signInRoute.POST(raw('/api/phone/sign-in', JSON.stringify({ pass: 'x'.repeat(200_000) }), { throughDoor: true })));
     expect([status, body]).toEqual([413, { error: 'Das ist zu viel auf einmal. Versuch es mit etwas Kleinerem.', code: 'phone.tooLarge' }]);
   });
 
