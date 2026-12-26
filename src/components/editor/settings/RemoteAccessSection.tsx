@@ -21,7 +21,7 @@ import {
   type NoticeAction, type RemoteAccessBody, type RemoteAccessStatus, type ViewNotice,
 } from '@/lib/remote-access-view';
 import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
-import { formatTimeOfDay } from '@/lib/timezone';
+import { formatTimeOfDay, spokenHour } from '@/lib/timezone';
 import { useEditorStore } from '@/stores/editor-store';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { DeviceCodeButton } from '../DeviceCodeParts';
@@ -181,6 +181,8 @@ export default function RemoteAccessSection() {
     place: settingsPlaceText(tCore, 'security'),
     // When signing in from outside starts again, on the household's clock.
     time: status.signInPausedUntil === null ? '' : formatTimeOfDay(new Date(status.signInPausedUntil), { timeFormat, locale, timezone }),
+    // The hour that time is read out at, for a language whose words around it change with the hour.
+    count: status.signInPausedUntil === null ? 0 : spokenHour(new Date(status.signInPausedUntil), { timeFormat, timezone }),
     tries: OUTSIDE_WRONG_TRIES,
     minutes: SIGN_IN_WINDOW_MS / 60_000,
     // The day an old helper stops, written out. It is a date with no time of day, so no clock moves it.

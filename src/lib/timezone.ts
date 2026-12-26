@@ -604,6 +604,17 @@ export function formatTimeOfDay(
   return text.replace(/[\u00a0\u202f]/g, ' ');
 }
 
+/**
+ * The hour a time of day is read out at: 1 for 1:05 AM and for 13:05 under a
+ * 12-hour clock, 13 under a 24-hour one. Spanish puts an article before the
+ * time that agrees with it ("a la 1:05", "a las 13:05"), so a sentence with a
+ * time in it passes this as `count` and Spanish keeps a `one` form.
+ */
+export function spokenHour(instant: Date, { timeFormat, timezone }: Pick<TimeOfDayFormat, 'timeFormat' | 'timezone'>): number {
+  const hour = Math.floor(wallClockParts(instant, timezone).minuteOfDay / 60);
+  return timeFormat === '24h' ? hour : hour % 12 || 12;
+}
+
 /** The hour through the minute (or second), with whatever the language puts between them (`8:05`, `8.05`, `8 h 05`). */
 function numbersOnly(parts: Intl.DateTimeFormatPart[]): string {
   const first = parts.findIndex((part) => part.type === 'hour');

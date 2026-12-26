@@ -6,6 +6,7 @@ import {
   localISODateTime,
   formatTimeInTZ,
   formatTimeOfDay,
+  spokenHour,
   tightHourLabel,
   formatDateInTZ,
   parseDateInTZ,
@@ -157,6 +158,26 @@ function walk(dir: string): string[] {
     return entry.isDirectory() ? walk(full) : [full];
   });
 }
+
+describe('spokenHour', () => {
+  const at = (hhmm: string) => new Date(`2026-03-10T${hhmm}:00Z`);
+
+  it.each([
+    ['00:30', 0, 12],
+    ['01:05', 1, 1],
+    ['12:00', 12, 12],
+    ['13:59', 13, 1],
+    ['16:00', 16, 4],
+  ])('reads %s as %i on a 24-hour clock and %i on a 12-hour one', (hhmm, h24, h12) => {
+    expect(spokenHour(at(hhmm), { timeFormat: '24h', timezone: 'UTC' })).toBe(h24);
+    expect(spokenHour(at(hhmm), { timeFormat: '12h', timezone: 'UTC' })).toBe(h12);
+  });
+
+  it('reads the hour in the zone it is given', () => {
+    expect(spokenHour(at('07:20'), { timeFormat: '24h', timezone: 'America/Chicago' })).toBe(2);
+    expect(spokenHour(at('07:20'), { timeFormat: '24h', timezone: 'Europe/Madrid' })).toBe(8);
+  });
+});
 
 describe('formatTimeOfDay', () => {
   const LOCALES = ['en-US', 'de-DE', 'fr-FR', 'es-ES', 'nl-NL', 'pt-BR', 'da-DK'];

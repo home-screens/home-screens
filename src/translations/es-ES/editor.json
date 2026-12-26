@@ -3050,7 +3050,10 @@
           "body": "Tu familia puede iniciar sesión en el editor y en el mando familiar desde cualquier sitio.",
           "notConnectedTitle": "El acceso remoto está activado, pero ahora mismo no se puede llegar a tu dirección",
           "pausedTitle": "El acceso remoto está activado, pero el inicio de sesión a través de tu dirección está en pausa",
-          "pausedBody": "Vuelve a funcionar a las {time}. En casa se puede iniciar sesión como siempre."
+          "pausedBody": {
+            "one": "Vuelve a funcionar a la {time}. En casa se puede iniciar sesión como siempre.",
+            "other": "Vuelve a funcionar a las {time}. En casa se puede iniciar sesión como siempre."
+          }
         },
         "stopped": {
           "password": "Home Screens desactivó tu dirección porque la contraseña ya no es lo bastante segura para el acceso remoto.",
@@ -3116,7 +3119,10 @@
         },
         "signInPaused": {
           "title": "Demasiadas contraseñas incorrectas",
-          "body": "Se escribió una contraseña incorrecta {tries} veces en {minutes} minutos a través de tu dirección, así que el inicio de sesión a través de ella está en pausa hasta las {time}. Nadie consiguió entrar. Iniciar sesión en casa sigue funcionando, y quien ya tenga la sesión iniciada la conserva. Si crees que alguien está probando contraseñas, usa una más larga."
+          "body": {
+            "one": "Se escribió una contraseña incorrecta {tries} veces en {minutes} minutos a través de tu dirección, así que el inicio de sesión a través de ella está en pausa hasta la {time}. Nadie consiguió entrar. Iniciar sesión en casa sigue funcionando, y quien ya tenga la sesión iniciada la conserva. Si crees que alguien está probando contraseñas, usa una más larga.",
+            "other": "Se escribió una contraseña incorrecta {tries} veces en {minutes} minutos a través de tu dirección, así que el inicio de sesión a través de ella está en pausa hasta las {time}. Nadie consiguió entrar. Iniciar sesión en casa sigue funcionando, y quien ya tenga la sesión iniciada la conserva. Si crees que alguien está probando contraseñas, usa una más larga."
+          }
         },
         "failed-unreachable": {
           "title": "No se pudo contactar con el servicio de acceso remoto",
@@ -3320,7 +3326,10 @@
         "connecting": "Intentando conectar…",
         "lastOpenedLabel": "Última vez que se abrió fuera de casa",
         "notOpenedYet": "Ninguna desde que Home Screens arrancó por última vez",
-        "signInPaused": "El inicio de sesión a través de tu dirección está en pausa hasta las {time}"
+        "signInPaused": {
+          "one": "El inicio de sesión a través de tu dirección está en pausa hasta la {time}",
+          "other": "El inicio de sesión a través de tu dirección está en pausa hasta las {time}"
+        }
       },
       "away": {
         "switch": "Ahora mismo no estás en casa, así que este interruptor está bloqueado. El acceso remoto solo se puede desactivar o activar en casa, con tu propia Wi-Fi, para que la dirección que estás usando no se pueda desactivar por error.",

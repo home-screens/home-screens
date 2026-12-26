@@ -3038,7 +3038,10 @@
           "body": "Sua família pode acessar o editor e o controle da família de qualquer lugar, entrando com a senha.",
           "notConnectedTitle": "O acesso remoto está ligado, mas seu endereço não responde agora",
           "pausedTitle": "O acesso remoto está ligado, mas o login pelo seu endereço está em pausa",
-          "pausedBody": "Volta a funcionar às {time}. Em casa dá para entrar normalmente."
+          "pausedBody": {
+            "one": "Volta a funcionar à {time}. Em casa dá para entrar normalmente.",
+            "other": "Volta a funcionar às {time}. Em casa dá para entrar normalmente."
+          }
         },
         "stopped": {
           "password": "O Home Screens desligou seu endereço porque a senha não é mais forte o bastante para o acesso remoto.",

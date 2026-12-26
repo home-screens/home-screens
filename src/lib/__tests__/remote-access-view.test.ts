@@ -525,3 +525,31 @@ describe('a helper the service says is too old', () => {
     expect(remoteAccessView(linked({}, ON)).notices).toEqual([]);
   });
 });
+
+describe('the time signing in starts again, in Spanish', () => {
+  // Spanish says "a la 1:05" and "a las 13:05": the page passes the hour as
+  // `count`, and each sentence with the time in it keeps a form for one o'clock.
+  it.each([
+    ['lead.on.pausedBody'],
+    ['notices.signInPaused.body'],
+    ['rows.signInPaused'],
+  ])('%s has an article for one o\'clock and one for every other hour', async (key) => {
+    const { default: es } = await import('@/translations/es-ES/editor.json');
+    const forms = key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown>)[part], es.settings.remoteAccessPage) as { one: string; other: string };
+    expect(forms.one).toMatch(/\bla \{time\}/);
+    expect(forms.other).toMatch(/\blas \{time\}/);
+    expect(forms.one.replace(/\bla \{time\}/, 'las {time}')).toBe(forms.other);
+  });
+});
+
+describe('the time signing in starts again, in Portuguese', () => {
+  // Portuguese says "à 1:05" and "às 13:05", and midnight takes "à" as well.
+  it('has a form for one o\'clock and one for the later hours', async () => {
+    const { default: pt } = await import('@/translations/pt-BR/editor.json');
+    const forms = pt.settings.remoteAccessPage.lead.on.pausedBody;
+    expect(forms.one).toMatch(/ à \{time\}/);
+    expect(forms.other).toMatch(/ às \{time\}/);
+    expect(forms.one.replace(' à {time}', ' às {time}')).toBe(forms.other);
+    expect(new Intl.PluralRules('pt-BR').select(0)).toBe('one');
+  });
+});
