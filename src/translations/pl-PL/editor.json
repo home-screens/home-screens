@@ -3295,6 +3295,10 @@
         "appearsAs": "Ta kopia Home Screens pojawi się na stronie internetowej pod nazwą „{name}”.",
         "waiting": "Oczekiwanie, aż dokończysz na stronie internetowej…",
         "check": "Na stronie internetowej zaloguj się, a potem wpisz ten kod (może być już wpisany). Zanim potwierdzisz, upewnij się, że strona pokazuje ten sam kod i nazwę „{name}”.",
+        "thenOpens": {
+          "fetched": "Gdy ta kopia Home Screens będzie powiązana i będzie mieć adres, dostęp zdalny włączy się automatycznie. Pobierze się mały program pomocniczy, około 40 MB, i potrwa to około minuty.",
+          "provided": "Gdy ta kopia Home Screens będzie powiązana i będzie mieć adres, dostęp zdalny włączy się automatycznie. Potrwa to około minuty."
+        },
         "cancelling": "Anulowanie…"
       },
       "chooseAddress": {

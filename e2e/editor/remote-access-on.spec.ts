@@ -49,6 +49,34 @@ const NEEDS_A_LOOK = 'nav [title="Home Screens Plus needs attention"]';
 const pageState = (page: import('@playwright/test').Page) => page.getByTestId('remote-access-page');
 const setUps = (service: FakeRemoteService) => service.calls.filter((call) => call.includes('/v1/hub/set-up')).length;
 
+test('a hub that was just linked turns remote access on by itself once the address is chosen, and a grown-up can still turn it off for good', async ({ page, service, hub }) => {
+  await linkedAndReady(page.request, hub, service);
+  // Linked afresh, with the address still to choose.
+  await page.request.delete('/api/remote-access');
+  service.reset();
+  await page.goto(PAGE_URL);
+  await page.getByTestId('remote-access-have-account').click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'code');
+  await expect(page.getByTestId('remote-access-code-panel')).toContainText('remote access turns on automatically');
+  service.approve();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'chooseAddress', { timeout: 30_000 });
+  expect(await doorIsOpen(hub)).toBe(false);
+
+  // Chosen on the website. Nothing is pressed here from now on.
+  service.routesTo = hub.doorPort;
+  service.standing = { subscribed: true, address: hub.door, next: 'setUp' };
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 60_000 });
+  expect(await doorIsOpen(hub)).toBe(true);
+  expect(setUps(service)).toBe(1);
+
+  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+  await page.waitForTimeout(20_000);
+  await page.reload();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'off');
+  expect(await doorIsOpen(hub)).toBe(false);
+});
+
 test('turning on walks the real steps and ends at "on", with the address, and no secret anywhere', async ({ page, playwright, service, hub }) => {
   await linkedAndReady(page.request, hub, service);
   await page.goto(PAGE_URL);

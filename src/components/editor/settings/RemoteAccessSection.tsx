@@ -408,6 +408,7 @@ export default function RemoteAccessSection() {
         <>
           <CodePanel
             linking={status.linking}
+            helper={status.helper}
             t={t}
             tCore={tCore}
             cancelling={busy === 'cancel'}
@@ -506,8 +507,9 @@ export default function RemoteAccessSection() {
 }
 
 /** The code, the way to the website and the wait: the page while a link is under way. */
-function CodePanel({ linking, t, tCore, cancelling, canCancel, onCancel }: {
+function CodePanel({ linking, helper, t, tCore, cancelling, canCancel, onCancel }: {
   linking: NonNullable<RemoteAccessStatus['linking']>;
+  helper: RemoteAccessStatus['helper'];
   t: TranslateFn;
   tCore: TranslateFn;
   cancelling: boolean;
@@ -540,6 +542,7 @@ function CodePanel({ linking, t, tCore, cancelling, canCancel, onCancel }: {
         <FieldHint className="mt-1.5">
           {t(`${PAGE}.code.check`, { name: linking.label })}
         </FieldHint>
+        {helper !== 'none' && <FieldHint className="mt-1.5">{t(`${PAGE}.code.thenOpens.${helper}`)}</FieldHint>}
         <div className="mt-3">
           <Button size="sm" disabled={!canCancel} onClick={onCancel} data-testid="remote-access-cancel">
             {cancelling ? t(`${PAGE}.code.cancelling`) : tCore('actions.cancel')}

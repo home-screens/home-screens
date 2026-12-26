@@ -3219,6 +3219,10 @@
         "appearsAs": "Sul sito questa installazione di Home Screens comparirà con il nome «{name}».",
         "waiting": "In attesa che tu concluda sul sito…",
         "check": "Sul sito fai l'accesso, poi scrivi questo codice (potresti trovarlo già compilato). Prima di confermare, controlla che il sito mostri questo stesso codice e il nome «{name}».",
+        "thenOpens": {
+          "fetched": "Quando questo Home Screens è collegato e ha un indirizzo, l'accesso da remoto si attiva automaticamente. Viene scaricato un piccolo programma di supporto, circa 40 MB. Ci vuole circa un minuto.",
+          "provided": "Quando questo Home Screens è collegato e ha un indirizzo, l'accesso da remoto si attiva automaticamente. Ci vuole circa un minuto."
+        },
         "cancelling": "Annullamento…"
       },
       "chooseAddress": {

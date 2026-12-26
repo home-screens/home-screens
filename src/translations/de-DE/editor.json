@@ -3219,6 +3219,10 @@
         "appearsAs": "Dieses Home Screens erscheint auf der Website als „{name}“.",
         "waiting": "Home Screens wartet, bis du auf der Website fertig bist…",
         "check": "Melde dich auf der Website an und gib dann diesen Code ein (vielleicht ist er schon ausgefüllt). Bevor du bestätigst, prüfe, ob die Website denselben Code und den Namen „{name}“ anzeigt.",
+        "thenOpens": {
+          "fetched": "Sobald dieses Home Screens verknüpft ist und eine Adresse hat, wird der Fernzugriff automatisch eingeschaltet. Dabei wird ein kleines Hilfsprogramm heruntergeladen, etwa 40 MB. Das dauert ungefähr eine Minute.",
+          "provided": "Sobald dieses Home Screens verknüpft ist und eine Adresse hat, wird der Fernzugriff automatisch eingeschaltet. Das dauert ungefähr eine Minute."
+        },
         "cancelling": "Wird abgebrochen…"
       },
       "chooseAddress": {

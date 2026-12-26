@@ -3219,6 +3219,10 @@
         "appearsAs": "This Home Screens will appear on the website as “{name}”.",
         "waiting": "Waiting for you to finish on the website…",
         "check": "On the website, sign in, then type this code (it may already be filled in). Before you confirm, check that the website shows this same code and the name “{name}”.",
+        "thenOpens": {
+          "fetched": "Once this Home Screens is linked and has an address, remote access turns on automatically. It downloads a small helper program, about 40 MB, and takes about a minute.",
+          "provided": "Once this Home Screens is linked and has an address, remote access turns on automatically. It takes about a minute."
+        },
         "cancelling": "Cancelling…"
       },
       "chooseAddress": {

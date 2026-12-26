@@ -122,7 +122,7 @@ describe('data/remote-access.json', () => {
   it('a key always wins: it replaces a code, and an ending', async () => {
     await savePendingLink(PENDING);
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null }, ended: null, access: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null, opensItself: false }, ended: null, access: null });
     // The long code is gone from the file once it has done its job.
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(PENDING.deviceCode);
   });

@@ -120,7 +120,7 @@ export type TurnOnRefusal = 'cannotRun' | 'blocked' | 'doorMoved';
 export interface RemoteLine {
   facts(access: AccessState | null): AccessFacts;
   /** Starts turning on, or tries again. The steps carry on after this answers. */
-  turnOn(hubKey: string, address: string | null): Promise<{ ok: true } | { ok: false; refusal: TurnOnRefusal }>;
+  turnOn(hubKey: string, address: string | null, keepTrying?: boolean): Promise<{ ok: true } | { ok: false; refusal: TurnOnRefusal }>;
   /** A grown-up turned it off, or cancelled turning on. Link, helper and address are kept. */
   turnOff(hubKey: string): Promise<void>;
   /** Stops everything and removes the helper and its secret, before the hub is unlinked. */
@@ -664,7 +664,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
       };
     },
 
-    turnOn(hubKey, address) {
+    turnOn(hubKey, address, keepTrying = false) {
       return inTurn<{ ok: true } | { ok: false; refusal: TurnOnRefusal }>(async () => {
         if (!deps.helper) return { ok: false, refusal: 'cannotRun' };
         if (!deps.door.whereServiceSends()) return { ok: false, refusal: 'doorMoved' };
@@ -674,7 +674,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         if (!unsaved && before?.wanted && !before.failed && (step !== null || up)) return { ok: true };
         await updateAccess(hubKey, (access) => ({ ...access, wanted: true, stopped: null, failed: null, address: address ?? access.address, cutOffOwed: false }));
         unsaved = null;
-        begin(hubKey);
+        begin(hubKey, keepTrying);
         return { ok: true };
       });
     },

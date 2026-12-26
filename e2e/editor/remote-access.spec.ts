@@ -202,6 +202,9 @@ test('linking: the code shows, the website says yes, and the page moves on by it
   expect(kept).not.toContain(code.deviceCode);
   expect(statSync(linkFile(offeringServer)).mode & 0o777).toBe(0o600);
 
+  // This hub would now turn remote access on by itself, at an address that leads nowhere.
+  // Turned off while it waits, it only follows along. remote-access-on.spec.ts has the turning on.
+  expect((await page.request.delete('/api/remote-access/on')).status()).toBe(200);
   // The address is chosen on the website; the page follows what the service says.
   service.standing = { subscribed: true, address: 'https://smith.homescreens.example', next: 'setUp' };
   await expect(page.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });

@@ -3219,6 +3219,10 @@
         "appearsAs": "Deze Home Screens komt op de website te staan als “{name}”.",
         "waiting": "Wachten tot je klaar bent op de website…",
         "check": "Meld je aan op de website en typ daarna deze code (misschien is hij al ingevuld). Controleer voordat je bevestigt of de website dezelfde code en de naam “{name}” toont.",
+        "thenOpens": {
+          "fetched": "Zodra deze Home Screens is gekoppeld en een adres heeft, gaat toegang op afstand automatisch aan. Er wordt een klein hulpprogramma gedownload van ongeveer 40 MB. Dat duurt ongeveer een minuut.",
+          "provided": "Zodra deze Home Screens is gekoppeld en een adres heeft, gaat toegang op afstand automatisch aan. Dat duurt ongeveer een minuut."
+        },
         "cancelling": "Annuleren…"
       },
       "chooseAddress": {

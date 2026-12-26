@@ -3219,6 +3219,10 @@
         "appearsAs": "Denne Home Screens kommer til at hedde “{name}” på hjemmesiden.",
         "waiting": "Venter på, at I bliver færdige på hjemmesiden…",
         "check": "Log ind på hjemmesiden, og skriv så denne kode (måske står den der allerede). Før I bekræfter, så tjek, at hjemmesiden viser den samme kode og navnet “{name}”.",
+        "thenOpens": {
+          "fetched": "Når denne Home Screens er knyttet til og har en adresse, slås fjernadgang til automatisk. Der hentes et lille hjælpeprogram på cirka 40 MB, og det tager omkring et minut.",
+          "provided": "Når denne Home Screens er knyttet til og har en adresse, slås fjernadgang til automatisk. Det tager omkring et minut."
+        },
         "cancelling": "Annullerer…"
       },
       "chooseAddress": {

@@ -3219,6 +3219,10 @@
         "appearsAs": "Home Screens vises på nettstedet som «{name}».",
         "waiting": "Venter på at du blir ferdig på nettstedet…",
         "check": "På nettstedet logger du inn og skriver inn denne koden (den kan allerede være fylt ut). Før du bekrefter, sjekker du at nettstedet viser den samme koden og navnet «{name}».",
+        "thenOpens": {
+          "fetched": "Når denne Home Screens er knyttet til og har en adresse, slås fjerntilgang på automatisk. Det lastes ned et lite hjelpeprogram på omtrent 40 MB, og det tar omtrent et minutt.",
+          "provided": "Når denne Home Screens er knyttet til og har en adresse, slås fjerntilgang på automatisk. Det tar omtrent et minutt."
+        },
         "cancelling": "Avbryter…"
       },
       "chooseAddress": {

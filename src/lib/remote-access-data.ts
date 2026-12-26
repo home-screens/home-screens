@@ -49,6 +49,12 @@ export interface HubLink {
    */
   refusedSeenMs: number;
   refusedLastAt: number | null;
+  /**
+   * The hub turns remote access on by itself once it can, because it was
+   * linked to do just that. Read through `stillToOpen`, which knows when
+   * that is over.
+   */
+  opensItself: boolean;
 }
 
 /** How long a key the service says it does not know is kept, and asked about again, before the hub gives the link up. */
@@ -236,6 +242,7 @@ function clean(raw: unknown): RemoteAccessFile {
         refusedSince: isTime(file.linked.refusedSince) ? file.linked.refusedSince : null,
         refusedSeenMs: isTime(file.linked.refusedSince) && isTime(file.linked.refusedSeenMs) ? file.linked.refusedSeenMs : 0,
         refusedLastAt: isTime(file.linked.refusedSince) && isTime(file.linked.refusedLastAt) ? file.linked.refusedLastAt : null,
+        opensItself: file.linked.opensItself === true,
       }
     : null;
   const ended = file.ended === 'expired' || file.ended === 'refused' || file.ended === 'unlinkedElsewhere' ? file.ended : null;
@@ -247,6 +254,15 @@ export async function readRemoteAccess(): Promise<RemoteAccessFile> {
   return clean(await store.read());
 }
 
+/**
+ * Whether this hub still has to turn remote access on by itself after being
+ * linked. Over for good the first time it is turned on or off, by the hub or
+ * by a grown-up: either writes `access`.
+ */
+export function stillToOpen(file: RemoteAccessFile): boolean {
+  return file.linked?.opensItself === true && file.linked.refusedSince === null && file.access === null;
+}
+
 /** A new code is on the screen. Whatever the last try ended with is forgotten. */
 export async function savePendingLink(linking: PendingLink): Promise<void> {
   await store.updateAtomic((before) => ({ ...clean(before), linking, ended: null }));
@@ -256,8 +272,8 @@ export async function savePendingLink(linking: PendingLink): Promise<void> {
  * The website said yes: keep the key. A key always wins, whatever else the
  * file held, since the service hands it over once and never again.
  */
-export async function saveHubLink(linked: Omit<HubLink, 'refusedSince' | 'refusedSeenMs' | 'refusedLastAt'>): Promise<void> {
-  await store.updateAtomic(() => ({ linking: null, linked: { ...linked, ...KEY_KNOWN }, ended: null, access: null }));
+export async function saveHubLink({ opensItself = false, ...linked }: Pick<HubLink, 'hubKey' | 'label' | 'linkedAt'> & { opensItself?: boolean }): Promise<void> {
+  await store.updateAtomic(() => ({ linking: null, linked: { ...linked, ...KEY_KNOWN, opensItself }, ended: null, access: null }));
 }
 
 /**

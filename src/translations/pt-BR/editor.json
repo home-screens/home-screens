@@ -3219,6 +3219,10 @@
         "appearsAs": "Este Home Screens vai aparecer no site como “{name}”.",
         "waiting": "Esperando você terminar no site…",
         "check": "No site, entre na sua conta e digite este código (ele pode já estar preenchido). Antes de confirmar, confira se o site mostra este mesmo código e o nome “{name}”.",
+        "thenOpens": {
+          "fetched": "Quando este Home Screens estiver vinculado e tiver um endereço, o acesso remoto liga automaticamente. Ele baixa um pequeno programa ajudante, de cerca de 40 MB, e leva mais ou menos um minuto.",
+          "provided": "Quando este Home Screens estiver vinculado e tiver um endereço, o acesso remoto liga automaticamente. Leva mais ou menos um minuto."
+        },
         "cancelling": "Cancelando…"
       },
       "chooseAddress": {

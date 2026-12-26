@@ -114,6 +114,10 @@ export async function linkedAndReady(request: APIRequestContext, hub: OnHub, ser
 
   expect((await request.post('/api/remote-access/link')).status()).toBe(200);
   service.approve();
+  // A hub that was just linked turns remote access on by itself as soon as its address is chosen.
+  // Turned off while it still waits for that, it leaves the turning on to the case.
+  await expect.poll(async () => (await readStatus(request)).linked?.step, { timeout: 30_000 }).toBe('chooseAddress');
+  expect((await request.delete('/api/remote-access/on')).status()).toBe(200);
   service.standing = { subscribed: true, address: hub.door, next: 'setUp' };
   service.routesTo = hub.doorPort;
   await expect.poll(async () => (await readStatus(request)).linked?.step, { timeout: 30_000 }).toBe('ready');

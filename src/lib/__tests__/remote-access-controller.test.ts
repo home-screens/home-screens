@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { createRemoteAccessController, type RemoteAccessDeps } from '../remote-access-controller';
-import { readRemoteAccess } from '../remote-access-data';
+import { readRemoteAccess, saveHubLink } from '../remote-access-data';
 import type { LinkPoll, RemoteService, ServiceFailure } from '../remote-service';
 import { madeUpLine } from './helpers/remote-access-rig';
 import { REMOTE_HELPER_VERSION } from '../remote-helper-release';
@@ -16,6 +16,8 @@ const NEVER_ON = {
   state: 'off', step: null, problem: null, stopped: null, everOn: false,
   link: 'notConnected', starting: false, retrying: false, linkSince: 0, lastConnectedAt: null, lastOpenedAt: null,
 };
+/** Linked, with the family's address still to be chosen on the website. */
+const NO_ADDRESS = { ok: true, subscribed: true, address: null, next: 'chooseAddress', setUp: false, website: 'https://account.example', nextUrl: null, helper: null } as const;
 const TOO_MANY: ServiceFailure = { ok: false, reason: 'refused', status: 429, code: 'request.tooMany' };
 
 /**
@@ -175,17 +177,18 @@ describe('linking a hub', () => {
 
   it('keeps the key the moment it is handed over, and stops asking', async () => {
     const { controller, state, pass, waiting } = rig();
+    state.standing = NO_ADDRESS;
     state.polls = [{ ok: true, status: 'pending', interval: 5 }, { ok: true, status: 'linked', hubKey: HUB_KEY }];
     await controller.startLinking();
     await pass(10);
-    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null }, ended: null, access: null });
+    expect(await readRemoteAccess()).toEqual({ linking: null, linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 10_000, refusedSince: null, refusedSeenMs: 0, refusedLastAt: null, opensItself: true }, ended: null, access: null });
     expect(state.notes).toEqual(['linked']);
-    expect(waiting()).toBe(0);
+    expect(waiting()).toBe(1);
     await pass(60);
     expect(state.asked).toEqual([5, 10]);
 
     const facts = await controller.facts();
-    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, keyRefused: false, step: 'ready', address: 'https://smith.example', website: 'https://account.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
+    expect(facts.linked).toEqual({ label: 'Kitchen', reachable: true, keyRefused: false, step: 'chooseAddress', address: null, website: 'https://account.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
     expect(JSON.stringify(facts)).not.toContain(HUB_KEY);
   });
 
@@ -245,6 +248,7 @@ describe('linking a hub', () => {
 
   it('a yes that lands while cancel is pressed still links: the key is never thrown away', async () => {
     const { controller, state, pass, deps } = rig();
+    state.standing = NO_ADDRESS;
     let answer!: (value: LinkPoll) => void;
     deps.service!.pollLink = () => new Promise<LinkPoll>((resolve) => { answer = resolve; });
     await controller.startLinking();
@@ -272,6 +276,7 @@ describe('linking a hub', () => {
 
   it('collects a key from a service that comes back in time', async () => {
     const { controller, state, pass } = rig();
+    state.standing = NO_ADDRESS;
     state.polls = [UNREACHABLE, UNREACHABLE, { ok: true, status: 'linked', hubKey: HUB_KEY }];
     await controller.startLinking();
     await pass(15);
@@ -299,6 +304,7 @@ describe('linking a hub', () => {
     await first.controller.startLinking();
     // A second controller is the hub after a restart: same file, nothing in memory.
     const second = rig();
+    second.state.standing = NO_ADDRESS;
     second.state.polls = [{ ok: true, status: 'linked', hubKey: HUB_KEY }];
     await second.controller.resume();
     await second.controller.resume();
@@ -327,6 +333,7 @@ describe('what stops linking from starting', () => {
 
   it('a hub that is linked already', async () => {
     const { controller, state, pass } = rig();
+    state.standing = NO_ADDRESS;
     state.polls = [{ ok: true, status: 'linked', hubKey: HUB_KEY }];
     await controller.startLinking();
     await pass(5);
@@ -335,11 +342,11 @@ describe('what stops linking from starting', () => {
 });
 
 describe('a linked hub', () => {
+  /** Linked, with remote access never turned on and not about to turn itself on. */
   async function linkedRig() {
     const made = rig();
-    made.state.polls = [{ ok: true, status: 'linked', hubKey: HUB_KEY }];
-    await made.controller.startLinking();
     await made.pass(5);
+    await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5000 });
     return made;
   }
 
@@ -402,7 +409,7 @@ describe('a linked hub', () => {
     state.standing = NOT_KNOWN;
     expect((await controller.facts()).linked).toMatchObject({ label: 'Kitchen', keyRefused: true });
     expect((await readRemoteAccess()).linked).toMatchObject({ hubKey: HUB_KEY, refusedSince: 5000 });
-    expect(state.notes).toEqual(['linked']);
+    expect(state.notes).toEqual([]);
     expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'notLinked' });
     // With no page open, about every quarter of an hour.
     const before = state.standingAsks;
@@ -419,7 +426,7 @@ describe('a linked hub', () => {
     expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
     await pass(60 * 60 + 60);
     expect(await controller.facts()).toEqual({ serviceConfigured: true, helper: 'fetched', ended: 'unlinkedElsewhere', linking: null, linked: null });
-    expect(state.notes).toEqual(['linked', 'unlinkedElsewhere']);
+    expect(state.notes).toEqual(['unlinkedElsewhere']);
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(HUB_KEY);
     // Nothing goes on asking about a link that is gone.
     const asks = state.standingAsks;
@@ -519,9 +526,8 @@ describe('opening a linked hub\'s address', () => {
   }
   const linkedRig = async (over: Partial<RemoteAccessDeps> = {}) => {
     const made = rig(over);
-    made.state.polls = [{ ok: true, status: 'linked', hubKey: HUB_KEY }];
-    await made.controller.startLinking();
     await made.pass(5);
+    await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5000 });
     return made;
   };
   const stateOf = async (controller: ReturnType<typeof rig>['controller']) => (await controller.facts()).linked?.access.state;
@@ -539,6 +545,109 @@ describe('opening a linked hub\'s address', () => {
       expect(text).not.toContain(SECRET);
     }
     expect(JSON.stringify(facts)).not.toContain(HUB_KEY);
+  });
+
+  describe('by itself, once linked', () => {
+    /** Links through the website's yes, as a family does. Nobody presses anything after that. */
+    async function justLinked(set: (made: ReturnType<typeof rig>) => void = () => {}, over: Partial<RemoteAccessDeps> = {}) {
+      const made = rig(over);
+      made.state.polls = [{ ok: true, status: 'linked', hubKey: HUB_KEY }];
+      set(made);
+      await made.controller.startLinking();
+      await made.pass(5);
+      return made;
+    }
+    const isOpen = (made: ReturnType<typeof rig>) => async () => (await readRemoteAccess()).access?.proved === true && made.world.doorOpen;
+
+    it('opens straight away when the address is chosen already, with no page open', async () => {
+      const made = await justLinked();
+      await until(isOpen(made));
+      expect(await stateOf(made.controller)).toBe('on');
+    });
+
+    it('waits for the address, and opens soon after it is chosen', async () => {
+      const made = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      await made.pass(10 * 60);
+      expect(made.world.did).toEqual([]);
+      made.state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' };
+      await made.pass(15);
+      await until(isOpen(made));
+    });
+
+    it('opens as the page is read, so the page never offers a button for it', async () => {
+      const made = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      expect(await stateOf(made.controller)).toBe('off');
+      made.state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' };
+      await made.pass(11);
+      expect(await stateOf(made.controller)).not.toBe('off');
+      // Seen through to the end, so nothing of this hub is still under way in the next case.
+      await until(isOpen(made));
+    });
+
+    it('asks less often once the address has been left for later', async () => {
+      const made = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      await made.pass(2 * 60 * 60);
+      const before = made.state.standingAsks;
+      await made.pass(60 * 60);
+      expect(made.state.standingAsks - before).toBe(12);
+    });
+
+    it('goes on waiting after a restart', async () => {
+      await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      const after = rig();
+      await after.controller.resume();
+      await after.pass(15);
+      await until(isOpen(after));
+    });
+
+    it('stays closed while something is in the way, and opens once it is put right', async () => {
+      const made = await justLinked(({ world }) => { world.block = 'noPassword'; });
+      await made.pass(60);
+      expect(await stateOf(made.controller)).toBe('off');
+      expect(made.world.did).toEqual([]);
+      made.world.block = null;
+      await made.pass(15);
+      await until(isOpen(made));
+    });
+
+    it('is not opened again after a grown-up turned it off, before or after it opened', async () => {
+      const early = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      await early.controller.turnOff();
+      early.state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' };
+      await early.pass(60 * 60);
+      expect(await stateOf(early.controller)).toBe('off');
+      expect(early.world.doorOpen).toBe(false);
+
+      await fs.rm(FILE(), { force: true });
+      const late = await justLinked();
+      await until(isOpen(late));
+      await late.controller.turnOff();
+      await late.pass(60 * 60);
+      const restarted = rig();
+      await restarted.controller.resume();
+      await restarted.pass(60 * 60);
+      expect(await stateOf(restarted.controller)).toBe('off');
+      expect(restarted.world.doorOpen).toBe(false);
+    });
+
+    it('stops waiting when the hub is unlinked first, and never waits where there is no helper', async () => {
+      const made = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      await made.controller.remove();
+      await made.pass(15);
+      expect(made.waiting()).toBe(0);
+      const none = await justLinked(() => {}, { line: madeUpLine({ helper: null }).line });
+      expect(none.waiting()).toBe(0);
+      expect((await readRemoteAccess()).access).toBeNull();
+    });
+
+    it('opens once a service that lost track of the hub knows it again', async () => {
+      const made = await justLinked(({ state }) => { state.standing = NOT_KNOWN; });
+      await made.pass(60);
+      expect(made.world.did.filter((what) => what !== 'helper.stop' && what !== 'door.close' && what !== 'removeSecret')).toEqual([]);
+      made.state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' };
+      await made.pass(16 * 60);
+      await until(isOpen(made));
+    });
   });
 
   it('is refused on a hub that is not linked', async () => {

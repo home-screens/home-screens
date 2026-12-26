@@ -3231,6 +3231,10 @@
         "appearsAs": "Este Home Screens aparecerá en el sitio web como «{name}».",
         "waiting": "Esperando a que termines en el sitio web…",
         "check": "En el sitio web, inicia sesión y escribe este código (puede que ya esté escrito). Antes de confirmar, comprueba que el sitio web muestra este mismo código y el nombre «{name}».",
+        "thenOpens": {
+          "fetched": "Cuando este Home Screens esté vinculado y tenga una dirección, el acceso remoto se activa automáticamente. Se descarga el ayudante, un programa pequeño de unos 40 MB, y tarda más o menos un minuto.",
+          "provided": "Cuando este Home Screens esté vinculado y tenga una dirección, el acceso remoto se activa automáticamente. Tarda más o menos un minuto."
+        },
         "cancelling": "Cancelando…"
       },
       "chooseAddress": {

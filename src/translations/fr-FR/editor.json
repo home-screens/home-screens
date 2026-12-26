@@ -3219,6 +3219,10 @@
         "appearsAs": "Ce Home Screens apparaîtra sur le site web sous le nom « {name} ».",
         "waiting": "Home Screens attend que vous terminiez sur le site web…",
         "check": "Sur le site web, connectez-vous, puis saisissez ce code (il est peut-être déjà rempli). Avant de confirmer, vérifiez que le site web affiche ce même code et le nom « {name} ».",
+        "thenOpens": {
+          "fetched": "Une fois ce Home Screens relié et son adresse choisie, l’accès à distance s’active automatiquement. Un petit programme, l’assistant d’accès à distance (environ 40 Mo), est téléchargé, et cela prend à peu près une minute.",
+          "provided": "Une fois ce Home Screens relié et son adresse choisie, l’accès à distance s’active automatiquement. Cela prend à peu près une minute."
+        },
         "cancelling": "Annulation…"
       },
       "chooseAddress": {
