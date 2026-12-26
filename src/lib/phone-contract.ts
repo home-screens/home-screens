@@ -41,6 +41,9 @@ const HOME_EXAMPLES = [
   { phoneId: '0123456789abcdef01234567', sealKey: Buffer.alloc(32, 7).toString('base64'), nonce: Buffer.from([...Array(32).keys()]).toString('base64'), host: 'kitchen.local:3000' },
 ];
 
+/** The parts of the answer to GET /api/phone/hello, by where they are said. The route's tests hold it to this. */
+export const PHONE_HELLO = { everywhere: ['app'], atHomeOnly: ['password', 'name'] } as const;
+
 /** `sealVectors` is `src/lib/__tests__/fixtures/seal-vectors.json`, which the hub's own sealing is tested against. */
 export function phoneContract(sealVectors: unknown) {
   return {
@@ -52,6 +55,8 @@ export function phoneContract(sealVectors: unknown) {
       minApp: MIN_APP,
       userAgent: { app: 'HomeScreensApp/<number>', several: 'HomeScreensSeveral/1' },
     },
+    /** What GET /api/phone/hello answers with no key: `app` at both doors, the rest at a home address and never through the remote door. `name` is what the household calls this hub, as `hubName` beside a new key is. */
+    hello: { ...PHONE_HELLO },
     /** The sign-in cookie has a name for each way in to the hub (`session-cookie.ts`). */
     sessionCookie: {
       /** At the hub's address on the home network (plain http). */

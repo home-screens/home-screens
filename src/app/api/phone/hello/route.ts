@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { errorResponse, parseJsonBody, SMALL_BODY_BYTES, withoutDetail } from '@/lib/api-utils';
 import { currentSignInMark, isAuthEnabled, phoneUnknown } from '@/lib/auth';
+import { readConfig } from '@/lib/config';
+import { hubName } from '@/lib/hub-name';
 import { PHONE_APP_VERSION } from '@/lib/phone-app';
 import { answerPhoneApp } from '@/lib/phone-answer';
 import { earlierKeys, goneKeyFor, phonesUnder } from '@/lib/phone-keys-file';
@@ -19,8 +21,12 @@ export const dynamic = 'force-dynamic';
  *
  * At home it also says whether the hub has a password (`password`), which
  * anybody there can see by opening a page: a phone joining at home asks for
- * one, or joins with a tap. Through the remote door it never says, where a
- * hub with no password lets nothing in anyway.
+ * one, or joins with a tap. And it says the household's name for this hub
+ * (`name`, the `hubName` a new key comes with), so a phone that typed an
+ * address has more than numbers to call it on the password screen. That is
+ * no more than anybody at home reads on the wall. Through the remote door it
+ * says neither: a hub with no password lets nothing in there anyway, and a
+ * stranger is not told what a household calls its home.
  *
  * The other direction is checked here: an app too old for this hub is
  * refused `426 app.tooOld` on every `/api/phone/*` route (`phone-answer.ts`).
@@ -28,7 +34,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest): Promise<Response> {
   return answerPhoneApp(request, async () => {
     try {
-      const atHome = isRemoteRequest(request) ? {} : { password: await isAuthEnabled() };
+      const atHome = isRemoteRequest(request) ? {} : { password: await isAuthEnabled(), name: hubName(await readConfig()) };
       return NextResponse.json({ app: PHONE_APP_VERSION, ...atHome }, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
       return withoutDetail(errorResponse(error, 'Failed to answer the phone'));

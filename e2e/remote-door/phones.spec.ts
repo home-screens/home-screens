@@ -28,7 +28,9 @@ test.beforeAll(async ({ playwright }) => {
   // With no password yet, a phone at home joins for the asking, as anybody there gets the pages. Setting one ends its key.
   const joined = await atHome.post('/api/phone/keys', { data: { name: 'Before the password', platform: 'ios' } });
   expect(joined.status()).toBe(200);
-  const { key: earlyKey } = await joined.json() as { key: string };
+  const { key: earlyKey, hubName } = await joined.json() as { key: string; hubName: string };
+  // At home a phone is told what the household calls this hub before it has a key: the same name the key comes with.
+  expect(await (await atHome.get('/api/phone/hello')).json()).toEqual({ app: 1, password: false, name: hubName });
   const early = { authorization: `Bearer ${earlyKey}` };
   expect(await (await atHome.get('/api/phone/me', { headers: early })).json()).toMatchObject({ kidLock: 'none', view: { kind: 'grownUp' } });
   // Kid view there is left with a PIN, which a grown-up's phone sets first.

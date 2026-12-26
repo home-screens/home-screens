@@ -26,6 +26,8 @@ import { clearAuthCache, clearPassword, hasEditorSession, kidLock, revokeAllSess
 import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetConfigReadCacheForTests } from '@/lib/config-cache';
 import { guessKey } from '@/lib/guess-key';
+import { hubName } from '@/lib/hub-name';
+import { PHONE_HELLO } from '@/lib/phone-contract';
 import { checkPhoneKey } from '@/lib/phone-auth';
 import { GONE_PHONE_LIFE_MS, HUB_ID, MAX_GONE_PHONES, __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { GONE_USE, HOME_PROOF_USE, goneAnswer, goneKeyOf, proofForPhone } from '@/lib/phone-proof';
@@ -146,12 +148,27 @@ describe('the proof at home', () => {
     expect(await named.json()).toEqual({ app: 1, proof: proofForPhone(phone, NONCE, 'smith.homescreens.link', HOME_PROOF_USE) });
   });
 
-  it('says at home whether the hub has a password, and never through the remote door', async () => {
-    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true });
+  it('says at home whether the hub has a password and what the household calls it, and neither through the remote door', async () => {
+    // With no wall named, the name is the computer's, as beside a new key.
+    const computer = hubName({ displays: [] });
+    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true, name: computer });
     expect(await (await hello.GET(ask('/api/phone/hello', { headers: OUTSIDE }))).json()).toEqual({ app: 1 });
     await clearPassword();
-    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: false });
+    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: false, name: computer });
     expect(await (await hello.GET(ask('/api/phone/hello', { headers: OUTSIDE }))).json()).toEqual({ app: 1 });
+  });
+
+  it('says the name of the main wall, the same one a new key comes with, and only at home', async () => {
+    await seedDataFile('data/config.json', { version: 1, screens: [], settings: { calendar: {} }, displays: [{ id: 'main', name: 'Kitchen' }, { id: 'den', name: 'Den' }] });
+    __resetConfigReadCacheForTests();
+    const atHome = await (await hello.GET(ask('/api/phone/hello'))).json();
+    expect(atHome).toEqual({ app: 1, password: true, name: 'Kitchen' });
+    expect((await join()).hubName).toBe(atHome.name);
+    // Exactly the parts the contract lists, at each door.
+    expect(Object.keys(atHome).sort()).toEqual([...PHONE_HELLO.everywhere, ...PHONE_HELLO.atHomeOnly].sort());
+    const outside = await (await hello.GET(ask('/api/phone/hello', { headers: OUTSIDE }))).json();
+    expect(Object.keys(outside)).toEqual([...PHONE_HELLO.everywhere]);
+    expect(JSON.stringify(outside)).not.toContain('Kitchen');
   });
 
   it('takes nothing but an id and 32 random bytes at home either', async () => {
@@ -373,7 +390,7 @@ describe('a hub with no password', () => {
   beforeEach(async () => { await clearPassword(); });
 
   it('gives a key at home with no sign-in, with its view, and none from outside', async () => {
-    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: false });
+    expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: false, name: hubName({ displays: [] }) });
     const res = await joinOpen('install-0001');
     const made = await res.json() as Made;
     expect(res.status).toBe(200);
@@ -611,7 +628,7 @@ describe('a hub with no password', () => {
       const auth = await saved('auth.json');
       expect([auth.kidPin, auth.openSecret]).toEqual([undefined, undefined]);
       expect(await kidLock()).toBe('password');
-      expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true });
+      expect(await (await hello.GET(ask('/api/phone/hello'))).json()).toEqual({ app: 1, password: true, name: hubName({ displays: [] }) });
       // No key without the password now, and the password is what kid view is left with.
       expect((await joinOpen('install-kid-01')).status).toBe(401);
       const typed = await join('Parent', {}, 'install-parent');
@@ -732,7 +749,7 @@ describe('the door, from the stamp to the route', () => {
     const home = proofForPhone(phone, NONCE, HOME, HOME_PROOF_USE);
     expect(await send('POST', '/api/phone/hello', {}, question(phone.id))).toMatchObject({ status: 200, body: { app: 1, proof: home } });
     expect(await send('POST', '/api/phone/hello', { [REMOTE_HEADER]: '1', 'x-hs-client-ip': '203.0.113.9', 'x-hs-via-trusted-proxy': '1' }, question(phone.id))).toMatchObject({ status: 200, body: { proof: home } });
-    expect((await send('GET', '/api/phone/hello', { [REMOTE_HEADER]: '1' })).body).toEqual({ app: 1, password: true });
+    expect((await send('GET', '/api/phone/hello', { [REMOTE_HEADER]: '1' })).body).toEqual({ app: 1, password: true, name: hubName({ displays: [] }) });
     // The key made at home is good there, with the mark made up as without.
     expect((await send('GET', '/api/phone/me', { authorization: `Bearer ${phone.key}`, [REMOTE_HEADER]: '1' })).status).toBe(200);
   });
