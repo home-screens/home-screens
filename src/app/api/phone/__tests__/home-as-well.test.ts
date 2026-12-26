@@ -590,11 +590,20 @@ describe('a phone that joined at home comes through the account (one hub, not tw
     expect(await (await askHello(pathOne.id, OUTSIDE)).json()).toEqual({ app: 1, proof: proofForPhone(pathOne, NONCE, AWAY, PROOF_USE) });
   });
 
-  it('takes a name when one is sent', async () => {
-    const pathOne = await join();
+  it('keeps the name it had at home, whatever name comes with the pass', async () => {
+    const pathOne = await join(AT_HOME, 'Kitchen iPad');
     const merged = await comeIn(DANA, { key: pathOne.key, name: 'Dana at large' });
     expect(merged.id).toBe(pathOne.id);
-    expect((await saved()).phones[0].name).toBe('Dana at large');
+    expect((await saved()).phones).toMatchObject([{ id: pathOne.id, name: 'Kitchen iPad', signIn: DANA }]);
+    expect(await (await getMe(merged.key, OUTSIDE)).json()).toMatchObject({ name: 'Kitchen iPad' });
+    // Asked again, with another name or none: the same.
+    await comeIn(DANA, { key: pathOne.key, name: 'Something else' });
+    await comeIn(DANA, { key: pathOne.key, name: null });
+    expect((await saved()).phones[0].name).toBe('Kitchen iPad');
+    // Where the key does not count, the pass decides alone, with the name it came with.
+    const other = await comeIn(SAM, { key: pathOne.key, name: 'Sam phone' });
+    expect(other.id).not.toBe(pathOne.id);
+    expect((await saved()).phones.map(({ name }) => name)).toEqual(['Kitchen iPad', 'Sam phone']);
   });
 
   it('opens nothing with the key for home by itself through the door', async () => {
