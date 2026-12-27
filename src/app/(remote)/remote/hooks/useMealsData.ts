@@ -9,6 +9,7 @@ import { HubUnreachableError } from '@/lib/hub-request';
 import type { MealieWireBlock } from '@/lib/meal-sources';
 import type { FamilyMealRating } from '@/types/meal-ratings';
 import { groceryTapDirection, setGroceryCheck, type GroceryChecked } from '@/lib/grocery-checks';
+import type { TypedMealMemory } from '@/lib/typed-meals';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { isRepeatTap, type LastTap } from '@/lib/sheet-tap-guard';
 import { useMealSession } from '@/components/meals/useMealSession';
@@ -21,6 +22,7 @@ export function useMealsData() {
   const [plan, setPlan] = useState<PlannedMeal[]>([]);
   const [groceryChecked, setGroceryChecked] = useState<GroceryChecked>({});
   const [familyRatings, setFamilyRatings] = useState<FamilyMealRating[]>([]);
+  const [typedMeals, setTypedMeals] = useState<TypedMealMemory | undefined>(undefined);
   const [settings, setSettings] = useState<MealSettings>({ ...DEFAULT_MEAL_SETTINGS });
   // Household GlobalSettings.timeFormat, reported alongside the meal settings
   // (always present in the GET response). Meal surfaces resolve their effective
@@ -41,6 +43,7 @@ export function useMealsData() {
     setPlan(snapshot.plan);
     setGroceryChecked(snapshot.groceryChecked);
     setFamilyRatings(snapshot.familyRatings);
+    setTypedMeals(snapshot.typedMeals);
     setSource(snapshot.source);
     setMealie(snapshot.mealie);
     setMealieConnected(snapshot.mealieConnected);
@@ -148,6 +151,18 @@ export function useMealsData() {
     }
   }, [session, adoptData, tCore]);
 
+  /** Take a typed meal off the remembered ones, or put it back. Answers whether it was saved. */
+  const saveTypedMeal = useCallback(async (text: string, change: { keep: false } | { keep: true; at?: number }): Promise<boolean> => {
+    try {
+      const saved = await session.typedMeal(text, change);
+      if (session.idle) adoptData(saved);
+      return true;
+    } catch (err) {
+      if (!isSessionExpired(err)) setSaveError(err instanceof HubUnreachableError ? tCore('refusals.hubUnreachable') : tCore('refusals.saveFailed'));
+      return false;
+    }
+  }, [session, adoptData, tCore]);
+
   return {
     savedMeals,
     setSavedMeals,
@@ -156,6 +171,8 @@ export function useMealsData() {
     groceryChecked,
     setGroceryChecked,
     familyRatings,
+    typedMeals,
+    saveTypedMeal,
     settings,
     setSettings,
     globalTimeFormat,

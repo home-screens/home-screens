@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures';
 import { localDate } from '../helpers/dates';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { putConfig, seedMeals } from '../helpers/api';
+import { clearTypedMeals } from '../helpers/meals';
 import { confirmSheet } from '../helpers/remote';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
@@ -433,4 +434,28 @@ test('a library edit leaves a meal planned elsewhere alone', async ({ page, requ
       return { names: data.savedMeals.map((m) => m.name), planned: data.plan.length };
     })
     .toEqual({ names: ['Taco Wednesday'], planned: 1 });
+});
+
+test('meals typed before are one tap in the picker, and Edit takes one off the list with Undo', async ({ page, request, sandboxDir }) => {
+  await seedMeals(request, { savedMeals: [], plan: [] });
+  clearTypedMeals(sandboxDir);
+  await page.goto('/remote');
+  await openMeals(page);
+  await page.getByRole('tab', { name: 'Plan', exact: true }).click();
+  await page.getByRole('button', { name: /Plan Dinner for/ }).first().click();
+  const picker = page.getByTestId('meal-picker');
+  const chips = picker.getByTestId('typed-meal-chip');
+  await expect(chips).toHaveText(['Leftovers', 'Eating out', 'Takeout']);
+  await picker.getByTestId('typed-meal-edit').click();
+  await picker.getByRole('button', { name: 'Forget Takeout' }).click();
+  await expect(chips).toHaveText(['Leftovers', 'Eating out']);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(chips).toHaveCount(3);
+  await picker.getByTestId('typed-meal-edit').click();
+  await chips.filter({ hasText: 'Eating out' }).click();
+  await expect(picker).toHaveCount(0);
+  await expect.poll(async () => {
+    const { plan } = await (await request.get('/api/meals/data')).json();
+    return plan.map((p: { customText?: string }) => p.customText);
+  }).toEqual(['Eating out']);
 });

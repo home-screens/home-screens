@@ -918,12 +918,33 @@
         "listFailed": "Les ingrédients n'ont pas été ajoutés à la liste."
       },
       "pick": {
-        "hint": "Touche une recette pour la mettre au menu.",
+        "hint": "Touche un repas pour le mettre au menu.",
         "on": "Au menu : {day}",
         "plan": "Planifier un repas",
         "planAria": "Planifier un repas {when}",
         "noneTitle": "Pas encore de recettes à planifier",
-        "noneHint": "Ajoute un repas avec des ingrédients ou des notes sur le téléphone, et il apparaîtra ici."
+        "noneHint": "Ajoute un repas avec des ingrédients ou des notes sur le téléphone, et il apparaîtra ici.",
+        "hintReplace": "Au menu : {dish}. Touche ce que tu veux à la place."
+      },
+      "else": "Autre chose {day}"
+    },
+    "typed": {
+      "label": "Sans recette",
+      "type": "Écrire un repas",
+      "heading": "On mange quoi ?",
+      "placeholder": "Écris ici",
+      "hint": "Ça va au menu tel quel, et on s'en souvient pour la prochaine fois.",
+      "offer": "Mettre « {text} » au menu",
+      "offerHint": "Pas besoin de recette.",
+      "noRecipes": "Aucune recette « {query} ».",
+      "else": "Manger autre chose",
+      "elseDetail": "Choisir une recette ou un autre repas",
+      "openAria": "Modifier {name}",
+      "offFailed": "Impossible de le retirer du menu.",
+      "starters": {
+        "leftovers": "Restes",
+        "eatingOut": "Au restaurant",
+        "takeout": "À emporter"
       }
     }
   },

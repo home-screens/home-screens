@@ -45,6 +45,8 @@ export function useMealsTabData(keptWeek: string | null = null) {
     setPlan,
     groceryChecked,
     familyRatings,
+    typedMeals,
+    saveTypedMeal,
     settings,
     setSettings,
     globalTimeFormat,
@@ -200,6 +202,16 @@ export function useMealsTabData(keptWeek: string | null = null) {
     void applyPick(target, { customText: typed }, typed);
   }, [applyPick]);
 
+  /** Take a meal off the remembered ones in the picker, with Undo back to its place. */
+  const forgetTypedMeal = useCallback((text: string) => {
+    const recent = typedMeals?.recent ?? [];
+    // A ready-made meal is not on the family's own list: its Undo puts it there, last.
+    const at = recent.includes(text) ? recent.indexOf(text) : recent.length;
+    void saveTypedMeal(text, { keep: false }).then((saved) => {
+      if (saved) showNotice(t('mealPicker.forgot', { name: text }), () => { void saveTypedMeal(text, { keep: true, at }); });
+    });
+  }, [typedMeals, saveTypedMeal, showNotice, t]);
+
   const saveSettings = useCallback(async (next: MealSettings): Promise<boolean> => {
     const prev = settings;
     setSettings(next); // optimistic update
@@ -230,6 +242,8 @@ export function useMealsTabData(keptWeek: string | null = null) {
     savedMeals,
     meals,
     familyRatings,
+    typedMeals,
+    forgetTypedMeal,
     nowMinutes: weekNav.nowMinutes,
     /** The whole plan held, every week of it. */
     plan,

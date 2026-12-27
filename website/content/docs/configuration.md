@@ -29,7 +29,7 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/phone-news.json` | The last day the signed-in phones were told that all chores are done, so they hear it once a day. In no backup | (internal) |
 <!-- /unreleased -->
 | `data/grown-up-code.json` | The grown-up code's hash and salt, the secret its unlocks are signed with, the jobs it guards and how long an unlock lasts. Mode 600, never sent to a browser, in no backup | `/api/grown-up-code` |
-| `data/meals.json` | Meal library, weekly plan, checked-off grocery items, the family's meal ratings, household meal settings | `/api/meals/data` |
+| `data/meals.json` | Meal library, weekly plan, checked-off grocery items, the family's meal ratings, <!-- unreleased: typed meals on the wall -->meals typed before without a recipe, <!-- /unreleased -->household meal settings | `/api/meals/data` |
 | `data/family.json` | Shared family members, family groups, and legacy identity aliases | `/api/family` |
 | `data/chores.json` | Chore definitions | `/api/chores/data` |
 | `data/chore-completions.json` | Chore completion history (last 90 days) | `/api/chores` |

@@ -128,8 +128,8 @@ export function useWallMeals({ moduleType, view, timezone, theme, config, screen
   const wallPlan = mealCardPlans(config) && !!screenId && !!moduleId;
   const planInMealie = data?.source === 'mealie';
   const recipeContext = useMemo<MealRecipeContextValue>(
-    () => ({ theme, showFamilyRatings: config.showFamilyRatings !== false, plan: fullPlan, savedMeals, settings, timeFormat, now, wallPlan, planInMealie }),
-    [theme, config.showFamilyRatings, fullPlan, savedMeals, settings, timeFormat, now, wallPlan, planInMealie],
+    () => ({ theme, showFamilyRatings: config.showFamilyRatings !== false, plan: fullPlan, savedMeals, settings, timeFormat, now, wallPlan, planInMealie, typedMeals: data?.typedMeals }),
+    [theme, config.showFamilyRatings, fullPlan, savedMeals, settings, timeFormat, now, wallPlan, planInMealie, data?.typedMeals],
   );
   // The family's votes ride the meals answer; a vote made on this wall shows before the next one lands.
   const familyRatings = useVotesWithPending(data?.familyRatings);

@@ -14,6 +14,7 @@ import {
 } from '../helpers/fake-mealie';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { selectModule } from '../helpers/editor';
+import { clearTypedMeals } from '../helpers/meals';
 
 /**
  * Connecting Mealie on Settings > API keys: the card saves the address and the
@@ -201,4 +202,17 @@ test("the planner window's Detail tab hearts a Mealie recipe in Mealie", async (
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => mealie!.recipes.find((r) => r.slug === 'skillet-cornbread')?.favorite).toBe(true);
+});
+
+test("the planner window's picker offers meals without a recipe, saved to Mealie as a note", async ({ page, request, sandboxDir }) => {
+  mealie = await startFakeMealie([]);
+  await connectFakeMealie(request, mealie);
+  clearTypedMeals(sandboxDir);
+  await selectModule(page, request, buildModuleInstance('meal-planner'));
+  await page.getByRole('button', { name: 'Edit meal plan' }).click();
+  await page.getByRole('button', { name: /^Plan Lunch for / }).first().click();
+  const row = page.getByRole('dialog', { name: 'Choose a meal' }).getByTestId('typed-meal-chips');
+  await expect(row.getByRole('button')).toHaveText(['Leftovers', 'Eating out', 'Takeout']);
+  await row.getByRole('button', { name: 'Eating out' }).click();
+  await expect.poll(() => mealie!.entries.map((e) => e.title)).toEqual(['Eating out']);
 });

@@ -45,6 +45,8 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
     savedMeals,
     meals,
     familyRatings,
+    typedMeals,
+    forgetTypedMeal,
     nowMinutes,
     plan,
     weekPlan,
@@ -365,6 +367,8 @@ export default function MealsTab({ onOpenList }: { onOpenList?: (listId: string)
           initialText={chosen?.text ?? ''}
           onPickMeal={(meal) => pickMeal(picker, meal)}
           onPickText={(text) => pickText(picker, text)}
+          typedMeals={typedMeals}
+          onForgetTyped={forgetTypedMeal}
           onClose={() => setPicker(null)}
           onOpenLibrary={() => { setSheet(null); openView('library'); }}
         />

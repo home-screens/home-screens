@@ -16,6 +16,7 @@ import { WallRecipeHeart } from '../WallRecipeHeart';
 import { FMP_WALL_VARS } from '../MealRecipeContext';
 import type { WallRecipeBook } from './useWallRecipeBook';
 import { BookMessage, RecipeBookChips, RecipeSearchField, RecipeTile, RecipeTileSkeletons, SECTION_LABEL, useChipLabel, type Px } from './RecipeBookParts';
+import { TypedMealOffer, TypedMealRow, type TypedMealPicks } from './TypedMealRow';
 
 import { mixSafe } from '@/lib/color-mix-safe';
 const RecipeCard = lazy(() => import('../RecipeCard').then((m) => ({ default: m.RecipeCard })));
@@ -57,9 +58,14 @@ export interface RecipeBookPick {
   onPick: (meal: SavedMeal) => void;
   /** A few words on a recipe's picture ("On Wed"). */
   badge?: (meal: SavedMeal) => string | null;
+  /** Meals without a recipe, offered beside the recipes. */
+  typed?: TypedMealPicks;
   /** A pick is on its way: the recipes wait. */
   busy?: boolean;
 }
+
+/** The least width, in authored pixels, the meals without a recipe need to share a landscape wall's line of filters. */
+const TYPED_ROW_INLINE_MIN = 880;
 
 /**
  * What an empty book says, as keys under `meal-planner.recipeBook` and their
@@ -108,6 +114,7 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
   const [typing, setTyping] = useState(mode === 'search' && interactive);
   const [open, setOpen] = useState<SavedMeal | null>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
+  const [chipsWidth, setChipsWidth] = useState<number | null>(null);
   const [measureRef, box] = useElementBox('content');
   const attachRoot = useCallback((el: HTMLDivElement | null) => { setHost(el); measureRef(el); }, [measureRef]);
   const { query, setQuery, problem, retry } = book;
@@ -182,16 +189,29 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
     </p>
   );
   const showChips = mode === 'book' && !typing && !typed;
+  // The remembered meals: over the recipes and scrolling away with them on a
+  // portrait wall; on a landscape one, on the filters' own line while there
+  // is room, so no recipe moves down.
+  const rowRoom = Math.max(0, box.width - 2 * side);
+  const inlineRoom = rowRoom - (chipsWidth ?? 0) - P(40);
+  const typedInline = landscape && chipsWidth !== null && inlineRoom >= P(TYPED_ROW_INLINE_MIN);
+  const typedRow = pick?.typed && showChips && (
+    <TypedMealRow picks={pick.typed} P={P} room={typedInline ? inlineRoom : rowRoom} inline={landscape} disabled={pick.busy} />
+  );
   const chips = showChips && (
-    <div style={{ marginTop: P(landscape ? 24 : 28) }}>
-      <RecipeBookChips
-        chips={book.chips}
-        active={book.active}
-        onChoose={interactive ? book.choose : null}
-        P={P}
-        size={landscape ? 27 : 30}
-        sheetHost={host}
-      />
+    <div style={{ marginTop: P(landscape ? 24 : 28), ...(typedInline ? { display: 'flex', alignItems: 'center', gap: P(40) } : {}) }}>
+      <div style={typedInline ? { flex: 'none', width: (chipsWidth ?? 0) + 1 } : undefined}>
+        <RecipeBookChips
+          chips={book.chips}
+          active={book.active}
+          onChoose={interactive ? book.choose : null}
+          P={P}
+          size={landscape ? 27 : 30}
+          sheetHost={host}
+          onMeasure={setChipsWidth}
+        />
+      </div>
+      {typedInline ? typedRow : landscape && typedRow && <div style={{ marginTop: P(18) }}>{typedRow}</div>}
     </div>
   );
 
@@ -243,6 +263,10 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
       {t('meal-planner.recipeBook.tryAgain')}
     </button>
   );
+  // The words in the box as a meal of their own; not while Mealie, where they would go, is not answering.
+  const offer = pick?.typed && typed && !waiting && !problem && (
+    <TypedMealOffer text={pick.typed.asMeal(words)} lit={book.items.length === 0} P={P} disabled={!!pick.busy} onPick={pick.typed.onPick} />
+  );
   let body;
   if (problem && book.items.length === 0) {
     const word = problemWords(problem);
@@ -261,6 +285,16 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
       <div data-testid="recipe-book-loading" style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, columnGap: gapX, rowGap: P(34) }}>
         <RecipeTileSkeletons count={cols * 2} P={P} />
       </div>
+    );
+  } else if (book.items.length === 0 && offer) {
+    // The words can go on the menu as they are, so finding no recipe is not a dead end.
+    body = (
+      <>
+        <div style={{ marginTop: P(28) }}>{offer}</div>
+        <p data-testid="recipe-book-empty" style={{ margin: `${P(56)}px 0 0`, textAlign: 'center', fontSize: P(30), color: 'var(--fmp-text-2)' }}>
+          {t('meal-planner.typed.noRecipes', { query: words.trim() })}
+        </p>
+      </>
     );
   } else if (book.items.length === 0) {
     const [titleKey, hintKey, values] = emptyMessage(book, typed ? words.trim() : '', chipLabel, interactive);
@@ -309,6 +343,7 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
             {tryAgain(book.retryMore, 'recipe-book-more-retry')}
           </div>
         )}
+        {offer && <div style={{ marginTop: P(40) }}>{offer}</div>}
       </>
     );
   }
@@ -317,6 +352,19 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
   let headingText: string;
   if (waiting) headingText = typed ? t('meal-planner.recipeBook.heading.looking', { query: words.trim() }) : t('meal-planner.recipeBook.loading');
   else headingText = t(`meal-planner.recipeBook.heading.${heading.key}`, heading.values);
+  // With the remembered meals over the recipes, the heading belongs under them and scrolls away with both.
+  const scrollsAway = !!typedRow && !landscape;
+  const headingLine = showHeading && (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: P(20), padding: `${P(30)}px ${scrollsAway ? 0 : side}px ${P(22)}px`, flexShrink: 0 }}>
+      {/* The shorter-spelling line is a sentence and may take two lines; the others stay on one. */}
+      <span data-testid="recipe-book-heading" data-heading={waiting ? 'waiting' : heading.key} style={{ ...SECTION_LABEL, fontSize: P(23), minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: !waiting && heading.key === 'widened' ? 'normal' : 'nowrap' }}>
+        {headingText}
+      </span>
+      {!waiting && heading.sideKey && (
+        <span style={{ fontSize: P(23), fontWeight: 600, color: 'var(--fmp-text-3)', flexShrink: 0 }}>{t(`meal-planner.recipeBook.heading.${heading.sideKey}`)}</span>
+      )}
+    </div>
+  );
   const backStyle: CSSProperties = {
     background: 'var(--fmp-accent)', color: 'var(--fmp-on-accent, #fff)', fontSize: P(28), padding: `${P(16)}px ${P(34)}px`,
     boxShadow: mixSafe('0 8px 24px color-mix(in srgb, var(--fmp-accent) 35%, transparent)'),
@@ -330,17 +378,7 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
       style={{ ...FMP_WALL_VARS, position: 'relative', flex: 1, minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column' }}
     >
       <div style={{ padding: `${P(mode === 'search' ? 26 : landscape ? 44 : 56)}px ${side}px 0`, flexShrink: 0 }}>{header}</div>
-      {showHeading && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: P(20), padding: `${P(30)}px ${side}px ${P(22)}px`, flexShrink: 0 }}>
-          {/* The shorter-spelling line is a sentence and may take two lines; the others stay on one. */}
-          <span data-testid="recipe-book-heading" data-heading={waiting ? 'waiting' : heading.key} style={{ ...SECTION_LABEL, fontSize: P(23), minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: !waiting && heading.key === 'widened' ? 'normal' : 'nowrap' }}>
-            {headingText}
-          </span>
-          {!waiting && heading.sideKey && (
-            <span style={{ fontSize: P(23), fontWeight: 600, color: 'var(--fmp-text-3)', flexShrink: 0 }}>{t(`meal-planner.recipeBook.heading.${heading.sideKey}`)}</span>
-          )}
-        </div>
-      )}
+      {!scrollsAway && headingLine}
       <WallScroller
         enabled={interactive}
         testId="recipe-book-scroll"
@@ -352,6 +390,8 @@ export function RecipeBookPanel({ book, P, landscape, interactive, headerFont, m
         onNearEnd={book.hasMore ? book.loadMore : undefined}
         style={{ padding: `0 ${side}px ${P(40)}px` }}
       >
+        {scrollsAway && <div style={{ paddingTop: P(28) }}>{typedRow}</div>}
+        {scrollsAway && headingLine}
         {body}
       </WallScroller>
       {typing && interactive && (

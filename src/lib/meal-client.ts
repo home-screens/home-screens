@@ -14,6 +14,7 @@ import { MEAL_RATINGS_URL, normalizeFamilyMealRatings } from '@/lib/meal-ratings
 import type { FamilyMealRating } from '@/types/meal-ratings';
 import type { WeekMeal } from '@/lib/meal-week-meals';
 import type { WallPlanChange, WallPlanOutcome } from '@/lib/meal-plan-wall';
+import { normalizeTypedMeals, type TypedMealMemory } from '@/lib/typed-meals';
 
 /**
  * The transport contract of `/api/meals/data`, shared by the phone's Meals
@@ -42,6 +43,8 @@ export interface MealSnapshot {
   groceryChecked: GroceryChecked;
   /** Each person's stars for a recipe (see `meal-ratings.ts`); saved one vote at a time, never with the plan. */
   familyRatings: FamilyMealRating[];
+  /** Meals typed instead of a recipe, remembered for next time (see `typed-meals.ts`); unset until one is. */
+  typedMeals?: TypedMealMemory;
   settings: MealSettings;
   globalTimeFormat: TimeFormat;
   /** Quoted back on every save of `savedMeals` or `plan`. */
@@ -114,6 +117,7 @@ export function readMealAnswer(json: unknown, fallbackTimeFormat: TimeFormat): M
     plan: merged.plan,
     groceryChecked: normalizeGroceryChecked(d.groceryChecked),
     familyRatings: normalizeFamilyMealRatings(d.familyRatings),
+    typedMeals: normalizeTypedMeals(d.typedMeals),
     settings,
     globalTimeFormat: d.globalTimeFormat === '24h' || d.globalTimeFormat === '12h' ? d.globalTimeFormat : fallbackTimeFormat,
     source: merged.source,
@@ -503,6 +507,18 @@ export class MealSession {
     });
   }
 
+  /**
+   * Take a typed meal off the remembered ones, or put it back (see
+   * `saveTypedMeal`). Queued like a tick, so a reload or an older save's
+   * answer never brings back the list from before.
+   */
+  typedMeal(text: string, change: { keep: false } | { keep: true; at?: number }): Promise<MealSnapshot> {
+    return this.enqueue(async (base) => {
+      const typedMeals = await saveTypedMeal(this.fetcher, text, change);
+      return { ...(this.snapshot ?? base), typedMeals };
+    });
+  }
+
   private enqueue(work: (base: MealSnapshot) => Promise<MealSnapshot>): Promise<MealSnapshot> {
     this.pending += 1;
     const run = this.tail.then(async () => {
@@ -621,6 +637,24 @@ export async function saveMealFavorite(fetcher: MealFetch, mealId: string, favor
     body: JSON.stringify({ mealId, favorite }),
   });
   if (!res.ok) throw mealieRefusal('save', await readJson(res), 'The favorite could not be saved.');
+}
+
+/**
+ * Take a typed meal off the remembered ones, or with `keep` put it back, at
+ * the place it had (`POST /api/meals/typed`). Answers the list as the hub now
+ * keeps it. Meals already planned are left alone.
+ */
+async function saveTypedMeal(fetcher: MealFetch, text: string, change: { keep: false } | { keep: true; at?: number }): Promise<TypedMealMemory | undefined> {
+  const res = await fetcher('/api/meals/typed', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, ...change }),
+  });
+  const json = await readJson(res);
+  if (!res.ok) throw new MealClientError('save', refusalMessage(json, 'The meal could not be saved.'));
+  // The wall previews and pickers on this page read the same answer.
+  displayCache.invalidate(mealsDataUrl());
+  return normalizeTypedMeals((json as { typedMeals?: unknown } | null)?.typedMeals);
 }
 
 /**

@@ -6,7 +6,9 @@ import type { MealSlotType, SavedMeal } from '@/types/config';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { fromISODate, getMealSlotLabelKey, resolveMealWithEntry, toISODate } from '@/lib/meal-constants';
 import { planEntryMealIds } from '@/lib/meal-courses';
-import { mainDishMark, wallCanPlanMeal, wallDayTap, wallPlanDayOpen, wallPlanWeeks, type WallPlanChange } from '@/lib/meal-plan-wall';
+import { mainDishMark, wallDayTap, wallPlanDayOpen, wallPlanWeeks, type WallDish, type WallPlanChange } from '@/lib/meal-plan-wall';
+import { oneLineText } from '@/lib/text-length';
+import { TYPED_MEAL_STARTER_KEYS, typedMealChoices } from '@/lib/typed-meals';
 import { BookIcon, type Px } from './recipe-book/RecipeBookParts';
 import { RecipeBookPanel } from './recipe-book/RecipeBookPanel';
 import { RECIPE_BOOK_SHEET_AUTO_CLOSE_MS } from './recipe-book/RecipeBookSheet';
@@ -17,6 +19,7 @@ import { WallAskInSheet } from './WallAskInSheet';
 import { WallChoiceChips } from './WallChoiceChips';
 import { startingSlot } from './WallMenuSheet';
 import { WallOverlay } from './WallOverlay';
+import { forgetTypedWords, WallTypeMealSheet } from './WallTypedMealSheet';
 import { wallPressProps } from './wallPress';
 import {
   capitalised, groceryWords, outcomeKey, refusalKeys, useFailureWords, useWallMenuSend, useWallMenuStatus, useWallMenuWords, useWallPlanKind,
@@ -37,7 +40,19 @@ const HEADER_FONT = "var(--font-dm-serif), 'DM Serif Display', Georgia, serif";
 export interface MealPickTarget {
   date: string;
   slot?: MealSlotType;
+  /** The meal is planned and the sheet was opened to replace it: its main dish is swapped at once, with Undo. */
+  replace?: boolean;
 }
+
+/** What a tap in the picker chose: a recipe, or words typed instead of one. */
+interface Picked {
+  dish: WallDish;
+  name: string;
+  recipe?: SavedMeal;
+}
+
+/** The mark a dish has once it is a meal's main dish (`mainDishMark`). */
+const markOf = (dish: WallDish) => (dish.mealId !== undefined ? `m:${dish.mealId}` : `t:${dish.text}`);
 
 /**
  * Planning from an empty meal, for the views that draw one (Week, List).
@@ -48,8 +63,8 @@ export interface MealPickTarget {
 export function useWallMealPick(): { canPlan: (date: string) => boolean; open: (date: string, slot?: MealSlotType) => void; sheet: ReactNode } {
   const ctx = useMealRecipeContext();
   const [target, setTarget] = useState<MealPickTarget | null>(null);
-  // Nothing to tap for where there is nothing to pick: a library with no recipe the wall could plan.
-  const enabled = !!ctx?.wallPlan && (!!ctx.planInMealie || ctx.savedMeals.some((meal) => wallCanPlanMeal(meal, false)));
+  // A family with no recipes yet still has something to pick: a meal typed in place of one.
+  const enabled = !!ctx?.wallPlan;
   const todayISO = ctx ? toISODate(ctx.now) : '';
   const weekStartDay = ctx?.settings.weekStartDay ?? 'sunday';
   const canPlan = useCallback(
@@ -58,7 +73,7 @@ export function useWallMealPick(): { canPlan: (date: string) => boolean; open: (
   );
   const open = useCallback((date: string, slot?: MealSlotType) => setTarget({ date, ...(slot ? { slot } : {}) }), []);
   const close = useCallback(() => setTarget(null), []);
-  const sheet = target && ctx ? <PickSheet key={`${target.date}|${target.slot ?? ''}`} ctx={ctx} target={target} onClose={close} /> : null;
+  const sheet = target && ctx ? <MealPickSheet key={`${target.date}|${target.slot ?? ''}`} ctx={ctx} target={target} onClose={close} /> : null;
   return { canPlan, open, sheet };
 }
 
@@ -86,10 +101,11 @@ export function MealPlanPlus({ size, color, style }: {
  * it on that meal. It is the day sheet's other door, with the same rules
  * (`wallDayTap`), the same line saying what happened and the same Undo. The
  * sheet is for one meal, so a tap on another recipe swaps this sheet's own
- * pick; a main dish somebody else planned meanwhile is never swapped from
- * here.
+ * pick; a main dish somebody else planned meanwhile is asked about first.
+ * Opened to replace a planned meal (`replace`), that meal's dish counts as
+ * the sheet's own from the start.
  */
-function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; target: MealPickTarget; onClose: () => void }) {
+export function MealPickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; target: MealPickTarget; onClose: () => void }) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
@@ -106,8 +122,8 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
   const book = useWallRecipeBook({ source: ctx.planInMealie ? 'mealie' : 'local', savedMeals: ctx.savedMeals, enabled: true });
   const [busy, setBusy] = useState(false);
   const { status, canUndo, show } = useWallMenuStatus();
-  // The main dish this sheet put on the meal, which a tap on another recipe may swap.
-  const [mine, setMine] = useState<string | null>(null);
+  // The main dish this sheet may swap without asking, as its mark: the one it was opened to replace, then its own pick.
+  const [mine, setMine] = useState<string | null>(() => (target.replace && mainDishMark(plan.find((p) => p.date === date && p.slot === slot))) || null);
   // What it had put there before its last change, which that change's Undo brings back.
   const [mineBefore, setMineBefore] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
@@ -117,10 +133,11 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
   const guard = useTapGuard();
   // This sheet put something on the meal: it has done its job and closes soon after.
   const [didPlan, setDidPlan] = useState(false);
-  // The recipe tapped for a meal that got a main dish from somewhere else meanwhile.
-  const [asking, setAsking] = useState<SavedMeal | null>(null);
+  // What was tapped for a meal that got a main dish from somewhere else meanwhile.
+  const [asking, setAsking] = useState<Picked | null>(null);
+  const [typingOpen, setTypingOpen] = useState(false);
 
-  const run = async (body: WallPlanChange | { undo: string }, meal?: SavedMeal) => {
+  const run = async (body: WallPlanChange | { undo: string }, picked?: Picked) => {
     setBusy(true);
     const sent = await send(body);
     setBusy(false);
@@ -147,12 +164,13 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
     }
     // Whatever this change's Undo brings back: the pick before a new main dish, the same pick after a side.
     setMineBefore(mine);
-    if (body.kind === 'main') setMine(body.mealId);
+    if (body.kind === 'main') setMine(markOf(body));
+    if (body.text !== undefined) forgetTypedWords();
     setDidPlan(true);
     show({
       tone: 'ok',
-      title: capitalised(t(outcomeKey(sent.wall.outcome), { meal: meal?.name ?? '', when: words.when(date, slot) }), locale),
-      ...(meal && sent.wall.outcome !== 'off' ? { detail: groceryWords(t, meal, !!ctx.planInMealie, weeks[0].includes(date)) } : {}),
+      title: capitalised(t(outcomeKey(sent.wall.outcome), { meal: picked?.name ?? '', when: words.when(date, slot) }), locale),
+      ...(picked ? { detail: groceryWords(t, picked.recipe ?? {}, !!ctx.planInMealie, weeks[0].includes(date)) } : {}),
       ...(sent.wall.undo ? { undo: sent.wall.undo } : {}),
     });
   };
@@ -160,25 +178,42 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
   const pick = (meal: SavedMeal) => {
     // The second tap of a double tap lands after the first one's answer: it must not pick again.
     if (busy || guard.quiet()) return;
-    const kind = planKind(meal);
-    const what = wallDayTap(plan, date, slot, meal.id, kind);
-    const change = { date, slot, mealId: meal.id, kind };
-    // Already on this meal: nothing to do, and the line with its Undo stays as it is.
-    if (what === 'off') return;
-    if (what === 'ask') {
-      const mark = mainDishMark(plan.find((p) => p.date === date && p.slot === slot));
-      // This sheet's own pick is swapped without a word. A main dish somebody
-      // else planned since the sheet opened is asked about, as the day sheet asks.
-      if (mine && mark === `m:${mine}`) void run({ ...change, action: 'swap', expect: mark }, meal);
-      else {
-        show(null);
-        guard.hush();
-        setAsking(meal);
-      }
+    const picked: Picked = { dish: { mealId: meal.id }, name: meal.name, recipe: meal };
+    // "What to have instead" is the main dish, whatever the recipe is filed as.
+    if (target.replace) {
+      pickMain(picked);
       return;
     }
-    void run({ ...change, action: 'put' }, meal);
+    const kind = planKind(meal);
+    const what = wallDayTap(plan, date, slot, meal.id, kind);
+    // Already on this meal: nothing to do, and the line with its Undo stays as it is.
+    if (what === 'off') return;
+    if (what === 'ask') pickMain(picked);
+    else void run({ date, slot, mealId: meal.id, kind, action: 'put' }, picked);
   };
+
+  const entry = plan.find((p) => p.date === date && p.slot === slot);
+  const markNow = mainDishMark(entry);
+  /** Make `picked` the meal's main dish. */
+  const pickMain = (picked: Picked) => {
+    if (markNow === markOf(picked.dish)) return;
+    const change = { date, slot, kind: 'main' as const, ...picked.dish };
+    if (!markNow) void run({ ...change, action: 'put' }, picked);
+    // The dish this sheet may swap goes without a word. A main dish somebody
+    // else planned since the sheet opened is asked about, as the day sheet asks.
+    else if (mine === markNow) void run({ ...change, action: 'swap', expect: markNow }, picked);
+    else {
+      show(null);
+      guard.hush();
+      setAsking(picked);
+    }
+  };
+  const pickText = (words: string) => {
+    const text = oneLineText(words);
+    if (!text || busy || guard.quiet()) return;
+    pickMain({ dish: { text }, name: text });
+  };
+  const choices = typedMealChoices(ctx.typedMeals, TYPED_MEAL_STARTER_KEYS.map((key) => t(key)));
 
   // "On Wed": the first open day a recipe is already on, so nobody plans tacos twice by accident.
   const planned = useMemo(() => {
@@ -231,7 +266,6 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
   // What the last tap did, and the question, float over the foot of the book:
   // drawn above the recipes they would push every tile down, and the second
   // tap of a double tap would land on the recipe in the row above.
-  const entry = plan.find((p) => p.date === date && p.slot === slot);
   const dish = resolveMealWithEntry(date, slot, plan, ctx.savedMeals).name ?? '';
   const foot = asking ? (
     <WallAskInSheet
@@ -240,10 +274,12 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
       body={t('meal-planner.menu.ask.body')}
       choices={[
         { id: 'swap', label: t('meal-planner.menu.ask.swap'), detail: t('meal-planner.menu.ask.swapDetail', { meal: asking.name, dish }), tone: 'primary' },
-        { id: 'both', label: t('meal-planner.menu.ask.both'), detail: t('meal-planner.menu.ask.bothDetail', { meal: asking.name, dish }), tone: 'plain' },
+        ...(asking.recipe
+          ? [{ id: 'both', label: t('meal-planner.menu.ask.both'), detail: t('meal-planner.menu.ask.bothDetail', { meal: asking.name, dish }), tone: 'plain' as const }]
+          : []),
       ]}
       cancelLabel={t('meal-planner.menu.ask.leave', { day: words.day(date) })}
-      onPick={(id) => { if (!guard.quiet()) void run({ date, slot, mealId: asking.id, kind: planKind(asking), action: id as WallPlanChange['action'], expect: mainDishMark(entry) }, asking); }}
+      onPick={(id) => { if (!guard.quiet()) void run({ date, slot, ...asking.dish, kind: 'main', action: id as WallPlanChange['action'], expect: markNow }, asking); }}
       onCancel={() => { if (guard.quiet()) return; guard.hush(); setAsking(null); }}
       theme={theme}
       accentColor="var(--fmp-accent)"
@@ -263,7 +299,7 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
       onClose={onClose}
       autoCloseMs={settled ? SETTLED_CLOSE_MS : RECIPE_BOOK_SHEET_AUTO_CLOSE_MS}
       restartKey={`${settled}|${mine}`}
-      paused={cardOpen || busy}
+      paused={cardOpen || typingOpen || busy}
       scrim="rgba(0,0,0,0.5)"
     >
       <div
@@ -287,7 +323,15 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
           headerFont={HEADER_FONT}
           mode="book"
           onCardChange={setCardOpen}
-          pick={{ title, hint: t('meal-planner.menu.pick.hint'), end: closeButton, top, onPick: pick, badge, busy }}
+          pick={{
+            title,
+            hint: target.replace && dish ? t('meal-planner.menu.pick.hintReplace', { dish }) : t('meal-planner.menu.pick.hint'),
+            end: closeButton, top, onPick: pick, badge, busy,
+            typed: {
+              choices, onPick: pickText, onType: () => { if (!busy && !guard.quiet()) setTypingOpen(true); },
+              asMeal: (typedWords) => capitalised(oneLineText(typedWords), locale),
+            },
+          }}
         />
         {foot && (
           <div
@@ -299,6 +343,13 @@ function PickSheet({ ctx, target, onClose }: { ctx: MealRecipeContextValue; targ
           >
             {foot}
           </div>
+        )}
+        {typingOpen && (
+          <WallTypeMealSheet
+            when={title}
+            onPut={(text) => { setTypingOpen(false); pickMain({ dish: { text }, name: text }); }}
+            onClose={() => setTypingOpen(false)}
+          />
         )}
       </div>
     </WallOverlay>

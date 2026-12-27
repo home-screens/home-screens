@@ -6,6 +6,7 @@ import type { ResolvedCourse } from '@/lib/meal-courses';
 import { currentMealSlot, DEFAULT_ACCENT_COLOR, minutesOfDay, resolveMealWithEntry, resolvePlannedMealTime, toISODate } from '@/lib/meal-constants';
 import { buildThemeCSSVars, getThemeTokens, resolveFullscreenAccent, resolveFullscreenOnAccent, type FullscreenThemeTokens } from '@/lib/fullscreen-themes';
 import { UI_SANS_STACK } from '@/lib/font-registry';
+import type { TypedMealMemory } from '@/lib/typed-meals';
 import type { RecipeServing } from './RecipeSheet';
 
 /**
@@ -38,6 +39,12 @@ export interface MealRecipeContextValue {
    * holds its own card.
    */
   openCard?: (meal: SavedMeal, at?: MealServingRef) => void;
+  /** Meals typed instead of a recipe, remembered for the picker (`typed-meals.ts`). */
+  typedMeals?: TypedMealMemory;
+  /** Open the sheet for a typed meal, which has no recipe card: have something else, or take it off. Like `openCard`, only inside a scope. */
+  openTyped?: (at: MealServingRef) => void;
+  /** Open the recipe picker to replace a planned meal, in place of whatever was open for it. */
+  changeMeal?: (at: MealServingRef) => void;
 }
 
 /**

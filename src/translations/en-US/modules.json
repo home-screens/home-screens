@@ -899,12 +899,33 @@
         "listFailed": "The ingredients did not go on the list."
       },
       "pick": {
-        "hint": "Tap a recipe to put it on the menu.",
+        "hint": "Tap a meal to put it on the menu.",
         "on": "On {day}",
         "plan": "Plan a meal",
         "planAria": "Plan {when}",
         "noneTitle": "No recipes to plan yet",
-        "noneHint": "Add a meal with ingredients or notes on the phone, and it shows up here."
+        "noneHint": "Add a meal with ingredients or notes on the phone, and it shows up here.",
+        "hintReplace": "{dish} now. Tap what to have instead."
+      },
+      "else": "Something else for {day}"
+    },
+    "typed": {
+      "label": "Without a recipe",
+      "type": "Type a meal",
+      "heading": "What are you having?",
+      "placeholder": "Type it here",
+      "hint": "It goes on the menu as you type it, and is remembered for next time.",
+      "offer": "Put “{text}” on the menu",
+      "offerHint": "No recipe needed.",
+      "noRecipes": "No recipes called “{query}”.",
+      "else": "Have something else",
+      "elseDetail": "Pick a recipe or another meal",
+      "openAria": "Change {name}",
+      "offFailed": "That did not come off the menu.",
+      "starters": {
+        "leftovers": "Leftovers",
+        "eatingOut": "Eating out",
+        "takeout": "Takeout"
       }
     }
   },

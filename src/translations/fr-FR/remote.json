@@ -1485,7 +1485,9 @@
     "typeInstead": "Taper « {query} » tel quel",
     "typeInsteadNote": "Va dans le planning tel quel, sans être enregistré dans tes repas.",
     "noneTitle": "Aucun repas ne correspond à « {query} »",
-    "noneDescription": "Vérifie l'orthographe, ou tape-le ci-dessous."
+    "noneDescription": "Vérifie l'orthographe, ou tape-le ci-dessous.",
+    "forgetAria": "Oublier {name}",
+    "forgot": "Oublié : {name}"
   },
   "mealie": {
     "pill": {

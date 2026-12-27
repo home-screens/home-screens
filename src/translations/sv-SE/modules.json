@@ -899,12 +899,33 @@
         "listFailed": "Ingredienserna kom inte med på listan."
       },
       "pick": {
-        "hint": "Tryck på ett recept för att lägga till det på matsedeln.",
+        "hint": "Tryck på en måltid för att lägga till den på matsedeln.",
         "on": "Planerat {day}",
         "plan": "Planera en måltid",
         "planAria": "Planera {when}",
         "noneTitle": "Inga recept att planera än",
-        "noneHint": "Lägg till en måltid med ingredienser eller anteckningar på mobilen, så dyker den upp här."
+        "noneHint": "Lägg till en måltid med ingredienser eller anteckningar på mobilen, så dyker den upp här.",
+        "hintReplace": "Nu: {dish}. Tryck på det ni vill ha i stället."
+      },
+      "else": "Något annat på {day}"
+    },
+    "typed": {
+      "label": "Utan recept",
+      "type": "Skriv in en måltid",
+      "heading": "Vad ska ni äta?",
+      "placeholder": "Skriv här",
+      "hint": "Det hamnar på matsedeln som du skriver det och sparas till nästa gång.",
+      "offer": "Lägg till ”{text}” på matsedeln",
+      "offerHint": "Inget recept behövs.",
+      "noRecipes": "Inga recept heter ”{query}”.",
+      "else": "Ät något annat",
+      "elseDetail": "Välj ett recept eller en annan måltid",
+      "openAria": "Ändra {name}",
+      "offFailed": "Det togs inte bort från matsedeln.",
+      "starters": {
+        "leftovers": "Rester",
+        "eatingOut": "Äta ute",
+        "takeout": "Hämtmat"
       }
     }
   },

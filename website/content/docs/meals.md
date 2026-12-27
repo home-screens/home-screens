@@ -111,9 +111,15 @@ On a touchscreen, anyone standing at the wall can put a recipe on the menu, with
 - **From a recipe.** Open a recipe card (from the recipe book, a search or a planned meal) and tap **Put on the menu**. Pick the meal of the day, then tap a day: this week and next are shown, each day saying what is already on it. On a meal that is already planned the button reads **Change the menu**, and it is the way to move that meal to another day or take it off.
 - **From a day.** In the week views, every meal your household plans shows a small plus while it is empty, even in a week that only has dinners so far, and the small planner's list view has **Plan a meal** on a day with nothing planned. Tap it and the recipe book opens for that day and meal; tap a recipe and it is planned.
 
+<!-- unreleased: typed meals on the wall -->
+Not every dinner has a recipe. **Without a recipe**, at the top when you plan from a day, has a button for each meal your family has typed before, like "Leftovers" or "Pizza night", the last one used first. A family that has not typed any yet starts with Leftovers, Eating out and Takeout. **Type a meal** opens a keyboard for something new, and a search that finds no recipe offers to put your words on the menu instead. Whatever you type for a main dish, on the wall, the phone or the computer, is remembered for next time. To take one off the list, open the picker on the phone and tap **Edit**. With Mealie, a meal without a recipe is saved in Mealie as a note, so you never need a blank recipe for it.
+
+Plans change, too. Tap a meal that was typed in and the wall offers **Have something else** or **Take it off**. For a planned recipe, open it, tap **Change the menu**, then **Something else** and pick what to have instead. Its sides and serving time stay.
+<!-- /unreleased -->
+
 A free day is planned straight away. A day that already has a main dish asks first: **Swap it**, **Have both** or leave the day alone. A side, dessert or drink joins the meal that is already there (with Mealie, that is a recipe filed under your Side, Dessert or Drink category). Tapping the day a recipe is already on offers to take it off again. After every change there is an **Undo** for a few seconds.
 
-The wall plans recipes only, for today up to the end of next week. Typing a meal like "Eating out", making a new recipe, and changing serving times stay on the phone.
+<!-- unreleased: typed meals on the wall -->The wall plans today up to the end of next week. Making a new recipe and changing serving times stay on the phone.<!-- /unreleased --><!-- until released: typed meals on the wall -->The wall plans recipes only, for today up to the end of next week. Typing a meal like "Eating out", making a new recipe, and changing serving times stay on the phone.<!-- /until released -->
 
 - If you plan in Home Screens, the recipe's ingredients are on that week's grocery list as soon as it is planned, like any planned meal.
 - If you plan with Mealie, the meal goes into Mealie's plan, and the wall offers **Add ingredients to the shopping list**, which puts them on the list your family shops from.

@@ -963,12 +963,33 @@
         "listFailed": "Składniki nie trafiły na listę."
       },
       "pick": {
-        "hint": "Dotknij przepisu, żeby dodać go do jadłospisu.",
+        "hint": "Dotknij posiłku, żeby dodać go do jadłospisu.",
         "on": "W planie: {day}",
         "plan": "Zaplanuj posiłek",
         "planAria": "Zaplanuj: {when}",
         "noneTitle": "Nie ma jeszcze przepisów do zaplanowania",
-        "noneHint": "Dodaj na telefonie posiłek ze składnikami lub notatkami, a pojawi się tutaj."
+        "noneHint": "Dodaj na telefonie posiłek ze składnikami lub notatkami, a pojawi się tutaj.",
+        "hintReplace": "Teraz: {dish}. Dotknij tego, co ma być zamiast."
+      },
+      "else": "Coś innego ({day})"
+    },
+    "typed": {
+      "label": "Bez przepisu",
+      "type": "Wpisz posiłek",
+      "heading": "Co będzie do jedzenia?",
+      "placeholder": "Wpisz tutaj",
+      "hint": "Trafi do jadłospisu tak, jak wpiszesz, i będzie pod ręką następnym razem.",
+      "offer": "Dodaj „{text}” do jadłospisu",
+      "offerHint": "Przepis nie jest potrzebny.",
+      "noRecipes": "Brak przepisów o nazwie „{query}”.",
+      "else": "Zjedzmy coś innego",
+      "elseDetail": "Wybierz przepis albo inny posiłek",
+      "openAria": "Zmień: {name}",
+      "offFailed": "Nie udało się zdjąć tego z jadłospisu.",
+      "starters": {
+        "leftovers": "Resztki",
+        "eatingOut": "Jemy na mieście",
+        "takeout": "Na wynos"
       }
     }
   },

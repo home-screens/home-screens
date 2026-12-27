@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Heart, History, Pencil, Tag } from 'lucide-react';
+import { BookOpen, Heart, History, Pencil, Plus, Tag } from 'lucide-react';
 import type { SavedMeal } from '@/types/config';
 import { getLocalizedDayNames, getMealSlotLabelKey } from '@/lib/meal-constants';
 import type { MealPickTarget } from '@/lib/meal-courses';
 import { pickerEnterChoice, pickerMealGroups, searchSavedMeals } from '@/lib/meal-dish-rules';
 import { editorFetch } from '@/lib/editor-fetch';
+import { TYPED_MEAL_STARTER_KEYS, typedMealChoices, type TypedMealMemory } from '@/lib/typed-meals';
 import { useMealieRecipeBrowser, type RecipeShortcutChoice } from '@/components/meals/useMealieRecipeBrowser';
 import SearchInput from '@/components/ui/SearchInput';
 import { useTranslate, useFormattingLocale } from '@/i18n';
@@ -27,6 +28,8 @@ interface MealPickerPopoverProps {
   onPickMeal: (meal: SavedMeal) => void;
   /** Typed text instead of a meal: a note in Mealie, a typed meal here. */
   onPickText: (text: string) => void;
+  /** Meals typed before, offered again for a main dish. */
+  typedMeals?: TypedMealMemory;
   onClose: () => void;
 }
 
@@ -41,6 +44,7 @@ export default function MealPickerPopover({
   meals,
   onPickMeal,
   onPickText,
+  typedMeals,
   onClose,
 }: MealPickerPopoverProps) {
   const t = useTranslate('editor');
@@ -159,6 +163,12 @@ export default function MealPickerPopover({
     : target.pick === 'add'
       ? t(`mealPlannerModal.picker.titleAdd.${target.kind}`)
       : t(`mealPlannerModal.picker.titleSwap.${target.kind}`);
+
+  // Before anything is typed, the meals the family plans without a recipe.
+  // Taking one off the list is the phone's job.
+  const typedChoices = target.pick === 'main' && !query && !(onMealie && mealie.error)
+    ? typedMealChoices(typedMeals, TYPED_MEAL_STARTER_KEYS.map((key) => tModules(key)))
+    : [];
 
   const loadingFirstPage = onMealie && (mealie.loading || !browser.ready);
   const nothingFound = query && !loadingFirstPage && !mealie.error && mealRows.length === 0;
@@ -283,6 +293,25 @@ export default function MealPickerPopover({
                 </button>
               );
             })}
+          </div>
+        )}
+        {typedChoices.length > 0 && (
+          <div role="group" aria-label={tModules('meal-planner.typed.label')} data-testid="typed-meal-chips" className="mt-2">
+            <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-hs-text-faint">{tModules('meal-planner.typed.label')}</div>
+            {/* Two lines at most, so a long list never pushes the recipes out. */}
+            <div className="flex flex-wrap gap-1.5 max-h-[56px] overflow-hidden">
+              {typedChoices.map((text) => (
+                <button
+                  key={text}
+                  type="button"
+                  onClick={() => onPickText(text)}
+                  className="inline-flex items-center gap-1 max-w-full px-2 h-[25px] rounded-md text-[11.5px] border border-hs-border-strong text-hs-text-body hover:bg-hs-card transition"
+                >
+                  <Plus className="w-3 h-3 shrink-0 text-hs-text-faint" aria-hidden />
+                  <span className="truncate">{text}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>

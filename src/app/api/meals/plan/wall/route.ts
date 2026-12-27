@@ -9,12 +9,14 @@ import { householdToday } from '@/lib/household-day';
 import { readMealData, updateMealData, type MealData } from '@/lib/meal-data';
 import { mealsAnswer } from '@/lib/meal-answer';
 import { COURSE_KINDS } from '@/lib/meal-courses';
-import { applyWallPlanChange, undoWallPlanChange, wallCanPlanMeal, wallMayPlanMeals, wallPlanDayOpen, type WallPlanChange, type WallPlanOutcome } from '@/lib/meal-plan-wall';
+import { applyWallPlanChange, undoWallPlanChange, wallCanPlanMeal, wallMayPlanMeals, wallPlanDayOpen, type WallDish, type WallPlanChange, type WallPlanOutcome } from '@/lib/meal-plan-wall';
 import { planCellChanges } from '@/lib/meal-sources';
 import { mealieFailureResponse, withMealieErrors } from '@/lib/mealie-api';
 import { parseMealieMealId } from '@/lib/mealie-map';
 import { buildDefaultMealieBlock, saveMealieCells } from '@/lib/mealie-plan';
+import { oneLineText, textLength } from '@/lib/text-length';
 import { asObject } from '@/lib/todo-api';
+import { remembersTypedMeal, TYPED_MEAL_MAX_LENGTH, unlearnTypedMeal } from '@/lib/typed-meals';
 import { forgetWallPlanUndo, noteWallPlanChange, wallPlanUndo } from '@/lib/wall-plan-undo';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +24,26 @@ export const dynamic = 'force-dynamic';
 const ACTIONS: readonly WallPlanChange['action'][] = ['put', 'swap', 'both', 'off'];
 const SLOTS: readonly MealSlotType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 const MAX_MEAL_ID_LENGTH = 200;
+/** Words already on the menu may have been typed on a phone, which has no limit of the wall's kind; the request's own size is the bound. */
+const MAX_EXPECT_LENGTH = 1000;
 
 type Refusal = 'taken' | 'changed' | 'full' | 'moved';
 
 function entryAt(plan: readonly PlannedMeal[], date: string, slot: MealSlotType): PlannedMeal | null {
   return plan.find((p) => p.date === date && p.slot === slot) ?? null;
+}
+
+/**
+ * The dish a request names: a recipe by id, or typed words. Words that go on
+ * the menu are held to one line of the wall's length; words coming off it are
+ * whatever is there. Null when it names neither, or both.
+ */
+function parseDish(mealId: unknown, text: unknown, action: WallPlanChange['action']): WallDish | null {
+  if (text === undefined) return typeof mealId === 'string' && mealId && mealId.length <= MAX_MEAL_ID_LENGTH ? { mealId } : null;
+  if (mealId !== undefined || typeof text !== 'string' || !text.trim() || action === 'both') return null;
+  if (action === 'off') return text.length <= MAX_EXPECT_LENGTH ? { text: text.trim() } : null;
+  const words = oneLineText(text);
+  return textLength(words) <= TYPED_MEAL_MAX_LENGTH ? { text: words } : null;
 }
 
 /** The plan as it reads now, wherever it lives, or the refusal to answer with while Mealie is not answering. */
@@ -78,7 +95,9 @@ async function changePlan(
  * `{ action, date, slot, mealId, kind, expect? }` puts a recipe on a meal
  * (`put`), answers the wall's question about a meal that already has a main
  * dish (`swap`, `both`, with `expect` naming the dish it asked about), or
- * takes the recipe off (`off`). `{ undo }` puts the meal back as it was,
+ * takes the recipe off (`off`). `text` in place of `mealId` does the same for
+ * a meal typed instead of a recipe ("Leftovers"), always as the main dish and
+ * never `both`; the hub remembers it for next time. `{ undo }` puts the meal back as it was,
  * quoting the ticket an earlier answer carried. The rules are
  * `meal-plan-wall.ts`: nothing is replaced that the wall did not name.
  *
@@ -90,8 +109,8 @@ async function changePlan(
  *
  * A wall changes the menu with the display token, held back to the least it
  * needs: only while some meal card has "Plan meals on the wall" on, only a
- * recipe, only today to the end of next week, only a meal the household
- * plans. The grown-up code is asked for when the household ticked "Changing
+ * recipe or a few typed words, only today to the end of next week, only a
+ * meal the household plans. The grown-up code is asked for when the household ticked "Changing
  * the menu". The whole plan (`PUT /api/meals/data`) stays with signed-in
  * people.
  */
@@ -126,11 +145,18 @@ export const POST = withDisplayAuth(withMealieErrors(async (request: NextRequest
     if (result instanceof NextResponse) return result;
     forgetWallPlanUndo(ticket);
     if ('refusal' in result) return respond({ changed: false }, result.refusal);
+    // Words this change was the first to use are not offered again: an Undo is often a misspelling.
+    const { learned } = undo;
+    if (learned) {
+      await updateMealData((current) => (remembersTypedMeal(current.typedMeals, learned)
+        ? { ...current, typedMeals: unlearnTypedMeal(current.typedMeals, learned) }
+        : current));
+    }
     return respond({ changed: true });
   }
 
   // ── One change ──
-  const { action, date, slot, mealId, kind, expect } = body;
+  const { action, date, slot, mealId, text, kind, expect } = body;
   if (!ACTIONS.includes(action as WallPlanChange['action'])) {
     return NextResponse.json({ error: `action must be one of ${ACTIONS.join(', ')}` }, { status: 400 });
   }
@@ -140,13 +166,14 @@ export const POST = withDisplayAuth(withMealieErrors(async (request: NextRequest
   if (!SLOTS.includes(slot as MealSlotType) || !data.settings.enabledSlots.includes(slot as MealSlotType)) {
     return NextResponse.json({ error: 'slot must be a meal the household plans' }, { status: 400 });
   }
-  if (typeof mealId !== 'string' || !mealId || mealId.length > MAX_MEAL_ID_LENGTH) {
-    return NextResponse.json({ error: 'mealId must name a recipe' }, { status: 400 });
+  const dish = parseDish(mealId, text, action as WallPlanChange['action']);
+  if (!dish) {
+    return NextResponse.json({ error: `mealId must name a recipe, or text a meal of up to ${TYPED_MEAL_MAX_LENGTH} characters` }, { status: 400 });
   }
-  if (!COURSE_KINDS.includes(kind as MealCourseKind)) {
+  if (!COURSE_KINDS.includes(kind as MealCourseKind) || (dish.text !== undefined && kind !== 'main')) {
     return NextResponse.json({ error: `kind must be one of ${COURSE_KINDS.join(', ')}` }, { status: 400 });
   }
-  if (expect !== undefined && (typeof expect !== 'string' || expect.length > MAX_MEAL_ID_LENGTH + 2)) {
+  if (expect !== undefined && (typeof expect !== 'string' || expect.length > MAX_EXPECT_LENGTH)) {
     return NextResponse.json({ error: 'expect must be the dish the wall asked about' }, { status: 400 });
   }
   if (!wallPlanDayOpen(date, await householdToday(), data.settings.weekStartDay)) {
@@ -154,15 +181,16 @@ export const POST = withDisplayAuth(withMealieErrors(async (request: NextRequest
   }
   const inMealie = data.settings.planSource === 'mealie';
   // Taking a recipe off needs no recipe behind it: one deleted since is still on the menu.
-  const known = inMealie
-    ? parseMealieMealId(mealId) !== null
-    : action === 'off' || wallCanPlanMeal(data.savedMeals.find((m) => m.id === mealId), false);
+  // Typed words need none either way.
+  const known = dish.mealId === undefined || (inMealie
+    ? parseMealieMealId(dish.mealId) !== null
+    : action === 'off' || wallCanPlanMeal(data.savedMeals.find((m) => m.id === dish.mealId), false));
   if (!known) {
     return NextResponse.json({ error: 'That recipe cannot go on this menu', code: 'meals.wallPlanRecipe' }, { status: 400 });
   }
 
   const change: WallPlanChange = {
-    action: action as WallPlanChange['action'], date, slot: slot as MealSlotType, mealId, kind: kind as MealCourseKind,
+    action: action as WallPlanChange['action'], date, slot: slot as MealSlotType, ...dish, kind: kind as MealCourseKind,
     ...(typeof expect === 'string' ? { expect } : {}),
   };
   let outcome: WallPlanOutcome = 'planned';
@@ -179,6 +207,7 @@ export const POST = withDisplayAuth(withMealieErrors(async (request: NextRequest
     date, slot: change.slot,
     before: entryAt(result.before, date, change.slot),
     after: entryAt(result.after, date, change.slot),
+    ...(change.text !== undefined && action !== 'off' && !remembersTypedMeal(data.typedMeals, change.text) ? { learned: change.text } : {}),
   });
   return respond({ outcome, changed: true, undo });
 }), 'Failed to change the menu');

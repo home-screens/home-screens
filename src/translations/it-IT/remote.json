@@ -1485,7 +1485,9 @@
     "typeInstead": "Usa «{query}» così com'è scritto",
     "typeInsteadNote": "Va nel piano così com'è scritto, senza essere salvato tra i tuoi pasti.",
     "noneTitle": "Nessun pasto corrisponde a «{query}»",
-    "noneDescription": "Controlla come è scritto, oppure scrivilo a mano qui sotto."
+    "noneDescription": "Controlla come è scritto, oppure scrivilo a mano qui sotto.",
+    "forgetAria": "Dimentica {name}",
+    "forgot": "Non più in elenco: {name}"
   },
   "mealie": {
     "pill": {

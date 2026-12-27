@@ -4,6 +4,7 @@ import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { renderOnDisplay } from '../helpers/display';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { seedMeals } from '../helpers/api';
+import { clearTypedMeals } from '../helpers/meals';
 import { localDate } from '../helpers/dates';
 
 /**
@@ -296,4 +297,77 @@ test('with "Plan meals on the wall" off there is no button and no plus', async (
   await page.goto('/display?screen=s1&preview=1');
   await expect(page.locator('[data-module-type="meal-planner"]')).toBeVisible();
   await expect(page.getByTestId('meal-week-plan')).toHaveCount(0);
+});
+
+/** The week view with a plus on every free meal, nothing typed before. */
+async function openWeek(page: Page, request: APIRequestContext, sandboxDir: string, plan: unknown[], savedMeals: unknown[] = MEALS.savedMeals) {
+  await seedMeals(request, { savedMeals, plan });
+  clearTypedMeals(sandboxDir);
+  const week = buildModuleInstance('fullscreen-meal-planner', { view: 'week', interactive: true, wallPlan: true, tapRecipeAction: 'card' });
+  const display = await renderOnDisplay(page, request, baseConfig({ screens: [makeScreen('s1', 'S1', [week])] }));
+  return display.module('fullscreen-meal-planner');
+}
+const typedOnMenu = async (request: APIRequestContext, date: string) => (await dinnerOn(request, date) as { customText?: string } | undefined)?.customText;
+
+test('a typed meal: planned with one tap, taken off with Undo, then swapped for typed words', async ({ page, request, sandboxDir }) => {
+  // The only planned meal: taking it off empties the plan, and the sheet with its Undo has to survive that.
+  const card = await openWeek(page, request, sandboxDir, [{ slot: 'dinner', customText: 'Leftovers', date: TODAY }]);
+  await card.getByRole('button', { name: 'Change Leftovers' }).click();
+  const menu = page.getByTestId('typed-meal-menu');
+  await expect(menu.getByTestId('typed-meal-name')).toHaveText('Leftovers');
+  await settle(page);
+  const off = changed(page);
+  await menu.getByTestId('typed-meal-off').click();
+  expect((await off).ok()).toBe(true);
+  expect(await dinnerOn(request, TODAY)).toBeUndefined();
+  await settle(page);
+  const undone = changed(page);
+  await menu.getByTestId('wall-menu-undo').click();
+  expect((await undone).ok()).toBe(true);
+  expect(await typedOnMenu(request, TODAY)).toBe('Leftovers');
+
+  // Something else, typed on the wall's own keys: it replaces the meal with no question.
+  await settle(page);
+  await menu.getByTestId('typed-meal-else').click();
+  const picker = page.getByTestId('meal-pick-sheet');
+  await expect(picker.getByTestId('typed-meal-row')).toBeVisible();
+  await settle(page);
+  await picker.getByTestId('typed-meal-type').click();
+  const sheet = page.getByTestId('typed-meal-sheet');
+  await expect(sheet).toBeVisible();
+  await page.keyboard.type('Pizza night');
+  const put = changed(page);
+  await sheet.getByRole('button', { name: 'Put on the menu' }).click();
+  expect((await put).ok()).toBe(true);
+  await expect(sheet).toHaveCount(0);
+  expect(await typedOnMenu(request, TODAY)).toBe('Pizza night');
+  // Remembered: it leads the row at once.
+  await expect(picker.getByTestId('typed-meal-choice').first()).toContainText('Pizza night');
+});
+
+test('a family with no recipes can plan from the wall', async ({ page, request, sandboxDir }) => {
+  const card = await openWeek(page, request, sandboxDir, [], []);
+  await card.getByRole('button', { name: /^Plan .* dinner$/ }).first().click();
+  const picker = page.getByTestId('meal-pick-sheet');
+  await expect(picker.getByTestId('typed-meal-choice')).toHaveText(['Leftovers', 'Eating out', 'Takeout']);
+  await settle(page);
+  const put = changed(page);
+  await picker.getByTestId('typed-meal-choice').first().click();
+  expect((await put).ok()).toBe(true);
+  await expect(picker.getByTestId('wall-menu-status')).toContainText('Leftovers');
+});
+
+test('Something else replaces a planned recipe from its day sheet', async ({ page, request, sandboxDir }) => {
+  const card = await openWeek(page, request, sandboxDir, [{ slot: 'dinner', mealId: 'meal-tacos', date: TODAY, time: '18:30' }]);
+  await card.getByRole('button', { name: /Chicken tacos/ }).first().click();
+  await page.getByTestId('recipe-card').getByTestId('meal-put-on-menu').click();
+  await settle(page);
+  await page.getByTestId('wall-menu-else').click();
+  await expect(page.getByTestId('recipe-card')).toHaveCount(0);
+  await settle(page);
+  const put = changed(page);
+  await page.getByTestId('typed-meal-choice').filter({ hasText: 'Eating out' }).click();
+  expect((await put).ok()).toBe(true);
+  expect(await typedOnMenu(request, TODAY)).toBe('Eating out');
+  expect((await dinnerOn(request, TODAY))?.time).toBe('18:30');
 });

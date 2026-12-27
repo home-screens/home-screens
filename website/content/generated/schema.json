@@ -10974,6 +10974,15 @@
             "text": "string"
           },
           "description": "The Mealie shopping list the family shops from, by id. Unset, or a list Mealie no longer has, means the one made first"
+        },
+        {
+          "name": "typedMeals",
+          "optional": true,
+          "type": {
+            "kind": "object",
+            "text": "TypedMealMemory"
+          },
+          "description": "Meals typed instead of a recipe (Leftovers, Eating out), so every picker can offer them again. Unset until one is typed"
         }
       ]
     },
@@ -12984,6 +12993,15 @@
         {
           "method": "POST",
           "access": "display"
+        }
+      ]
+    },
+    {
+      "path": "/api/meals/typed",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "session"
         }
       ]
     },

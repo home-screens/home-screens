@@ -181,16 +181,18 @@ export default function MealPlannerModule({ config, style, timezone, fullscreenT
     );
     return (
       <ModuleWrapper style={cardStyle}>
-        {rateDinner ? (
-          <MealRecipeContext.Provider value={recipeContext}>
-            <MealVotesScope votes={familyRatings}>
+        {/* The same scope at the same place as below: taking the last planned meal off must not
+            take the sheet that did it, and its Undo, along. */}
+        <MealVotesScope votes={familyRatings}>
+          <MealRecipeScope value={recipeContext}>
+            {rateDinner ? (
               <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <div style={{ flex: 1, minHeight: 0 }}>{withArrows(empty)}</div>
                 {rateDinner}
               </div>
-            </MealVotesScope>
-          </MealRecipeContext.Provider>
-        ) : withArrows(empty)}
+            ) : withArrows(empty)}
+          </MealRecipeScope>
+        </MealVotesScope>
       </ModuleWrapper>
     );
   }

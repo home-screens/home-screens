@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
-import { CalendarCog, CalendarPlus, Check, Plus, ShoppingCart } from 'lucide-react';
+import { CalendarCog, CalendarPlus, Check, Pencil, Plus, ShoppingCart } from 'lucide-react';
 import type { MealSlotType, SavedMeal } from '@/types/config';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import { displayCache } from '@/lib/display-cache';
@@ -9,7 +9,7 @@ import { displayFetch } from '@/lib/display-fetch';
 import { FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
 import { addMealieRecipeToList, MealClientError, mealieClientProblem } from '@/lib/meal-client';
 import { fromISODate, getMealSlotLabelKey, resolveMealWithEntry, toISODate } from '@/lib/meal-constants';
-import { mainDishMark, wallCanPlanMeal, wallDayTap, wallPlanKind, wallPlanWeeks, type WallPlanChange } from '@/lib/meal-plan-wall';
+import { mainDishMark, wallCanPlanMeal, wallDayTap, wallPlanDayOpen, wallPlanKind, wallPlanWeeks, type WallPlanChange } from '@/lib/meal-plan-wall';
 import MealPicture from '@/components/meals/MealPicture';
 import { BookIcon, type Px } from './recipe-book/RecipeBookParts';
 import { FMP_WALL_VARS, useMealOverlayTheme, useMealRecipeContext, type MealRecipeContextValue, type MealServingRef } from './MealRecipeContext';
@@ -82,7 +82,7 @@ export function WallPutOnMenuButton({ meal, at, P, measuring = false, style }: {
         {planned ? <CalendarCog size="1.1em" strokeWidth={2.2} aria-hidden="true" /> : <CalendarPlus size="1.1em" strokeWidth={2.2} aria-hidden="true" />}
         {t(planned ? 'meal-planner.menu.change' : 'meal-planner.menu.put')}
       </button>
-      {open && <WallMenuSheet meal={meal} startSlot={slot} planned={open.planned} onClose={() => setOpen(null)} />}
+      {open && <WallMenuSheet meal={meal} startSlot={slot} at={at} planned={open.planned} onClose={() => setOpen(null)} />}
     </>
   );
 }
@@ -98,19 +98,21 @@ type Asking = { date: string; about: 'ask' | 'off' };
  * reads at that moment (`applyWallPlanChange`). It stays open so a second
  * day is one more tap.
  */
-function WallMenuSheet({ meal, startSlot, planned = false, onClose }: {
+function WallMenuSheet({ meal, startSlot, at, planned = false, onClose }: {
   meal: SavedMeal;
   startSlot?: MealSlotType;
+  /** The planned meal the recipe was opened from, which "Something else" replaces. */
+  at?: MealServingRef;
   /** Opened from a meal on the menu: the heading says "Change the menu", as its button did. */
   planned?: boolean;
   onClose: () => void;
 }) {
   const ctx = useMealRecipeContext();
   if (!ctx) return null;
-  return <MenuSheet ctx={ctx} meal={meal} startSlot={startSlot} heading={planned ? 'meal-planner.menu.change' : 'meal-planner.menu.put'} onClose={onClose} />;
+  return <MenuSheet ctx={ctx} meal={meal} startSlot={startSlot} at={at} heading={planned ? 'meal-planner.menu.change' : 'meal-planner.menu.put'} onClose={onClose} />;
 }
 
-function MenuSheet({ ctx, meal, startSlot, heading: headingKey, onClose }: { ctx: MealRecipeContextValue; meal: SavedMeal; startSlot?: MealSlotType; heading: string; onClose: () => void }) {
+function MenuSheet({ ctx, meal, startSlot, at, heading: headingKey, onClose }: { ctx: MealRecipeContextValue; meal: SavedMeal; startSlot?: MealSlotType; at?: MealServingRef; heading: string; onClose: () => void }) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const locale = useFormattingLocale();
@@ -310,6 +312,30 @@ function MenuSheet({ ctx, meal, startSlot, heading: headingKey, onClose }: { ctx
       {t('meal-planner.menu.addIngredients')}
     </button>
   );
+  // Leftovers instead of the tacos: the picker for the meal this recipe was
+  // opened from, while the recipe is still its main dish.
+  const { changeMeal } = ctx;
+  const canChange = !!at && !!changeMeal && wallPlanDayOpen(at.date, todayISO, settings.weekStartDay)
+    && mainDishMark(plan.find((p) => p.date === at.date && p.slot === at.slot)) === `m:${meal.id}`;
+  const elseButton = canChange && (
+    <button
+      type="button"
+      {...wallPressProps}
+      data-testid="wall-menu-else"
+      disabled={busy}
+      onClick={() => { if (!guard.quiet()) changeMeal(at); }}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: P(12), minWidth: 0, minHeight: Math.max(44, P(76)), padding: `${P(8)}px ${P(34)}px`, borderRadius: 999,
+        border: `${Math.max(1, P(2))}px solid var(--fmp-border)`, background: 'var(--fmp-surface)', color: 'var(--fmp-text)',
+        font: 'inherit', fontSize: P(28), fontWeight: 700, lineHeight: 1.15, textAlign: 'left', cursor: 'pointer',
+      }}
+    >
+      <Pencil size={P(28)} strokeWidth={2.2} aria-hidden="true" style={{ flexShrink: 0 }} />
+      {t('meal-planner.menu.else', { day: words.day(at.date) })}
+    </button>
+  );
+  // One place for both: right after a recipe went on in Mealie, its ingredients are what is wanted.
+  const sideButton = listButton || elseButton;
   const statusLine = status && (
     <WallMenuStatusLine status={status} canUndo={canUndo} busy={busy} P={P} onUndo={() => { if (status.undo && !guard.quiet()) void run({ undo: status.undo }); }} style={{ flex: 1, minWidth: 0 }} />
   );
@@ -377,14 +403,14 @@ function MenuSheet({ ctx, meal, startSlot, heading: headingKey, onClose }: { ctx
         {landscape ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: P(16), marginTop: P(4), minHeight: P(104) }}>
             {statusLine ?? <span style={{ flex: 1, minWidth: 0 }}>{hintLine}</span>}
-            {listButton}
+            {sideButton}
             {doneButton}
           </div>
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', marginTop: P(6), minHeight: P(124) }}>{statusLine ?? hintLine}</div>
-            <div style={{ display: 'flex', justifyContent: listButton ? 'space-between' : 'flex-end', gap: P(14), marginTop: P(14) }}>
-              {listButton}
+            <div style={{ display: 'flex', justifyContent: sideButton ? 'space-between' : 'flex-end', gap: P(14), marginTop: P(14) }}>
+              {sideButton}
               {doneButton}
             </div>
           </>

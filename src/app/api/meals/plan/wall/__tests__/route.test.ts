@@ -365,3 +365,56 @@ describe('POST /api/meals/plan/wall with the plan in Mealie', () => {
     expect(saveMealieCells).not.toHaveBeenCalled();
   });
 });
+
+describe('a meal typed at a wall', () => {
+  const type = (text: unknown, extra: Record<string, unknown> = {}) => send({ action: 'put', date: THURSDAY, slot: 'dinner', text, kind: 'main', ...extra });
+  const typedMeals = async () => (await readMealData()).typedMeals;
+
+  it('goes on the menu as typed and is remembered', async () => {
+    const res = await type('  Pizza   night ');
+    expect(res.status).toBe(200);
+    expect((await res.json()).typedMeals).toEqual({ recent: ['Pizza night'] });
+    expect(await thursdayDinner()).toMatchObject({ customText: 'Pizza night' });
+    expect(await typedMeals()).toEqual({ recent: ['Pizza night'] });
+  });
+
+  it('is forgotten again by the Undo of the change that taught it, and kept when it was known before', async () => {
+    const first = await (await type('Piza night')).json();
+    await send({ undo: first.wall.undo });
+    expect(await thursdayDinner()).toBeUndefined();
+    expect(await typedMeals()).toBeUndefined();
+
+    await updateMealData((data) => ({ ...data, typedMeals: { recent: ['Leftovers'] } }));
+    const again = await (await type('leftovers')).json();
+    await send({ undo: again.wall.undo });
+    expect((await typedMeals())?.recent).toHaveLength(1);
+  });
+
+  it('swaps out a recipe and keeps the serving time and the sides', async () => {
+    await seed([{ date: THURSDAY, slot: 'dinner', mealId: 'tacos', time: '18:30', courses: [{ kind: 'side', mealId: 'garlic-bread' }] }]);
+    expect((await type('Leftovers')).status).toBe(409);
+    expect((await type('Leftovers', { action: 'swap', expect: 'm:tacos' })).status).toBe(200);
+    const dinner = await thursdayDinner();
+    expect(dinner).toMatchObject({ customText: 'Leftovers', time: '18:30', courses: [{ kind: 'side', mealId: 'garlic-bread' }] });
+    expect(dinner?.mealId).toBeUndefined();
+  });
+
+  it('comes off the menu by its words', async () => {
+    await type('Leftovers');
+    const res = await type('Leftovers', { action: 'off' });
+    expect((await res.json()).wall.outcome).toBe('off');
+    expect(await thursdayDinner()).toBeUndefined();
+  });
+
+  it.each([
+    ['no words', { text: '   ' }],
+    ['words that are too long', { text: 'x'.repeat(61) }],
+    ['a side', { text: 'Salad', kind: 'side' }],
+    ['a second main', { text: 'Salad', action: 'both', expect: 'm:tacos' }],
+    ['words and a recipe at once', { text: 'Salad', mealId: 'tacos' }],
+  ])('refuses %s', async (_what, body) => {
+    const res = await send({ action: 'put', date: THURSDAY, slot: 'dinner', kind: 'main', ...body });
+    expect(res.status).toBe(400);
+    expect(await thursdayDinner()).toBeUndefined();
+  });
+});

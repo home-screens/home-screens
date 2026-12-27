@@ -1485,7 +1485,9 @@
     "typeInstead": "Skriv ”{query}” i stället",
     "typeInsteadNote": "Hamnar på matsedeln som du skrev det, utan att sparas bland dina måltider.",
     "noneTitle": "Inga måltider matchar ”{query}”",
-    "noneDescription": "Kontrollera stavningen, eller skriv in det här nedanför."
+    "noneDescription": "Kontrollera stavningen, eller skriv in det här nedanför.",
+    "forgetAria": "Glöm {name}",
+    "forgot": "Borttaget från listan: {name}"
   },
   "mealie": {
     "pill": {

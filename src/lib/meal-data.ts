@@ -10,6 +10,7 @@ import { toISODate, DEFAULT_MEAL_SETTINGS, normalizeMealSettings } from './meal-
 import { normalizeGroceryChecked, type GroceryChecked } from './grocery-checks';
 import { normalizeStoredMeal, normalizeStoredPlanEntry } from './meal-courses';
 import { normalizeMealieExtras, type MealieExtras } from './mealie-map';
+import { newlyTypedMeal, normalizeTypedMeals, rememberTypedMeal, type TypedMealMemory } from './typed-meals';
 import { logger } from '@/lib/logger';
 
 const log = logger('meal-settings-migration');
@@ -65,6 +66,14 @@ export interface MealData {
    * Never sent to clients; `GET /api/mealie/shopping` says which list it is.
    */
   mealieShoppingList?: string;
+  /**
+   * Meals typed instead of a recipe (Leftovers, Eating out), so every picker can offer them again. Unset until one is typed
+   *
+   * `recent` holds the last 20, the last one used first, and `forgotten` the
+   * ones taken off the list on the phone. Kept for a plan in Mealie too (see
+   * `typed-meals.ts`).
+   */
+  typedMeals?: TypedMealMemory;
 }
 
 const EMPTY: MealData = {
@@ -268,6 +277,8 @@ async function parseAndMigrate(
   const mealieExtras = normalizeMealieExtras(raw.mealieExtras);
   if (mealieExtras) data.mealieExtras = mealieExtras;
   if (typeof raw.mealieShoppingList === 'string' && raw.mealieShoppingList) data.mealieShoppingList = raw.mealieShoppingList;
+  const typedMeals = normalizeTypedMeals(raw.typedMeals);
+  if (typedMeals) data.typedMeals = typedMeals;
 
   const needsMigration = (data.plan as unknown as Record<string, unknown>[]).some(
     (entry) => !('date' in entry && typeof entry.date === 'string') && 'day' in entry,
@@ -405,11 +416,14 @@ export function updateMealData(
     const votes = result.familyRatings;
     const keptVotes = votes && result.savedMeals !== data.savedMeals ? pruneFamilyMealRatings(votes, result.savedMeals) : votes;
     const swept = keptVotes === votes ? result : { ...result, familyRatings: keptVotes };
+    // A meal typed in place of a recipe is remembered, whichever surface typed it.
+    const typed = newlyTypedMeal(data.plan, result.plan);
+    const typedMeals = typed ? rememberTypedMeal(result.typedMeals, typed) : undefined;
     // Mutators that build a fresh object (e.g. the PUT route's field-level
     // literal) don't carry the strip marker; stamp it so a deliberate
     // '12h' pick made after the migration is never re-stripped on a later
     // read. Bare `writeMealData` callers bypass this and keep their bytes.
-    return { ...swept, timeFormatLegacyStripped: true };
+    return { ...swept, ...(typedMeals ? { typedMeals } : {}), timeFormatLegacyStripped: true };
   });
 }
 

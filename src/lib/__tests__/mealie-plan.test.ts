@@ -17,6 +17,7 @@ vi.mock('../mealie', async (importOriginal) => {
 });
 
 import { saveMealieCells, suggestMealieMeals } from '../mealie-plan';
+import { updateMealData, type MealData } from '../meal-data';
 import { clearMealiePlanCache, createMealieEntry, createRandomMealieEntry, listMealieCategories, listMealieRules, pickMealieRecipes, readMealiePlan } from '../mealie';
 import { mealieSourceId } from '../mealie-map';
 
@@ -73,6 +74,20 @@ describe('saveMealieCells', () => {
     const result = await saveMealieCells([{ date: THURSDAY, slot: 'dinner', before: [mealieSourceId(ours)], after: null }]);
     expect(result).toEqual({ ok: false, reason: 'conflict' });
     expect(clearMealiePlanCache).toHaveBeenCalled();
+  });
+
+  it('remembers a meal typed for one empty day, and not a week of them', async () => {
+    vi.mocked(readMealiePlan).mockResolvedValue({ status: 'ok', read: { entries: [] } } as never);
+    const typed = (date: string, customText: string) => ({ date, slot: 'dinner' as const, before: [], after: { date, slot: 'dinner' as const, customText } });
+    const remembered = () => vi.mocked(updateMealData).mock.calls.map(([change]) => (change({} as MealData) as MealData).typedMeals).filter(Boolean);
+
+    expect(await saveMealieCells([typed(THURSDAY, 'Leftovers')])).toEqual({ ok: true });
+    expect(createMealieEntry).toHaveBeenCalledWith(expect.objectContaining({ date: THURSDAY, title: 'Leftovers', recipeId: null }));
+    expect(remembered()).toEqual([{ recent: ['Leftovers'] }]);
+
+    vi.mocked(updateMealData).mockClear();
+    await saveMealieCells([typed(THURSDAY, 'Leftovers'), typed(FRIDAY, 'Eating out')]);
+    expect(remembered()).toEqual([]);
   });
 });
 

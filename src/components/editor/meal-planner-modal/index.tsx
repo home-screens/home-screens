@@ -65,6 +65,7 @@ import { MealieGrocery } from './SidebarMealieGrocery';
 import WeekGrid from './WeekGrid';
 import WeekMealsBand from './WeekMealsBand';
 import MealPickerPopover from './MealPickerPopover';
+import type { TypedMealMemory } from '@/lib/typed-meals';
 import MealPopover from './MealPopover';
 import type { SavedMeal, PlannedMeal, MealSlotType, MealSettings, MealCourseKind } from '@/types/config';
 import { withoutSuggested, type MealEdit, type MealieRange, type MealieSuggestedEntry } from '@/lib/meal-client';
@@ -89,6 +90,8 @@ interface MealPlannerModalProps {
   groceryChecked: GroceryChecked;
   /** The family's votes, as the meals answer carried them. */
   familyRatings?: readonly FamilyMealRating[];
+  /** Meals typed instead of a recipe, remembered for the picker. */
+  typedMeals?: TypedMealMemory;
   /** Tick or untick one item on the list of `week` (that week's key). */
   onToggleGroceryItem: (week: string, item: string) => void;
   accentColor: string;
@@ -145,6 +148,7 @@ interface PopoverState {
 export default function MealPlannerModal({
   savedMeals,
   familyRatings,
+  typedMeals,
   plan,
   settings,
   groceryChecked,
@@ -831,6 +835,7 @@ export default function MealPlannerModal({
       {/* ── Meal Picker Popover ── */}
       {picker && (
         <MealPickerPopover
+          typedMeals={typedMeals}
           target={picker}
           source={source}
           meals={savedMeals}

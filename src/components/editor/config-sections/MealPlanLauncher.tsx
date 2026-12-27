@@ -62,6 +62,7 @@ export default function MealPlanLauncher({ meals, accentColor, countKeyPrefix, o
           settings={mealData.settings}
           groceryChecked={mealData.groceryChecked}
           familyRatings={mealData.familyRatings}
+          typedMeals={mealData.typedMeals}
           onToggleGroceryItem={toggleGroceryItem}
           accentColor={accentColor}
           onUpdate={handleModalUpdate}

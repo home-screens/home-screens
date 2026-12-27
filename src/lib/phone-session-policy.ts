@@ -134,6 +134,7 @@ export const PHONE_SESSION_ROUTES: readonly SessionRoute[] = [
   { methods: ['GET', 'PUT'], path: '/api/meals/data', keeps: FAMILY_DATA },
   { methods: POST, path: '/api/meals/favorite', keeps: FAMILY_DATA },
   { methods: POST, path: '/api/meals/ratings', keeps: FAMILY_DATA },
+  { methods: POST, path: '/api/meals/typed', keeps: FAMILY_DATA },
   { methods: POST, path: '/api/meals/grocery', keeps: FAMILY_DATA },
   { methods: ['GET', 'PUT'], path: '/api/mealie/plan', keeps: 'the menu in Mealie.' },
   { methods: POST, path: '/api/mealie/plan/suggest', keeps: 'the menu in Mealie.' },

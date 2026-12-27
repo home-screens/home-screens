@@ -21,6 +21,8 @@ export interface WallPlanUndo {
   before: PlannedMeal | null;
   /** The meal as the change left it; null when it emptied the day. */
   after: PlannedMeal | null;
+  /** Words the change was the first to type: its Undo takes them off the remembered meals too. */
+  learned?: string;
 }
 
 type Ledger = Map<string, WallPlanUndo & { at: number }>;

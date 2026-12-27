@@ -24,9 +24,11 @@ import {
   mealieWeekEntriesToWeekMeals,
   mealieRuleCovers,
   mealieSourceId,
+  type MealieCellOps,
   type MealieEntryExtra,
   type MealieExtras,
 } from './mealie-map';
+import { rememberTypedMeal } from './typed-meals';
 import { toISODate } from './meal-constants';
 import { dinnerCategories } from './meal-dish-rules';
 import { logger } from './logger';
@@ -169,14 +171,29 @@ export async function saveMealieCells(changes: MealieCellChange[]): Promise<Meal
     return wrote ? { ok: false, reason: 'partial', failure } : { ok: false, reason: 'failed', failure };
   }
 
-  await storeExtras(setExtras, dropExtras);
+  await storeExtras(setExtras, dropExtras, planned.length === 1 ? newlyTypedDish(planned[0]) : null);
   clearMealiePlanCache();
   return { ok: true };
 }
 
-/** Put the hub's notes on the entries a save touched, and forget notes on entries long past. */
-async function storeExtras(set: Record<string, MealieEntryExtra>, drop: Set<string>): Promise<void> {
-  if (Object.keys(set).length === 0 && drop.size === 0) return;
+/**
+ * The words a save typed as a meal's main dish, or null: not a meal whose
+ * typed dish was already there (a side was added beside it). The rule for a
+ * plan kept here is `newlyTypedMeal`; Mealie's plan never passes through it.
+ */
+function newlyTypedDish({ change, ops }: { change: MealieCellChange; ops: MealieCellOps }): string | null {
+  const text = change.after?.mealId ? '' : change.after?.customText?.trim() ?? '';
+  if (!text) return null;
+  const was = ops.entries[0]?.existing;
+  return was && !was.recipeId && (was.title ?? '').trim() === text ? null : text;
+}
+
+/**
+ * Put the hub's notes on the entries a save touched, forget notes on entries
+ * long past, and remember a meal typed instead of a recipe (`typed-meals.ts`).
+ */
+async function storeExtras(set: Record<string, MealieEntryExtra>, drop: Set<string>, typed: string | null = null): Promise<void> {
+  if (Object.keys(set).length === 0 && drop.size === 0 && !typed) return;
   const cutoff = cutoffDate();
   await updateMealData((data) => {
     const next: MealieExtras = {};
@@ -188,6 +205,8 @@ async function storeExtras(set: Record<string, MealieEntryExtra>, drop: Set<stri
     const result = { ...data };
     if (Object.keys(next).length > 0) result.mealieExtras = next;
     else delete result.mealieExtras;
+    const typedMeals = typed ? rememberTypedMeal(data.typedMeals, typed) : data.typedMeals;
+    if (typedMeals) result.typedMeals = typedMeals;
     return result;
   });
 }

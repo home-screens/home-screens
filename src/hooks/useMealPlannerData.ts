@@ -5,6 +5,7 @@ import { isSessionExpired } from '@/lib/editor-fetch';
 import { DEFAULT_MEAL_SETTINGS } from '@/lib/meal-constants';
 import { MealClientError, type MealEdit, type MealSnapshot } from '@/lib/meal-client';
 import type { FamilyMealRating } from '@/types/meal-ratings';
+import type { TypedMealMemory } from '@/lib/typed-meals';
 import type { MealieProblem, MealieWireBlock } from '@/lib/meal-sources';
 import { groceryTapDirection, setGroceryCheck, type GroceryChecked } from '@/lib/grocery-checks';
 import { displayCache } from '@/lib/display-cache';
@@ -23,6 +24,8 @@ export interface MealsPayload {
   groceryChecked: GroceryChecked;
   /** The family's votes for recipes (see `meal-ratings.ts`). */
   familyRatings: FamilyMealRating[];
+  /** Meals typed instead of a recipe, remembered for the picker (see `typed-meals.ts`). */
+  typedMeals?: TypedMealMemory;
   settings: MealSettings;
   /** Where `plan` and `savedMeals` came from; in Mealie mode they are Mealie's. */
   source: MealSnapshot['source'];
@@ -83,6 +86,7 @@ function view(snapshot: MealSnapshot): MealsPayload {
     plan: snapshot.plan,
     groceryChecked: snapshot.groceryChecked,
     familyRatings: snapshot.familyRatings,
+    typedMeals: snapshot.typedMeals,
     settings: snapshot.settings,
     source: snapshot.source,
     mealie: snapshot.mealie,

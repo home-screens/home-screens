@@ -1485,7 +1485,9 @@
     "typeInstead": "„{query}“ so eintippen",
     "typeInsteadNote": "Kommt so in den Plan, ohne als Mahlzeit gespeichert zu werden.",
     "noneTitle": "Keine Mahlzeit passt zu „{query}“",
-    "noneDescription": "Prüfe die Schreibweise oder tippe es unten ein."
+    "noneDescription": "Prüfe die Schreibweise oder tippe es unten ein.",
+    "forgetAria": "{name} vergessen",
+    "forgot": "Vergessen: {name}"
   },
   "mealie": {
     "pill": {

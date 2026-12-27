@@ -3,6 +3,8 @@ import type { APIRequestContext } from '@playwright/test';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { putConfig } from '../helpers/api';
 import { localDate } from '../helpers/dates';
+import { renderOnDisplay } from '../helpers/display';
+import { clearTypedMeals } from '../helpers/meals';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { dinnerTimeToday } from '../helpers/schedule-windows';
 import {
@@ -160,6 +162,34 @@ test.describe('meal plan from Mealie on the wall', () => {
     expect(stale.status()).toBe(409);
     expect((await stale.json()).reason).toBe('revision');
     expect(mealie.entries.filter((e) => e.date === tomorrow)).toHaveLength(2);
+  });
+
+  test('a meal typed at the wall becomes a note in Mealie, and is one tap the next time', async ({ page, request, sandboxDir }) => {
+    // Mealie knows no recipe for it, and none is made: the words are the meal.
+    mealie = await startFakeMealie([]);
+    await connectFakeMealie(request, mealie);
+    clearTypedMeals(sandboxDir);
+    const week = buildModuleInstance('fullscreen-meal-planner', { view: 'week', interactive: true, wallPlan: true, tapRecipeAction: 'card' });
+    await renderOnDisplay(page, request, baseConfig({ screens: [makeScreen('s1', 'S1', [week])] }));
+    const plan = (n: number) => page.getByRole('button', { name: /^Plan .* dinner$/ }).nth(n).click();
+    const picker = page.getByTestId('meal-pick-sheet');
+
+    // The search finds nothing, and offers the words instead.
+    await plan(0);
+    await page.waitForTimeout(800);
+    await picker.getByTestId('recipe-book-search').click();
+    await page.keyboard.type('pizza at grandmas');
+    const offer = picker.getByTestId('typed-meal-offer');
+    await expect(offer).toHaveAttribute('data-lit', '');
+    await offer.click();
+    await expect(picker.getByTestId('wall-menu-status')).toContainText('Saved to the plan in Mealie.');
+    expect(mealie.entries.map((e) => [e.title, e.recipeId ?? null])).toEqual([['Pizza at grandmas', null]]);
+
+    await picker.getByTestId('meal-pick-close').click();
+    await plan(0);
+    await page.waitForTimeout(800);
+    await picker.getByTestId('typed-meal-choice').filter({ hasText: 'Pizza at grandmas' }).click();
+    await expect.poll(() => mealie!.entries.filter((e) => e.title === 'Pizza at grandmas')).toHaveLength(2);
   });
 
   test('says so when Mealie cannot be reached, rather than "nothing planned"', async ({ page, request }) => {

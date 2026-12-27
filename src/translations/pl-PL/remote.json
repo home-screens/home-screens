@@ -1565,7 +1565,9 @@
     "typeInstead": "Wpisz po prostu „{query}”",
     "typeInsteadNote": "Trafi do planu tak, jak wpisano, bez zapisywania w twoich posiłkach.",
     "noneTitle": "Żaden posiłek nie pasuje do „{query}”",
-    "noneDescription": "Sprawdź pisownię albo wpisz nazwę poniżej."
+    "noneDescription": "Sprawdź pisownię albo wpisz nazwę poniżej.",
+    "forgetAria": "Zapomnij: {name}",
+    "forgot": "Usunięto z listy: {name}"
   },
   "mealie": {
     "pill": {

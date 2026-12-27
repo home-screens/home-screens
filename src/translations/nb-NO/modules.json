@@ -899,12 +899,33 @@
         "listFailed": "Ingrediensene kom ikke på listen."
       },
       "pick": {
-        "hint": "Trykk på en oppskrift for å sette den på menyen.",
+        "hint": "Trykk på et måltid for å sette det på menyen.",
         "on": "Planlagt {day}",
         "plan": "Planlegg et måltid",
         "planAria": "Velg en rett {when}",
         "noneTitle": "Ingen oppskrifter å planlegge ennå",
-        "noneHint": "Legg til et måltid med ingredienser eller notater på telefonen, så dukker det opp her."
+        "noneHint": "Legg til et måltid med ingredienser eller notater på telefonen, så dukker det opp her.",
+        "hintReplace": "Nå: {dish}. Trykk på det dere vil ha i stedet."
+      },
+      "else": "Noe annet {day}"
+    },
+    "typed": {
+      "label": "Uten oppskrift",
+      "type": "Skriv inn et måltid",
+      "heading": "Hva skal dere ha?",
+      "placeholder": "Skriv det her",
+      "hint": "Det kommer på menyen slik du skriver det, og huskes til neste gang.",
+      "offer": "Sett «{text}» på menyen",
+      "offerHint": "Trenger ingen oppskrift.",
+      "noRecipes": "Ingen oppskrifter heter «{query}».",
+      "else": "Ha noe annet",
+      "elseDetail": "Velg en oppskrift eller et annet måltid",
+      "openAria": "Endre {name}",
+      "offFailed": "Det ble ikke tatt av menyen.",
+      "starters": {
+        "leftovers": "Rester",
+        "eatingOut": "Vi spiser ute",
+        "takeout": "Takeaway"
       }
     }
   },

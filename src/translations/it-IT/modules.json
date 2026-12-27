@@ -899,12 +899,33 @@
         "listFailed": "Gli ingredienti non sono finiti nella lista."
       },
       "pick": {
-        "hint": "Tocca una ricetta per metterla nel menu.",
+        "hint": "Tocca un pasto per metterlo nel menu.",
         "on": "Nel menu: {day}",
         "plan": "Pianifica un pasto",
         "planAria": "Pianifica: {when}",
         "noneTitle": "Ancora nessuna ricetta da pianificare",
-        "noneHint": "Aggiungi dal telefono un pasto con ingredienti o note, e compare qui."
+        "noneHint": "Aggiungi dal telefono un pasto con ingredienti o note, e compare qui.",
+        "hintReplace": "Ora: {dish}. Tocca che cosa mangiare al suo posto."
+      },
+      "else": "Qualcos'altro per {day}"
+    },
+    "typed": {
+      "label": "Senza ricetta",
+      "type": "Scrivi un pasto",
+      "heading": "Che cosa si mangia?",
+      "placeholder": "Scrivi qui",
+      "hint": "Va nel menu così come lo scrivi, e resta pronto per la prossima volta.",
+      "offer": "Metti «{text}» nel menu",
+      "offerHint": "Non serve una ricetta.",
+      "noRecipes": "Nessuna ricetta con il nome «{query}».",
+      "else": "Mangiare qualcos'altro",
+      "elseDetail": "Scegli una ricetta o un altro pasto",
+      "openAria": "Cambia {name}",
+      "offFailed": "Non è stato possibile toglierlo dal menu.",
+      "starters": {
+        "leftovers": "Avanzi",
+        "eatingOut": "Mangiare fuori",
+        "takeout": "Cibo da asporto"
       }
     }
   },

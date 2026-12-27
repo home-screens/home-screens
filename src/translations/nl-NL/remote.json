@@ -1485,7 +1485,9 @@
     "typeInstead": "‘{query}’ zo intikken",
     "typeInsteadNote": "Komt zo in de planning, zonder bij je maaltijden te worden opgeslagen.",
     "noneTitle": "Geen maaltijden die passen bij ‘{query}’",
-    "noneDescription": "Controleer de spelling, of tik het hieronder in."
+    "noneDescription": "Controleer de spelling, of tik het hieronder in.",
+    "forgetAria": "{name} vergeten",
+    "forgot": "Vergeten: {name}"
   },
   "mealie": {
     "pill": {

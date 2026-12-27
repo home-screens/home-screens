@@ -245,6 +245,7 @@ const ACCEPTED = [
   'POST /api/meals/favorite [phone]',
   'POST /api/meals/grocery [phone]',
   'POST /api/meals/ratings [phone]',
+  'POST /api/meals/typed [phone]',
   'POST /api/notes [phone]',
   'POST /api/phone/keys [setup]',
   'POST /api/rewards [phone kid]',

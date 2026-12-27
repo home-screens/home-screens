@@ -12,8 +12,8 @@ import { mealHasRecipe } from './meal-recipe';
  * What the wall may do to the menu. A Pi kiosk holds the display token, and
  * so does any address on the sign-in bypass list, so the hub takes a change
  * to the plan from that token only where a meal card on some wall has
- * "Plan meals on the wall" on, only one meal at a time, only a recipe (never
- * typed words), and only for this week and next. Everything else about the
+ * "Plan meals on the wall" on, only one meal at a time, a recipe or a few
+ * typed words ("Leftovers"), and only for this week and next. Everything else about the
  * plan stays with the phone and the editor.
  *
  * The cards, the sheet and the hub all read these rules, so a wall never
@@ -96,10 +96,20 @@ function entryAt(plan: readonly PlannedMeal[], date: string, slot: MealSlotType)
   return plan.find((p) => p.date === date && p.slot === slot);
 }
 
-/** Where `mealId` sits in a meal: its main dish, one of its courses (by index), or nowhere. */
-function placeOf(entry: PlannedMeal | undefined, mealId: string): 'main' | number | null {
+/** The dish a wall change is about: a recipe by id, or words typed instead of one. */
+export type WallDish = { mealId: string; text?: undefined } | { text: string; mealId?: undefined };
+
+/** The dish as the main dish's mark would read with it there (`mainDishMark`). */
+function dishMark(dish: WallDish): string {
+  return dish.mealId !== undefined ? `m:${dish.mealId}` : `t:${dish.text.trim()}`;
+}
+
+/** Where a dish sits in a meal: its main dish, one of its courses (by index), or nowhere. Typed words are only ever planned from the wall as a main dish. */
+function placeOf(entry: PlannedMeal | undefined, dish: WallDish): 'main' | number | null {
   if (!entry) return null;
-  if (entry.mealId === mealId) return 'main';
+  if (mainDishMark(entry) === dishMark(dish)) return 'main';
+  if (dish.mealId === undefined) return null;
+  const { mealId } = dish;
   const index = (entry.courses ?? []).findIndex((c) => c.mealId === mealId);
   return index >= 0 ? index : null;
 }
@@ -115,21 +125,24 @@ export type WallDayTap = 'put' | 'join' | 'ask' | 'off';
 
 export function wallDayTap(plan: readonly PlannedMeal[], date: string, slot: MealSlotType, mealId: string, kind: MealCourseKind): WallDayTap {
   const entry = entryAt(plan, date, slot);
-  if (placeOf(entry, mealId) !== null) return 'off';
+  if (placeOf(entry, { mealId }) !== null) return 'off';
   if (!entry || !planEntryHasContent(entry)) return 'put';
   if (kind !== 'main') return 'join';
   return mainDishMark(entry) ? 'ask' : 'put';
 }
 
-/** One change a wall asks for. `expect` is the main dish the wall saw there (`mainDishMark`), for the answers to a question. */
-export interface WallPlanChange {
+/**
+ * One change a wall asks for, for a recipe (`mealId`) or typed words
+ * (`text`, always a main dish). `expect` is the main dish the wall saw there
+ * (`mainDishMark`), for a change that replaces it.
+ */
+export type WallPlanChange = {
   action: 'put' | 'swap' | 'both' | 'off';
   date: string;
   slot: MealSlotType;
-  mealId: string;
   kind: MealCourseKind;
   expect?: string;
-}
+} & WallDish;
 
 /** What happened, in the words the wall says back. */
 export type WallPlanOutcome = 'planned' | 'joined' | 'swapped' | 'both' | 'off';
@@ -152,13 +165,16 @@ export type WallPlanResult =
  * `changed: false`, so a second tap or a retry is never an error.
  */
 export function applyWallPlanChange(plan: PlannedMeal[], change: WallPlanChange): WallPlanResult {
-  const { action, date, slot, mealId, kind } = change;
+  const { action, date, slot, kind } = change;
   const entry = entryAt(plan, date, slot);
-  const place = placeOf(entry, mealId);
+  const place = placeOf(entry, change);
+  const asMain = (on: PlannedMeal[]) => (change.mealId !== undefined
+    ? assignPlanSlot(on, date, slot, change.mealId)
+    : setPlanSlotText(on, date, slot, change.text));
   const done = (next: PlannedMeal[], outcome: WallPlanOutcome): WallPlanResult => ({ ok: true, plan: next, outcome, changed: next !== plan });
   const asCourse = (as: MealCourseKind, outcome: WallPlanOutcome): WallPlanResult => {
     if ((entry?.courses?.length ?? 0) >= MAX_COURSES) return { ok: false, reason: 'full' };
-    return done(addPlanCourse(plan, date, slot, { kind: as, mealId }), outcome);
+    return done(addPlanCourse(plan, date, slot, { kind: as, ...(change.mealId !== undefined ? { mealId: change.mealId } : { customText: change.text }) }), outcome);
   };
 
   if (action === 'off') {
@@ -168,22 +184,27 @@ export function applyWallPlanChange(plan: PlannedMeal[], change: WallPlanChange)
     return done(removePlanCourse(plan, date, slot, place), 'off');
   }
 
-  if (place !== null) return done(plan, 'planned');
   const mark = mainDishMark(entry);
+  // One of the meal's own sides made its main dish: it moves up, rather than being there twice.
+  if (action === 'swap' && typeof place === 'number') {
+    if (mark && change.expect !== mark) return { ok: false, reason: 'changed' };
+    return done(asMain(removePlanCourse(plan, date, slot, place)), 'swapped');
+  }
+  if (place !== null) return done(plan, 'planned');
 
   if (action === 'put') {
     // A side, a dessert or a drink goes on as what it is, even alone: a main
     // dish planned later then leads the meal instead of being asked to swap.
     if (kind !== 'main') return asCourse(kind, entry && planEntryHasContent(entry) ? 'joined' : 'planned');
-    if (!entry || !planEntryHasContent(entry)) return done(assignPlanSlot(plan, date, slot, mealId), 'planned');
-    if (!mark) return done(assignPlanSlot(plan, date, slot, mealId), 'planned');
+    if (!entry || !planEntryHasContent(entry)) return done(asMain(plan), 'planned');
+    if (!mark) return done(asMain(plan), 'planned');
     return { ok: false, reason: 'taken' };
   }
 
   // The answers to "Wednesday dinner is Veggie stir fry": only while it still is.
-  if (!mark) return done(assignPlanSlot(plan, date, slot, mealId), 'planned');
+  if (!mark) return done(asMain(plan), 'planned');
   if (change.expect !== mark) return { ok: false, reason: 'changed' };
-  if (action === 'swap') return done(assignPlanSlot(plan, date, slot, mealId), 'swapped');
+  if (action === 'swap') return done(asMain(plan), 'swapped');
   return asCourse('main', 'both');
 }
 

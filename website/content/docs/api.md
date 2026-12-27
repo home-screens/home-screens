@@ -830,6 +830,10 @@ Returns saved meals, weekly plan, grocery checked state, and shared meal-planner
 }
 ```
 
+<!-- unreleased: typed meals on the wall -->
+`typedMeals`, when there is one, is what the pickers offer without a recipe: `{ "recent": ["Pizza night", "Leftovers"], "forgotten": ["Takeout"] }`. `recent` holds the meals the family typed as a main dish, the last one used first (at most 20, of up to 60 characters); `forgotten` the ones taken off the list. The hub adds to it by itself as meals are typed.
+<!-- /unreleased -->
+
 Planned meals can carry `courses`: the sides, desserts, drinks and other main dishes served with them, as `[{ "kind": "side", "mealId": "meal-2" }, { "kind": "dessert", "customText": "Ice cream" }]` (`kind` is `main`, `side`, `dessert` or `drink`). `mealieConnected` says whether a Mealie address and token are saved.
 
 While the plan lives in Mealie (`settings.planSource` is `"mealie"`), the answer also carries a `mealie` block: Mealie's plan for the week before the current one through three weeks after, in the same shape as `plan`, and the Mealie recipes it uses as `meals`. Each entry read from Mealie has a `sourceId` (`mealie:<entry id>`), on the meal and on each course. Meals Mealie holds for a week with no day chosen are not in that `plan`: they come as `weekMeals`, each `{ "start", "end", "slot", "kind", "mealId" or "customText", "sourceId" }` with `start` and `end` its first and last day, and are read only (`PUT /api/mealie/plan` cannot change one). `status` is `ok`, `stale` (Mealie is not answering; this is the last copy, from `fetchedAt`) or `failed` (no copy at all). The top-level `plan` is still the one kept in `data/meals.json`, unused until the household switches back.
@@ -957,7 +961,19 @@ One change to the menu, made at a wall. Display access, held back to the least a
 
 `action` is `put` (plan it; refused when the meal already has a different main dish), `swap` or `both` (the answers to that refusal, with `expect` naming the main dish the wall saw: `m:<mealId>` or `t:<typed words>`), or `off` (take the recipe off that meal). `kind` is `main`, `side`, `dessert` or `drink`; anything but `main` joins a meal that is already there. `{ "undo": "<ticket>" }` instead puts the meal back as it was before an earlier change.
 
+<!-- unreleased: typed meals on the wall -->
+`text` in place of `mealId` plans typed words, such as `"text": "Leftovers"`: up to 60 characters, always the main dish (`kind` is `main`), and never with `both`. In Mealie they become a note.
+<!-- /unreleased -->
+
 **Response:** the same body as `GET /api/meals/data`, read after the change, plus `wall`: `{ "outcome": "planned" | "joined" | "swapped" | "both" | "off", "changed": true, "undo": "<ticket>" }`. A change that cannot be made is a `409` with `reason` and the same meals body, nothing written: `taken` (the meal got a main dish meanwhile), `changed` (the dish the wall asked about is no longer the one there), `full` (the meal holds no more dishes) or `moved` (an Undo that came too late, or after the meal changed again).
+
+<!-- unreleased: typed meals on the wall -->
+### POST /api/meals/typed
+
+Takes a typed meal off the ones the pickers offer, or puts it back. Body `{ "text": "Leftovers", "keep": false }`; with `"keep": true`, `at` may say where in the list it goes (first when left out). Meals already planned stay. Requires a valid session.
+
+**Response:** `{ "typedMeals": { "recent": [...], "forgotten": [...] } }`, or `null` in place of the lists when both are empty.
+<!-- /unreleased -->
 
 ### POST /api/meals/ratings
 

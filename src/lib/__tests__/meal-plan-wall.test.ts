@@ -26,7 +26,7 @@ const THU = '2026-11-19';
 const dinner = (date: string, extra: Partial<PlannedMeal> = {}): PlannedMeal => ({ date, slot: 'dinner', ...extra });
 const at = (plan: PlannedMeal[], date = WED, slot: PlannedMeal['slot'] = 'dinner') => plan.find((p) => p.date === date && p.slot === slot);
 const change = (action: WallPlanChange['action'], mealId: string, extra: Partial<WallPlanChange> = {}): WallPlanChange =>
-  ({ action, date: WED, slot: 'dinner', mealId, kind: 'main', ...extra });
+  ({ action, date: WED, slot: 'dinner', mealId, kind: 'main', ...extra }) as WallPlanChange;
 const courses = (n: number): MealCourse[] => Array.from({ length: n }, (_, i) => ({ kind: 'side', mealId: `side-${i}` }));
 
 function configWith(...modules: Array<{ type: string; config: Record<string, unknown>; enabled?: boolean }>): ScreenConfiguration {

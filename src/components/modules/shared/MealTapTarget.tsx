@@ -4,11 +4,12 @@ import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 're
 import { ChevronRight } from 'lucide-react';
 import type { RecipeTapAction, SavedMeal } from '@/types/config';
 import { useTranslate } from '@/i18n';
+import { toISODate } from '@/lib/meal-constants';
+import { mainDishMark, wallPlanDayOpen } from '@/lib/meal-plan-wall';
 import { recipeTapOpens } from '@/lib/meal-recipe';
 import { useRecipeLink } from '@/components/meals/useMealieLink';
-import type { MealServingRef } from './MealRecipeContext';
+import { useMealRecipeContext, type MealRecipeContextValue, type MealServingRef } from './MealRecipeContext';
 import { WallButton } from './WallButton';
-import { useMealRecipeContext } from './MealRecipeContext';
 
 // Lazy so qrcode.react is only fetched/parsed after the first tap: most
 // displays run with tapRecipeAction 'off' and never pay for it.
@@ -55,6 +56,25 @@ interface MealTapTargetProps {
 }
 
 /**
+ * The words of a typed meal planned at `serving` that a tap may change: it
+ * has no recipe to open, so it is a target only where the wall may plan that
+ * day. Null for anything else, a recipe included.
+ */
+function changeableTypedMeal(ctx: MealRecipeContextValue | null, serving: MealServingRef | undefined): string | null {
+  if (!ctx?.wallPlan || !ctx.openTyped || !serving) return null;
+  if (!wallPlanDayOpen(serving.date, toISODate(ctx.now), ctx.settings.weekStartDay)) return null;
+  const mark = mainDishMark(ctx.plan.find((p) => p.date === serving.date && p.slot === serving.slot));
+  return mark.startsWith('t:') ? mark.slice(2) : null;
+}
+
+/** A tappable meal looks like its plain row: no box of its own, only the arrow at the end. */
+const ROW_RESET: CSSProperties = { border: 0, padding: 0, margin: 0, font: 'inherit', color: 'inherit', textAlign: 'inherit', cursor: 'pointer' };
+
+function RowChevron() {
+  return <ChevronRight size="1.1em" aria-hidden="true" data-testid="meal-chevron" style={{ opacity: 0.4, marginLeft: 'auto', flexShrink: 0, alignSelf: 'center' }} />;
+}
+
+/**
  * Wraps a meal's emoji+name cluster in all 9 meal-planner views. Always
  * renders exactly one container element so swapping div/button/anchor never
  * changes the layout: className/style pass through 1:1.
@@ -62,12 +82,30 @@ interface MealTapTargetProps {
 export function MealTapTarget({ meal, mode, serving, className, style, children }: MealTapTargetProps) {
   const t = useTranslate('modules');
   const [overlay, setOverlay] = useState<'qr' | 'iframe' | 'card' | null>(null);
-  const openCard = useMealRecipeContext()?.openCard;
+  const ctx = useMealRecipeContext();
+  const openCard = ctx?.openCard;
+  const typed = meal ? null : changeableTypedMeal(ctx, serving);
   // The card draws the recipe itself, so a saved meal with ingredients opens
   // one without a link; the code and the page need a link, and a meal without
   // one opens the card instead (`recipeTapOpens`).
   const opensAs = mode === 'off' || mode === 'link' ? null : recipeTapOpens(mode, meal);
   const opens = mode === 'link' ? !!meal?.recipeUrl : opensAs !== null;
+
+  // Changing the menu is planning, not opening a recipe, so it does not ask what a tap on a recipe does.
+  if (typed !== null && serving) {
+    return (
+      <WallButton
+        row
+        aria-label={t('meal-planner.typed.openAria', { name: typed })}
+        onClick={() => ctx?.openTyped?.(serving)}
+        className={className ? `bg-transparent ${className}` : 'bg-transparent'}
+        style={{ ...ROW_RESET, ...style }}
+      >
+        {children}
+        <RowChevron />
+      </WallButton>
+    );
+  }
 
   if (mode === 'off' || !meal || !opens) {
     return (
@@ -93,24 +131,10 @@ export function MealTapTarget({ meal, mode, serving, className, style, children 
         onClick={() => (opensAs === 'card' && openCard ? openCard(meal, serving) : setOverlay(opensAs))}
         // The ground as a class, so the row's pressed tint can show over it.
         className={className ? `bg-transparent ${className}` : 'bg-transparent'}
-        style={{
-          border: 0,
-          padding: 0,
-          margin: 0,
-          font: 'inherit',
-          color: 'inherit',
-          textAlign: 'inherit',
-          cursor: 'pointer',
-          ...style,
-        }}
+        style={{ ...ROW_RESET, ...style }}
       >
         {children}
-        <ChevronRight
-          size="1.1em"
-          aria-hidden="true"
-          data-testid="meal-chevron"
-          style={{ opacity: 0.4, marginLeft: 'auto', flexShrink: 0, alignSelf: 'center' }}
-        />
+        <RowChevron />
       </WallButton>
       {overlay === 'card' && (
         <Suspense fallback={null}>

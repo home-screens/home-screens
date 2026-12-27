@@ -1485,7 +1485,9 @@
     "typeInstead": "Skriv inn «{query}» i stedet",
     "typeInsteadNote": "Kommer på planen slik det er skrevet, og lagres ikke i måltidene dine.",
     "noneTitle": "Ingen måltider passer med «{query}»",
-    "noneDescription": "Sjekk stavemåten, eller skriv det inn nedenfor."
+    "noneDescription": "Sjekk stavemåten, eller skriv det inn nedenfor.",
+    "forgetAria": "Glem {name}",
+    "forgot": "Glemt: {name}"
   },
   "mealie": {
     "pill": {

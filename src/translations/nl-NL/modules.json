@@ -899,12 +899,33 @@
         "listFailed": "De ingrediënten zijn niet op de lijst gekomen."
       },
       "pick": {
-        "hint": "Tik op een recept om het op het menu te zetten.",
+        "hint": "Tik op een maaltijd om die op het menu te zetten.",
         "on": "Gepland: {day}",
         "plan": "Maaltijd plannen",
         "planAria": "Iets plannen voor {when}",
         "noneTitle": "Nog geen recepten om te plannen",
-        "noneHint": "Voeg op de telefoon een maaltijd met ingrediënten of notities toe, dan staat die hier."
+        "noneHint": "Voeg op de telefoon een maaltijd met ingrediënten of notities toe, dan staat die hier.",
+        "hintReplace": "Nu: {dish}. Tik op wat je in plaats daarvan wilt."
+      },
+      "else": "Iets anders voor {day}"
+    },
+    "typed": {
+      "label": "Zonder recept",
+      "type": "Iets intikken",
+      "heading": "Wat eten jullie?",
+      "placeholder": "Tik het hier in",
+      "hint": "Het komt zo op het menu en wordt onthouden voor de volgende keer.",
+      "offer": "‘{text}’ op het menu zetten",
+      "offerHint": "Geen recept nodig.",
+      "noRecipes": "Geen recepten met de naam ‘{query}’.",
+      "else": "Iets anders eten",
+      "elseDetail": "Kies een recept of een andere maaltijd",
+      "openAria": "{name} wijzigen",
+      "offFailed": "Het is niet van het menu gehaald.",
+      "starters": {
+        "leftovers": "Restjes",
+        "eatingOut": "Uit eten",
+        "takeout": "Afhalen"
       }
     }
   },

@@ -1485,7 +1485,9 @@
     "typeInstead": "Type “{query}” instead",
     "typeInsteadNote": "Goes on the plan as typed, not saved to your meals.",
     "noneTitle": "No meals match “{query}”",
-    "noneDescription": "Check the spelling, or type it in below."
+    "noneDescription": "Check the spelling, or type it in below.",
+    "forgetAria": "Forget {name}",
+    "forgot": "Forgotten: {name}"
   },
   "mealie": {
     "pill": {

@@ -24,9 +24,11 @@ import { RecipeSearchBox, RecipeShortcutChips, RecipeSkeletonRows } from './Meal
 import { RetryButton } from './RetryButton';
 import EmptyState from './EmptyState';
 import ChipButton from './ChipButton';
+import TypedMealChips from './TypedMealChips';
 import { formatShownMinutes } from './meals-shared';
 import { REMOTE_ACCENT, REMOTE_ACCENT_INK, SECTION_HEADING } from './remote-styles';
 import { withAlpha } from '@/lib/hex-color';
+import type { TypedMealMemory } from '@/lib/typed-meals';
 import { mealiePlaces } from '@/components/meals/mealie-places';
 
 interface MealPickerSheetProps {
@@ -43,6 +45,9 @@ interface MealPickerSheetProps {
   initialText: string;
   onPickMeal: (meal: SavedMeal) => void;
   onPickText: (text: string) => void;
+  /** Meals typed before, offered again for a main dish. */
+  typedMeals: TypedMealMemory | undefined;
+  onForgetTyped: (text: string) => void;
   onClose: () => void;
   /** Local mode with no saved meals: go and add some. */
   onOpenLibrary: () => void;
@@ -97,7 +102,7 @@ function Tick() {
 }
 
 /** Mealie's recipes, searched live through the hub. */
-function MealieBody({ target, chosenIds, onPickMeal, onPickText }: MealPickerSheetProps) {
+function MealieBody({ target, chosenIds, onPickMeal, onPickText, typedMeals, onForgetTyped }: MealPickerSheetProps) {
   const t = useTranslate('remote');
   const tCore = useTranslate('core');
   // Starts on the shortcuts, not on a search for the note the slot holds;
@@ -180,6 +185,8 @@ function MealieBody({ target, chosenIds, onPickMeal, onPickText }: MealPickerShe
             </ChipButton>
           ))}
         </RecipeShortcutChips>
+        {/* Not while Mealie is not answering: the note could not be saved there. */}
+        {target.pick === 'main' && !typed && !search.error && <TypedMealChips memory={typedMeals} onPick={onPickText} onForget={onForgetTyped} />}
         {heading && <div style={{ fontSize: 12, color: 'var(--hs-text-faint)', padding: '10px 0 2px' }}>{heading}</div>}
         {search.loading ? (
           <RecipeSkeletonRows />
@@ -293,7 +300,7 @@ function TypeInsteadRow({ title, note, lit, onClick, testId }: {
  * the Library) and narrowed by the Library's chips, with the typed words
  * offered last as a meal typed in for one day.
  */
-function LocalBody({ target, library, chosenIds, initialText, onPickMeal, onPickText, onClose, onOpenLibrary }: MealPickerSheetProps) {
+function LocalBody({ target, library, chosenIds, initialText, onPickMeal, onPickText, typedMeals, onForgetTyped, onClose, onOpenLibrary }: MealPickerSheetProps) {
   const t = useTranslate('remote');
   const tModules = useTranslate('modules');
   // One box for both: it narrows the meals as it is typed in, and the same
@@ -355,6 +362,7 @@ function LocalBody({ target, library, chosenIds, initialText, onPickMeal, onPick
       </button>
     );
   };
+  const typedChips = target.pick === 'main' && !typed && <TypedMealChips memory={typedMeals} onPick={onPickText} onForget={onForgetTyped} />;
   const groupHeading = (text: string) => (
     <div style={{ ...SECTION_HEADING, margin: 0, padding: '12px 0 2px' }}>
       {text}
@@ -373,6 +381,7 @@ function LocalBody({ target, library, chosenIds, initialText, onPickMeal, onPick
         />
       </div>
       <div ref={listRef} style={{ overflowY: 'auto', overscrollBehavior: 'contain', padding: '0 16px 16px', flex: 1, minHeight: 0, scrollbarWidth: 'none' as const }}>
+        {library.length === 0 && typedChips}
         {library.length === 0 ? (
           <EmptyState
             icon={UtensilsCrossed}
@@ -403,6 +412,7 @@ function LocalBody({ target, library, chosenIds, initialText, onPickMeal, onPick
                 </ChipButton>
               ))}
             </div>
+            {typedChips}
             {found.length === 0 ? (
               typed && !inLibrary ? (
                 <EmptyState icon={Search} title={t('mealPicker.noneTitle', { query: typed })} body={t('mealPicker.noneDescription')} style={{ padding: '32px 8px 0' }} />

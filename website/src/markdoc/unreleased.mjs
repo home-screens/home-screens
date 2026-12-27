@@ -29,6 +29,7 @@ export const PARTS = {
   'phone app': { isOut: false, routes: /^\/api\/phones?(\/|$)/ },
   'plugin storage': { isOut: false, routes: /^\/api\/plugins\/(data|images|storage)(\/|$)/ },
   'ask a grown-up first': { isOut: false, routes: /^\/api\/rewards\/(ask-first|requests)(\/|$)/ },
+  'typed meals on the wall': { isOut: false, routes: /^\/api\/meals\/typed(\/|$)/ },
   'hide an event': { isOut: false, routes: /^\/api\/calendar\/hidden(\/|$)/ },
   // These add no endpoint, so their pattern matches none.
   'a copy before a restore': { isOut: false, routes: /(?!)/ },

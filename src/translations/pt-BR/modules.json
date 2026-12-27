@@ -918,12 +918,33 @@
         "listFailed": "Os ingredientes não entraram na lista."
       },
       "pick": {
-        "hint": "Toque em uma receita para colocá-la no cardápio.",
+        "hint": "Toque em uma refeição para colocá-la no cardápio.",
         "on": "Para {day}",
         "plan": "Planejar refeição",
         "planAria": "Planejar o {when}",
         "noneTitle": "Nenhuma receita para planejar ainda",
-        "noneHint": "Adicione pelo celular uma refeição com ingredientes ou notas e ela aparece aqui."
+        "noneHint": "Adicione pelo celular uma refeição com ingredientes ou notas e ela aparece aqui.",
+        "hintReplace": "Agora: {dish}. Toque no que vai ter no lugar."
+      },
+      "else": "Outra coisa para {day}"
+    },
+    "typed": {
+      "label": "Sem receita",
+      "type": "Escrever refeição",
+      "heading": "O que vai ter?",
+      "placeholder": "Escreva aqui",
+      "hint": "Entra no cardápio do jeito que você escrever e fica guardado para a próxima vez.",
+      "offer": "Colocar “{text}” no cardápio",
+      "offerHint": "Não precisa de receita.",
+      "noRecipes": "Nenhuma receita chamada “{query}”.",
+      "else": "Comer outra coisa",
+      "elseDetail": "Escolha uma receita ou outra refeição",
+      "openAria": "Mudar {name}",
+      "offFailed": "Não deu para tirar do cardápio.",
+      "starters": {
+        "leftovers": "Sobras",
+        "eatingOut": "Comer fora",
+        "takeout": "Comida para viagem"
       }
     }
   },

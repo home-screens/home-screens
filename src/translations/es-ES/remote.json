@@ -1485,7 +1485,9 @@
     "typeInstead": "Escribir «{query}» tal cual",
     "typeInsteadNote": "Va al plan tal cual, sin guardarse en tus comidas.",
     "noneTitle": "Ninguna comida coincide con «{query}»",
-    "noneDescription": "Revisa cómo está escrito, o escríbelo abajo."
+    "noneDescription": "Revisa cómo está escrito, o escríbelo abajo.",
+    "forgetAria": "Olvidar {name}",
+    "forgot": "Olvidado: {name}"
   },
   "mealie": {
     "pill": {

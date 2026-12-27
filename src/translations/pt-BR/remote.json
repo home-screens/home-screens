@@ -1486,7 +1486,9 @@
     "typeInstead": "Escrever “{query}” assim mesmo",
     "typeInsteadNote": "Entra no plano como está, sem ser salvo nas suas refeições.",
     "noneTitle": "Nenhuma refeição combina com “{query}”",
-    "noneDescription": "Confira a ortografia ou escreva abaixo."
+    "noneDescription": "Confira a ortografia ou escreva abaixo.",
+    "forgetAria": "Esquecer {name}",
+    "forgot": "Saiu da lista: {name}"
   },
   "mealie": {
     "pill": {

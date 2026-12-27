@@ -250,6 +250,9 @@ export default function FullscreenMealPlannerModule({
       `}</style>
 
       {backdropUrl && data !== null && <MealPhotoBackdrop url={backdropUrl} />}
+      {/* Around the empty state too: taking the last planned meal off must not take the sheet that did it, and its Undo, along. */}
+      <MealVotesScope votes={familyRatings}>
+      <MealRecipeScope value={recipeContext}>
       {mealie.state === 'unreachable' && view !== 'grocery' && view !== 'recipes' ? (
         // The plan is in Mealie and Mealie never answered: say so rather than
         // "nothing planned", which would be wrong.
@@ -297,8 +300,6 @@ export default function FullscreenMealPlannerModule({
             position: 'relative',
           }}
         >
-          <MealVotesScope votes={familyRatings}>
-          <MealRecipeScope value={recipeContext}>
           {view === 'week' && <WeekView {...viewProps} plan={shownWeek.plan} weekDates={shownWeek.weekDates} weekMeals={weekMeals} look={look} />}
           {/* The whole plan: late in the evening Today shows tomorrow, which
               can be in next week. */}
@@ -309,10 +310,10 @@ export default function FullscreenMealPlannerModule({
           {view === 'recipe' && <RecipeView {...viewProps} plan={fullPlan} />}
           {view === 'grocery' && <GroceryView {...viewProps} grocery={grocery} tappable={interactive} accent={accent} theme={theme} />}
           {view === 'recipes' && <RecipeBookView {...viewProps} book={book} />}
-          </MealRecipeScope>
-          </MealVotesScope>
         </div>
       )}
+      </MealRecipeScope>
+      </MealVotesScope>
     </div>
   );
 }

@@ -270,7 +270,7 @@ function Chip({ label, icon, on, size, P, onClick, testId, minHeight = 0 }: {
  * sheet. Never a sideways-scrolling row, since a sideways flick on a wall
  * changes screens. The lit chip always shows.
  */
-export function RecipeBookChips({ chips, active, onChoose, P, size = 30, maxRows = 2, sheetHost, onMore, minHeight = 0 }: {
+export function RecipeBookChips({ chips, active, onChoose, P, size = 30, maxRows = 2, sheetHost, onMore, minHeight = 0, onMeasure }: {
   chips: RecipeBookChip[];
   active: RecipeBookChip;
   /** In CSS pixels: the shortest a chip is drawn (a small module's chips on a touch wall). */
@@ -288,6 +288,8 @@ export function RecipeBookChips({ chips, active, onChoose, P, size = 30, maxRows
   sheetHost: HTMLElement | null;
   /** "+ N more" does this instead of opening the chip sheet (the small module opens the whole book). */
   onMore?: () => void;
+  /** Told how wide every chip on one line is, for something that may share that line. */
+  onMeasure?: (width: number) => void;
 }) {
   const t = useTranslate('modules');
   const label = useChipLabel();
@@ -307,6 +309,9 @@ export function RecipeBookChips({ chips, active, onChoose, P, size = 30, maxRows
     const more = kids.pop();
     setWidths({ key: measureKey, chips: kids.map((k) => k.offsetWidth), more: more?.offsetWidth ?? 0 });
   }, [measureKey, widths?.key]);
+
+  const oneLine = widths ? widths.chips.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, widths.chips.length - 1) : null;
+  useLayoutEffect(() => { if (oneLine !== null) onMeasure?.(oneLine); }, [oneLine, onMeasure]);
 
   const shown = useMemo(() => {
     if (!widths || widths.key !== measureKey || !box.width) return chips.map((_, i) => i).slice(0, 3);

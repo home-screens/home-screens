@@ -899,12 +899,33 @@
         "listFailed": "Die Zutaten kamen nicht auf die Liste."
       },
       "pick": {
-        "hint": "Tippe auf ein Rezept, um es auf den Essensplan zu setzen.",
+        "hint": "Tippe auf eine Mahlzeit, um sie auf den Essensplan zu setzen.",
         "on": "Geplant: {day}",
         "plan": "Mahlzeit planen",
         "planAria": "{when} planen",
         "noneTitle": "Noch keine Rezepte zum Planen",
-        "noneHint": "Füge am Handy eine Mahlzeit mit Zutaten oder Notizen hinzu, dann erscheint sie hier."
+        "noneHint": "Füge am Handy eine Mahlzeit mit Zutaten oder Notizen hinzu, dann erscheint sie hier.",
+        "hintReplace": "Jetzt geplant: {dish}. Tippe an, was es stattdessen geben soll."
+      },
+      "else": "Etwas anderes am {day}"
+    },
+    "typed": {
+      "label": "Ohne Rezept",
+      "type": "Eintippen",
+      "heading": "Was gibt es?",
+      "placeholder": "Hier eintippen",
+      "hint": "Es kommt genau so auf den Essensplan und wird fürs nächste Mal gemerkt.",
+      "offer": "„{text}“ auf den Essensplan",
+      "offerHint": "Ganz ohne Rezept.",
+      "noRecipes": "Keine Rezepte namens „{query}“.",
+      "else": "Etwas anderes essen",
+      "elseDetail": "Rezept oder andere Mahlzeit aussuchen",
+      "openAria": "{name} ändern",
+      "offFailed": "Das ging nicht vom Essensplan.",
+      "starters": {
+        "leftovers": "Reste",
+        "eatingOut": "Essen gehen",
+        "takeout": "Essen bestellen"
       }
     }
   },
