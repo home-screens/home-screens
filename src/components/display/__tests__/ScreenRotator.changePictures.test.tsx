@@ -60,24 +60,36 @@ const browser = vi.hoisted(() => {
  * The code of the opened screen's module, and of Weather's and Notes', on its
  * way to the wall: it arrives 40 ms after it is first asked for, as a
  * module's chunk does, whether the change asks first (`loadScreenCode`) or
- * React does by drawing the screen.
+ * React does by drawing the screen. A test about what happens meanwhile holds
+ * it back with `hold` and lets it in with `arrive`, so a slow machine cannot
+ * bring the code in before the test has acted.
  */
 const code = vi.hoisted(() => {
   const slow = new Set(['recipes', 'weather', 'notes']);
   const arriving = new Map<string, Promise<boolean>>();
   const arrived = new Set<string>();
+  const waiting = { held: false, letIn: [] as Array<() => void> };
   const ask = (id: string): Promise<boolean> | null => {
     if (!slow.has(id) || arrived.has(id)) return null;
     let on = arriving.get(id);
     if (!on) {
-      on = new Promise<boolean>((resolve) => { setTimeout(() => { arrived.add(id); resolve(true); }, 40); });
+      on = new Promise<boolean>((resolve) => {
+        const letIn = () => { arrived.add(id); resolve(true); };
+        if (waiting.held) waiting.letIn.push(letIn); else setTimeout(letIn, 40);
+      });
       arriving.set(id, on);
     }
     return on;
   };
   // Each module's drawing, as next/dynamic gives it: once per page.
   const drawings = new Map<string, unknown>();
-  return { ask, drawings, reset: () => { arriving.clear(); arrived.clear(); drawings.clear(); } };
+  const hold = () => { waiting.held = true; };
+  const arrive = () => {
+    waiting.held = false;
+    waiting.letIn.splice(0).forEach((letIn) => letIn());
+  };
+  const reset = () => { arrive(); arriving.clear(); arrived.clear(); drawings.clear(); };
+  return { ask, drawings, hold, arrive, reset };
 });
 vi.mock('@/lib/module-components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/module-components')>()),
@@ -175,11 +187,13 @@ function renderRotator() {
 
 const wait = (ms: number) => act(() => new Promise<void>((resolve) => { setTimeout(resolve, ms); }));
 const press = (key: string) => act(() => { fireEvent.keyDown(window, { key }); });
+/** Lets in the code a test held back. */
+const codeArrives = () => act(async () => { code.arrive(); });
 const shownNow = () => dom.getByTestId('screen').getAttribute('data-screen');
 const click = (name: string) => act(() => { fireEvent.click(dom.getByRole('button', { name })); });
 /** The last change once the browser has taken its new picture. */
 async function lastChange() {
-  await waitFor(() => expect(browser.changes.at(-1)?.after).not.toBeNull());
+  await waitFor(() => expect(browser.changes.at(-1)?.after).toBeTruthy());
   // Past the guard that swallows a second tap right after a screen change.
   await wait(600);
   return browser.changes.at(-1)!;
@@ -246,12 +260,14 @@ describe('ScreenRotator: the pictures a screen change takes', () => {
   it("starts no change while the new screen's code is on the way, and keeps the old screen up", async () => {
     renderRotator();
     await wait(50);
+    code.hold();
     click('show:weather');
     await wait(10);
     // The browser paints nothing while a change's update is pending, so no
     // change may start before the code is here: the wall would stand still.
     expect(browser.changes).toHaveLength(0);
     expect(shownNow()).toBe('home');
+    await codeArrives();
     expect(await lastChange()).toEqual({ before: 'home', after: 'weather' });
     expect(browser.changes).toHaveLength(1);
   });
@@ -259,9 +275,11 @@ describe('ScreenRotator: the pictures a screen change takes', () => {
   it("goes back by Escape pressed while the opened screen's code is on the way, without leaving Home", async () => {
     renderRotator();
     await wait(50);
+    code.hold();
     click('show:recipes');
     await wait(10);
     press('Escape');
+    await codeArrives();
     await wait(200);
     expect(shownNow()).toBe('home');
     expect(browser.changes).toHaveLength(0);
@@ -275,9 +293,11 @@ describe('ScreenRotator: the pictures a screen change takes', () => {
   it('counts every arrow pressed while the code is on the way, and moves once to where they lead', async () => {
     renderRotator();
     await wait(50);
+    code.hold();
     press('ArrowRight');
     await wait(10);
     press('ArrowRight');
+    await codeArrives();
     expect(await lastChange()).toEqual({ before: 'home', after: 'notes' });
     expect(browser.changes).toHaveLength(1);
     expect(cameIn()).toBe('forward');
