@@ -155,7 +155,9 @@ export default function DraggableModule({
         // A drag on a locked module moves nothing, so say why once the
         // pointer comes up somewhere else. Read on the window: the release
         // usually lands outside the module, where no click reaches it.
-        if (lock === null || e.button !== 0) return;
+        // While a collage is being arranged the drag moves a picture, which
+        // the lock does not hold.
+        if (lock === null || arrangingCollage || e.button !== 0) return;
         const down = { x: e.clientX, y: e.clientY };
         const onUp = (up: PointerEvent) => {
           window.removeEventListener('pointercancel', onCancel);
