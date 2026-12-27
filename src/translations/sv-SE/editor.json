@@ -15,7 +15,7 @@
       "notLinked": "Det här Home Screens är inte kopplat till något konto än.",
       "notReady": "Det finns fortfarande något att göra klart på webbplatsen först.",
       "cannotRun": "Fjärråtkomst kan inte köras på den här datorn.",
-      "updateNeeded": "Fjärråtkomsten kräver en nyare version av Home Screens. Uppdatera den först.",
+      "updateNeeded": "Fjärråtkomsten kräver en nyare version av Home Screens. Uppdatera Home Screens först.",
       "doorMoved": "Fjärråtkomsten fungerar bara på port 3001, och det här Home Screens är inställt på en annan port. Ta bort inställningen HS_REMOTE_PORT där Home Screens startas, starta om det och försök sedan igen."
     }
   },
@@ -1052,7 +1052,7 @@
         "enterTitle": "Den här säkerhetskopian är låst",
         "enterDescription": "Ange lösenordet du valde när du gjorde säkerhetskopian.",
         "keysTitle": "Nycklarna är låsta för sig",
-        "keysDescription": "Säkerhetskopian är öppen. Nycklarna och kontona i den är låsta för sig, med det lösenord för säkerhetskopior som gällde när den gjordes. Återställningskoden öppnar dem inte.",
+        "keysDescription": "Säkerhetskopian är upplåst. Nycklarna och kontona i den är fortfarande låsta, med det lösenord för säkerhetskopior som gällde när den gjordes. Återställningskoden öppnar dem inte.",
         "passwordLabel": "Lösenord",
         "confirmLabel": "Bekräfta lösenordet",
         "tooShort": "Använd minst {count} tecken.",
@@ -1366,7 +1366,7 @@
             "other": "{every} kl. {time} · behåller de senaste {count}"
           },
           "file": "Spara en fil att ha kvar",
-          "fileSummary": "En fil med allt, att förvara säkert eller flytta till en ny enhet",
+          "fileSummary": "En fil med allt, att förvara på ett säkert ställe eller flytta till en ny enhet",
           "earlierSummary": "Dina skärmar och inställningar som de var innan du ändrade dem",
           "updateSummary": {
             "zero": "Inget sparat än",
@@ -1412,7 +1412,7 @@
           "locked": "Varje säkerhetskopia låses med ditt lösenord för säkerhetskopior innan den lämnar ditt hem. Ingen på Home Screens har det lösenordet, så ingen där kan se vad som finns i dina säkerhetskopior, eller öppna dem åt dig om du tappar bort det.",
           "choosePassword": "Välj ett lösenord för säkerhetskopior. Varje säkerhetskopia låses med det innan den lämnar ditt hem. Ingen på Home Screens har det lösenordet, så ingen där kan se vad som finns i dina säkerhetskopior, eller öppna dem åt dig om du tappar bort det.",
           "passwordHint": "Minst {count} tecken. Det är samma lösenord som låser nycklarna i en säkerhetskopia.",
-          "follows": "Dina automatiska säkerhetskopior skickas, med bilder om schemat tar med dem.",
+          "follows": "Dina automatiska säkerhetskopior skickas, med bilder om de ingår i schemat.",
           "next": "Nästa",
           "problems": {
             "notLinked": "Den här hubben är inte längre kopplad till ditt konto. Koppla den igen först.",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Stäng av"
         },
-        "homeOnly": "Du är inte hemma just nu, så det här är låst. Säkerhetskopior hos Home Screens Plus går bara att slå på och av hemma, på ditt eget Wi-Fi. Återställningskoden går också bara att se där.",
+        "homeOnly": "Du är inte hemma just nu, så det här är låst. Säkerhetskopior i Home Screens Plus går bara att slå på och av hemma, på ditt eget Wi-Fi. Även återställningskoden går bara att se där.",
         "get": {
           "button": "Hämta en säkerhetskopia från Home Screens Plus",
           "title": "Säkerhetskopior i Home Screens Plus",
@@ -1478,7 +1478,7 @@
         "seeCode": {
           "button": "Återställningskod",
           "title": "Din återställningskod",
-          "ask": "Skriv lösenordet du loggar in på Home Screens med. Det håller koden borta från den som bara går fram till skärmen.",
+          "ask": "Skriv lösenordet du loggar in på Home Screens med. Då kan ingen annan vid den här skärmen se koden.",
           "passwordLabel": "Lösenord till Home Screens",
           "show": "Visa koden",
           "done": "Klar",

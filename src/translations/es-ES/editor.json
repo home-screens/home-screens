@@ -1064,7 +1064,7 @@
         "enterTitle": "Esta copia está bloqueada",
         "enterDescription": "Escribe la contraseña que elegiste al crear esta copia.",
         "keysTitle": "Las claves están bloqueadas aparte",
-        "keysDescription": "La copia está abierta. Las claves y cuentas que contiene están bloqueadas aparte, con la contraseña de las copias que había cuando se hizo. El código de recuperación no las abre.",
+        "keysDescription": "La copia ya está desbloqueada. Las claves y cuentas que contiene siguen bloqueadas, con la contraseña de las copias que había cuando se hizo. El código de recuperación no las abre.",
         "passwordLabel": "Contraseña",
         "confirmLabel": "Confirmar contraseña",
         "tooShort": "Usa al menos {count} caracteres.",
@@ -1318,7 +1318,7 @@
         "behindMissed": "Este hub estaba apagado u ocupado cuando tocaban.",
         "waiting": "Esperando la primera copia de seguridad",
         "waitingNext": "Esperando la próxima copia de seguridad",
-        "waitingHelp": "Se guarda la próxima vez que toque según el horario.",
+        "waitingHelp": "Se guardará cuando toque según el horario.",
         "never": "Todavía no hay ninguna copia de seguridad",
         "neverHelp": "Home Screens puede guardar cada noche una copia de tus pantallas, la familia, las tareas y las imágenes, y conservar las más recientes. Puedes cambiar los detalles más tarde.",
         "off": "Las copias automáticas están desactivadas",
@@ -1347,7 +1347,7 @@
         },
         "placesNone": "Todavía no está guardado en ningún sitio",
         "hubName": "En este hub",
-        "hubWhy": "Lo más rápido de recuperar.",
+        "hubWhy": "La forma más rápida de restaurar.",
         "hubKept": {
           "one": "{count} conservada · guardada {when}",
           "other": "{count} conservadas · la más reciente: {when}"
@@ -1405,16 +1405,16 @@
           },
           "unreachable": "Ahora mismo no se puede conectar con Home Screens Plus.",
           "errors": {
-            "unreachable": "No se pudo enviar la última copia. No se pudo conectar con Home Screens Plus. Se volverá a intentar.",
+            "unreachable": "No se pudo enviar la última copia porque no se pudo conectar con Home Screens Plus. Home Screens volverá a intentarlo.",
             "no-room": "No queda sitio para una copia nueva. Elimina algunas en el sitio web.",
             "wait-for-room": "Todavía no hay sitio para una copia nueva. Se está liberando espacio, y Home Screens volverá a intentarlo con la próxima copia. No hace falta que elimines nada.",
             "too-big": "La última copia es demasiado grande para Home Screens Plus.",
             "plus-needed": "La última copia no se envió. Tu suscripción ha terminado.",
             "not-linked": "La última copia no se envió. Este hub ya no está vinculado a tu cuenta.",
-            "busy": "Home Screens Plus estaba ocupado. Se volverá a intentar la copia.",
+            "busy": "Home Screens Plus estaba ocupado. Home Screens volverá a intentarlo.",
             "refused": "Home Screens Plus no aceptó la última copia.",
             "no-password": "La última copia no se envió. Elige primero una contraseña de las copias.",
-            "failed": "No se pudo enviar la última copia. Se volverá a intentar."
+            "failed": "No se pudo enviar la última copia. Home Screens volverá a intentarlo."
           }
         },
         "turnOn": {
@@ -1424,7 +1424,7 @@
           "locked": "Cada copia se bloquea con tu contraseña de las copias antes de salir de casa. Nadie en Home Screens tiene esa contraseña, así que allí nadie puede ver lo que hay en tus copias, ni abrirlas por ti si la pierdes.",
           "choosePassword": "Elige una contraseña de las copias. Cada copia se bloquea con ella antes de salir de casa. Nadie en Home Screens tiene esa contraseña, así que allí nadie puede ver lo que hay en tus copias, ni abrirlas por ti si la pierdes.",
           "passwordHint": "Al menos {count} caracteres. Es la misma contraseña de las copias que bloquea las claves dentro de una copia.",
-          "follows": "Se envían tus copias automáticas, con las imágenes si el horario las incluye.",
+          "follows": "Se envían tus copias automáticas, con las imágenes si has elegido incluirlas.",
           "next": "Siguiente",
           "problems": {
             "notLinked": "Este hub ya no está vinculado a tu cuenta. Vuelve a vincularlo primero.",
@@ -1442,7 +1442,7 @@
           "copy": "Copiar",
           "copied": "Copiado",
           "saveFile": "Guardar como archivo",
-          "keep": "Guárdalo en un sitio que no sea este hub: un cajón, un gestor de contraseñas o un correo para ti.",
+          "keep": "Guárdalo en un sitio que no sea este hub, por ejemplo en un cajón, en un gestor de contraseñas o en un correo que te envíes a ti mismo.",
           "warning": "Nadie en Home Screens tiene este código. Sin la contraseña ni el código, nadie puede abrir una copia. Puedes volver a verlo más adelante en esta página, con la contraseña con la que entras.",
           "tick": "He guardado el código de recuperación",
           "back": "Atrás"
@@ -1462,7 +1462,7 @@
           },
           "confirm": "Desactivar"
         },
-        "homeOnly": "Ahora mismo no estás en casa, así que esto está bloqueado. Las copias en Home Screens Plus solo se pueden activar y desactivar en casa, con tu propia Wi-Fi. El código de recuperación también se puede ver solo allí.",
+        "homeOnly": "Ahora mismo no estás en casa, así que esto está bloqueado. Las copias en Home Screens Plus solo se pueden activar y desactivar en casa, con tu propia Wi-Fi. Y el código de recuperación solo se puede ver allí.",
         "get": {
           "button": "Traer una copia de Home Screens Plus",
           "title": "Copias en Home Screens Plus",
@@ -1485,12 +1485,12 @@
         "fetching": {
           "title": "Trayendo tu copia",
           "working": "Trayéndola y desbloqueándola…",
-          "safe": "Nada cambia en este hub hasta que la copia entera haya llegado y se haya comprobado."
+          "safe": "En este hub no cambia nada hasta que la copia se haya descargado y comprobado."
         },
         "seeCode": {
           "button": "Código de recuperación",
           "title": "Tu código de recuperación",
-          "ask": "Escribe la contraseña con la que entras en Home Screens. Así no ve el código cualquiera que se acerque a esta pantalla.",
+          "ask": "Escribe la contraseña con la que entras en Home Screens. Así nadie más que use esta pantalla podrá ver el código.",
           "passwordLabel": "Contraseña de Home Screens",
           "show": "Mostrar el código",
           "done": "Listo",
@@ -2964,7 +2964,7 @@
           "short": "El acceso remoto necesita una contraseña de {min} caracteres o más, y esta es más corta. En casa funciona, pero al guardarla se desactiva la dirección de tu familia hasta que elijas una más larga y vuelvas a activar el acceso remoto.",
           "common": "Esta contraseña está en la lista de las que usa mucha gente, así que es demasiado fácil de adivinar para el acceso remoto. En casa funciona, pero al guardarla se desactiva la dirección de tu familia hasta que elijas otra y vuelvas a activar el acceso remoto.",
           "remove": "El acceso remoto no puede estar activado sin contraseña. Al quitarla se desactiva la dirección de tu familia hasta que pongas una contraseña nueva y vuelvas a activar el acceso remoto.",
-          "confirmRemove": "Quitar y desactivar la dirección"
+          "confirmRemove": "Quitarla y desactivar la dirección"
         }
       },
       "errors": {
@@ -3259,7 +3259,7 @@
       },
       "ended": {
         "title": "En casa no ha cambiado nada",
-        "body": "Tu dirección ha dejado de funcionar. Tus monitores, tus tareas, tus imágenes y todo lo demás que hay en Home Screens siguen funcionando como antes.",
+        "body": "Tu dirección ha dejado de funcionar. Tus displays, tus tareas, tus imágenes y todo lo demás que hay en Home Screens siguen funcionando como antes.",
         "backups": "Tampoco se envían ya copias de seguridad fuera de casa. Volverán a enviarse cuando renueves.",
         "addressLabel": "Tu dirección",
         "closed": "desactivada",

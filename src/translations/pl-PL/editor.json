@@ -1063,8 +1063,8 @@
         "setDescription": "To hasło zabezpiecza klucze i konta w pliku kopii zapasowej. Będzie potrzebne, żeby je przywrócić.",
         "enterTitle": "Ta kopia zapasowa jest zabezpieczona hasłem",
         "enterDescription": "Wpisz hasło wybrane przy tworzeniu tej kopii zapasowej.",
-        "keysTitle": "Klucze mają osobną blokadę",
-        "keysDescription": "Kopia zapasowa jest otwarta. Klucze i konta w niej są zabezpieczone osobno, hasłem kopii zapasowych, które obowiązywało, gdy powstała. Kod odzyskiwania ich nie otwiera.",
+        "keysTitle": "Klucze są zabezpieczone osobno",
+        "keysDescription": "Kopia zapasowa jest już otwarta, ale klucze i konta w niej są nadal zabezpieczone hasłem kopii zapasowych, które obowiązywało, gdy powstała. Kod odzyskiwania ich nie otwiera.",
         "passwordLabel": "Hasło",
         "confirmLabel": "Potwierdź hasło",
         "tooShort": "Minimalna liczba znaków: {count}.",
@@ -1330,9 +1330,9 @@
           "other": "Brak kopii zapasowej od {count} dnia"
         },
         "behindMissed": "Gdy przychodziła na nie pora, ten hub był wyłączony lub zajęty.",
-        "waiting": "Pierwsza kopia zapasowa wkrótce powstanie",
-        "waitingNext": "Następna kopia zapasowa wkrótce powstanie",
-        "waitingHelp": "Zapisze się, gdy przyjdzie na nią pora w harmonogramie.",
+        "waiting": "Oczekiwanie na pierwszą kopię zapasową",
+        "waitingNext": "Oczekiwanie na następną kopię zapasową",
+        "waitingHelp": "Zapisze się w najbliższym zaplanowanym terminie.",
         "never": "Nie ma jeszcze żadnej kopii zapasowej",
         "neverHelp": "Home Screens może co noc zapisywać kopię twoich ekranów, rodziny, obowiązków i obrazów oraz trzymać najnowsze kopie. Szczegóły możesz zmienić później.",
         "off": "Automatyczne kopie zapasowe są wyłączone",
@@ -1365,7 +1365,7 @@
         },
         "placesNone": "Nigdzie nie ma jeszcze kopii",
         "hubName": "Na tym hubie",
-        "hubWhy": "Stąd przywrócisz najszybciej.",
+        "hubWhy": "Stąd najszybciej przywrócisz dane.",
         "hubKept": {
           "one": "{count} kopia · zapisano {when}",
           "few": "{count} kopie · najnowsza: {when}",
@@ -1415,7 +1415,7 @@
       "plus": {
         "tile": {
           "name": "Home Screens Plus",
-          "why": "Zabezpieczona kopia, przechowywana poza domem.",
+          "why": "Kopia zabezpieczona hasłem, przechowywana poza domem.",
           "notOn": "Nie włączono",
           "turnOn": "Włącz",
           "turnOff": "Wyłącz",
@@ -1433,7 +1433,7 @@
           "errors": {
             "unreachable": "Ostatniej kopii zapasowej nie udało się wysłać, bo nie było połączenia z Home Screens Plus. Hub spróbuje ponownie.",
             "no-room": "Nie ma już miejsca na nową kopię zapasową. Skasuj kilka na stronie internetowej.",
-            "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Miejsce się zwalnia, a hub spróbuje ponownie przy następnej kopii. Nie trzeba niczego kasować.",
+            "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Trwa zwalnianie miejsca, a hub spróbuje ponownie przy następnej kopii. Nie trzeba niczego kasować.",
             "too-big": "Ostatnia kopia zapasowa jest za duża, żeby trzymać ją w Home Screens Plus.",
             "plus-needed": "Ostatnia kopia zapasowa nie została wysłana. Twoja subskrypcja się skończyła.",
             "not-linked": "Ostatnia kopia zapasowa nie została wysłana. Ten hub nie jest już powiązany z twoim kontem.",
@@ -1447,8 +1447,8 @@
           "step": "Krok {step} z 2",
           "title": "Trzymaj kopie zapasowe w Home Screens Plus",
           "what": "Po utworzeniu każdej kopii zapasowej ten hub zabezpiecza ją hasłem i wysyła jej kopię do Home Screens Plus.",
-          "locked": "Każda kopia zapasowa jest zabezpieczana twoim hasłem kopii zapasowych, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli je zgubisz.",
-          "choosePassword": "Wybierz hasło kopii zapasowych. Każda kopia jest nim zabezpieczana, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli je zgubisz.",
+          "locked": "Każda kopia zapasowa jest zabezpieczana twoim hasłem kopii zapasowych, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli zgubisz hasło.",
+          "choosePassword": "Wybierz hasło kopii zapasowych. Każda kopia jest nim zabezpieczana, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli zgubisz hasło.",
           "passwordHint": "Minimalna liczba znaków: {count}. To samo hasło kopii zapasowych zabezpiecza klucze w kopii.",
           "follows": "Wysyłane są twoje automatyczne kopie zapasowe, razem z obrazami, jeśli harmonogram je uwzględnia.",
           "next": "Dalej",
@@ -1490,7 +1490,7 @@
           },
           "confirm": "Wyłącz"
         },
-        "homeOnly": "Jesteś teraz poza domem, więc to jest zablokowane. Kopie zapasowe w Home Screens Plus można włączać i wyłączać tylko w domu, w swojej sieci Wi-Fi. Kod odzyskiwania też można zobaczyć tylko tam.",
+        "homeOnly": "Jesteś teraz poza domem, więc te opcje są zablokowane. Kopie zapasowe w Home Screens Plus można włączać i wyłączać tylko w domu, w swojej sieci Wi-Fi. Kod odzyskiwania też można zobaczyć tylko tam.",
         "get": {
           "button": "Pobierz kopię zapasową z Home Screens Plus",
           "title": "Kopie zapasowe w Home Screens Plus",
@@ -1518,7 +1518,7 @@
         "seeCode": {
           "button": "Kod odzyskiwania",
           "title": "Twój kod odzyskiwania",
-          "ask": "Wpisz hasło, którym logujesz się do Home Screens. Dzięki temu kodu nie zobaczy ktoś, kto tylko podejdzie do ekranu.",
+          "ask": "Wpisz hasło, którym logujesz się do Home Screens. Dzięki temu nikt inny przy tym ekranie nie zobaczy kodu.",
           "passwordLabel": "Hasło do Home Screens",
           "show": "Pokaż kod",
           "done": "Gotowe",
@@ -3394,7 +3394,7 @@
       },
       "switch": {
         "label": "Dostęp zdalny",
-        "on": "Wyłącz, żeby wstrzymać swój adres. Twój adres zostaje zachowany i w domu nic się nie zmienia.",
+        "on": "Wyłącz, żeby wstrzymać działanie swojego adresu. Adres pozostanie twój, a w domu nic się nie zmieni.",
         "off": "Adres {address} zacznie znów działać kilka sekund po włączeniu. Telefon, który próbował go otworzyć, gdy był wyłączony, może potrzebować jeszcze minuty lub dwóch. Wyłączenie nie zatrzymuje subskrypcji.",
         "blocked": "Ten przełącznik zadziała znowu, gdy problem opisany powyżej zostanie rozwiązany."
       },
@@ -3408,7 +3408,7 @@
         "off": "Wył.",
         "stopped": "Zatrzymane",
         "onBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Otworzyć ją może tylko twoja rodzina.",
-        "offBody": "Zabezpieczona kopia każdej kopii zapasowej, przechowywana poza domem. Jeśli karta pamięci się zepsuje albo stracisz urządzenie z Home Screens, nadal odzyskasz ekrany, obowiązki i obrazy. To część twojej subskrypcji.",
+        "offBody": "Każda kopia zapasowa jest przechowywana także poza domem, zabezpieczona hasłem. Jeśli karta pamięci się zepsuje albo stracisz urządzenie z Home Screens, nadal odzyskasz ekrany, obowiązki i obrazy. To część twojej subskrypcji.",
         "stoppedBody": "Nic nie jest wysyłane, bo twoja subskrypcja się skończyła. Odnów ją, a kopie zapasowe znowu będą wysyłane.",
         "lastSent": "Ostatnio wysłano",
         "notYet": "Jeszcze nie. Wyśle się z następną kopią zapasową.",

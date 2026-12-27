@@ -1051,8 +1051,8 @@
         "setDescription": "Dieses Passwort sperrt die Schlüssel und Konten in deiner Backup-Datei. Du brauchst es, um sie wieder einzuspielen.",
         "enterTitle": "Dieses Backup ist gesperrt",
         "enterDescription": "Gib das Passwort ein, das du beim Erstellen dieses Backups gewählt hast.",
-        "keysTitle": "Die Schlüssel sind extra gesperrt",
-        "keysDescription": "Das Backup ist offen. Die Schlüssel und Konten darin sind extra gesperrt, mit dem Backup-Passwort, das galt, als es gemacht wurde. Der Wiederherstellungscode öffnet sie nicht.",
+        "keysTitle": "Die Schlüssel sind separat gesperrt",
+        "keysDescription": "Das Backup ist entsperrt. Die Schlüssel und Konten darin sind weiterhin gesperrt, und zwar mit dem Backup-Passwort, das beim Erstellen des Backups festgelegt war. Der Wiederherstellungscode öffnet sie nicht.",
         "passwordLabel": "Passwort",
         "confirmLabel": "Passwort bestätigen",
         "tooShort": "Verwende mindestens {count} Zeichen.",
@@ -1335,7 +1335,7 @@
         },
         "placesNone": "Noch nirgends aufbewahrt",
         "hubName": "Auf diesem Hub",
-        "hubWhy": "Am schnellsten wieder da.",
+        "hubWhy": "Lässt sich am schnellsten wiederherstellen.",
         "hubKept": {
           "one": "{count} aufbewahrt · gespeichert {when}",
           "other": "{count} aufbewahrt · neuestes {when}"
@@ -1393,24 +1393,24 @@
           },
           "unreachable": "Home Screens Plus war gerade nicht erreichbar.",
           "errors": {
-            "unreachable": "Das letzte Backup konnte nicht gesendet werden. Home Screens Plus war nicht erreichbar. Es wird noch einmal versucht.",
+            "unreachable": "Das letzte Backup konnte nicht gesendet werden, weil Home Screens Plus nicht erreichbar war. Home Screens versucht es noch einmal.",
             "no-room": "Für ein neues Backup ist kein Platz mehr. Lösche einige auf der Website.",
             "wait-for-room": "Für ein neues Backup ist noch kein Platz. Es wird gerade Platz frei, und Home Screens versucht es mit dem nächsten Backup noch einmal. Du musst nichts löschen.",
             "too-big": "Das letzte Backup ist zu groß für Home Screens Plus.",
             "plus-needed": "Das letzte Backup wurde nicht gesendet. Dein Abo ist abgelaufen.",
             "not-linked": "Das letzte Backup wurde nicht gesendet. Dieser Hub ist nicht mehr mit deinem Konto verknüpft.",
-            "busy": "Home Screens Plus war beschäftigt. Das Backup wird später noch einmal geschickt.",
+            "busy": "Home Screens Plus war ausgelastet. Home Screens versucht es später noch einmal.",
             "refused": "Home Screens Plus hat das letzte Backup nicht angenommen.",
             "no-password": "Das letzte Backup wurde nicht gesendet. Wähle zuerst ein Backup-Passwort.",
-            "failed": "Das letzte Backup konnte nicht gesendet werden. Es wird noch einmal versucht."
+            "failed": "Das letzte Backup konnte nicht gesendet werden. Home Screens versucht es noch einmal."
           }
         },
         "turnOn": {
           "step": "Schritt {step} von 2",
           "title": "Backups in Home Screens Plus aufbewahren",
           "what": "Dieser Hub sperrt jedes neue Backup und schickt eine Kopie an Home Screens Plus.",
-          "locked": "Jedes Backup wird mit deinem Backup-Passwort gesperrt, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort niemand sehen, was in deinen Backups steckt, und sie auch nicht für dich öffnen, wenn du es verlierst.",
-          "choosePassword": "Wähle ein Backup-Passwort. Jedes Backup wird damit gesperrt, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort niemand sehen, was in deinen Backups steckt, und sie auch nicht für dich öffnen, wenn du es verlierst.",
+          "locked": "Jedes Backup wird mit deinem Backup-Passwort gesperrt, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort niemand sehen, was in deinen Backups steckt, oder sie für dich öffnen, wenn du das Passwort verlierst.",
+          "choosePassword": "Wähle ein Backup-Passwort. Jedes Backup wird damit gesperrt, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort niemand sehen, was in deinen Backups steckt, oder sie für dich öffnen, wenn du das Passwort verlierst.",
           "passwordHint": "Mindestens {count} Zeichen. Das ist dasselbe Backup-Passwort, das die Schlüssel in einem Backup sperrt.",
           "follows": "Deine automatischen Backups werden gesendet, mit Bildern, wenn der Zeitplan sie einschließt.",
           "next": "Weiter",
@@ -1430,7 +1430,7 @@
           "copy": "Kopieren",
           "copied": "Kopiert",
           "saveFile": "Als Datei speichern",
-          "keep": "Bewahre ihn woanders auf als auf diesem Hub: in einer Schublade, in einem Passwortmanager oder in einer E-Mail an dich selbst.",
+          "keep": "Bewahre ihn nicht auf diesem Hub auf, sondern zum Beispiel in einer Schublade, in einem Passwortmanager oder in einer E-Mail an dich selbst.",
           "warning": "Niemand bei Home Screens hat diesen Code. Ohne das Passwort oder den Code kann niemand ein Backup öffnen. Du kannst ihn später auf dieser Seite wieder ansehen, mit dem Passwort, mit dem du dich anmeldest.",
           "tick": "Ich habe den Wiederherstellungscode sicher aufbewahrt",
           "back": "Zurück"
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Ausschalten"
         },
-        "homeOnly": "Du bist gerade nicht zu Hause, deshalb ist das hier gesperrt. Backups bei Home Screens Plus lassen sich nur zu Hause ein- und ausschalten, im eigenen WLAN. Auch der Wiederherstellungscode ist nur dort zu sehen.",
+        "homeOnly": "Du bist gerade nicht zu Hause, deshalb ist das hier gesperrt. Backups in Home Screens Plus lassen sich nur zu Hause ein- und ausschalten, im eigenen WLAN. Auch der Wiederherstellungscode ist nur dort zu sehen.",
         "get": {
           "button": "Backup aus Home Screens Plus holen",
           "title": "Deine Backups in Home Screens Plus",
@@ -1478,7 +1478,7 @@
         "seeCode": {
           "button": "Wiederherstellungscode",
           "title": "Dein Wiederherstellungscode",
-          "ask": "Gib das Passwort ein, mit dem du dich bei Home Screens anmeldest. So sieht den Code niemand, der einfach an diesen Bildschirm tritt.",
+          "ask": "Gib das Passwort ein, mit dem du dich bei Home Screens anmeldest. So kann niemand anderes an diesem Gerät den Code sehen.",
           "passwordLabel": "Home-Screens-Passwort",
           "show": "Code anzeigen",
           "done": "Fertig",

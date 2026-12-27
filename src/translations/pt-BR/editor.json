@@ -1384,7 +1384,7 @@
           "turnOn": "Ativar",
           "turnOff": "Desativar",
           "sent": "Trancado · enviado {when}",
-          "waiting": "Trancado · enviado com o próximo backup",
+          "waiting": "Trancado · será enviado com o próximo backup",
           "room": "{used} de {limit}",
           "mark": "No Home Screens Plus",
           "ended": {
@@ -1395,7 +1395,7 @@
           "errors": {
             "unreachable": "O último backup não pôde ser enviado. Não foi possível acessar o Home Screens Plus. O Home Screens vai tentar de novo.",
             "no-room": "Não há espaço para um novo backup. Exclua alguns no site.",
-            "wait-for-room": "Ainda não há espaço para um novo backup. O espaço está sendo liberado, e o Home Screens vai tentar de novo com o próximo backup. Você não precisa excluir nada.",
+            "wait-for-room": "Ainda não há espaço para um novo backup. O espaço está sendo liberado, e o Home Screens vai tentar de novo no próximo backup. Você não precisa excluir nada.",
             "too-big": "O último backup é grande demais para o Home Screens Plus.",
             "plus-needed": "O último backup não foi enviado. Sua assinatura terminou.",
             "not-linked": "O último backup não foi enviado. Este hub não está mais vinculado à sua conta.",
@@ -1409,8 +1409,8 @@
           "step": "Etapa {step} de 2",
           "title": "Guardar backups no Home Screens Plus",
           "what": "Depois de cada backup, este hub o tranca e envia uma cópia para o Home Screens Plus.",
-          "locked": "Cada backup é trancado com a sua senha de backup antes de sair da sua casa. Ninguém na Home Screens tem essa senha, então ninguém lá consegue ver o que há nos seus backups, nem abri-los para você se você perdê-la.",
-          "choosePassword": "Escolha uma senha de backup. Cada backup é trancado com ela antes de sair da sua casa. Ninguém na Home Screens tem essa senha, então ninguém lá consegue ver o que há nos seus backups, nem abri-los para você se você perdê-la.",
+          "locked": "Cada backup é trancado com a sua senha de backup antes de sair da sua casa. Ninguém na Home Screens tem essa senha, então ninguém lá consegue ver o que há nos seus backups, nem abri-los para você caso você perca a senha.",
+          "choosePassword": "Escolha uma senha de backup. Cada backup é trancado com ela antes de sair da sua casa. Ninguém na Home Screens tem essa senha, então ninguém lá consegue ver o que há nos seus backups, nem abri-los para você caso você perca a senha.",
           "passwordHint": "Pelo menos {count} caracteres. É a mesma senha de backup que tranca as chaves dentro de um backup.",
           "follows": "Seus backups automáticos são enviados, com as fotos se o agendamento as incluir.",
           "next": "Avançar",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Desativar"
         },
-        "homeOnly": "Você não está em casa agora, então isto está bloqueado. Os backups no Home Screens Plus só podem ser ligados e desligados em casa, no seu próprio Wi-Fi. O código de recuperação também só pode ser visto lá.",
+        "homeOnly": "Você não está em casa agora, então isto está bloqueado. Os backups no Home Screens Plus só podem ser ativados ou desativados em casa, no seu próprio Wi-Fi. O código de recuperação também só pode ser visto lá.",
         "get": {
           "button": "Buscar um backup do Home Screens Plus",
           "title": "Backups no Home Screens Plus",

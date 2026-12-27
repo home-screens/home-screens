@@ -15,7 +15,7 @@
       "notLinked": "Home Screens er ikke knyttet til en konto ennå.",
       "notReady": "Det er fortsatt noe du må gjøre ferdig på nettstedet først.",
       "cannotRun": "Fjerntilgang kan ikke kjøre på denne datamaskinen.",
-      "updateNeeded": "Fjerntilgang krever en nyere versjon av Home Screens. Oppdater den først.",
+      "updateNeeded": "Fjerntilgang krever en nyere versjon av Home Screens. Oppdater Home Screens først.",
       "doorMoved": "Fjerntilgang virker bare på port 3001, og denne Home Screens er satt til å bruke en annen. Fjern innstillingen HS_REMOTE_PORT der Home Screens blir startet, start den på nytt, og prøv igjen."
     }
   },
@@ -1052,7 +1052,7 @@
         "enterTitle": "Denne sikkerhetskopien er låst",
         "enterDescription": "Skriv inn passordet du valgte da du laget denne sikkerhetskopien.",
         "keysTitle": "Nøklene er låst for seg",
-        "keysDescription": "Sikkerhetskopien er åpen. Nøklene og kontoene i den er låst for seg, med passordet for sikkerhetskopier som gjaldt da den ble laget. Gjenopprettingskoden åpner dem ikke.",
+        "keysDescription": "Sikkerhetskopien er låst opp. Nøklene og kontoene i den er fortsatt låst, med passordet for sikkerhetskopier som gjaldt da den ble laget. Gjenopprettingskoden åpner dem ikke.",
         "passwordLabel": "Passord",
         "confirmLabel": "Bekreft passordet",
         "tooShort": "Bruk minst {count} tegn.",
@@ -1305,8 +1305,8 @@
         },
         "behindMissed": "Denne huben var slått av eller opptatt da sikkerhetskopiene skulle lages.",
         "waiting": "Venter på den første sikkerhetskopien",
-        "waitingNext": "Venter på den neste sikkerhetskopien",
-        "waitingHelp": "Den lagres neste gang det er tid for det i tidsplanen.",
+        "waitingNext": "Venter på neste sikkerhetskopi",
+        "waitingHelp": "Den lagres ved neste planlagte tidspunkt.",
         "never": "Ingenting er sikkerhetskopiert ennå",
         "neverHelp": "Home Screens kan lagre en kopi av skjermene, familien, pliktene og bildene dine hver natt og beholde de nyeste. Du kan endre detaljene senere.",
         "off": "Automatiske sikkerhetskopier er av",
@@ -1366,7 +1366,7 @@
             "other": "{every} kl. {time} · beholder de siste {count}"
           },
           "file": "Lagre en fil du kan ta vare på",
-          "fileSummary": "Én fil med alt, til å oppbevare trygt eller flytte til en ny enhet",
+          "fileSummary": "Én fil med alt, som du kan oppbevare trygt eller flytte til en ny enhet",
           "earlierSummary": "Skjermene og innstillingene dine slik de var før du endret dem",
           "updateSummary": {
             "zero": "Ingenting lagret ennå",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Slå av"
         },
-        "homeOnly": "Du er ikke hjemme akkurat nå, så dette er låst. Sikkerhetskopier hos Home Screens Plus kan bare slås av og på hjemme, på ditt eget Wi-Fi. Gjenopprettingskoden kan også bare vises der.",
+        "homeOnly": "Du er ikke hjemme akkurat nå, så dette er låst. Sikkerhetskopier i Home Screens Plus kan bare slås av eller på hjemme, på ditt eget Wi-Fi. Det er også bare der du kan se gjenopprettingskoden.",
         "get": {
           "button": "Hent en sikkerhetskopi fra Home Screens Plus",
           "title": "Sikkerhetskopier i Home Screens Plus",
@@ -1478,7 +1478,7 @@
         "seeCode": {
           "button": "Gjenopprettingskode",
           "title": "Gjenopprettingskoden din",
-          "ask": "Skriv passordet du logger inn på Home Screens med. Det holder koden unna alle som bare går bort til skjermen.",
+          "ask": "Skriv inn passordet du logger inn på Home Screens med. Slik hindrer du at andre ved denne skjermen får se koden.",
           "passwordLabel": "Passord til Home Screens",
           "show": "Vis koden",
           "done": "Ferdig",
@@ -2952,7 +2952,7 @@
           "short": "Fjerntilgang krever et passord på minst {min} tegn, og dette er kortere. Det virker hjemme, men hvis du lagrer det, slås familiens adresse av til du velger et lengre og slår på fjerntilgang igjen.",
           "common": "Dette passordet står på listen over passord som mange bruker, så det er for lett å gjette til fjerntilgang. Det virker hjemme, men hvis du lagrer det, slås familiens adresse av til du velger et annet og slår på fjerntilgang igjen.",
           "remove": "Fjerntilgang kan ikke være på uten passord. Hvis du fjerner det, slås familiens adresse av til du velger et nytt passord og slår på fjerntilgang igjen.",
-          "confirmRemove": "Fjern og slå av adressen"
+          "confirmRemove": "Fjern passordet og slå av adressen"
         }
       },
       "errors": {
@@ -3318,7 +3318,7 @@
       },
       "switch": {
         "label": "Fjerntilgang",
-        "on": "Slå den av for å sette adressen din på pause. Adressen din blir tatt vare på, og ingenting hjemme endres.",
+        "on": "Slå den av for å sette adressen din på pause. Du beholder adressen, og ingenting hjemme endres.",
         "off": "{address} virker igjen noen sekunder etter at du slår på bryteren. En telefon som prøvde adressen mens den var av, kan trenge et minutt eller to ekstra. Abonnementet stopper ikke selv om du slår den av.",
         "blocked": "Denne bryteren virker igjen når problemet ovenfor er løst."
       },
@@ -3332,7 +3332,7 @@
         "off": "Av",
         "stopped": "Stoppet",
         "onBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet. Bare familien din kan åpne den.",
-        "offBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet. Hvis et minnekort ryker eller du mister Home Screens, kan du fortsatt få tilbake skjermene, pliktene og bildene dine. Det følger med abonnementet.",
+        "offBody": "En låst kopi av hver sikkerhetskopi, lagret utenfor hjemmet. Hvis et minnekort ryker eller du mister Home Screens, kan du likevel få tilbake skjermene, pliktene og bildene dine. Det følger med abonnementet.",
         "stoppedBody": "Ingenting sendes, fordi abonnementet ditt er avsluttet. Forny det, så sendes sikkerhetskopiene igjen.",
         "lastSent": "Sist sendt",
         "notYet": "Ikke ennå. Den sendes med neste sikkerhetskopi.",

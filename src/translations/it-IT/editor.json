@@ -1051,7 +1051,7 @@
         "setDescription": "Questa password protegge le chiavi e gli account dentro il tuo file di backup. Ti servirà per ripristinarli.",
         "enterTitle": "Questo backup è protetto",
         "enterDescription": "Inserisci la password che hai scelto quando hai creato questo backup.",
-        "keysTitle": "Le chiavi hanno un blocco a parte",
+        "keysTitle": "Le chiavi sono protette a parte",
         "keysDescription": "Il backup è aperto. Le chiavi e gli account al suo interno sono protetti a parte, con la password del backup in uso quando è stato fatto. Il codice di recupero non li apre.",
         "passwordLabel": "Password",
         "confirmLabel": "Conferma la password",
@@ -1335,7 +1335,7 @@
         },
         "placesNone": "Ancora nessun backup conservato",
         "hubName": "Su questo hub",
-        "hubWhy": "Da qui si recuperano più in fretta.",
+        "hubWhy": "Da qui il ripristino è più veloce.",
         "hubKept": {
           "one": "{count} conservato · salvato {when}",
           "other": "{count} conservati · il più recente {when}"
@@ -1384,7 +1384,7 @@
           "turnOn": "Attiva",
           "turnOff": "Disattiva",
           "sent": "Protetto · inviato {when}",
-          "waiting": "Protetto · inviato con il prossimo backup",
+          "waiting": "Protetto · verrà inviato con il prossimo backup",
           "room": "{used} su {limit}",
           "mark": "In Home Screens Plus",
           "ended": {
@@ -1399,7 +1399,7 @@
             "too-big": "L'ultimo backup è troppo grande per Home Screens Plus.",
             "plus-needed": "L'ultimo backup non è stato inviato. Il tuo abbonamento è terminato.",
             "not-linked": "L'ultimo backup non è stato inviato. Questo hub non è più collegato al tuo account.",
-            "busy": "Home Screens Plus aveva troppo da fare. Home Screens riproverà a inviare il backup.",
+            "busy": "In quel momento Home Screens Plus era occupato. Home Screens riproverà a inviare il backup.",
             "refused": "Home Screens Plus non ha accettato l'ultimo backup.",
             "no-password": "L'ultimo backup non è stato inviato. Prima scegli una password del backup.",
             "failed": "Non è stato possibile inviare l'ultimo backup. Home Screens riproverà."
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Disattiva"
         },
-        "homeOnly": "In questo momento sei fuori casa, quindi qui è bloccato. I backup in Home Screens Plus si possono attivare e disattivare solo da casa, sul tuo Wi-Fi. Anche il codice di recupero si può vedere solo lì.",
+        "homeOnly": "In questo momento sei fuori casa, quindi questa parte è bloccata. I backup in Home Screens Plus si possono attivare e disattivare solo da casa, sul tuo Wi-Fi. Anche il codice di recupero si può vedere solo da lì.",
         "get": {
           "button": "Recupera un backup da Home Screens Plus",
           "title": "Backup in Home Screens Plus",
@@ -1473,12 +1473,12 @@
         "fetching": {
           "title": "Recupero del tuo backup",
           "working": "Download e sblocco in corso…",
-          "safe": "Su questo hub non cambia nulla finché il backup non è arrivato tutto ed è stato controllato."
+          "safe": "Su questo hub non cambia nulla finché il backup non è stato scaricato e controllato."
         },
         "seeCode": {
           "button": "Codice di recupero",
           "title": "Il tuo codice di recupero",
-          "ask": "Scrivi la password con cui accedi a Home Screens. Serve a tenere il codice al riparo da chiunque si avvicini a questo schermo.",
+          "ask": "Scrivi la password con cui accedi a Home Screens. Così nessun altro davanti a questo schermo può vedere il codice.",
           "passwordLabel": "Password di Home Screens",
           "show": "Mostra il codice",
           "done": "Fine",
@@ -3318,7 +3318,7 @@
       },
       "switch": {
         "label": "Accesso da remoto",
-        "on": "Disattivalo per mettere in pausa il tuo indirizzo. Il tuo indirizzo resta tuo e a casa non cambia nulla.",
+        "on": "Disattivalo per mettere in pausa il tuo indirizzo. L'indirizzo resta tuo e a casa non cambia nulla.",
         "off": "{address} torna a funzionare pochi secondi dopo che attivi questo interruttore. A un telefono che ha provato ad aprirlo mentre era disattivato può servire ancora un minuto o due. Disattivare l'interruttore non ferma il tuo abbonamento.",
         "blocked": "Questo interruttore torna a funzionare quando il problema qui sopra è risolto."
       },

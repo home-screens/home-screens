@@ -15,7 +15,7 @@
       "notLinked": "Denne Home Screens er ikke knyttet til en konto endnu.",
       "notReady": "Der er først noget, der skal gøres færdigt på hjemmesiden.",
       "cannotRun": "Fjernadgang kan ikke køre på denne computer.",
-      "updateNeeded": "Fjernadgang kræver en nyere version af Home Screens. Opdater den først.",
+      "updateNeeded": "Fjernadgang kræver en nyere version af Home Screens. Opdater Home Screens først.",
       "doorMoved": "Fjernadgang virker kun på port 3001, og denne Home Screens er sat til at bruge en anden. Fjern indstillingen HS_REMOTE_PORT der, hvor Home Screens bliver startet, genstart den, og prøv så igen."
     }
   },
@@ -1052,7 +1052,7 @@
         "enterTitle": "Denne sikkerhedskopi er låst",
         "enterDescription": "Indtast den adgangskode, du valgte, da du lavede sikkerhedskopien.",
         "keysTitle": "Nøglerne er låst for sig",
-        "keysDescription": "Sikkerhedskopien er åben. Nøglerne og kontiene i den er låst for sig med den adgangskode til sikkerhedskopier, der gjaldt, da den blev lavet. Gendannelseskoden åbner dem ikke.",
+        "keysDescription": "Sikkerhedskopien er låst op. Nøglerne og kontiene i den er stadig låst med den adgangskode til sikkerhedskopier, der gjaldt, da den blev lavet. Gendannelseskoden åbner dem ikke.",
         "passwordLabel": "Adgangskode",
         "confirmLabel": "Bekræft adgangskode",
         "tooShort": "Brug mindst {count} tegn.",
@@ -1306,7 +1306,7 @@
         "behindMissed": "Denne hub var slukket eller optaget, da de skulle laves.",
         "waiting": "Venter på den første sikkerhedskopi",
         "waitingNext": "Venter på den næste sikkerhedskopi",
-        "waitingHelp": "Den bliver gemt, næste gang det er tid ifølge tidsplanen.",
+        "waitingHelp": "Den bliver gemt på det næste planlagte tidspunkt.",
         "never": "Intet er sikkerhedskopieret endnu",
         "neverHelp": "Home Screens kan gemme en kopi af dine skærme, familien, pligterne og billederne hver nat og beholde de nyeste. Du kan ændre detaljerne senere.",
         "off": "Automatiske sikkerhedskopier er slået fra",
@@ -1335,7 +1335,7 @@
         },
         "placesNone": "Ikke gemt nogen steder endnu",
         "hubName": "På denne hub",
-        "hubWhy": "Den hurtigste at få tilbage.",
+        "hubWhy": "Hurtigst at gendanne fra.",
         "hubKept": {
           "one": "{count} gemt · gemt {when}",
           "other": "{count} gemt · nyeste {when}"
@@ -1366,7 +1366,7 @@
             "other": "{every} kl. {time} · beholder de seneste {count}"
           },
           "file": "Gem en fil, du kan beholde",
-          "fileSummary": "Én fil med det hele, til at gemme et sikkert sted eller flytte til en ny enhed",
+          "fileSummary": "Én fil med det hele, som du kan gemme et sikkert sted eller flytte til en ny enhed",
           "earlierSummary": "Dine skærme og indstillinger, som de var, før du ændrede dem",
           "updateSummary": {
             "zero": "Intet gemt endnu",
@@ -1393,16 +1393,16 @@
           },
           "unreachable": "Home Screens Plus kunne ikke nås lige nu.",
           "errors": {
-            "unreachable": "Den seneste sikkerhedskopi kunne ikke sendes. Home Screens Plus kunne ikke nås. Det prøves igen.",
+            "unreachable": "Den seneste sikkerhedskopi kunne ikke sendes, fordi Home Screens Plus ikke kunne nås. Home Screens prøver igen.",
             "no-room": "Der er ikke plads til en ny sikkerhedskopi. Slet nogle på hjemmesiden.",
             "wait-for-room": "Der er ikke plads til en ny sikkerhedskopi endnu. Der bliver frigjort plads, og Home Screens prøver igen med den næste sikkerhedskopi. Du behøver ikke slette noget.",
             "too-big": "Den seneste sikkerhedskopi er for stor til Home Screens Plus.",
             "plus-needed": "Den seneste sikkerhedskopi blev ikke sendt. Dit abonnement er udløbet.",
             "not-linked": "Den seneste sikkerhedskopi blev ikke sendt. Denne hub er ikke længere knyttet til din konto.",
-            "busy": "Home Screens Plus var optaget. Sikkerhedskopien prøves igen.",
+            "busy": "Home Screens Plus var optaget. Home Screens prøver igen.",
             "refused": "Home Screens Plus tog ikke imod den seneste sikkerhedskopi.",
             "no-password": "Den seneste sikkerhedskopi blev ikke sendt. Vælg først en adgangskode til sikkerhedskopier.",
-            "failed": "Den seneste sikkerhedskopi kunne ikke sendes. Det prøves igen."
+            "failed": "Den seneste sikkerhedskopi kunne ikke sendes. Home Screens prøver igen."
           }
         },
         "turnOn": {
@@ -1410,7 +1410,7 @@
           "title": "Gem sikkerhedskopier i Home Screens Plus",
           "what": "Hver gang der er lavet en sikkerhedskopi, låser denne hub den og sender en kopi til Home Screens Plus.",
           "locked": "Hver sikkerhedskopi bliver låst med din adgangskode til sikkerhedskopier, før den forlader dit hjem. Ingen hos Home Screens har den adgangskode, så ingen dér kan se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis du mister den.",
-          "choosePassword": "Vælg en adgangskode til sikkerhedskopier. Hver sikkerhedskopi bliver låst med den, før den forlader dit hjem. Ingen hos Home Screens har den adgangskode, så ingen dér kan se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis du mister den.",
+          "choosePassword": "Vælg en adgangskode til sikkerhedskopier. Hver sikkerhedskopi bliver låst med adgangskoden, før den forlader dit hjem. Ingen hos Home Screens har den adgangskode, så ingen dér kan se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis du mister den.",
           "passwordHint": "Mindst {count} tegn. Det er den samme adgangskode, som låser nøglerne i en sikkerhedskopi.",
           "follows": "Dine automatiske sikkerhedskopier bliver sendt, med billeder, hvis tidsplanen tager dem med.",
           "next": "Næste",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Slå fra"
         },
-        "homeOnly": "I er ikke hjemme lige nu, så dette er låst. Sikkerhedskopier hos Home Screens Plus kan kun slås til og fra derhjemme, på jeres eget Wi-Fi. Gendannelseskoden kan også kun ses der.",
+        "homeOnly": "Du er ikke hjemme lige nu, så dette er låst. Sikkerhedskopier i Home Screens Plus kan kun slås til og fra derhjemme, på dit eget Wi-Fi. Gendannelseskoden kan også kun ses der.",
         "get": {
           "button": "Hent en sikkerhedskopi fra Home Screens Plus",
           "title": "Sikkerhedskopier i Home Screens Plus",
@@ -1473,12 +1473,12 @@
         "fetching": {
           "title": "Henter din sikkerhedskopi",
           "working": "Henter den og låser den op…",
-          "safe": "Intet på denne hub ændres, før hele sikkerhedskopien er kommet frem og er tjekket."
+          "safe": "Intet på denne hub ændres, før sikkerhedskopien er hentet og tjekket."
         },
         "seeCode": {
           "button": "Gendannelseskode",
           "title": "Din gendannelseskode",
-          "ask": "Skriv den adgangskode, du logger ind på Home Screens med. Den holder koden væk fra dem, der bare går hen til skærmen.",
+          "ask": "Skriv den adgangskode, du logger ind på Home Screens med. Så kan andre ved denne skærm ikke få koden at se.",
           "passwordLabel": "Adgangskode til Home Screens",
           "show": "Vis koden",
           "done": "Færdig",
@@ -3241,7 +3241,7 @@
       },
       "ended": {
         "title": "Intet derhjemme er ændret",
-        "body": "Jeres adresse er holdt op med at virke. Jeres displays, pligter, billeder og alt andet i Home Screens virker som før.",
+        "body": "Jeres adresse er holdt op med at virke. Jeres displays, pligter, billeder og alt andet i Home Screens virker stadig som før.",
         "backups": "Sikkerhedskopier bliver heller ikke længere sendt ud af huset. Det begynder igen, når I fornyer.",
         "addressLabel": "Jeres adresse",
         "closed": "slået fra",

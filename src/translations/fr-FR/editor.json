@@ -15,7 +15,7 @@
       "notLinked": "Ce Home Screens n’est encore relié à aucun compte.",
       "notReady": "Il reste d’abord quelque chose à terminer sur le site web.",
       "cannotRun": "L’accès à distance ne peut pas fonctionner sur cet ordinateur.",
-      "updateNeeded": "L’accès à distance a besoin d’une version plus récente de Home Screens. Mettez-le d’abord à jour.",
+      "updateNeeded": "L’accès à distance a besoin d’une version plus récente de Home Screens. Faites d’abord la mise à jour.",
       "doorMoved": "L’accès à distance ne fonctionne que sur le port 3001, et ce Home Screens a été réglé pour en utiliser un autre. Retirez le réglage HS_REMOTE_PORT là où Home Screens est démarré, redémarrez-le, puis réessayez."
     }
   },
@@ -1052,7 +1052,7 @@
         "enterTitle": "Cette sauvegarde est verrouillée",
         "enterDescription": "Saisissez le mot de passe choisi lors de la création de cette sauvegarde.",
         "keysTitle": "Les clés sont verrouillées à part",
-        "keysDescription": "La sauvegarde est ouverte. Les clés et les comptes qu'elle contient sont verrouillés à part, avec le mot de passe de sauvegarde en place quand elle a été faite. Le code de récupération ne les ouvre pas.",
+        "keysDescription": "La sauvegarde est déverrouillée. Les clés et les comptes qu'elle contient sont encore verrouillés, avec le mot de passe de sauvegarde défini au moment de sa création. Le code de récupération ne les ouvre pas.",
         "passwordLabel": "Mot de passe",
         "confirmLabel": "Confirmer le mot de passe",
         "tooShort": "Utilisez au moins {count} caractères.",
@@ -1335,7 +1335,7 @@
         },
         "placesNone": "Conservé nulle part pour l’instant",
         "hubName": "Sur ce hub",
-        "hubWhy": "Le plus rapide à récupérer.",
+        "hubWhy": "La restauration la plus rapide.",
         "hubKept": {
           "one": "{count} conservée · enregistrée {when}",
           "other": "{count} conservées · la plus récente {when}"
@@ -1393,24 +1393,24 @@
           },
           "unreachable": "Home Screens Plus est injoignable pour le moment.",
           "errors": {
-            "unreachable": "La dernière sauvegarde n'a pas pu être envoyée. Home Screens Plus était injoignable. Un nouvel essai sera fait.",
+            "unreachable": "La dernière sauvegarde n'a pas pu être envoyée, car Home Screens Plus était injoignable. Home Screens réessaiera.",
             "no-room": "Il n'y a plus de place pour une nouvelle sauvegarde. Supprimez-en quelques-unes sur le site web.",
             "wait-for-room": "Il n'y a pas encore de place pour une nouvelle sauvegarde. De la place se libère, et Home Screens réessaiera avec la prochaine sauvegarde. Vous n'avez rien à supprimer.",
             "too-big": "La dernière sauvegarde est trop grosse pour Home Screens Plus.",
             "plus-needed": "La dernière sauvegarde n'a pas été envoyée. Votre abonnement est terminé.",
             "not-linked": "La dernière sauvegarde n'a pas été envoyée. Ce hub n'est plus relié à votre compte.",
-            "busy": "Home Screens Plus était occupé. Un nouvel essai sera fait pour cette sauvegarde.",
+            "busy": "Home Screens Plus était occupé. Home Screens réessaiera.",
             "refused": "Home Screens Plus n'a pas accepté la dernière sauvegarde.",
             "no-password": "La dernière sauvegarde n'a pas été envoyée. Choisissez d'abord un mot de passe de sauvegarde.",
-            "failed": "La dernière sauvegarde n'a pas pu être envoyée. Un nouvel essai sera fait."
+            "failed": "La dernière sauvegarde n'a pas pu être envoyée. Home Screens réessaiera."
           }
         },
         "turnOn": {
           "step": "Étape {step} sur 2",
           "title": "Conserver des sauvegardes dans Home Screens Plus",
           "what": "Après chaque sauvegarde, ce hub la verrouille et en envoie une copie à Home Screens Plus.",
-          "locked": "Chaque sauvegarde est verrouillée avec votre mot de passe de sauvegarde avant de quitter votre maison. Personne chez Home Screens n'a ce mot de passe : personne là-bas ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
-          "choosePassword": "Choisissez un mot de passe de sauvegarde. Chaque sauvegarde est verrouillée avec ce mot de passe avant de quitter votre maison. Personne chez Home Screens n'a ce mot de passe : personne là-bas ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
+          "locked": "Chaque sauvegarde est verrouillée avec votre mot de passe de sauvegarde avant de quitter votre maison. Chez Home Screens, personne n'a ce mot de passe : personne ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
+          "choosePassword": "Choisissez un mot de passe de sauvegarde. Chaque sauvegarde est verrouillée avec ce mot de passe avant de quitter votre maison. Chez Home Screens, personne n'a ce mot de passe : personne ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
           "passwordHint": "Au moins {count} caractères. C'est le même mot de passe qui verrouille les clés dans une sauvegarde.",
           "follows": "Vos sauvegardes automatiques sont envoyées, avec les photos si la programmation les inclut.",
           "next": "Suivant",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Désactiver"
         },
-        "homeOnly": "Vous n’êtes pas à la maison en ce moment, donc ceci est verrouillé. Les sauvegardes dans Home Screens Plus ne peuvent être activées et désactivées qu’à la maison, sur votre propre Wi-Fi. Le code de récupération ne peut aussi être affiché que là.",
+        "homeOnly": "Vous n’êtes pas à la maison en ce moment, cette partie est donc verrouillée. Les sauvegardes dans Home Screens Plus ne peuvent être activées ou désactivées qu’à la maison, sur votre propre Wi-Fi. C’est aussi le seul endroit où vous pouvez voir le code de récupération.",
         "get": {
           "button": "Récupérer une sauvegarde depuis Home Screens Plus",
           "title": "Sauvegardes dans Home Screens Plus",
@@ -1473,12 +1473,12 @@
         "fetching": {
           "title": "Récupération de votre sauvegarde",
           "working": "Récupération et déverrouillage…",
-          "safe": "Rien ne change sur ce hub tant que la sauvegarde entière n'est pas arrivée et vérifiée."
+          "safe": "Rien ne change sur ce hub tant que la sauvegarde n'a pas été téléchargée et vérifiée."
         },
         "seeCode": {
           "button": "Code de récupération",
           "title": "Votre code de récupération",
-          "ask": "Saisissez le mot de passe avec lequel vous vous connectez à Home Screens. Il protège le code de quiconque s'approche de cet écran.",
+          "ask": "Saisissez le mot de passe avec lequel vous vous connectez à Home Screens. Ainsi, personne d'autre ne peut afficher le code sur cet appareil.",
           "passwordLabel": "Mot de passe Home Screens",
           "show": "Afficher le code",
           "done": "Terminé",

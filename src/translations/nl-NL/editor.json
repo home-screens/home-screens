@@ -15,7 +15,7 @@
       "notLinked": "Deze Home Screens is nog niet aan een account gekoppeld.",
       "notReady": "Er moet eerst nog iets worden afgemaakt op de website.",
       "cannotRun": "Toegang op afstand kan op deze computer niet draaien.",
-      "updateNeeded": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Werk hem eerst bij.",
+      "updateNeeded": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Werk Home Screens eerst bij.",
       "doorMoved": "Toegang op afstand werkt alleen op poort 3001, en deze Home Screens is ingesteld op een andere poort. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan nog een keer."
     }
   },
@@ -1393,26 +1393,26 @@
           },
           "unreachable": "Home Screens Plus is nu even niet bereikbaar.",
           "errors": {
-            "unreachable": "De laatste back-up kon niet worden verstuurd. Home Screens Plus was niet bereikbaar. Het wordt opnieuw geprobeerd.",
+            "unreachable": "De laatste back-up kon niet worden verstuurd, omdat Home Screens Plus niet bereikbaar was. Home Screens probeert het opnieuw.",
             "no-room": "Er is geen ruimte meer voor een nieuwe back-up. Verwijder er een paar op de website.",
-            "wait-for-room": "Er is nog geen ruimte voor een nieuwe back-up. Er komt ruimte vrij, en Home Screens probeert het opnieuw met de volgende back-up. Je hoeft niets te verwijderen.",
+            "wait-for-room": "Er is nog geen ruimte voor een nieuwe back-up. Er wordt ruimte vrijgemaakt en Home Screens probeert het opnieuw bij de volgende back-up. Je hoeft niets te verwijderen.",
             "too-big": "De laatste back-up is te groot voor Home Screens Plus.",
             "plus-needed": "De laatste back-up is niet verstuurd. Je abonnement is afgelopen.",
             "not-linked": "De laatste back-up is niet verstuurd. Deze hub is niet meer aan je account gekoppeld.",
-            "busy": "Home Screens Plus had het te druk. De back-up wordt opnieuw geprobeerd.",
+            "busy": "Home Screens Plus had het te druk. Home Screens probeert het opnieuw.",
             "refused": "Home Screens Plus heeft de laatste back-up niet aangenomen.",
             "no-password": "De laatste back-up is niet verstuurd. Kies eerst een back-upwachtwoord.",
-            "failed": "De laatste back-up kon niet worden verstuurd. Het wordt opnieuw geprobeerd."
+            "failed": "De laatste back-up kon niet worden verstuurd. Home Screens probeert het opnieuw."
           }
         },
         "turnOn": {
           "step": "Stap {step} van 2",
           "title": "Back-ups bewaren in Home Screens Plus",
           "what": "Na elke back-up vergrendelt deze hub hem en stuurt een kopie naar Home Screens Plus.",
-          "locked": "Elke back-up wordt met je back-upwachtwoord vergrendeld voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus zien wat er in je back-ups zit, of ze voor je openen als je het kwijtraakt.",
-          "choosePassword": "Kies een back-upwachtwoord. Elke back-up wordt daarmee vergrendeld voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus zien wat er in je back-ups zit, of ze voor je openen als je het kwijtraakt.",
+          "locked": "Elke back-up wordt met je back-upwachtwoord vergrendeld voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus zien wat er in je back-ups zit, of ze voor je openen als je het wachtwoord kwijtraakt.",
+          "choosePassword": "Kies een back-upwachtwoord. Elke back-up wordt daarmee vergrendeld voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus zien wat er in je back-ups zit, of ze voor je openen als je het wachtwoord kwijtraakt.",
           "passwordHint": "Minstens {count} tekens. Dit is hetzelfde back-upwachtwoord dat de sleutels in een back-up vergrendelt.",
-          "follows": "De hub verstuurt dezelfde back-ups als het schema maakt, met afbeeldingen als het schema die meeneemt.",
+          "follows": "Je automatische back-ups worden verstuurd, met afbeeldingen als je schema die meeneemt.",
           "next": "Volgende",
           "problems": {
             "notLinked": "Deze hub is niet meer aan je account gekoppeld. Koppel hem eerst opnieuw.",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Uitzetten"
         },
-        "homeOnly": "Je bent nu niet thuis, dus dit is vergrendeld. Back-ups bij Home Screens Plus kun je alleen thuis aan- en uitzetten, op je eigen wifi. Ook de herstelcode is alleen daar te zien.",
+        "homeOnly": "Je bent nu niet thuis, dus dit is vergrendeld. Back-ups in Home Screens Plus kun je alleen thuis aan- en uitzetten, op je eigen wifi. Ook de herstelcode is alleen daar te zien.",
         "get": {
           "button": "Een back-up ophalen uit Home Screens Plus",
           "title": "Back-ups in Home Screens Plus",
@@ -1473,12 +1473,12 @@
         "fetching": {
           "title": "Je back-up wordt opgehaald",
           "working": "Ophalen en ontgrendelen…",
-          "safe": "Er verandert niets op deze hub tot de hele back-up is aangekomen en gecontroleerd."
+          "safe": "Er verandert niets op deze hub totdat de back-up is gedownload en gecontroleerd."
         },
         "seeCode": {
           "button": "Herstelcode",
           "title": "Je herstelcode",
-          "ask": "Typ het wachtwoord waarmee je je bij Home Screens aanmeldt. Zo ziet niet iedereen die naar dit scherm loopt de code.",
+          "ask": "Typ het wachtwoord waarmee je je bij Home Screens aanmeldt. Zo krijgt niemand anders bij dit scherm de code te zien.",
           "passwordLabel": "Wachtwoord van Home Screens",
           "show": "Code tonen",
           "done": "Klaar",
