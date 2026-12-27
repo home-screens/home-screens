@@ -8,6 +8,9 @@ import { silenceConsole } from '@/test-utils';
 import { BASE, PASSWORD, setUpAwayHub } from '../../__tests__/away-hub';
 import { POST } from '../route';
 
+/** The address the home has on the internet: a sign-in made through the remote door is good there and nowhere else. */
+const OUTSIDE = 'smith.example';
+
 silenceConsole();
 setUpAwayHub();
 
@@ -16,10 +19,13 @@ const CODE = 'B84QD-42NPQ-TPFKP-D8GQR-0C5HN';
 
 async function ask(password: unknown, opts: { signedIn?: boolean; remote?: boolean; from?: string } = {}): Promise<Response> {
   const headers = new Headers({ 'content-type': 'application/json', [CLIENT_IP_HEADER]: opts.from ?? '192.168.1.20' });
-  if (opts.remote) headers.set('x-hs-remote', '1');
+  if (opts.remote) {
+    headers.set('x-hs-remote', '1');
+    headers.set('host', OUTSIDE);
+  }
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch, opts.remote ? OUTSIDE : undefined)}`);
   }
   return POST(new NextRequest(`${BASE}/code`, { method: 'POST', headers, body: JSON.stringify({ password }) }));
 }

@@ -11,6 +11,9 @@ import { GET, DELETE } from '../route';
 import { POST as SIGN_IN } from '../../auth/login/route';
 import { POST as START, DELETE as CANCEL } from '../link/route';
 
+/** The address the home has on the internet: a sign-in made through the remote door is good there and nowhere else. */
+const OUTSIDE = 'smith.example';
+
 /**
  * The four handlers under /api/remote-access, run for real over a sandboxed
  * data folder with a made-up service behind `fetch`. The link route's own
@@ -37,10 +40,13 @@ function json(body: unknown, status = 200): Response {
 
 async function request(method: string, url: string, opts: { remote?: boolean; signedIn?: boolean } = {}): Promise<NextRequest> {
   const headers = new Headers();
-  if (opts.remote) headers.set('x-hs-remote', '1');
+  if (opts.remote) {
+    headers.set('x-hs-remote', '1');
+    headers.set('host', OUTSIDE);
+  }
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch, opts.remote ? OUTSIDE : undefined)}`);
   }
   return new NextRequest(`http://localhost${url}`, { method, headers });
 }
@@ -287,12 +293,12 @@ describe('DELETE /api/remote-access (stop and remove)', () => {
     expect(asked).toEqual([]);
   });
 
-  it('changes nothing when the service cannot be told, and never puts the key in the refusal', async () => {
+  it('says the hub is still linked when the service cannot be told, and never puts the key in the refusal', async () => {
     delete answers['/v1/hub/unlink'];
     const res = await DELETE(await request('DELETE', '/api/remote-access'));
     expect(res.status).toBe(503);
     const text = await res.text();
-    expect(JSON.parse(text).code).toBe('remoteAccess.serviceUnreachable');
+    expect(JSON.parse(text).code).toBe('remoteAccess.stillLinked');
     expect(text).not.toContain(HUB_KEY);
     expect(await fs.readFile(FILE(), 'utf8')).toContain(HUB_KEY);
   });

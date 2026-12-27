@@ -10,6 +10,7 @@
       "homeOnly": "Eso solo se puede hacer en casa, con tu propia Wi-Fi.",
       "blocked": "El acceso remoto todavía no se puede configurar. Esta página dice qué hay que hacer antes.",
       "serviceUnreachable": "No se pudo contactar con el servicio de acceso remoto, así que no ha cambiado nada. Inténtalo de nuevo en un momento.",
+      "stillLinked": "No se pudo contactar con el servicio de acceso remoto, así que este Home Screens sigue vinculado. Tu dirección está desactivada y no se ha quitado nada más. Vuelve a intentar quitarlo dentro de un rato.",
       "tooMany": "Se han pedido demasiados códigos. Espera unos minutos y vuelve a intentarlo.",
       "alreadyLinked": "Este Home Screens ya está vinculado.",
       "notLinked": "Este Home Screens todavía no está vinculado a ninguna cuenta.",
@@ -1395,6 +1396,7 @@
           "notOn": "Sin activar",
           "turnOn": "Activar",
           "turnOff": "Desactivar",
+          "longerPassword": "Elegir una contraseña más larga",
           "sent": "Bloqueada · enviada {when}",
           "waiting": "Bloqueada · se envía con la próxima copia",
           "room": "{used} de {limit}",
@@ -1407,6 +1409,7 @@
           "errors": {
             "unreachable": "No se pudo enviar la última copia porque no se pudo conectar con Home Screens Plus. Home Screens volverá a intentarlo.",
             "no-room": "No queda sitio para una copia nueva. Elimina algunas en el sitio web.",
+            "room-taken": "No queda sitio para una copia nueva, y quitar las más antiguas de este hub no dejaría suficiente. Elimina algunas en el sitio web.",
             "wait-for-room": "Todavía no hay sitio para una copia nueva. Se está liberando espacio, y Home Screens volverá a intentarlo con la próxima copia. No hace falta que elimines nada.",
             "too-big": "La última copia es demasiado grande para Home Screens Plus.",
             "plus-needed": "La última copia no se envió. Tu suscripción ha terminado.",
@@ -1414,6 +1417,7 @@
             "busy": "Home Screens Plus estaba ocupado. Home Screens volverá a intentarlo.",
             "refused": "Home Screens Plus no aceptó la última copia.",
             "no-password": "La última copia no se envió. Elige primero una contraseña de las copias.",
+            "weak-password": "La última copia no se envió. Tu contraseña de las copias es demasiado corta o demasiado fácil de adivinar para las copias que se guardan fuera de casa. Elige una más larga.",
             "failed": "No se pudo enviar la última copia. Home Screens volverá a intentarlo."
           }
         },
@@ -1423,7 +1427,9 @@
           "what": "Cada vez que se hace una copia, este hub la bloquea y la envía también a Home Screens Plus.",
           "locked": "Cada copia se bloquea con tu contraseña de las copias antes de salir de casa. Nadie en Home Screens tiene esa contraseña, así que allí nadie puede ver lo que hay en tus copias, ni abrirlas por ti si la pierdes.",
           "choosePassword": "Elige una contraseña de las copias. Cada copia se bloquea con ella antes de salir de casa. Nadie en Home Screens tiene esa contraseña, así que allí nadie puede ver lo que hay en tus copias, ni abrirlas por ti si la pierdes.",
+          "longerPassword": "Las copias que se guardan fuera de casa necesitan una contraseña de las copias de {count} caracteres o más que no sea fácil de adivinar. La tuya es demasiado corta o demasiado fácil de adivinar, así que elige una nueva. Cada copia se bloquea con ella antes de salir de casa, y nadie en Home Screens la tiene.",
           "passwordHint": "Al menos {count} caracteres. Es la misma contraseña de las copias que bloquea las claves dentro de una copia.",
+          "commonPassword": "Esa contraseña es demasiado fácil de adivinar. Elige otra.",
           "follows": "Se envían tus copias automáticas, con las imágenes si has elegido incluirlas.",
           "next": "Siguiente",
           "problems": {
@@ -1432,6 +1438,7 @@
             "unreachable": "No se pudo conectar con Home Screens Plus, así que no se ha activado nada. Inténtalo de nuevo en un momento.",
             "noEditorPassword": "Pon primero una contraseña del editor en {place}.",
             "noPassword": "Elige primero una contraseña de las copias.",
+            "weakPassword": "Elige primero una contraseña de las copias más larga. Necesita {count} caracteres o más y no puede ser fácil de adivinar.",
             "failed": "No ha funcionado. Inténtalo de nuevo."
           }
         },

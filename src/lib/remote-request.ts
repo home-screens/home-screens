@@ -24,6 +24,16 @@ export const REMOTE_HEADER = 'x-hs-remote';
 /** Carries the door's secret from the door to the hub's own port. Removed by the stamp before anything else reads the request. */
 export const DOOR_SECRET_HEADER = 'x-hs-door';
 
+/**
+ * Server-stamped, on a request that came through the remote door: `1` when
+ * whatever connected to the door was not the tunnel (`cameFromTunnel` in
+ * `remote-door.ts`), `0` otherwise. The door says so beside its secret, and
+ * the stamp takes it from the door alone. A hub in a container can have the
+ * door's port open to the home network, and what a device there writes in
+ * `Host` is not an address anybody was sent to.
+ */
+export const DOOR_DIRECT_HEADER = 'x-hs-door-direct';
+
 interface DoorSecretState { secret?: string }
 const key = Symbol.for('home-screens.remote-door-secret.v1');
 const globals = globalThis as typeof globalThis & { [key]?: DoorSecretState };
@@ -47,4 +57,13 @@ export function setDoorSecret(secret: string | null): void {
  */
 export function isRemoteRequest(request: { headers: { get(name: string): string | null } }): boolean {
   return request.headers.get(REMOTE_HEADER) === '1';
+}
+
+/**
+ * True for a request that reached the remote door without the tunnel: it
+ * counts as one from outside in every way, and the address it names in
+ * `Host` is its own choice.
+ */
+export function cameStraightToDoor(request: { headers: { get(name: string): string | null } }): boolean {
+  return isRemoteRequest(request) && request.headers.get(DOOR_DIRECT_HEADER) === '1';
 }

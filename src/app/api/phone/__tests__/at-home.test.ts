@@ -238,7 +238,7 @@ describe('a key is good at one door', () => {
     await fs.writeFile(data('phone-keys.json'), JSON.stringify(file));
     __resetPhoneKeysForTests();
 
-    // The next save writes them in the shape of today, the earlier key with its door, and nothing of the old one.
+    // The next save writes them in the shape of today, the earlier key with its door.
     expect((await setView(atHome.key, { view: KID })).status).toBe(200);
     const now = await saved<PhonesFile>('phone-keys.json');
     expect(now.phones).toMatchObject([
@@ -246,10 +246,9 @@ describe('a key is good at one door', () => {
       { id: outside.id, keys: { home: null, remote: away.remote }, previous: { secretHash: 'a'.repeat(64), since, door: 'remote' } },
       { id: veryOld.id, keys: { home: null, remote: old.remote } },
     ]);
-    for (const phone of now.phones) {
-      expect(phone).not.toHaveProperty('secretHash');
-      expect(phone).not.toHaveProperty('door');
-    }
+    // A key for outside is written once more where a release from before looks for it. A key for home never is.
+    expect(now.phones.map((phone) => phone.secretHash)).toEqual([undefined, away.remote, old.remote]);
+    for (const phone of now.phones) expect(phone).not.toHaveProperty('door');
     __resetPhoneKeysForTests();
     // Each is still signed in, where it was.
     expect(await (await getMe(atHome.key)).json()).toMatchObject({ id: atHome.id, name: 'Joined at home' });
@@ -356,7 +355,7 @@ describe('a phone that was taken off the list', () => {
     const file = await fs.readFile(data('phone-keys.json'), 'utf8');
     expect(file).not.toContain(phone.sealKey);
     expect(file).not.toContain(phone.key.split('_')[2]);
-    expect((JSON.parse(file) as PhonesFile).gone).toEqual([{ id: phone.id, goneKey: goneKeyOf(phone.sealKey), since: expect.any(Number), installId: 'install-0001', view: null }]);
+    expect((JSON.parse(file) as PhonesFile).gone).toEqual([{ id: phone.id, goneKey: goneKeyOf(phone.sealKey), since: expect.any(Number), installId: 'install-0001', signIn: null, view: null }]);
     expect((await fs.stat(data('phone-keys.json'))).mode & 0o777).toBe(0o600);
     // And it is there after a restart.
     __resetPhoneKeysForTests();
@@ -603,7 +602,7 @@ describe('a hub with no password', () => {
       expect(await (await getMe(back.key)).json()).toMatchObject({ view: KID_VIEW, kidLock: 'pin' });
       // Signing itself out is no way out either: nothing is kept to show the phone, only which view its copy of the app was in.
       expect((await me.DELETE(ask('/api/phone/me', { method: 'DELETE', key: back.key }))).status).toBe(200);
-      expect((await saved<PhonesFile>('phone-keys.json')).gone.filter((gone) => gone.id === back.id)).toEqual([{ id: back.id, goneKey: null, since: expect.any(Number), installId: 'install-kid-01', view: KID_VIEW }]);
+      expect((await saved<PhonesFile>('phone-keys.json')).gone.filter((gone) => gone.id === back.id)).toEqual([{ id: back.id, goneKey: null, since: expect.any(Number), installId: 'install-kid-01', signIn: null, view: KID_VIEW }]);
       expect(await (await askHello(back.id)).json()).toEqual({ code: 'phone.unknown', error: expect.any(String) });
       __resetPhoneKeysForTests();
       const again2 = await (await joinOpen('install-kid-01')).json() as Made;

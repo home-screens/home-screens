@@ -39,6 +39,7 @@ export async function refuseWhileBlocked(): Promise<void> {
 
 const REFUSALS: Record<Exclude<RemoteAccessOutcome, { ok: true }>['refusal'], { status: number; message: string }> = {
   serviceUnreachable: { status: 503, message: 'The remote access service could not be reached. Nothing changed.' },
+  stillLinked: { status: 503, message: 'The remote access service could not be reached, so this Home Screens is still linked. Its address is off. Try again in a little while.' },
   tooMany: { status: 429, message: 'Too many codes were asked for. Wait a few minutes and try again.' },
   alreadyLinked: { status: 409, message: 'This Home Screens is already linked.' },
   notLinked: { status: 409, message: 'This Home Screens is not linked to an account.' },

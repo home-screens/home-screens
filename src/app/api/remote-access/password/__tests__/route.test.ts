@@ -35,10 +35,15 @@ async function hubThatNeverSawItsPassword(password: string): Promise<void> {
 
 async function ask(password: unknown, opts: { signedIn?: boolean; remote?: boolean; from?: string } = {}): Promise<Response> {
   const headers = new Headers({ 'content-type': 'application/json', [CLIENT_IP_HEADER]: opts.from ?? '192.168.1.40' });
-  if (opts.remote) headers.set('x-hs-remote', '1');
+  // A sign-in from outside is good only at the address it names, so it is asked for at that one.
+  const outside = opts.remote ? 'smith.homescreens.test' : undefined;
+  if (outside) {
+    headers.set('x-hs-remote', '1');
+    headers.set('host', outside);
+  }
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch, outside)}`);
   }
   return POST(new NextRequest('http://localhost/api/remote-access/password', { method: 'POST', headers, body: JSON.stringify({ password }) }));
 }

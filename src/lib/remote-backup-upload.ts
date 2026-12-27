@@ -33,6 +33,8 @@ export type AwayErrorCode =
   | 'unreachable'
   /** The account's room is full. */
   | 'no-room'
+  /** The account's room is full, and deleting this hub's own older backups would not make enough: another hub's fill it. */
+  | 'room-taken'
   /** No room until backups the account already gave up are finally removed there. Deleting more would not help. */
   | 'wait-for-room'
   /** Bigger than an account may ever keep. */
@@ -47,6 +49,8 @@ export type AwayErrorCode =
   | 'refused'
   /** No backup password is saved on the hub, so there is nothing to lock a backup with. */
   | 'no-password'
+  /** The saved backup password is too short, or one lots of people use, to lock a backup that leaves the home. */
+  | 'weak-password'
   /** The backup changed or could not be read while it was being sent. */
   | 'failed';
 
@@ -59,6 +63,7 @@ export function awayErrorFor(failure: BackupServiceFailure): { code: AwayErrorCo
   if (failure.reason === 'unreachable') return { code: 'unreachable' };
   switch (failure.code) {
     case 'backup.noRoom': return { code: 'no-room' };
+    case 'backup.roomTaken': return { code: 'room-taken' };
     case 'backup.waitForRoom': return { code: 'wait-for-room' };
     case 'backup.tooBig': return { code: 'too-big' };
     case 'backup.plusNeeded': return { code: 'plus-needed' };
@@ -104,10 +109,15 @@ async function withTries<T extends { ok: true }>(
   return answer;
 }
 
+/** How big `source` is once it is locked with `secrets`: what the service is told, and what has to fit in the account. */
+export function awaySealedSize(source: Pick<AwaySource, 'bytes'>, secrets: SealSecrets, seal?: SealOptions): number {
+  return sealedSize(source.bytes, { slots: secrets.recoveryCode ? 2 : 1, ...(seal?.pieceBytes ? { pieceBytes: seal.pieceBytes } : {}) });
+}
+
 /** Lock `source` and send it. Never throws: every way it can go wrong is an outcome. */
 export async function sendBackupAway({ service, hubKey, source, secrets, hubVersion, everyDays, wait = realWait, seal }: SendAwayOptions): Promise<SendAwayOutcome> {
   if (source.bytes <= 0) return { ok: false, code: 'failed', detail: 'empty backup' };
-  const size = sealedSize(source.bytes, { slots: secrets.recoveryCode ? 2 : 1, ...(seal?.pieceBytes ? { pieceBytes: seal.pieceBytes } : {}) });
+  const size = awaySealedSize(source, secrets, seal);
   const started = await service.start(hubKey, { size, pictures: source.pictures, hubVersion, madeAt: source.madeAt, everyDays });
   if (!started.ok) return { ok: false, ...awayErrorFor(started) };
   const { id, partBytes, parts } = started;
@@ -183,12 +193,29 @@ export function awayBackupsPastKeep<T extends { id: string; mine: boolean }>(bac
 }
 
 /**
- * The next of this hub's own backups to delete when the account has no room
- * for a new one: the oldest, and never the last one left. With one left, a
- * family with no room keeps the backup it has rather than trading it for one
- * that has not arrived yet.
+ * Which of this hub's own backups to delete so a new one of `size` bytes
+ * fits, worked out from the account's list before anything is touched: the
+ * oldest first, as few as it takes, never the newest, and never more than
+ * `most`. Null when no such deleting makes the room: what is in the way is
+ * another hub's, or the new backup is simply too big beside the newest, and
+ * a family keeps the backups it has rather than trading them for one that
+ * will not arrive. An empty list means the account's own figures already
+ * show room, so deleting is not what is missing.
  */
-export function awayBackupToMakeRoom<T extends { id: string; mine: boolean }>(backups: readonly T[]): T | null {
-  const mine = backups.filter((backup) => backup.mine);
-  return mine.length > 1 ? mine[mine.length - 1] : null;
+export function awayBackupsToMakeRoom<T extends { id: string; mine: boolean; size: number }>(
+  account: { used: number; limit: number; backups: readonly T[] },
+  size: number,
+  most: number,
+): T[] | null {
+  // Newest first in the list, so oldest first from its end, and the newest is left out.
+  const mayGo = account.backups.filter((backup) => backup.mine).slice(1).reverse();
+  const going: T[] = [];
+  let used = account.used;
+  while (used + size > account.limit) {
+    const next = mayGo[going.length];
+    if (!next || going.length >= most) return null;
+    going.push(next);
+    used -= next.size;
+  }
+  return going;
 }

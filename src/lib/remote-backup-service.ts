@@ -6,7 +6,8 @@
  * Everything that leaves here is already locked (`backup-seal.ts`); the
  * service is told a size, a time, the hub's version and whether pictures are
  * inside, and nothing else. Every answer is checked before it is believed,
- * and nothing here logs. The hub key leaves only as a bearer token.
+ * and nothing here logs. How much of an answer is read at all is the fetch's
+ * to hold to (`remote-service-fetch.ts`). The hub key leaves only as a bearer token.
  *
  * No imports, and the fetch is handed in, so tests stand a made-up service
  * behind it and the real one adds its own deadlines.
@@ -99,7 +100,8 @@ const BACKUP_ID = /^[A-Za-z0-9_-]{8,80}$/;
 /** The most pieces a backup is taken in; far past what the largest allowed backup needs. */
 const MAX_PARTS = 10_000;
 const MIN_PART_BYTES = 1024 * 1024;
-const MAX_PART_BYTES = 128 * 1024 * 1024;
+/** What the service asks for today. One piece is held in memory while it is sent, so a bigger one is refused. */
+const MAX_PART_BYTES = 32 * 1024 * 1024;
 
 export function isBackupId(value: unknown): value is string {
   return typeof value === 'string' && BACKUP_ID.test(value);
@@ -230,7 +232,7 @@ export function createRemoteBackupService(baseUrl: string, fetchImpl: BackupFetc
       const res = await send(`/${id}`, hubKey, { method: 'GET', headers: { Accept: 'application/octet-stream', Range: `bytes=0-${bytes - 1}` } });
       if (!res) return UNREACHABLE;
       if (!res.ok) return failure(res);
-      // A service that ignores the range would hand over the whole file: only a part is read here.
+      // A service that ignores the range would hand over the whole file: only a part is read here, and the fetch stops reading a part that is longer than was asked for.
       if (res.status !== 206 || !res.body) {
         await res.body?.cancel().catch(() => {});
         return UNREACHABLE;

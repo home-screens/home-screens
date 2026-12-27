@@ -23,7 +23,7 @@ import net, { type Socket } from 'node:net';
 import { promises as dns } from 'node:dns';
 import { decideAtDoor, headersForHub, headersForVisitor, parseTarget, phoneRouteFor, type DoorDecision, type PhoneKeyFound } from './remote-door-policy';
 import { APP_TOO_OLD_STATUS, appTooOldBody } from './phone-app';
-import { codeForBareAnswer } from './phone-refusals';
+import { codeForBareAnswer, PHONE_REFUSALS } from './phone-refusals';
 import { PHONE_UNKNOWN, type SessionKind } from './phone-session-policy';
 import { setDoorSecret } from './remote-request';
 import { sessionCookieIn } from './session-cookie';
@@ -62,7 +62,7 @@ export interface RemoteDoorOptions {
    * in, with wrong ones counted against `guesser` and `waitMs` set once there
    * were too many. Asked only on a phone's own routes. Left out, no key is good.
    */
-  phoneKey?: (authorization: string, guesser: string) => Promise<{ ok: true } | { ok: false; waitMs: number }>;
+  phoneKey?: (authorization: string, guesser: string) => Promise<{ ok: true } | { ok: false; waitMs: number; unreadable?: true }>;
   /**
    * Whether an address that connected to the door is the tunnel. Asked only
    * about addresses that are not the hub's own, which always is. Left out,
@@ -121,6 +121,9 @@ const WEAK_PASSWORD_PAGE = NO_PASSWORD_PAGE.replace(
 
 type Refused = Exclude<DoorDecision, { action: 'pass' }>;
 
+/** The code the phone's own routes give the same refusal (`phonesUnreadableRefusal`). */
+const PHONES_UNREADABLE = 'phone.unreadable';
+
 /** The refusals the door words itself that carry a code: status, body, and the one extra header. */
 function codedRefusal(decision: Refused): { status: number; body: Record<string, unknown>; headers?: Record<string, string> } | null {
   if (decision.action === 'phone-wait') {
@@ -129,6 +132,7 @@ function codedRefusal(decision: Refused): { status: number; body: Record<string,
   }
   if (decision.action === 'app-too-old') return { status: APP_TOO_OLD_STATUS, body: appTooOldBody() };
   if (decision.action === 'phone-unknown') return { status: 401, body: { ...PHONE_UNKNOWN } };
+  if (decision.action === 'phone-unreadable') return { status: PHONE_REFUSALS[PHONES_UNREADABLE].status, body: { error: 'Home Screens cannot read its list of signed-in phones right now.', code: PHONES_UNREADABLE } };
   if (decision.action === 'limited') return { status: 403, body: { ...decision.body } };
   return null;
 }
@@ -190,10 +194,11 @@ async function answerAtDoor(res: http.ServerResponse, decision: Refused, to: Doo
 }
 
 /**
- * A check the door could not make (the password file unreadable, the list of
- * phones unreadable) is a no. To the phone app it is said as the hub not
- * answering: its key may be perfectly good, and "sign in first" would be
- * wrong about a phone that is signed in.
+ * A check the door could not make (the password file unreadable) is a no. To
+ * the phone app it is said as the hub not answering: its key may be perfectly
+ * good, and "sign in first" would be wrong about a phone that is signed in.
+ * A list of phones that cannot be read has an answer of its own
+ * (`phone-unreadable`), for the same reason.
  */
 function couldNotCheck(res: http.ServerResponse, to: DoorSpeaksTo): Promise<void> {
   return to.forApp ? notAnswering(res, to) : answerAtDoor(res, { action: 'refuse', status: 401 }, to);
@@ -282,7 +287,8 @@ async function phoneKeyOf(req: http.IncomingMessage, options: RemoteDoorOptions)
   const forwarded = req.headers['x-forwarded-for'];
   const visitor = await cameFromTunnel(req, options) ? remoteVisitorIp(Array.isArray(forwarded) ? forwarded.join(',') : forwarded) : 'unknown';
   const answer = await options.phoneKey?.(authorization, outsideGuessKey(visitor)) ?? { ok: false, waitMs: 0 };
-  return answer.ok ? 'good' : { waitMs: answer.waitMs };
+  if (answer.ok) return 'good';
+  return answer.unreadable ? 'unreadable' : { waitMs: answer.waitMs };
 }
 
 /**

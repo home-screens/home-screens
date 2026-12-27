@@ -12,7 +12,7 @@ import {
   type OpenSecret,
 } from '../backup-seal';
 import { generateRecoveryCode, normalizeRecoveryCode } from '../backup-recovery-code';
-import { BadPassphraseError, MalformedEnvelopeError } from '../backup-crypto';
+import { BadPassphraseError, DEFAULT_SCRYPT_PARAMS, MalformedEnvelopeError } from '../backup-crypto';
 import type { ScryptParams } from '../backup-credentials-types';
 
 const PASSWORD = 'correct horse battery';
@@ -295,4 +295,19 @@ describe('a large backup', () => {
     expect(hashOut.digest('hex')).toBe(hashIn.digest('hex'));
     expect(largest).toBeLessThanOrEqual(DEFAULT_SEAL_PIECE_BYTES);
   }, 60_000);
+
+  // A password is what somebody holding the file would guess at.
+  it('makes a guess at the password cost more than the keys in a backup do, and still opens a file locked the earlier way', async () => {
+    const plain = Buffer.from('a backup');
+    const code = generateRecoveryCode();
+    const sealed = await collect(Readable.from([plain]), await createSealStream({ password: PASSWORD, recoveryCode: code }));
+    expect(sealed.readUInt32BE(SLOT_N_AT)).toBe(65536);
+    expect(sealed.readUInt32BE(SLOT_N_AT + sealedHeaderBytes(2) - sealedHeaderBytes(1))).toBe(DEFAULT_SCRYPT_PARAMS.N);
+    await expect(open(sealed)).resolves.toEqual(plain);
+    await expect(open(sealed, { recoveryCode: code })).resolves.toEqual(plain);
+
+    const earlier = await collect(Readable.from([plain]), await createSealStream({ password: PASSWORD }, { params: DEFAULT_SCRYPT_PARAMS }));
+    expect(earlier.readUInt32BE(SLOT_N_AT)).toBe(32768);
+    await expect(open(earlier)).resolves.toEqual(plain);
+  });
 });

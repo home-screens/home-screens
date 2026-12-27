@@ -10,6 +10,7 @@
       "homeOnly": "That can only be done at home, on your own Wi-Fi.",
       "blocked": "Remote access can't be set up yet. This page says what to do first.",
       "serviceUnreachable": "Couldn't reach the remote access service, so nothing changed. Try again in a moment.",
+      "stillLinked": "Couldn't reach the remote access service, so this Home Screens is still linked. Your address is off, and nothing else was removed. Try removing it again in a little while.",
       "tooMany": "Too many codes were asked for. Wait a few minutes and try again.",
       "alreadyLinked": "This Home Screens is already linked.",
       "notLinked": "This Home Screens isn't linked to an account yet.",
@@ -1383,6 +1384,7 @@
           "notOn": "Not turned on",
           "turnOn": "Turn on",
           "turnOff": "Turn off",
+          "longerPassword": "Choose a longer password",
           "sent": "Locked · sent {when}",
           "waiting": "Locked · sent with the next backup",
           "room": "{used} of {limit}",
@@ -1395,6 +1397,7 @@
           "errors": {
             "unreachable": "The last backup could not be sent because Home Screens Plus could not be reached. Home Screens will try again.",
             "no-room": "There is no room left for a new backup. Delete some on the website.",
+            "room-taken": "There is no room left for a new backup, and removing older ones from this hub would not make enough. Delete some on the website.",
             "wait-for-room": "There is no room for a new backup yet. Space is being freed up, and Home Screens will try again with the next backup. You do not need to delete anything.",
             "too-big": "The last backup is too big to keep in Home Screens Plus.",
             "plus-needed": "The last backup was not sent. Your subscription has ended.",
@@ -1402,6 +1405,7 @@
             "busy": "Home Screens Plus was busy. Home Screens will try again.",
             "refused": "Home Screens Plus did not accept the last backup.",
             "no-password": "The last backup was not sent. Choose a backup password first.",
+            "weak-password": "The last backup was not sent. Your backup password is too short or too easy to guess for backups kept away from home. Choose a longer one.",
             "failed": "The last backup could not be sent. Home Screens will try again."
           }
         },
@@ -1411,7 +1415,9 @@
           "what": "After each backup is made, this hub locks it and sends a copy to Home Screens Plus.",
           "locked": "Each backup is locked with your backup password before it leaves your home. Nobody at Home Screens has that password, so nobody there can see what is in your backups, or open them for you if you lose it.",
           "choosePassword": "Choose a backup password. Each backup is locked with it before it leaves your home. Nobody at Home Screens has that password, so nobody there can see what is in your backups, or open them for you if you lose it.",
+          "longerPassword": "Backups kept away from home need a backup password with {count} characters or more that is not easy to guess. Yours is too short or too easy to guess, so choose a new one. Each backup is locked with it before it leaves your home, and nobody at Home Screens has it.",
           "passwordHint": "At least {count} characters. This is the same backup password that locks the keys in a backup.",
+          "commonPassword": "That password is too easy to guess. Choose a different one.",
           "follows": "Your automatic backups are sent, with pictures if your schedule includes them.",
           "next": "Next",
           "problems": {
@@ -1420,6 +1426,7 @@
             "unreachable": "Home Screens Plus could not be reached, so nothing was turned on. Try again in a moment.",
             "noEditorPassword": "Set an editor password first, in {place}.",
             "noPassword": "Choose a backup password first.",
+            "weakPassword": "Choose a longer backup password first. It needs {count} characters or more, and must not be easy to guess.",
             "failed": "That did not work. Try again."
           }
         },

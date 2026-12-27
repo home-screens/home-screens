@@ -137,3 +137,54 @@ describe('a backup that was not sent because the subscription had ended', () => 
     for (const text of said({ subscribed: null })) expect(text).toContain(errors['plus-needed']);
   });
 });
+
+describe('a backup password too short to leave the home', () => {
+  const weak = { hasBackupPassword: true, backupPasswordFit: false };
+  const notSent = { ...status, away: { on: true, lastOkAt: null, lastAttemptAt: '2026-01-09T08:00:00Z', lastError: 'weak-password', pending: false } } as unknown as AutoBackupStatus;
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const next = () => screen.getByRole('button', { name: plus.turnOn.next }) as HTMLButtonElement;
+  const { passwordLabel, confirmLabel } = enUSEditor.settings.dataPage.backupPassword;
+
+  it('says why the last backup was not sent, on both pages, and offers a longer one', () => {
+    mocks.status = notSent;
+    show(<BackupStoragePanel away={awayWith({ on: true, ...weak })} />);
+    expect(screen.getByTestId('plus-storage').textContent).toContain(plus.tile.errors['weak-password']);
+    cleanup();
+    show(tile(awayWith({ on: true, ...weak }), notSent));
+    expect(screen.getByTestId('backup-place-plus').textContent).toContain(plus.tile.errors['weak-password']);
+    fireEvent.click(screen.getByTestId('plus-longer-password'));
+    expect(screen.getByRole('dialog').textContent).toContain(plus.turnOn.longerPassword.replace('{count}', '12'));
+  });
+
+  it('stops saying so once a longer one is saved', () => {
+    show(tile(awayWith({ on: true, hasBackupPassword: true, backupPasswordFit: true }), notSent));
+    expect(screen.getByTestId('backup-place-plus').textContent).not.toContain(plus.tile.errors['weak-password']);
+    expect(screen.queryByTestId('plus-longer-password')).toBeNull();
+  });
+
+  it('asks for a new one before turning on, and takes only one the hub would', async () => {
+    const savePassword = vi.fn(async () => null);
+    const away = awayWith(weak);
+    show(<TurnOnWindow away={away} needsPassword={false} editorPasswordSet savePassword={savePassword} onClose={() => {}} />);
+    expect(next().disabled).toBe(true);
+    for (const [password, ready] of [['summer24', false], ['password2026', false], ['seven green kites', true]] as const) {
+      type(passwordLabel, password);
+      type(confirmLabel, password);
+      expect(next().disabled).toBe(!ready);
+    }
+    type(passwordLabel, 'password2026');
+    expect(screen.getAllByRole('alert').map((alert) => alert.textContent)).toContain(plus.turnOn.commonPassword);
+    type(passwordLabel, 'seven green kites');
+    expect(screen.queryAllByRole('alert')).toEqual([]);
+    fireEvent.click(next());
+    expect((await screen.findByRole('alert')).textContent).toBe(enUSEditor.refusals.remoteAccess.homeOnly);
+    expect(savePassword).toHaveBeenCalledWith('seven green kites');
+  });
+
+  it('says so when the hub refuses to turn on with it', async () => {
+    const away = { ...awayWith({}), prepare: vi.fn(async () => ({ ok: false, code: 'awayBackup.weakPassword' })) } as unknown as AwayBackups;
+    show(<TurnOnWindow away={away} needsPassword={false} editorPasswordSet savePassword={async () => null} onClose={() => {}} />);
+    fireEvent.click(next());
+    expect((await screen.findByRole('alert')).textContent).toBe(plus.turnOn.problems.weakPassword.replace('{count}', '12'));
+  });
+});

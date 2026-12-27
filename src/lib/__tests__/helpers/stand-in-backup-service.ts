@@ -37,6 +37,8 @@ export interface StandInBackupService {
   limit: number;
   /** Say that room is on its way and deleting will not help, in place of plain "no room". */
   roomOnItsWay: boolean;
+  /** Say that the room is taken by backups this hub may not delete, in place of plain "no room". */
+  roomTaken: boolean;
   /** Say "no room" whatever is deleted, as a service this hub does not understand. */
   neverRoom: boolean;
   /** How many of the next piece requests fail as a dropped connection. */
@@ -58,6 +60,7 @@ export function standInBackupService(): StandInBackupService {
     subscribed: true,
     limit: 64 * PART_BYTES,
     roomOnItsWay: false,
+    roomTaken: false,
     neverRoom: false,
     dropPieces: 0,
     down: false,
@@ -101,6 +104,7 @@ export function standInBackupService(): StandInBackupService {
         }
         if (service.neverRoom) return refuse(409, 'backup.noRoom');
         if (used() + said.size > service.limit) {
+          if (service.roomTaken) return refuse(409, 'backup.roomTaken');
           if (!service.roomOnItsWay) return refuse(409, 'backup.noRoom');
           return new Response(JSON.stringify({ error: { code: 'backup.waitForRoom', message: 'backup.waitForRoom' } }), { status: 409, headers: { 'Content-Type': 'application/json', 'Retry-After': '86400' } });
         }

@@ -4,6 +4,7 @@ import { audit } from '@/lib/audit';
 import { type AwayOverviewAnswer, awayOverview, prepareAwayBackups, removeAwayBackup, turnOffAwayBackups, turnOnAwayBackups } from '@/lib/away-backup';
 import { refusal } from '@/lib/backup-staged-answer';
 import { isBackupId } from '@/lib/remote-backup-service';
+import { REMOTE_MIN_PASSWORD_LENGTH } from '@/lib/remote-password';
 import { isRemoteRequest } from '@/lib/remote-request';
 import { remoteAccessRoute } from '@/lib/route-factories';
 
@@ -14,7 +15,7 @@ const NO_STORE = { headers: { 'Cache-Control': 'no-store' } };
 /**
  * GET: backups kept away from home with Home Screens Plus, for Settings >
  * Backups & data: whether this hub is linked and the account subscribed,
- * whether sending is on, what the account keeps with the room it takes, and
+ * whether sending is on and the backup password is fit for it, what the account keeps with the room it takes, and
  * whether the page is open from outside, where none of it can be changed.
  * Never the backup password or the recovery code.
  */
@@ -29,6 +30,7 @@ const TURN_ON_REFUSALS: Record<string, [number, string]> = {
   unreachable: [503, 'Home Screens Plus could not be reached. Try again in a moment.'],
   'no-editor-password': [403, 'Set an editor password before keeping backups away from home.'],
   'no-password': [409, 'Choose a backup password first. Backups are locked with it before they leave home.'],
+  'weak-password': [409, `Choose a longer backup password first: ${REMOTE_MIN_PASSWORD_LENGTH} characters or more, and not one that is easy to guess.`],
 };
 
 /**

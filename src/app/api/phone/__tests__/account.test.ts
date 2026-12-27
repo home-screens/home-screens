@@ -28,7 +28,7 @@ import { CLIENT_IP_HEADER } from '@/lib/client-ip';
 import { __resetPassTriesForTests } from '@/lib/pass-tries';
 import { checkPhoneKey } from '@/lib/phone-auth';
 import { checkPhoneSignIns } from '@/lib/phone-sign-in-check';
-import { EARLIER_KEY_LIFE_MS, __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
+import { EARLIER_KEY_LIFE_MS, __resetPhoneKeysForTests, phonesUnder, type PhoneEntry } from '@/lib/phone-keys-file';
 import { createRemoteDoor } from '@/lib/remote-door';
 import { DOOR_SECRET_HEADER } from '@/lib/remote-request';
 import { seedDataFile } from '@/test-utils';
@@ -502,6 +502,35 @@ describe('the same account sign-in', () => {
     expect((await (await phones.GET(ask('/api/phones', { cookie: await grownUp() }))).json() as { phones: unknown[] }).phones).toHaveLength(1);
   });
 
+  it('puts back all of it when the new key could not be saved: the entries folded in, the view, and the sign-in it had', async () => {
+    const mine = await byPassword();
+    const cookie = await phoneCookie(mine.key);
+    const kid = await comeIn(DANA);
+    await view.PUT(ask('/api/phone/view', { method: 'PUT', key: kid.key, body: { view: { kind: 'kid', memberId: 'm1' } } }));
+    const sam = await comeIn(SAM);
+    const before = phonesUnder((await currentSignInMark())!).map((phone) => structuredClone(phone));
+
+    const write = vi.spyOn(fs, 'open').mockRejectedValue(Object.assign(new Error('full'), { code: 'ENOSPC' }));
+    // Would fold the kid's entry into the phone that sent its key, and take its view.
+    expect((await sendPass(passFor(DANA), { key: mine.key })).status).toBeGreaterThanOrEqual(500);
+    // Would turn away the account sign-in this phone had.
+    expect((await sendPass(passFor(DANA_AGAIN), { key: sam.key })).status).toBeGreaterThanOrEqual(500);
+    write.mockRestore();
+
+    const lastSeen = ({ lastSeenAt: _at, ...rest }: PhoneEntry) => rest;
+    expect(phonesUnder((await currentSignInMark())!).map(lastSeen)).toEqual(expect.arrayContaining(before.map(lastSeen)));
+    expect(phonesUnder((await currentSignInMark())!)).toHaveLength(3);
+    // What its pages had goes on, as nothing happened to it.
+    expect(await sessionIn(new Headers({ cookie, 'x-hs-remote': '1' }))).toMatchObject({ kind: 'phone' });
+    // The next save that works writes none of what failed.
+    await me.PUT(ask('/api/phone/me', { method: 'PUT', key: mine.key, body: { name: 'Renamed' } }));
+    const file = await saved();
+    expect(file.turnedAway).toEqual([]);
+    expect(file.phones.map(({ id, signIn, view: held }) => [id, signIn, (held as { kind: string }).kind]).sort()).toEqual([[mine.id, null, 'grownUp'], [kid.id, DANA, 'kid'], [sam.id, SAM, 'grownUp']].sort());
+    // And the sign-in it had still brings that phone in.
+    expect((await comeIn(SAM)).id).toBe(sam.id);
+  });
+
   it('needs a name only for a phone that is new', async () => {
     await isRefused(await sendPass(passFor(DANA), { name: undefined }), 'phone.nameMissing', 400);
   });
@@ -929,7 +958,9 @@ describe('what nobody gets to see', () => {
     await auditLog.writeQueue;
     const audited = await fs.readFile(data('audit.log'), 'utf8');
     expect(audited).toContain(`{"action":"phone_signed_in","phone":"${first!.id}","through":"account"`);
-    expect(backups).toContain('cookieSecret');
+    // The keys are in it, without the secret that signs sign-ins.
+    expect(backups).toContain('passwordHash');
+    expect(backups).not.toContain('cookieSecret');
     const seen = [...answers, list, mine, backups, audited, JSON.stringify(lines, (_key, value: unknown) => (value instanceof Error ? value.stack : value))].join('\n');
     for (const secret of [...passesSent, HUB_KEY, DANA, DANA_AGAIN, first!.key.split('_')[2], again!.key.split('_')[2], first!.sealKey, again!.sealKey, 'signIn"', 'turnedAway']) expect(seen).not.toContain(secret);
   });

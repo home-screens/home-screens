@@ -452,6 +452,17 @@ function viewOf(status: RemoteAccessStatus): RemoteAccessView {
 }
 
 /**
+ * The state of the page that the words about a press that failed belong to,
+ * or null for words that stay until the next press. Most are about the page
+ * as it was, and are over once it has moved on. A removal that could not be
+ * finished closes the address first, so the page moves on at once, and its
+ * words are about what is still to do.
+ */
+export function failureBelongsTo(press: 'start' | 'cancel' | 'remove' | 'on' | 'off', body: RemoteAccessBody): RemoteAccessBody | null {
+  return press === 'remove' ? null : body;
+}
+
+/**
  * The minutes a code is still good for, as the page counts them down: never
  * less than one while the code is being shown, so it does not read "0 more
  * minutes" in its last seconds.

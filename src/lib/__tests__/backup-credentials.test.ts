@@ -146,6 +146,14 @@ describe('collectCredentials', () => {
     expect(payload.auth).toMatchObject({ passwordHash: 'h', salt: 's' });
   });
 
+  // Whoever opens a backup could otherwise sign their own sign-in cookie.
+  it('leaves the secret that signs sign-ins, and when everyone was signed out, on the hub', async () => {
+    await seedDataFile('data/auth.json', { passwordHash: 'h', salt: 's', cookieSecret: 'c', sessionEpoch: 7, displayToken: 'wall' });
+    const payload = await collectCredentials();
+    expect(payload.auth).toEqual({ passwordHash: 'h', salt: 's', displayToken: 'wall' });
+    expect(JSON.stringify(payload)).not.toContain('cookieSecret');
+  });
+
   // A grant that has expired but still holds a refresh token is exactly what a
   // backup needs to carry; loadPluginTokens would drop it.
   it('keeps a plugin grant that has only a refresh token left', async () => {
@@ -321,6 +329,56 @@ describe('planCredentialRestore', () => {
     expect((await readAuthState()).passwordHash).toBe('existing');
   });
 
+  describe('the secret that signs sign-ins', () => {
+    const plan = (payload: CredentialPayload) => withDataTransaction(() => planCredentialRestore(payload, '127.0.0.1', new Set()));
+    const restoredOver = async (here: object | null, brought: object) => {
+      if (here) await seedDataFile('data/auth.json', here);
+      clearAuthCache();
+      const { endsSignIns } = await plan({ auth: brought as never });
+      await restore({ auth: brought as never });
+      return { endsSignIns, state: await readAuthState() };
+    };
+
+    it('is made new for a backup that carries none, and the restored password works with it', async () => {
+      const { endsSignIns, state } = await restoredOver(null, { passwordHash: 'h', salt: 's' });
+      expect(state.passwordHash).toBe('h');
+      expect(state.cookieSecret).toMatch(/^[0-9a-f]{64}$/);
+      expect(state.sessionEpoch).toBeUndefined();
+      expect(endsSignIns).toBe(true);
+    });
+
+    it('is never the one an older backup holds', async () => {
+      const { state } = await restoredOver(null, { passwordHash: 'h', salt: 's', cookieSecret: 'from-the-backup', sessionEpoch: 5 });
+      expect(state.cookieSecret).toMatch(/^[0-9a-f]{64}$/);
+      expect(state.sessionEpoch).toBeUndefined();
+    });
+
+    it('is made new when the backup brings another password, so everybody signs in again', async () => {
+      const { endsSignIns, state } = await restoredOver(
+        { passwordHash: 'now', salt: 'now', cookieSecret: 'mine', sessionEpoch: 9 },
+        { passwordHash: 'h', salt: 's', cookieSecret: 'mine', sessionEpoch: 9 },
+      );
+      expect(state.cookieSecret).not.toBe('mine');
+      expect(state.cookieSecret).toMatch(/^[0-9a-f]{64}$/);
+      expect(endsSignIns).toBe(true);
+    });
+
+    it('stays this hub\'s own when the backup brings the password already in force, and nobody is signed out', async () => {
+      const { endsSignIns, state } = await restoredOver(
+        { passwordHash: 'h', salt: 's', cookieSecret: 'mine', sessionEpoch: 9 },
+        { passwordHash: 'h', salt: 's', cookieSecret: 'from-the-backup', sessionEpoch: 5 },
+      );
+      expect(state.cookieSecret).toBe('mine');
+      expect(state.sessionEpoch).toBe(9);
+      expect(endsSignIns).toBe(false);
+    });
+
+    it('is none for a backup with no password', async () => {
+      const { state } = await restoredOver({ passwordHash: 'h', salt: 's', cookieSecret: 'mine' }, { passwordHash: null, salt: null, ipAllowlist: ['10.0.0.0/24'] });
+      expect(state.cookieSecret).toBeNull();
+    });
+  });
+
   describe('a restore that brings the first password', () => {
     const plan = (payload: CredentialPayload) => withDataTransaction(() => planCredentialRestore(payload, '127.0.0.1', new Set()));
     const withPassword: CredentialPayload = { auth: { passwordHash: 'h', salt: 's', cookieSecret: 'c' } };
@@ -352,7 +410,7 @@ describe('planCredentialRestore', () => {
 
     it('is now when the restore signs everybody out', async () => {
       const before = Date.now();
-      expect(await restored({ ...PASSWORD, cookieSecret: 'other', phonesSignedOutAt: 5 }, { phonesSignedOutAt: 9 })).toBeGreaterThanOrEqual(before);
+      expect(await restored({ ...PASSWORD, passwordHash: 'other', phonesSignedOutAt: 5 }, { phonesSignedOutAt: 9 })).toBeGreaterThanOrEqual(before);
     });
 
     it('is otherwise the later of the two, leaving out one that is no moment or still to come', async () => {

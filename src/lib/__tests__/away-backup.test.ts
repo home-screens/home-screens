@@ -83,6 +83,13 @@ describe('switching it on', () => {
   it('says what is in the way and switches nothing on', async () => {
     await autoBackupSecretsStore.write({});
     expect(await turnOnAwayBackups()).toEqual({ ok: false, problem: 'no-password' });
+    for (const backupPassword of ['summer24', 'password2026', 'qwertyuiop12']) {
+      await autoBackupSecretsStore.write({ backupPassword });
+      expect(await prepareAwayBackups()).toEqual({ ok: false, problem: 'weak-password' });
+      expect(await turnOnAwayBackups()).toEqual({ ok: false, problem: 'weak-password' });
+      expect(await readAutoBackupSecrets()).toEqual({ backupPassword });
+    }
+    await autoBackupSecretsStore.write({});
     mocks.isAuthEnabled.mockResolvedValue(false);
     expect(await turnOnAwayBackups()).toEqual({ ok: false, problem: 'no-editor-password' });
     plus.subscribed = false;
@@ -147,13 +154,50 @@ describe('a backup that is also kept away from home', () => {
     expect(plus.kept().map((backup) => backup.madeAt).every((at) => at > 0)).toBe(true);
     expect((await readAutoBackupState()).away.lastError).toBeNull();
 
+    // Room for one and a bit: only giving up its newest would fit another, so nothing goes.
     plus.limit = newest.size + 100;
+    const before = plus.kept().map((backup) => backup.id);
+    plus.calls.length = 0;
     await runAutoBackup({ reason: 'schedule', now: day(17) });
     const { away, lastOkAt } = await readAutoBackupState();
-    expect(away).toMatchObject({ lastError: { code: 'no-room' }, pendingFile: 'home-screens-auto-backup-2026-11-17-0300.json' });
+    expect(away).toMatchObject({ lastError: { code: 'no-room' }, pendingFile: null });
     // The backup on the hub is still a good backup.
     expect(lastOkAt).toBe(day(17).toISOString());
-    expect(plus.kept().length).toBeGreaterThanOrEqual(1);
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toEqual([]);
+    expect(plus.kept().map((backup) => backup.id)).toEqual(before);
+  });
+
+  it('deletes nothing when its own older backups cannot make the room, however often it is asked', async () => {
+    await configure(9);
+    for (const n of [11, 12, 13]) await runAutoBackup({ reason: 'schedule', now: day(n) });
+    const size = plus.kept()[0].size;
+    // Another hub of the account takes more of the room than this hub's two older ones could free.
+    plus.keepFromAnotherHub(new Uint8Array(size * 4), day(1).getTime());
+    plus.limit = size * 5 + 100;
+    const before = plus.kept().map((backup) => backup.id);
+    plus.calls.length = 0;
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    expect((await readAutoBackupState()).away).toMatchObject({ lastError: { code: 'no-room' }, pendingFile: null });
+    // The hourly look finds nothing waiting, and the next backup works it out again.
+    await retryPendingUpload(new Date(day(14).getTime() + 61 * 60_000));
+    await retryPendingUpload(new Date(day(14).getTime() + 122 * 60_000));
+    await runAutoBackup({ reason: 'schedule', now: day(15) });
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toEqual([]);
+    expect(plus.kept().map((backup) => backup.id)).toEqual(before);
+  });
+
+  it('deletes all it has to in one go when that makes the room, and no more', async () => {
+    await configure(9);
+    for (const n of [9, 10, 11, 12, 13]) await runAutoBackup({ reason: 'schedule', now: day(n) });
+    const size = plus.kept()[0].size;
+    // Full with the five: another hub's backup the size of two takes the room of two.
+    plus.keepFromAnotherHub(new Uint8Array(size * 2), day(1).getTime());
+    plus.limit = size * 6 + 100;
+    plus.calls.length = 0;
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toHaveLength(2);
+    expect(plus.kept().filter((backup) => backup.mine)).toHaveLength(4);
+    expect((await readAutoBackupState()).away).toMatchObject({ lastError: null, pendingFile: null });
   });
 
   it('deletes nothing when the service says room is on its way, and leaves it to the next backup', async () => {
@@ -180,16 +224,76 @@ describe('a backup that is also kept away from home', () => {
     expect((await readAutoBackupState()).away).toMatchObject({ lastError: null, pendingFile: null });
   });
 
-  it('stops making room after three backups in one run', async () => {
+  it('deletes nothing for a backup that would cost more than three older ones', async () => {
     await configure(9);
     for (const n of [8, 9, 10, 11, 12, 13]) await runAutoBackup({ reason: 'schedule', now: day(n) });
-    expect(plus.kept()).toHaveLength(6);
+    const size = plus.kept()[0].size;
+    // Four of the six would have to go.
+    plus.keepFromAnotherHub(new Uint8Array(size * 3), day(1).getTime());
+    plus.limit = size * 6 + 100;
+    plus.calls.length = 0;
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toEqual([]);
+    expect(plus.kept().filter((backup) => backup.mine)).toHaveLength(6);
+    expect((await readAutoBackupState()).away.lastError).toMatchObject({ code: 'no-room' });
+  });
+
+  it('deletes nothing and does not ask again when the service says its own older backups would not make the room', async () => {
+    await configure(9);
+    for (const n of [11, 12, 13]) await runAutoBackup({ reason: 'schedule', now: day(n) });
+    plus.limit = plus.kept()[0].size * 3 + 100;
+    plus.roomTaken = true;
+    plus.calls.length = 0;
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toEqual([]);
+    expect(plus.kept()).toHaveLength(3);
+    expect((await readAutoBackupState()).away).toMatchObject({ lastError: { code: 'room-taken' }, pendingFile: null });
+    plus.calls.length = 0;
+    await retryPendingUpload(new Date(day(14).getTime() + 61 * 60_000));
+    expect(plus.calls).toEqual([]);
+  });
+
+  it('deletes nothing when the service says no room and its own list shows room', async () => {
+    await configure(9);
+    for (const n of [11, 12, 13]) await runAutoBackup({ reason: 'schedule', now: day(n) });
     plus.neverRoom = true;
     plus.calls.length = 0;
     await runAutoBackup({ reason: 'schedule', now: day(14) });
-    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toHaveLength(3);
+    expect(plus.calls.filter((call) => call.startsWith('DELETE'))).toEqual([]);
     expect(plus.kept()).toHaveLength(3);
-    expect((await readAutoBackupState()).away.lastError).toMatchObject({ code: 'no-room' });
+    expect((await readAutoBackupState()).away).toMatchObject({ lastError: { code: 'no-room' }, pendingFile: null });
+  });
+
+  it.each([
+    ['the subscription has ended', 'plus-needed', async () => { plus.subscribed = false; }],
+    ['the hub was unlinked', 'not-linked', async () => { await forgetHubLink(STAND_IN_HUB_KEY, null); }],
+    ['there is no backup password', 'no-password', async () => { await updateAutoBackupSecrets(({ backupPassword: _gone, ...rest }) => rest); }],
+    ['the backup password is too short to leave home', 'weak-password', async () => { await updateAutoBackupSecrets((current) => ({ ...current, backupPassword: 'summer24' })); }],
+  ])('does not ask again within the hour when %s', async (_why, code, arrange) => {
+    await arrange();
+    await runAutoBackup({ reason: 'schedule', now: day(14) });
+    expect((await readAutoBackupState()).away).toMatchObject({ lastError: { code }, pendingFile: null });
+    plus.calls.length = 0;
+    await retryPendingUpload(new Date(day(14).getTime() + 61 * 60_000));
+    expect(plus.calls).toEqual([]);
+  });
+
+  it('sends nothing while the backup password is short or one lots of people use, and says why', async () => {
+    for (const backupPassword of ['summer24', 'password2026']) {
+      await updateAutoBackupSecrets((current) => ({ ...current, backupPassword }));
+      plus.calls.length = 0;
+      await runAutoBackup({ reason: 'schedule', now: day(14) });
+      expect(plus.calls).toEqual([]);
+      const status = await readAutoBackupStatus();
+      expect(status.away).toMatchObject({ on: true, lastError: 'weak-password', pending: false });
+      expect(await awayOverview()).toMatchObject({ on: true, hasBackupPassword: true, backupPasswordFit: false });
+    }
+    // The backup at home is made all the same.
+    expect((await readAutoBackupState()).lastOkAt).toBe(day(14).toISOString());
+    await updateAutoBackupSecrets((current) => ({ ...current, backupPassword: PASSWORD }));
+    await runAutoBackup({ reason: 'schedule', now: day(15) });
+    expect(plus.kept()).toHaveLength(1);
+    expect(await awayOverview()).toMatchObject({ backupPasswordFit: true });
   });
 
   it('tries again an hour after a send that failed, with the newest copy', async () => {

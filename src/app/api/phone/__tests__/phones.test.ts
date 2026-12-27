@@ -221,7 +221,9 @@ describe('signing a phone in', () => {
     const cookie = await signIn();
     const keep = (headers: Record<string, string>, sent = cookie) => keepWall.POST(ask('/api/display/walls/keep', { method: 'POST', cookie: sent, body: {}, headers }));
     // Signed in from outside, where the cookie has its other name.
-    const outside = await keep({ 'x-hs-remote': '1' }, `__Host-${cookie}`);
+    const fromOutside = cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', headers: FROM_OUTSIDE, body: { password: PASSWORD, rememberMe: false } })));
+    expect(fromOutside).toMatch(/^__Host-hs-session=/);
+    const outside = await keep({ 'x-hs-remote': '1' }, fromOutside);
     expect(outside.status).toBe(403);
     expect(outside.headers.get('set-cookie')).toBeNull();
     expect((await keep({})).status).toBe(200);
@@ -425,6 +427,30 @@ describe('the sign-in cookie from outside the home', () => {
     }
   });
 
+  it('made with the password is good from outside at the address it was made at, and nowhere else', async () => {
+    const at = (host: string) => ({ ...OUTSIDE, host });
+    const signedInAt = async (cookie: string, headers: Record<string, string>) => (await (await status.GET(ask('/api/auth/status', { cookie, headers }))).json() as { authenticated: boolean }).authenticated;
+    const typed = cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', headers: at('smith.example'), body: { password: PASSWORD, rememberMe: true } })));
+    expect(await signedInAt(typed, at('smith.example'))).toBe(true);
+    expect((await phones.GET(ask('/api/phones', { cookie: typed, headers: at('smith.example') }))).status).toBe(200);
+    // The family moved to another address, and whoever has the old one now was sent this cookie by a browser still signed in.
+    expect(await signedInAt(typed, at('smiths.example'))).toBe(false);
+    expect((await phones.GET(ask('/api/phones', { cookie: typed, headers: at('smiths.example') }))).status).toBe(401);
+    expect((proxy(ask('/remote', { cookie: typed, headers: at('smiths.example') })) as Response).headers.get('location')).toContain('/login');
+
+    // One made at home is nobody from outside, under either name.
+    const atHome = await signIn();
+    expect(await signedInAt(atHome, {})).toBe(true);
+    for (const cookie of [atHome, `__Host-${atHome}`]) expect(await signedInAt(cookie, at('smith.example'))).toBe(false);
+
+    // The password typed into the app: its ten minutes make a key at that address, and at no other.
+    const app = { 'user-agent': 'HomeScreensApp/1.0' };
+    const setup = cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', headers: { ...at('smith.example'), ...app }, body: { password: PASSWORD } })));
+    const makeKey = (host: string) => keys.POST(ask('/api/phone/keys', { method: 'POST', cookie: setup, headers: { ...at(host), ...app }, body: { name: 'Dana iPhone', platform: 'ios' } }));
+    expect((await makeKey('smiths.example')).status).toBe(401);
+    expect((await makeKey('smith.example')).status).toBe(200);
+  });
+
   it('is nobody under the plain name, which another address under the same parent could have set', async () => {
     const good = cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', headers: OUTSIDE, body: { password: PASSWORD, rememberMe: false } })));
     const plain = good.replace('__Host-', '');
@@ -517,7 +543,9 @@ describe('a restore', () => {
       await (await backup.GET(ask('/api/backup', { cookie }))).json(),
       await (await backupKeys.POST(ask('/api/backup/credentials', { method: 'POST', cookie, body: {} }))).json(),
     ]);
-    expect(everything).toContain('cookieSecret');
+    // The keys are in it, without the secret that signs sign-ins.
+    expect(everything).toContain('passwordHash');
+    expect(everything).not.toContain('cookieSecret');
     for (const secret of [key, sealKey, id]) expect(everything).not.toContain(secret);
   });
 
@@ -652,7 +680,8 @@ describe('when the file is not what it should be', () => {
     const cookie = await phoneCookie(key);
     const grownUp = await signIn();
     await fs.writeFile(FILE(), '{ broken');
-    await isRefused(await getMe(key));
+    // Not "unknown": the app throws its key away on that, and the key is still good.
+    await isRefused(await getMe(key), 'phone.unreadable', 503);
     expect(await sessionKind(cookie)).toBeNull();
     // The grown-up's own sign-in does not hang on it.
     expect(await headersHoldSignIn(new Headers({ cookie: grownUp }))).toBe(true);
@@ -660,6 +689,43 @@ describe('when the file is not what it should be', () => {
     expect(await fs.readFile(FILE(), 'utf8')).toBe('{ broken');
     await fs.writeFile(FILE(), good);
     expect((await getMe(key)).status).toBe(200);
+  });
+
+  it('counts nothing as a wrong key while the file cannot be read', async () => {
+    await addPhone();
+    const good = await fs.readFile(FILE(), 'utf8');
+    const guess = `hsp_${'2'.repeat(24)}_${'2'.repeat(64)}`;
+    await fs.writeFile(FILE(), '{ broken');
+    for (let i = 0; i < 12; i += 1) await isRefused(await getMe(guess), 'phone.unreadable', 503);
+    expect(await checkPhoneKey(`Bearer ${guess}`, 'somebody', 'home')).toEqual({ ok: false, waitMs: 0, unreadable: true });
+    // Something that is not shaped like a key was never one, whatever the file says.
+    expect(await checkPhoneKey('Bearer nonsense', 'somebody', 'home')).toEqual({ ok: false, waitMs: 0 });
+    await fs.writeFile(FILE(), good);
+    // Readable again, a wrong key is a wrong key, and the first one at that.
+    await isRefused(await getMe(guess));
+  });
+
+  it('reads the file again after a while when it could not, though nothing about the file looks changed', async () => {
+    const { key } = await addPhone();
+    const before = await fs.stat(FILE());
+    await fs.chmod(FILE(), 0o000);
+    try {
+      __resetPhoneKeysForTests();
+      await isRefused(await getMe(key), 'phone.unreadable', 503);
+    } finally {
+      await fs.chmod(FILE(), 0o600);
+    }
+    const after = await fs.stat(FILE());
+    expect([after.ino, after.size, after.mtimeMs]).toEqual([before.ino, before.size, before.mtimeMs]);
+    // Too soon to have looked again.
+    await isRefused(await getMe(key), 'phone.unreadable', 503);
+    const later = Date.now() + 11_000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    try {
+      expect((await getMe(key)).status).toBe(200);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('says so when a removal could not be saved, keeps the phone out, and saves it when asked again', async () => {
@@ -762,6 +828,31 @@ describe('through the remote door', () => {
     expect((await knock('GET', '/remote', { cookie })).status).toBe(401);
     expect((await knock('GET', '/api/config', { cookie })).status).toBe(401);
     expect(reached).toEqual([]);
+  });
+
+  it('lets a sign-in made with the password in only at the address it was made at', async () => {
+    const typedAt = async (host: string) => cookieOf(await login.POST(ask('/api/auth/login', { method: 'POST', headers: { 'x-hs-remote': '1', host }, body: { password: PASSWORD, rememberMe: true } })));
+    expect((await knock('GET', '/api/config', { cookie: await typedAt(`127.0.0.1:${port}`) })).status).toBe(200);
+    // Typed at an address the family had before, and sent on by whoever has it now.
+    expect((await knock('GET', '/api/config', { cookie: await typedAt('old-name.homescreens.link') })).status).toBe(401);
+    // Typed at home, and sent under the door's name.
+    expect((await knock('GET', '/api/config', { cookie: `__Host-${await signIn()}` })).status).toBe(401);
+    expect(reached).toEqual(['GET /api/config marked']);
+  });
+
+  it('tells a phone that the list cannot be read, never that it is unknown, and counts no wrong key', async () => {
+    const { key } = await addOutsidePhone();
+    const good = await fs.readFile(FILE(), 'utf8');
+    await fs.writeFile(FILE(), '{ broken');
+    for (let i = 0; i < 12; i += 1) {
+      const answer = await knock('GET', '/api/phone/me', { key, from: '198.51.100.20' });
+      expect([answer.status, JSON.parse(answer.body)]).toEqual([503, { code: 'phone.unreadable', error: expect.any(String) }]);
+    }
+    expect(reached).toEqual([]);
+    await fs.writeFile(FILE(), good);
+    expect((await knock('GET', '/api/phone/me', { key, from: '198.51.100.20' })).status).toBe(200);
+    // A wrong key from there is the first wrong one.
+    expect((await knock('GET', '/api/phone/me', { key: `hsp_${'3'.repeat(24)}_${'3'.repeat(64)}`, from: '198.51.100.20' })).status).toBe(401);
   });
 
   it('takes a picture of ten megabytes from a phone, and more than a few words nowhere else', async () => {

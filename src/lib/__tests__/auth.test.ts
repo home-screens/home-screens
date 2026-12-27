@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import os from 'os';
@@ -26,6 +26,7 @@ import {
   passwordForOutside,
   passwordStandingForOutside,
   sessionIn,
+  setKidPin,
 } from '../auth';
 import { readSession, sessionCookieIn } from '../session-cookie';
 import { __resetWallsForTests, createWall, letWallIn, removeWall } from '../display-walls';
@@ -376,16 +377,46 @@ describe('requireSession', () => {
   });
 
   it('takes the cookie only under the name it has at the door the request came through', async () => {
-    const token = await setPassword('testpassword123');
+    const ADDRESS = 'smith.example';
+    // Made through the remote door, as changing the password from outside answers it.
+    const token = await setPassword('testpassword123', new Request('http://localhost/api/test', { headers: { 'x-hs-remote': '1', host: ADDRESS } }));
     clearAuthCache();
-    const ask = (cookie: string, remote: boolean) => new Request('http://localhost/api/test', { headers: { cookie, 'x-hs-remote': remote ? '1' : '0' } });
+    const ask = (cookie: string, remote: boolean, host = ADDRESS) => new Request('http://localhost/api/test', { headers: { cookie, host, 'x-hs-remote': remote ? '1' : '0' } });
     // From outside, a plain `hs-session` may have been set from another address under the same parent.
     await expect(requireSession(ask(`hs-session=${token}`, true))).rejects.toMatchObject({ status: 401 });
     await expect(requireSession(ask(`__Host-hs-session=${token}`, true))).resolves.toBeUndefined();
     await expect(requireSession(ask(`hs-session=planted; __Host-hs-session=${token}`, true))).resolves.toBeUndefined();
     await expect(requireSession(ask(`__Host-hs-session=${token}`, false))).rejects.toMatchObject({ status: 401 });
-    expect(await sessionIn(new Headers({ cookie: `hs-session=${token}` }), 'remote')).toBeNull();
-    expect((await sessionIn(new Headers({ cookie: `__Host-hs-session=${token}` }), 'remote'))?.kind).toBe('password');
+    expect(await sessionIn(new Headers({ cookie: `hs-session=${token}`, host: ADDRESS }), 'remote')).toBeNull();
+    expect((await sessionIn(new Headers({ cookie: `__Host-hs-session=${token}`, host: ADDRESS }), 'remote'))?.kind).toBe('password');
+  });
+
+  it('takes a sign-in made with the password from outside only at the address it was made at', async () => {
+    await setPassword('testpassword123');
+    clearAuthCache();
+    const state = await readAuthState();
+    const secret = state.cookieSecret!;
+    const outside = (cookie: string, host: string) => requireSession(new Request('http://localhost/api/test', { headers: { cookie: `__Host-hs-session=${cookie}`, host, 'x-hs-remote': '1' } }));
+    const atHome = (cookie: string, host: string) => requireSession(new Request('http://localhost/api/test', { headers: { cookie: `hs-session=${cookie}`, host } }));
+
+    const madeOutside = createSessionCookie(secret, true, state.sessionEpoch, 'smith.example');
+    await expect(outside(madeOutside, 'smith.example')).resolves.toBeUndefined();
+    // The family has another address now, and somebody else holds the one a browser is still signed in at.
+    await expect(outside(madeOutside, 'smiths.example')).rejects.toMatchObject({ status: 401 });
+    await expect(outside(madeOutside, '')).rejects.toMatchObject({ status: 401 });
+
+    // One made at home names no address, and never arrives from outside by itself.
+    const madeAtHome = createSessionCookie(secret, true, state.sessionEpoch);
+    await expect(outside(madeAtHome, 'smith.example')).rejects.toMatchObject({ status: 401 });
+    // At home it is good under whatever name the hub was asked by, as it always was.
+    for (const host of ['192.168.1.20:3000', 'homescreens.local:3000', 'localhost:3000']) await expect(atHome(madeAtHome, host)).resolves.toBeUndefined();
+
+    // The ten minutes the app has to make its key are tied the same way.
+    const now = Math.floor(Date.now() / 1000);
+    const setup = (host?: string) => signSession({ iat: now, exp: now + 600, epoch: state.sessionEpoch, setup: true, ...(host === undefined ? {} : { host }) }, secret);
+    expect((await sessionIn(new Headers({ cookie: `__Host-hs-session=${setup('smith.example')}`, host: 'smith.example' }), 'remote'))?.kind).toBe('setup');
+    expect(await sessionIn(new Headers({ cookie: `__Host-hs-session=${setup('smith.example')}`, host: 'smiths.example' }), 'remote')).toBeNull();
+    expect(await sessionIn(new Headers({ cookie: `__Host-hs-session=${setup()}`, host: 'smith.example' }), 'remote')).toBeNull();
   });
 
   it('throws 401 when cookie is invalid', async () => {
@@ -1062,5 +1093,65 @@ describe('the password rule shared with the request gate', () => {
   it('drops allowlist entries that are not text instead of failing on them', async () => {
     await write({ passwordHash: null, ipAllowlist: ['10.0.0.0/8', 7], ipBypassAuth: true });
     expect(await getIpAllowlistConfig()).toEqual({ allowlist: ['10.0.0.0/8'], bypassAuth: true, restrictAccess: false });
+  });
+});
+
+describe('a change to one part of the password file', () => {
+  const file = () => path.join(tmpCwd, 'data', 'auth.json');
+
+  /**
+   * Runs `change` so that one of its readings of the file (the `held`th) is
+   * handed over only after `meanwhile` has saved something else: the order in
+   * which a change worked out from that reading would undo the other.
+   */
+  async function withAnotherChangeMeanwhile(change: () => Promise<unknown>, meanwhile: () => Promise<unknown>, held = 1): Promise<void> {
+    const real = fs.readFile.bind(fs) as (...args: unknown[]) => Promise<unknown>;
+    let reads = 0;
+    let holding = false;
+    const spy = vi.spyOn(fs, 'readFile').mockImplementation((async (...args: unknown[]) => {
+      const text = await real(...args);
+      if (holding || !String(args[0]).endsWith(path.join('data', 'auth.json')) || ++reads !== held) return text;
+      holding = true;
+      await meanwhile();
+      return text;
+    }) as never);
+    try {
+      await change();
+    } finally {
+      spy.mockRestore();
+    }
+    expect(holding).toBe(true);
+  }
+
+  it.each([
+    ['saving the allowed networks', () => setIpAllowlistConfig({ allowlist: ['10.0.0.0/8'], bypassAuth: false, restrictAccess: false })],
+    ['making a new display key', () => regenerateDisplayToken()],
+    ['signing everyone out', () => revokeAllSessions()],
+  ])('%s keeps a kid view PIN set in the same moment', async (_name, change) => {
+    await fs.writeFile(file(), JSON.stringify({ passwordHash: null, salt: null, cookieSecret: null, openSecret: 'kept' }));
+
+    await withAnotherChangeMeanwhile(change, () => setKidPin('2468'));
+
+    const after = await readAuthState();
+    expect(after.kidPin).toBeDefined();
+    expect(after.openSecret).toBe('kept');
+  });
+
+  it('the note about the password made at a sign-in keeps what was saved while it was being worked out', async () => {
+    await setPassword('correct horse battery');
+    const { fitForOutside: _fit, unfitForOutside: _unfit, ...unnoted } = await readAuthState();
+    await fs.writeFile(file(), JSON.stringify(unnoted));
+    clearAuthCache();
+
+    // The first reading checks the password; the second is the one the note is written from.
+    await withAnotherChangeMeanwhile(
+      () => verifyPassword('correct horse battery'),
+      () => setIpAllowlistConfig({ allowlist: ['10.0.0.0/8'], bypassAuth: true, restrictAccess: false }),
+      2,
+    );
+
+    const after = await readAuthState();
+    expect(after.fitForOutside).toBe(after.salt);
+    expect(after.ipAllowlist).toEqual(['10.0.0.0/8']);
   });
 });

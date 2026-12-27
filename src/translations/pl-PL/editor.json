@@ -10,6 +10,7 @@
       "homeOnly": "To można zrobić tylko w domu, we własnej sieci Wi-Fi.",
       "blocked": "Dostępu zdalnego nie można jeszcze skonfigurować. Na tej stronie przeczytasz, co zrobić najpierw.",
       "serviceUnreachable": "Nie udało się połączyć z usługą dostępu zdalnego, więc nic się nie zmieniło. Spróbuj ponownie za chwilę.",
+      "stillLinked": "Nie udało się połączyć z usługą dostępu zdalnego, więc ta kopia Home Screens jest nadal powiązana z kontem. Twój adres jest wyłączony i nic więcej nie zostało usunięte. Spróbuj usunąć ją ponownie za jakiś czas.",
       "tooMany": "Poproszono o zbyt wiele kodów. Odczekaj kilka minut i spróbuj ponownie.",
       "alreadyLinked": "Ta kopia Home Screens jest już powiązana z kontem.",
       "notLinked": "Ta kopia Home Screens nie jest jeszcze powiązana z kontem.",
@@ -1419,6 +1420,7 @@
           "notOn": "Nie włączono",
           "turnOn": "Włącz",
           "turnOff": "Wyłącz",
+          "longerPassword": "Wybierz dłuższe hasło",
           "sent": "Zabezpieczono hasłem · wysłano {when}",
           "waiting": "Zabezpieczone hasłem · wysyłka przy następnej kopii",
           "room": "{used} z {limit}",
@@ -1433,6 +1435,7 @@
           "errors": {
             "unreachable": "Ostatniej kopii zapasowej nie udało się wysłać, bo nie było połączenia z Home Screens Plus. Hub spróbuje ponownie.",
             "no-room": "Nie ma już miejsca na nową kopię zapasową. Skasuj kilka na stronie internetowej.",
+            "room-taken": "Nie ma już miejsca na nową kopię zapasową, a usunięcie starszych kopii z tego huba nie zwolniłoby go dość. Skasuj kilka na stronie internetowej.",
             "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Trwa zwalnianie miejsca, a hub spróbuje ponownie przy następnej kopii. Nie trzeba niczego kasować.",
             "too-big": "Ostatnia kopia zapasowa jest za duża, żeby trzymać ją w Home Screens Plus.",
             "plus-needed": "Ostatnia kopia zapasowa nie została wysłana. Twoja subskrypcja się skończyła.",
@@ -1440,6 +1443,7 @@
             "busy": "Usługa Home Screens Plus była zajęta. Hub spróbuje wysłać kopię zapasową ponownie.",
             "refused": "Usługa Home Screens Plus nie przyjęła ostatniej kopii zapasowej.",
             "no-password": "Ostatnia kopia zapasowa nie została wysłana. Najpierw wybierz hasło kopii zapasowych.",
+            "weak-password": "Ostatnia kopia zapasowa nie została wysłana. Twoje hasło kopii zapasowych jest za krótkie albo zbyt łatwe do odgadnięcia jak na kopie trzymane poza domem. Wybierz dłuższe.",
             "failed": "Ostatniej kopii zapasowej nie udało się wysłać. Hub spróbuje ponownie."
           }
         },
@@ -1449,7 +1453,9 @@
           "what": "Po utworzeniu każdej kopii zapasowej ten hub zabezpiecza ją hasłem i wysyła jej kopię do Home Screens Plus.",
           "locked": "Każda kopia zapasowa jest zabezpieczana twoim hasłem kopii zapasowych, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli zgubisz hasło.",
           "choosePassword": "Wybierz hasło kopii zapasowych. Każda kopia jest nim zabezpieczana, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli zgubisz hasło.",
+          "longerPassword": "Kopie trzymane poza domem wymagają hasła kopii zapasowych, które ma co najmniej tyle znaków: {count}, i nie jest łatwe do odgadnięcia. Twoje jest za krótkie lub zbyt łatwe do odgadnięcia, więc wybierz nowe. Każda kopia jest nim zabezpieczana, zanim opuści twój dom, a nikt w firmie Home Screens go nie ma.",
           "passwordHint": "Minimalna liczba znaków: {count}. To samo hasło kopii zapasowych zabezpiecza klucze w kopii.",
+          "commonPassword": "To hasło jest zbyt łatwe do odgadnięcia. Wybierz inne.",
           "follows": "Wysyłane są twoje automatyczne kopie zapasowe, razem z obrazami, jeśli harmonogram je uwzględnia.",
           "next": "Dalej",
           "problems": {
@@ -1458,6 +1464,7 @@
             "unreachable": "Nie udało się połączyć z Home Screens Plus, więc nic nie zostało włączone. Spróbuj ponownie za chwilę.",
             "noEditorPassword": "Najpierw ustaw hasło edytora w sekcji {place}.",
             "noPassword": "Najpierw wybierz hasło kopii zapasowych.",
+            "weakPassword": "Najpierw wybierz dłuższe hasło kopii zapasowych. Minimalna liczba znaków: {count}. Hasło nie może być łatwe do odgadnięcia.",
             "failed": "Nie udało się. Spróbuj ponownie."
           }
         },

@@ -44,13 +44,16 @@ import {
   earlierKeys,
   gonePhonesKept,
   hasUnsavedPhones,
+  keepsKidView,
   notePhonesChanged,
   notePhonesSaved,
   phoneChanges,
+  phoneKeysAsWritten,
   phoneKeysFile,
   phonesUnder,
   phonesUnreadable,
   sealKeyInUse,
+  type GonePhone,
   type PhoneEntry,
   type PhoneKeysFile,
   type PhonePlatform,
@@ -101,7 +104,7 @@ async function save(): Promise<void> {
   if (file.gone.length > 0) file.gone = gonePhonesKept(file).slice(-MAX_GONE_PHONES);
   const upTo = phoneChanges();
   lastFlushAt = Date.now();
-  await store.write(file);
+  await store.write(phoneKeysAsWritten(file));
   notePhonesSaved(upTo);
 }
 
@@ -200,9 +203,10 @@ function hubIdOf(file: PhoneKeysFile): string {
 
 /**
  * Keep the one thing a hub keeps of phones it takes off its list, in memory:
- * what `POST /api/phone/hello` at home answers them with, and for a copy of
- * the app that said its name, the kid view it was in. The newest entry of a
- * phone, and of a copy of the app, is the one that says.
+ * what `POST /api/phone/hello` at home answers them with, and the kid view it
+ * was in, for a copy of the app that said its name and for a phone from the
+ * account that signs itself out. The newest entry of a phone, of a copy of
+ * the app and of an account sign-in is the one that says.
  */
 function keepWhatIsLeft(phones: readonly PhoneEntry[], { leftByItself = false }: { leftByItself?: boolean } = {}): void {
   const file = phoneKeysFile();
@@ -211,22 +215,28 @@ function keepWhatIsLeft(phones: readonly PhoneEntry[], { leftByItself = false }:
     const view = phone.view.kind === 'kid' ? phone.view : null;
     file.gone = file.gone
       .filter((gone) => gone.id !== phone.id)
-      .map((gone) => (phone.installId !== null && gone.installId === phone.installId ? { ...gone, installId: null, view: null } : gone))
-      // An entry with no key was only ever for the kid view of a copy of the app, and a later one says that now.
-      .filter((gone) => gone.goneKey !== null || (gone.installId !== null && gone.view !== null));
+      .map((gone) => (samePhoneComingBack(gone, phone) ? { ...gone, installId: null, signIn: null, view: null } : gone))
+      // An entry with no key was only ever for the kid view a phone comes back in, and a later one says that now.
+      .filter((gone) => gone.goneKey !== null || keepsKidView(gone));
+    // Its account sign-in is kept only of a phone that may come back with it: one a grown-up took off is turned away.
+    const left = { installId: phone.installId, signIn: leftByItself ? phone.signIn : null, view };
     // A phone that signed itself out knows that it left and is shown nothing. One in kid view is still remembered as that.
-    if (leftByItself && (phone.installId === null || view === null)) continue;
+    if (leftByItself && !keepsKidView(left)) continue;
     // While the phone may still hold the keys from before, those are the ones it would check the answer with.
-    file.gone.push({ id: phone.id, goneKey: leftByItself ? null : goneKeyOf(sealKeyInUse(phone, now)), since: now, installId: phone.installId, view });
+    file.gone.push({ id: phone.id, goneKey: leftByItself ? null : goneKeyOf(sealKeyInUse(phone, now)), since: now, ...left });
   }
   file.gone = gonePhonesKept(file, now).slice(-MAX_GONE_PHONES);
 }
 
-/** This copy of the app is a grown-up's now: nothing kept from before puts it back in kid view. */
-function forgetKidViewOf(installId: string | null): void {
-  if (installId === null) return;
+/** Whether what was kept of a phone that went is about this one: the same copy of the app, or the same account sign-in. */
+function samePhoneComingBack(gone: Pick<GonePhone, 'installId' | 'signIn'>, phone: Pick<PhoneEntry, 'installId' | 'signIn'>): boolean {
+  return (phone.installId !== null && gone.installId === phone.installId) || (phone.signIn !== null && gone.signIn === phone.signIn);
+}
+
+/** This phone is a grown-up's now: nothing kept from before puts it back in kid view. */
+function forgetKidViewOf(phone: Pick<PhoneEntry, 'installId' | 'signIn'>): void {
   const file = phoneKeysFile();
-  file.gone = file.gone.map((gone) => (gone.installId === installId && gone.view ? { ...gone, view: null } : gone));
+  file.gone = file.gone.map((gone) => (gone.view && samePhoneComingBack(gone, phone) ? { ...gone, view: null } : gone));
 }
 
 function newSecrets(): { secret: string; secretHash: string; sealKey: string } {
@@ -234,12 +244,14 @@ function newSecrets(): { secret: string; secretHash: string; sealKey: string } {
   return { secret, secretHash: hashSecret(secret), sealKey: crypto.randomBytes(32).toString('base64') };
 }
 
+/** What is said while the file is there and cannot be read: nothing about any phone, good or bad. */
+export function phonesUnreadableRefusal(): RefusalError {
+  return new RefusalError(503, 'phone.unreadable', `Home Screens cannot read ${PHONE_KEYS_PATH}, the file that keeps the signed-in phones.`);
+}
+
 /** Nothing is written over a file that is there and cannot be read. */
 function refuseUnreadable(): void {
-  phoneKeysFile();
-  if (phonesUnreadable()) {
-    throw new RefusalError(503, 'phone.unreadable', `Home Screens cannot read ${PHONE_KEYS_PATH}, the file that keeps the signed-in phones.`);
-  }
+  if (phonesUnreadable()) throw phonesUnreadableRefusal();
 }
 
 function refuseWhenFull(mark: string): void {
@@ -341,6 +353,11 @@ export function installIdFrom(raw: unknown): string | null {
  * to the first ask may never have arrived, and that entry would be one nobody
  * holds the key for. Its key was never handed over or is being thrown away by
  * the phone asking, so it stops at once.
+ *
+ * A phone from the account that signed itself out in kid view comes back in
+ * it (`GonePhone.signIn`): it still held its account sign-in, and nothing on
+ * the way back in says a grown-up is holding it. Leaving kid view takes the
+ * household's password or PIN, here as everywhere.
  */
 export async function createPhone({ name, platform, mark, signIn = null, known = null, installId = null, door, open = false, joinedAtHome = false }: PhoneSigningIn): Promise<NewPhone> {
   refuseUnreadable();
@@ -368,11 +385,14 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
   }
   const replaced = file.phones.filter(sameInstall);
   // The entry this copy of the app had says which view it was in, and what was kept of one that went says so after it.
-  const kidBefore = !open || installId === null
-    ? null
-    : replaced.length > 0
-      ? replaced.map((entry) => entry.view).find((view) => view.kind === 'kid') ?? null
-      : gonePhonesKept(file).findLast((gone) => gone.installId === installId)?.view ?? null;
+  // For a phone from the account, what was kept of the one that left with the same account sign-in says.
+  const kidBefore = signIn !== null
+    ? gonePhonesKept(file).findLast((gone) => gone.signIn === signIn)?.view ?? null
+    : !open || installId === null
+      ? null
+      : replaced.length > 0
+        ? replaced.map((entry) => entry.view).find((view) => view.kind === 'kid') ?? null
+        : gonePhonesKept(file).findLast((gone) => gone.installId === installId)?.view ?? null;
   const phone: PhoneEntry = {
     id: crypto.randomBytes(12).toString('hex'),
     keys: { home: null, remote: null, [door]: secretHash },
@@ -391,7 +411,7 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     previous: null,
     installId: signIn === null ? installId : null,
   };
-  if (phone.view.kind === 'grownUp') forgetKidViewOf(phone.installId);
+  if (phone.view.kind === 'grownUp') forgetKidViewOf(phone);
   const hub = hubIdOf(file);
   file.phones = [...file.phones.filter((entry) => !sameInstall(entry)), phone];
   notePhonesChanged();
@@ -447,19 +467,24 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn, door, sam
   const file = phoneKeysFile();
   if (phone.signIn !== signIn) refuseWhenListIsFull();
 
+  // Everything this changes, as it was, to put back if it cannot be saved.
+  const before = { keys: { ...phone.keys }, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
+  const alsoBefore = { signIn: phone.signIn, view: phone.view, viewChanges: phone.viewChanges, lastSeenAt: phone.lastSeenAt };
+  const turnedAwayBefore = file.turnedAway;
+
   const isSame = (entry: PhoneEntry) => entry === phone || entry.signIn === signIn || (phone.signIn !== null && entry.signIn === phone.signIn);
   // In kid view under either entry is in kid view, or a child could get out this way.
   const kid = phone.view.kind === 'kid' ? phone : file.phones.find((entry) => isSame(entry) && entry.view.kind === 'kid');
-  file.phones = file.phones.filter((entry) => entry === phone || !isSame(entry));
+  const folded = file.phones.filter((entry) => entry !== phone && isSame(entry));
+  file.phones = file.phones.filter((entry) => !folded.includes(entry));
   if (phone.signIn !== signIn) turnAwayThoseOf([phone]);
 
-  const before = { keys: { ...phone.keys }, sealKey: phone.sealKey, name: phone.name, platform: phone.platform, previous: phone.previous };
   const viewBefore = phone.view;
   const held = phone.keys[door];
   const keepSeal = sameSeal || held === null;
   const earlier = earlierKeys(phone);
   const view = (kid ?? phone).view;
-  Object.assign(phone, {
+  const changed = {
     // A new seal key is a new start: the key for home ends with the old one, and the phone asks for another when it
     // next can (`giveHomeKey`). Otherwise one asked for with a key that was copied would outlive signing in again.
     keys: keepSeal ? { ...phone.keys, [door]: secretHash } : { home: null, remote: null, [door]: secretHash },
@@ -478,15 +503,29 @@ async function giveNewKey(phone: PhoneEntry, { name, platform, signIn, door, sam
     // what was asked for with the key that went ends with that key (`keyStillGood`).
     viewChanges: keepSeal && sameView(viewBefore, view) ? phone.viewChanges : phone.viewChanges + 1,
     lastSeenAt: Date.now(),
-  });
+  };
+  Object.assign(phone, changed);
   const hub = hubIdOf(file);
   notePhonesChanged();
   try {
     await save();
   } catch (error) {
-    // The new key is never handed over, so the old one goes on working.
-    if (phone.keys[door] === secretHash) {
+    // The new key is never handed over and the phone is told this did not
+    // happen, so none of it did: the old key goes on working, the phone has
+    // the account sign-in and the view it had, the entries folded into it are
+    // back, and the sign-in it had is not turned away. Unless something else
+    // happened to it meanwhile (a newer key, or it was removed), which stands.
+    const now = phoneKeysFile();
+    if (phone.keys[door] === secretHash && now.phones.includes(phone)) {
       Object.assign(phone, before);
+      // A switch of view made meanwhile is somebody else's, and stays.
+      if (phone.signIn === changed.signIn) phone.signIn = alsoBefore.signIn;
+      if (phone.view === changed.view && phone.viewChanges === changed.viewChanges) Object.assign(phone, { view: alsoBefore.view, viewChanges: alsoBefore.viewChanges });
+      if (phone.lastSeenAt === changed.lastSeenAt) phone.lastSeenAt = alsoBefore.lastSeenAt;
+      now.phones.push(...folded.filter((entry) => !now.phones.some(({ id }) => id === entry.id)));
+      // Only the sign-in this turned away. One that was on the list before stays on it.
+      const turnedAwayHere = alsoBefore.signIn !== null && alsoBefore.signIn !== signIn && !turnedAwayBefore.includes(alsoBefore.signIn);
+      if (turnedAwayHere) now.turnedAway = now.turnedAway.filter((id) => id !== alsoBefore.signIn);
       notePhonesChanged();
     }
     throw error;
@@ -663,7 +702,7 @@ export async function changePhoneView(id: string, mark: string | null, view: Pho
   const before = phone.view;
   phone.view = view;
   phone.viewChanges += 1;
-  if (view.kind === 'grownUp') forgetKidViewOf(phone.installId);
+  if (view.kind === 'grownUp') forgetKidViewOf(phone);
   notePhonesChanged();
   try {
     await save();

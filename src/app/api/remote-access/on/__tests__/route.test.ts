@@ -14,6 +14,9 @@ import { POST as TURN_ON, DELETE as TURN_OFF } from '../route';
 import { PUT as SAVE_NETWORKS } from '../../../auth/ip-allowlist/route';
 import { POST as PASSWORD } from '../../../auth/password/route';
 
+/** The address the home has on the internet: a sign-in made through the remote door is good there and nowhere else. */
+const OUTSIDE = 'smith.example';
+
 /**
  * Turning remote access on and off through the real handlers, the real
  * controller, the real door and a real child process: the stand-in helper
@@ -47,11 +50,14 @@ function json(body: unknown, status = 200): Response {
 
 async function request(method: string, url: string, opts: { remote?: boolean; signedIn?: boolean; body?: unknown } = {}): Promise<NextRequest> {
   const headers = new Headers();
-  if (opts.remote) headers.set('x-hs-remote', '1');
+  if (opts.remote) {
+    headers.set('x-hs-remote', '1');
+    headers.set('host', OUTSIDE);
+  }
   if (opts.body !== undefined) headers.set('content-type', 'application/json');
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch, opts.remote ? OUTSIDE : undefined)}`);
   }
   return new NextRequest(`http://localhost${url}`, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
 }

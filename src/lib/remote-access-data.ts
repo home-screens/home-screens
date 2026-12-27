@@ -52,10 +52,21 @@ export interface HubLink {
   /**
    * The hub turns remote access on by itself once it can, because it was
    * linked to do just that. Read through `stillToOpen`, which knows when
-   * that is over.
+   * that is over: the first time it is turned on or off, or a few days after
+   * linking.
    */
   opensItself: boolean;
 }
+
+/**
+ * How long after linking a hub goes on offering to open its address by
+ * itself. Three days: long enough for a family that links on a Friday
+ * evening and chooses its address over the weekend, and short enough that
+ * whoever linked still remembers the page saying it would. After that the
+ * address opens only when a grown-up at home presses the button, so a hub
+ * linked months ago is never opened by a choice made on the website alone.
+ */
+export const OPENS_ITSELF_FOR_MS = 3 * 24 * 60 * 60_000;
 
 /** How long a key the service says it does not know is kept, and asked about again, before the hub gives the link up. */
 const KEY_REFUSED_FORGET_MS = 24 * 60 * 60_000;
@@ -163,6 +174,13 @@ export interface AccessState {
   /** The family's address as the service last gave it. */
   address: string | null;
   /**
+   * The hub is opening the address with nobody at home having pressed
+   * anything (just linked, a subscription renewed, an address changed on the
+   * website), so what passes by itself is tried again. Kept here so a
+   * restart part way goes on being as patient.
+   */
+  byItself: boolean;
+  /**
    * The hub closed the address and the service has not heard: it still holds
    * the line, and would call this Home Screens offline. Asked again until it
    * answers.
@@ -170,7 +188,7 @@ export interface AccessState {
   cutOffOwed: boolean;
 }
 
-export const ACCESS_OFF: AccessState = { wanted: false, stopped: null, failed: null, proved: false, address: null, cutOffOwed: false };
+export const ACCESS_OFF: AccessState = { wanted: false, stopped: null, failed: null, proved: false, address: null, byItself: false, cutOffOwed: false };
 
 export interface RemoteAccessFile {
   linking: PendingLink | null;
@@ -188,7 +206,7 @@ const PROBLEMS: readonly TurnOnProblem[] = ['unreachable', 'tooMany', 'busy', 'u
 
 function cleanAccess(raw: unknown): AccessState | null {
   if (!raw || typeof raw !== 'object') return null;
-  const access = raw as { wanted?: unknown; stopped?: unknown; failed?: { step?: unknown; problem?: unknown } | null; proved?: unknown; address?: unknown; cutOffOwed?: unknown };
+  const access = raw as { wanted?: unknown; stopped?: unknown; failed?: { step?: unknown; problem?: unknown } | null; proved?: unknown; address?: unknown; byItself?: unknown; cutOffOwed?: unknown };
   const failed = access.failed && STEPS.includes(access.failed.step as TurnOnStep) && PROBLEMS.includes(access.failed.problem as TurnOnProblem)
     ? { step: access.failed.step as TurnOnStep, problem: access.failed.problem as TurnOnProblem }
     : null;
@@ -198,6 +216,7 @@ function cleanAccess(raw: unknown): AccessState | null {
     failed,
     proved: access.proved === true,
     address: isText(access.address) ? access.address : null,
+    byItself: access.byItself === true,
     cutOffOwed: access.cutOffOwed === true,
   };
 }
@@ -257,10 +276,14 @@ export async function readRemoteAccess(): Promise<RemoteAccessFile> {
 /**
  * Whether this hub still has to turn remote access on by itself after being
  * linked. Over for good the first time it is turned on or off, by the hub or
- * by a grown-up: either writes `access`.
+ * by a grown-up: either writes `access`. Over as well once the link is a few
+ * days old (`OPENS_ITSELF_FOR_MS`): from then the page offers the button. A
+ * clock that reads earlier than the link was made (a Pi before the network
+ * has set it) counts as just linked.
  */
-export function stillToOpen(file: RemoteAccessFile): boolean {
-  return file.linked?.opensItself === true && file.linked.refusedSince === null && file.access === null;
+export function stillToOpen(file: RemoteAccessFile, now: number): boolean {
+  return file.linked?.opensItself === true && file.linked.refusedSince === null && file.access === null
+    && now - file.linked.linkedAt < OPENS_ITSELF_FOR_MS;
 }
 
 /** A new code is on the screen. Whatever the last try ended with is forgotten. */

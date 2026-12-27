@@ -7,7 +7,7 @@ import {
   createRemoteDoor, cameFromTunnel, tunnelCheckFrom, RemoteDoorPortClash, startRemoteDoor, type RemoteDoorOptions,
   closeRemoteDoorForAccess, closeWhenHubStops, doorIsWhereServiceSends, expectReachCheck, openRemoteDoorForAccess, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from '../remote-door';
-import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret, isRemoteRequest, setDoorSecret } from '../remote-request';
+import { DOOR_DIRECT_HEADER, DOOR_SECRET_HEADER, REMOTE_HEADER, cameStraightToDoor, getDoorSecret, isRemoteRequest, setDoorSecret } from '../remote-request';
 import { CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER, remoteVisitorIp } from '../client-ip';
 import { stampClientIp } from '../server-ip-patch';
 import { PHONE_REFUSALS } from '../phone-refusals';
@@ -381,6 +381,23 @@ describe('the remote stamp', () => {
     expect(req.headers[FORWARDED_HEADER]).toBe('1');
     expect(req.headers[VIA_TRUSTED_PROXY_HEADER]).toBe('1');
     expect(req.headers[DOOR_SECRET_HEADER]).toBeUndefined();
+  });
+
+  it('says whether the door was reached without the tunnel on the door\'s word alone', () => {
+    setDoorSecret(SECRET);
+    const straight = request({ [DOOR_SECRET_HEADER]: SECRET, [DOOR_DIRECT_HEADER]: '1' });
+    expect(stampClientIp(straight, [])).toBe(true);
+    expect(cameStraightToDoor(asRequest(straight))).toBe(true);
+    const byTunnel = request({ [DOOR_SECRET_HEADER]: SECRET });
+    expect(stampClientIp(byTunnel, [])).toBe(true);
+    expect([byTunnel.headers[DOOR_DIRECT_HEADER], cameStraightToDoor(asRequest(byTunnel))]).toEqual(['0', false]);
+    // At home it is nobody's to say, and means nothing.
+    const atHome = request({ [DOOR_DIRECT_HEADER]: '1' }, '192.168.1.50');
+    expect(stampClientIp(atHome, [])).toBe(true);
+    expect([atHome.headers[DOOR_DIRECT_HEADER], cameStraightToDoor(asRequest(atHome))]).toEqual(['0', false]);
+    const guessed = request({ [DOOR_SECRET_HEADER]: 'a-guess', [DOOR_DIRECT_HEADER]: '1' });
+    expect(stampClientIp(guessed, [])).toBe(false);
+    expect(guessed.headers[DOOR_DIRECT_HEADER]).toBeUndefined();
   });
 
   // A secret that does not prove the door says nothing about which door the

@@ -8,7 +8,8 @@ import { PHONE_KEYS_PATH } from '../phone-keys-file';
  * view for that person stays in kid view and is for nobody from then on: never
  * for all the children, and never a grown-up's again without the password.
  * The same goes for the kid view kept of a phone that went (`gone`), which is
- * the view its copy of the app comes back in on a hub with no password.
+ * the view it comes back in: its copy of the app on a hub with no password,
+ * or a phone from the account that signed itself out.
  */
 function withoutPeople(doc: Doc, keep: (memberId: string) => boolean): Doc {
   let changed = false;

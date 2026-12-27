@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
     if (!authEnabled) await keepShowingWallsOnFirstPassword();
 
     const onPhone = await phoneBehind(request) !== null;
-    const token = await setPassword(newPassword);
+    const token = await setPassword(newPassword, request);
     clearAuthCache();
     // A new password that is not fit for outside closes the family's address.
     recheckRemoteAccessOnceAnswered();

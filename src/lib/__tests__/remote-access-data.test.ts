@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import {
-  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, keyRefusedAgain, noteKeyStanding, readRemoteAccess, saveHubLink, savePendingLink,
-  updateAccess,
+  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, keyRefusedAgain, noteKeyStanding, OPENS_ITSELF_FOR_MS, readRemoteAccess, saveHubLink,
+  savePendingLink, stillToOpen, updateAccess,
   type KeyRefusal, type PendingLink,
 } from '../remote-access-data';
 
@@ -148,13 +148,48 @@ describe('data/remote-access.json', () => {
     await expect(readRemoteAccess()).rejects.toThrow();
   });
 
+  describe('the offer to open the address by itself after linking', () => {
+    const DAY = 24 * 60 * 60_000;
+    const linkedAt = 1_000_000;
+    const offered = async (opensItself = true) => {
+      await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt, opensItself });
+      return readRemoteAccess();
+    };
+
+    it('stands for three days from linking, and is over from then on', async () => {
+      const file = await offered();
+      expect(OPENS_ITSELF_FOR_MS).toBe(3 * DAY);
+      expect(stillToOpen(file, linkedAt)).toBe(true);
+      expect(stillToOpen(file, linkedAt + 3 * DAY - 1)).toBe(true);
+      expect(stillToOpen(file, linkedAt + 3 * DAY)).toBe(false);
+      expect(stillToOpen(file, linkedAt + 150 * DAY)).toBe(false);
+    });
+
+    it('counts a clock that reads earlier than the link as just linked', async () => {
+      expect(stillToOpen(await offered(), linkedAt - 30 * DAY)).toBe(true);
+    });
+
+    it('is never made to a hub that was not linked to open itself, and is over once remote access is turned on or off', async () => {
+      expect(stillToOpen(await offered(false), linkedAt)).toBe(false);
+      await offered();
+      await updateAccess(HUB_KEY, (before) => before);
+      expect(stillToOpen(await readRemoteAccess(), linkedAt)).toBe(false);
+    });
+
+    it('is not made while the service does not know the key', async () => {
+      await offered();
+      await noteKeyStanding(HUB_KEY, linkedAt);
+      expect(stillToOpen(await readRemoteAccess(), linkedAt)).toBe(false);
+    });
+  });
+
   describe('whether the address is meant to be open', () => {
-    const ON = { wanted: true, stopped: null, failed: null, proved: true, address: 'https://smith.example', cutOffOwed: false } as const;
+    const ON = { wanted: true, stopped: null, failed: null, proved: true, address: 'https://smith.example', byItself: false, cutOffOwed: false } as const;
 
     it('is kept for the hub linked with that key, and for no other', async () => {
       await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
       expect(await updateAccess(HUB_KEY, (before) => {
-        expect(before).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null, cutOffOwed: false });
+        expect(before).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null, byItself: false, cutOffOwed: false });
         return { ...ON };
       })).toEqual(ON);
       expect((await readRemoteAccess()).access).toEqual(ON);
@@ -175,7 +210,7 @@ describe('data/remote-access.json', () => {
       await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 });
       await updateAccess(HUB_KEY, () => ({ ...ON, wanted: false, stopped: 'networks', failed: { step: 'fetch', problem: 'download' } }));
       const raw = JSON.parse(await fs.readFile(FILE(), 'utf8'));
-      expect(Object.keys(raw.access).sort()).toEqual(['address', 'cutOffOwed', 'failed', 'proved', 'stopped', 'wanted']);
+      expect(Object.keys(raw.access).sort()).toEqual(['address', 'byItself', 'cutOffOwed', 'failed', 'proved', 'stopped', 'wanted']);
       expect((await fs.stat(FILE())).mode & 0o777).toBe(0o600);
     });
 
@@ -185,7 +220,7 @@ describe('data/remote-access.json', () => {
         linked: { hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5 },
         access: { wanted: 'yes', stopped: 'boredom', failed: { step: 'fly', problem: 'download' }, proved: 1, address: 7 },
       }));
-      expect((await readRemoteAccess()).access).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null, cutOffOwed: false });
+      expect((await readRemoteAccess()).access).toEqual({ wanted: false, stopped: null, failed: null, proved: false, address: null, byItself: false, cutOffOwed: false });
       await fs.writeFile(FILE(), JSON.stringify({ linked: null, access: { ...ON } }));
       expect((await readRemoteAccess()).access).toBeNull();
     });

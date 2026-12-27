@@ -8,7 +8,7 @@ import {
   parseTarget,
   type DoorRequest,
 } from '../remote-door-policy';
-import { DOOR_SECRET_HEADER } from '../remote-request';
+import { DOOR_DIRECT_HEADER, DOOR_SECRET_HEADER } from '../remote-request';
 
 const stranger = (over: Partial<DoorRequest>): DoorRequest => ({
   method: 'GET',
@@ -116,6 +116,11 @@ describe('what a phone\'s key opens from outside', () => {
     expect(phone('GET', '/api/phone/me', { waitMs: 5000 })).toEqual({ action: 'phone-wait', waitMs: 5000 });
     expect(phone('GET', '/api/config', { waitMs: 0 })).toEqual({ action: 'refuse', status: 401 });
     expect(phone('GET', '/api/phone/me', 'none')).toEqual({ action: 'refuse', status: 401 });
+  });
+
+  it('never calls a key bad while the list of phones cannot be read, on a route of its own', () => {
+    expect(phone('GET', '/api/phone/me', 'unreadable')).toEqual({ action: 'phone-unreadable' });
+    expect(phone('GET', '/api/config', 'unreadable')).toEqual({ action: 'refuse', status: 401 });
   });
 
   it('opens nothing on a hub with no password or one too short', () => {
@@ -304,7 +309,13 @@ describe('headersForHub', () => {
       'x-real-ip': '192.168.1.10',
       forwarded: 'for=192.168.1.10',
     }, 's3cret', false);
-    expect(out).toEqual({ host: 'home.example', [DOOR_SECRET_HEADER]: 's3cret' });
+    // And the hub is told that it was not the tunnel asking.
+    expect(out).toEqual({ host: 'home.example', [DOOR_SECRET_HEADER]: 's3cret', [DOOR_DIRECT_HEADER]: '1' });
+  });
+
+  it('never lets a visitor say for itself whether it came by the tunnel', () => {
+    expect(headersForHub({ host: 'home.example', [DOOR_DIRECT_HEADER]: '0' }, 's3cret', false)).toEqual({ host: 'home.example', [DOOR_SECRET_HEADER]: 's3cret', [DOOR_DIRECT_HEADER]: '1' });
+    expect(headersForHub({ host: 'home.example', [DOOR_DIRECT_HEADER]: '1' }, 's3cret', true)).toEqual({ host: 'home.example', [DOOR_SECRET_HEADER]: 's3cret' });
   });
 
   it('passes the visitor\'s own headers and adds the secret', () => {

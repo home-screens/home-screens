@@ -14,8 +14,8 @@
  */
 
 import {
-  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, readRemoteAccess, saveHubLink, savePendingLink,
-  stillToOpen,
+  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, OPENS_ITSELF_FOR_MS, readRemoteAccess, saveHubLink,
+  savePendingLink, stillToOpen,
 } from './remote-access-data';
 import { createRemoteLine, type RemoteLineDeps } from './remote-access-line';
 import { linkedStepFrom, type LinkedStep, type RemoteAccessStatus } from './remote-access-view';
@@ -44,6 +44,8 @@ export type RemoteAccessLinkFacts = Pick<RemoteAccessStatus, 'serviceConfigured'
 export type RemoteAccessRefusal =
   /** The service could not be asked. Nothing changed. */
   | 'serviceUnreachable'
+  /** Removing was asked for and the service could not be told. The address is closed; the link and the helper are kept to try again with. */
+  | 'stillLinked'
   /** The service is turning this hub's network away for asking too often. */
   | 'tooMany'
   /** Linking was asked for on a hub that is linked. */
@@ -72,7 +74,7 @@ export interface RemoteAccessController {
   turnOn(): Promise<RemoteAccessOutcome>;
   /** Closes the address for now, or cancels turning on. The link, the helper and the address are kept. */
   turnOff(): Promise<void>;
-  /** The password or the network rule changed: turns remote access off if the hub is no longer fit to be open. */
+  /** The password or the network rule changed: turns remote access off if the hub is no longer fit to be open, and on if a hub that was just linked was waiting on that. */
   recheck(): Promise<void>;
   /** Picks the waiting back up after a restart. Safe to call at any time. */
   resume(): Promise<void>;
@@ -94,12 +96,23 @@ const STANDING_FRESH_MS = 10_000;
 const KEY_REFUSED_ASK_MS = 15 * 60_000;
 /**
  * How often a hub that was just linked looks whether it can open its address
- * yet: soon while somebody is likely choosing it on the website, and now and
- * then once they have left it for later.
+ * yet: soon while somebody is likely choosing it on the website, now and
+ * then for the rest of the day, and once an hour after that until the offer
+ * runs out (`OPENS_ITSELF_FOR_MS`). Every look asks the service, and every
+ * linked hub that has not opened yet is looking.
  */
 const OPEN_ASK_SOON_MS = 15_000;
 const OPEN_ASK_LATER_MS = 5 * 60_000;
+const OPEN_ASK_RARELY_MS = 60 * 60_000;
 const OPEN_ASK_SOON_FOR_MS = 60 * 60_000;
+const OPEN_ASK_LATER_FOR_MS = 24 * 60 * 60_000;
+
+/**
+ * What stops the hub opening its address by itself that no amount of
+ * waiting changes: somebody at home has to set a password, switch a rule
+ * off, or restart Home Screens with other settings or a newer release.
+ */
+const NEEDS_SOMEBODY_AT_HOME: readonly RemoteAccessRefusal[] = ['blocked', 'doorMoved', 'cannotRun', 'updateNeeded'];
 
 interface Standing {
   hubKey: string;
@@ -126,6 +139,13 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
   let refused: { hubKey: string; stop: () => void } | null = null;
   /** The key of the hub waiting to open its address by itself, and the way to stop waiting. */
   let opening: { hubKey: string; stop: () => void } | null = null;
+  /**
+   * The key of a hub that would open its address by itself and cannot until
+   * somebody at home changes something. No clock runs for it: the page being
+   * read, the password or the network rule changing, and a restart each try
+   * again.
+   */
+  let held: string | null = null;
   /** One change at a time: two presses of a button must not ask for two codes. */
   let turn: Promise<unknown> = Promise.resolve();
 
@@ -187,34 +207,52 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
   });
   const helper = deps.line.helper ? HELPER_KIND[deps.line.helper.kind] : 'none';
 
+  function stopWaitingToOpen(): void {
+    opening?.stop();
+    opening = null;
+  }
+
   /**
    * Turns remote access on for a hub that was just linked, with nobody
    * pressing anything: linking is what the family asked for. Until it can be
-   * (no address chosen yet, a password still to set, the service out of
-   * reach) it looks again later, whether or not the page is open.
+   * (no address chosen yet, the service out of reach) it looks again later,
+   * whether or not the page is open, less and less often, and for a few days
+   * at most. After that the page's own button is the way. What only somebody
+   * at home can put right (a password still to set) is not waited on by the
+   * clock at all.
    */
   async function openAfterLinking(): Promise<void> {
     let file = await readRemoteAccess();
-    if (stillToOpen(file)) {
-      await turnOn(true);
+    let outcome: RemoteAccessOutcome | null = null;
+    if (stillToOpen(file, deps.now())) {
+      outcome = await turnOn(true);
       file = await readRemoteAccess();
     }
-    if (!file.linked || !stillToOpen(file)) {
-      opening?.stop();
-      opening = null;
+    if (!file.linked || !stillToOpen(file, deps.now())) {
+      stopWaitingToOpen();
+      held = null;
       return;
     }
+    if (outcome && !outcome.ok && NEEDS_SOMEBODY_AT_HOME.includes(outcome.refusal)) {
+      stopWaitingToOpen();
+      held = file.linked.hubKey;
+      return;
+    }
+    held = null;
     waitToOpen(file.linked.hubKey, file.linked.linkedAt);
   }
 
   function waitToOpen(hubKey: string, linkedAt: number): void {
     opening?.stop();
     // A Pi whose clock has not been set yet can be before the link was made: that counts as soon.
-    const soon = deps.now() - linkedAt < OPEN_ASK_SOON_FOR_MS;
-    opening = {
-      hubKey,
-      stop: deps.later(soon ? OPEN_ASK_SOON_MS : OPEN_ASK_LATER_MS, () => openOrWait(hubKey, linkedAt)),
-    };
+    const age = deps.now() - linkedAt;
+    if (age >= OPENS_ITSELF_FOR_MS) {
+      opening = null;
+      return;
+    }
+    const pace = age < OPEN_ASK_SOON_FOR_MS ? OPEN_ASK_SOON_MS : age < OPEN_ASK_LATER_FOR_MS ? OPEN_ASK_LATER_MS : OPEN_ASK_RARELY_MS;
+    // Never past the end of the offer: the look that falls there finds it over and sets no other.
+    opening = { hubKey, stop: deps.later(Math.min(pace, OPENS_ITSELF_FOR_MS - age), () => openOrWait(hubKey, linkedAt)) };
   }
 
   /** `openAfterLinking`, for when nobody is waiting on how it went: a file that could not be read or written this once is tried again. */
@@ -294,7 +332,9 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       if (refused?.hubKey !== file.linked.hubKey) askAgainLater(file.linked.hubKey);
       return;
     }
-    if (stillToOpen(file) && opening?.hubKey !== file.linked.hubKey) waitToOpen(file.linked.hubKey, file.linked.linkedAt);
+    if (stillToOpen(file, deps.now()) && opening?.hubKey !== file.linked.hubKey && held !== file.linked.hubKey) {
+      waitToOpen(file.linked.hubKey, file.linked.linkedAt);
+    }
     await line.resume(file.linked.hubKey, file.access);
   }
 
@@ -323,7 +363,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
           const file = await readRemoteAccess();
           await line.resume(hubKey, file.access);
           // One that was still to open for the first time goes on waiting to.
-          if (file.linked && stillToOpen(file)) waitToOpen(hubKey, file.linked.linkedAt);
+          if (file.linked && stillToOpen(file, deps.now())) waitToOpen(hubKey, file.linked.linkedAt);
         }
       } else if (answer && answer.reason === 'refused' && answer.code === 'hub.notRecognised') {
         // The service does not know this key: the hub was unlinked on the
@@ -358,7 +398,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       // The service stopped knowing the key while it was asked: read again.
       if (!now) return { serviceConfigured, helper, ended: (await readRemoteAccess()).ended, linking: null, linked: null };
       // An address chosen a moment ago opens now, so the page never offers a button for what happens by itself.
-      if (now.step === 'ready' && now.reachable && stillToOpen(file)) await openAfterLinking();
+      if (now.step === 'ready' && now.reachable && stillToOpen(file, deps.now())) await openAfterLinking();
       // What the service said may have turned remote access off: read that again.
       const access = (await readRemoteAccess()).access;
       return {
@@ -443,16 +483,23 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         await giveUpCode();
         return { ok: true };
       }
-      // The address closes and the helper goes first, whatever the service says next.
-      await line.turnOff(file.linked.hubKey);
-      await line.remove();
-      if (!deps.service) return { ok: false, refusal: 'serviceUnreachable' };
-      const answer = await deps.service.unlink(file.linked.hubKey);
+      const { hubKey } = file.linked;
+      // The address closes first, whatever the service says next.
+      await line.turnOff(hubKey);
+      const answer = deps.service ? await deps.service.unlink(hubKey) : null;
       // A key the service no longer knows is already unlinked there.
-      const gone = answer.ok || (answer.reason === 'refused' && answer.status === 401);
-      if (!gone) return { ok: false, refusal: 'serviceUnreachable' };
-      await forgetHubLink(file.linked.hubKey, null);
+      const gone = answer !== null && (answer.ok || (answer.reason === 'refused' && answer.status === 401));
+      if (!gone) {
+        // Nothing is half removed: this is a hub that was turned off, with its link and its helper,
+        // and the service is told the address closed as soon as it can be, as after turning off.
+        line.letGo(hubKey);
+        return { ok: false, refusal: 'stillLinked' };
+      }
+      await line.remove();
+      await forgetHubLink(hubKey, null);
       stopAskingAgain();
+      stopWaitingToOpen();
+      held = null;
       standing = null;
       return { ok: true };
     });
@@ -463,7 +510,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     return inTurn(async () => {
       const file = await readRemoteAccess();
       // Turned on or off by a grown-up while this waited its turn.
-      if (byItself && !stillToOpen(file)) return { ok: true };
+      if (byItself && !stillToOpen(file, deps.now())) return { ok: true };
       if (!file.linked) return { ok: false, refusal: 'notLinked' };
       const now = await standingFor(file.linked.hubKey);
       if (!now || now.keyRefused) return { ok: false, refusal: 'notLinked' };
@@ -491,5 +538,13 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     });
   }
 
-  return { facts, startLinking, cancelLinking, remove, turnOn: () => turnOn(), turnOff, recheck: () => line.recheck(), resume };
+  /** The password or the network rule changed: closes an address the hub is no longer fit to have open, and opens one that was only waiting on that. */
+  async function recheck(): Promise<void> {
+    await line.recheck();
+    if (held === null) return;
+    const file = await readRemoteAccess();
+    if (file.linked?.hubKey === held) await openOrWait(file.linked.hubKey, file.linked.linkedAt);
+  }
+
+  return { facts, startLinking, cancelLinking, remove, turnOn: () => turnOn(), turnOff, recheck, resume };
 }

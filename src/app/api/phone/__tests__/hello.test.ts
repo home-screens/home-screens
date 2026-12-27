@@ -12,7 +12,8 @@ import { currentSignInMark } from '@/lib/auth';
 import { createPhone, phoneUsingKey, phoneWithKey } from '@/lib/phone-keys';
 import { EARLIER_KEY_LIFE_MS, __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { HOME_PROOF_USE, proofForPhone } from '@/lib/phone-proof';
-import { REMOTE_HEADER } from '@/lib/remote-request';
+import { DOOR_DIRECT_HEADER, REMOTE_HEADER } from '@/lib/remote-request';
+import { seedDataFile } from '@/test-utils';
 
 const PASSWORD = 'a-long-password-for-tests';
 const NONCE = Buffer.from([...Array(32).keys()]).toString('base64');
@@ -51,6 +52,35 @@ describe('POST /api/phone/hello', () => {
     // Passed on from somebody else's address, the answer is another one.
     const { proof } = await (await askAt('other.homescreens.link', { phone: phone.id, nonce: NONCE })).json() as { proof: string };
     expect(proof).not.toBe(proofForPhone(phone, NONCE, HOST));
+  });
+
+  describe('asked at the remote door itself, by something that is not the tunnel', () => {
+    const OLD = 'old-name.homescreens.link';
+    const straight = (host: string, body: unknown) => hello.POST(request('/api/phone/hello', body, { host, [REMOTE_HEADER]: '1', [DOOR_DIRECT_HEADER]: '1' }));
+    const linkedAt = (address: string | null) => seedDataFile('data/remote-access.json', {
+      linking: null, ended: null,
+      linked: { hubKey: `hsk_${'k'.repeat(40)}`, label: 'Home', linkedAt: 1 },
+      access: { wanted: true, stopped: null, failed: null, proved: true, address, cutOffOwed: false },
+    });
+
+    it('proves itself for the family\'s own address, never for one the caller names', async () => {
+      await linkedAt(`https://${HOST}`);
+      const phone = await phoneIn();
+      // Somebody at home passes on a question a phone asked at the address the family used to have.
+      const { proof } = await (await straight(OLD, { phone: phone.id, nonce: NONCE })).json() as { proof: string };
+      expect(proof).not.toBe(proofForPhone(phone, NONCE, OLD));
+      expect(proof).toBe(proofForPhone(phone, NONCE, HOST));
+      // The tunnel says where a question was sent, and is taken at its word as before.
+      expect(await (await askAt(OLD, { phone: phone.id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone(phone, NONCE, OLD) });
+    });
+
+    it('answers for the address asked on a hub that has no address of its own to hold it to', async () => {
+      const phone = await phoneIn();
+      await fs.rm(path.join(process.cwd(), 'data', 'remote-access.json'), { force: true });
+      expect(await (await straight(HOST, { phone: phone.id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone(phone, NONCE, HOST) });
+      await linkedAt(null);
+      expect(await (await straight(HOST, { phone: phone.id, nonce: NONCE })).json()).toEqual({ app: 1, proof: proofForPhone(phone, NONCE, HOST) });
+    });
   });
 
   it('also proves itself with the keys the phone had before, while the phone may not have got its new ones', async () => {

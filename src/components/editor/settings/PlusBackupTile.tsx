@@ -10,10 +10,10 @@ import StatusDot from '@/components/ui/StatusDot';
 import { CHECKBOX_CLASS, MODAL_INPUT_CLASS } from '@/components/ui/input-classes';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
 import { useFormattingLocale, useTranslate } from '@/i18n';
-import { MIN_PASSPHRASE_LENGTH } from '@/lib/backup-credentials-types';
 import { formatBytes } from '@/lib/format-bytes';
 import { downloadBlob } from '@/lib/download';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
+import { REMOTE_MIN_PASSWORD_LENGTH, remotePasswordProblem } from '@/lib/remote-password';
 import { recoverySheetHtml, recoverySheetText, type RecoverySheetWords } from '@/lib/recovery-sheet';
 import { settingsPlaceText } from '@/lib/settings-route';
 import { formatDateInTZ } from '@/lib/timezone';
@@ -44,7 +44,17 @@ export function plusTileShown(away: AwayBackups): boolean {
 export function awaySendError(o: NonNullable<AwayBackups['overview']>, { lastError, pending }: AutoBackupStatus['away']) {
   if (!o.on) return null;
   if (lastError === 'plus-needed' && o.subscribed === true) return pending ? 'failed' : null;
+  // A longer password has been chosen since: the next backup goes.
+  if (lastError === 'weak-password' && !passwordTooWeak(o)) return null;
   return lastError;
+}
+
+/**
+ * The saved backup password is too short, or one lots of people use, to lock
+ * a backup that leaves the home. The hub will not send with it.
+ */
+function passwordTooWeak(o: NonNullable<AwayBackups['overview']>): boolean {
+  return o.hasBackupPassword && o.backupPasswordFit === false;
 }
 
 /** The third place a backup is kept: Home Screens Plus, away from home. */
@@ -107,6 +117,11 @@ export default function PlusBackupTile({ away, status, backup, when }: { away: A
         </div>
       )}
       {!kept && o.problem && <p className="mt-2 text-[11.5px] text-hs-text-muted">{t(`${P}.tile.unreachable`)}</p>}
+      {sendError === 'weak-password' && !ended && (
+        <Button variant="primary" size="sm" className="mt-3" onClick={() => setTurningOn(true)} disabled={o.fromOutside} data-testid="plus-longer-password">
+          {t(`${P}.tile.longerPassword`)}
+        </Button>
+      )}
       {o.hasRecoveryCode && o.on && <SeeCodeButton className="mt-2" disabled={o.fromOutside} />}
       {!o.on && !ended && (
         <Button variant="primary" size="sm" className="mt-3" onClick={() => setTurningOn(true)} disabled={o.fromOutside} data-testid="plus-turn-on">
@@ -134,14 +149,14 @@ export function HomeOnlyHint() {
 }
 
 /** Refusal codes the window has its own words for; anything else gets the general line. */
-const PROBLEMS = ['awayBackup.notLinked', 'awayBackup.plusNeeded', 'awayBackup.unreachable', 'awayBackup.noEditorPassword', 'awayBackup.noPassword'];
+const PROBLEMS = ['awayBackup.notLinked', 'awayBackup.plusNeeded', 'awayBackup.unreachable', 'awayBackup.noEditorPassword', 'awayBackup.noPassword', 'awayBackup.weakPassword'];
 
 /**
  * Two steps in one window: what turning on does (and a backup password, for
- * a home with none), then the recovery code, which has to be saved before
- * anything is sent.
+ * a home with none or with one too short to leave the home), then the
+ * recovery code, which has to be saved before anything is sent.
  */
-export function TurnOnWindow({ away, needsPassword, editorPasswordSet, savePassword, onClose }: {
+export function TurnOnWindow({ away, needsPassword: hasNone, editorPasswordSet, savePassword, onClose }: {
   away: AwayBackups;
   needsPassword: boolean;
   /** Without one the hub refuses, so the window says so before anything is typed. */
@@ -161,10 +176,15 @@ export function TurnOnWindow({ away, needsPassword, editorPasswordSet, savePassw
   const [again, setAgain] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const passwordReady = !needsPassword || (password.length >= MIN_PASSPHRASE_LENGTH && password === again);
+  // Kept from when the window opened: saving a longer one must not swap the words under the person typing.
+  const [replaces] = useState(() => !hasNone && !!away.overview && passwordTooWeak(away.overview));
+  const needsPassword = hasNone || replaces;
+  // The hub's own rule, so a password it would refuse is never saved first.
+  const passwordProblem = remotePasswordProblem(password);
+  const passwordReady = !needsPassword || (passwordProblem === null && password === again);
   const say = (refusal: string) => setProblem(refusal === HOME_ONLY
     ? t(HOME_ONLY_WORDS)
-    : t(`${P}.turnOn.problems.${PROBLEMS.includes(refusal) ? refusal.slice('awayBackup.'.length) : 'failed'}`, { place }));
+    : t(`${P}.turnOn.problems.${PROBLEMS.includes(refusal) ? refusal.slice('awayBackup.'.length) : 'failed'}`, { place, count: REMOTE_MIN_PASSWORD_LENGTH }));
 
   const next = async () => {
     setBusy(true);
@@ -211,7 +231,7 @@ export function TurnOnWindow({ away, needsPassword, editorPasswordSet, savePassw
           ) : (
             <>
               <p className="text-sm leading-relaxed text-hs-text-body">{t(`${P}.turnOn.what`)}</p>
-              <p className="mt-2.5 text-sm leading-relaxed text-hs-text-body">{t(`${P}.turnOn.${needsPassword ? 'choosePassword' : 'locked'}`)}</p>
+              <p className="mt-2.5 text-sm leading-relaxed text-hs-text-body">{t(`${P}.turnOn.${replaces ? 'longerPassword' : needsPassword ? 'choosePassword' : 'locked'}`, { count: REMOTE_MIN_PASSWORD_LENGTH })}</p>
               {needsPassword && (
                 <div className="mt-4">
                   <label className="mb-1 block text-sm text-hs-text-muted" htmlFor="plus-password">{t('settings.dataPage.backupPassword.passwordLabel')}</label>
@@ -219,7 +239,8 @@ export function TurnOnWindow({ away, needsPassword, editorPasswordSet, savePassw
                   <label className="mb-1 block text-sm text-hs-text-muted" htmlFor="plus-password-again">{t('settings.dataPage.backupPassword.confirmLabel')}</label>
                   <input id="plus-password-again" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} className={`mb-2 ${MODAL_INPUT_CLASS}`} />
                   {again.length > 0 && password !== again && <p className="mb-2 text-xs text-hs-danger" role="alert">{t('settings.dataPage.backupPassword.mismatch')}</p>}
-                  <FieldHint>{t(`${P}.turnOn.passwordHint`, { count: MIN_PASSPHRASE_LENGTH })}</FieldHint>
+                  {passwordProblem === 'common' && <p className="mb-2 text-xs text-hs-danger" role="alert">{t(`${P}.turnOn.commonPassword`)}</p>}
+                  <FieldHint>{t(`${P}.turnOn.passwordHint`, { count: REMOTE_MIN_PASSWORD_LENGTH })}</FieldHint>
                 </div>
               )}
               <FieldHint className="mt-3">{t(`${P}.turnOn.follows`)}</FieldHint>

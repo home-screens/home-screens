@@ -8,6 +8,9 @@ import { readRemoteAccess, saveHubLink } from '@/lib/remote-access-data';
 import { silenceConsole } from '@/test-utils';
 import { POST, DELETE } from '../route';
 
+/** The address the home has on the internet: a sign-in made through the remote door is good there and nowhere else. */
+const OUTSIDE = 'smith.example';
+
 /**
  * Starting and cancelling a link, run for real over a sandboxed data folder
  * with a made-up service behind `fetch`. Timers are held still, so the hub's
@@ -32,10 +35,13 @@ function json(body: unknown, status = 200): Response {
 
 async function request(method: string, opts: { remote?: boolean; signedIn?: boolean } = {}): Promise<NextRequest> {
   const headers = new Headers();
-  if (opts.remote) headers.set('x-hs-remote', '1');
+  if (opts.remote) {
+    headers.set('x-hs-remote', '1');
+    headers.set('host', OUTSIDE);
+  }
   if (opts.signedIn !== false) {
     const state = await readAuthState();
-    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch)}`);
+    if (state.cookieSecret) headers.set('cookie', `${sessionCookieName(opts.remote ? 'remote' : 'home')}=${createSessionCookie(state.cookieSecret, false, state.sessionEpoch, opts.remote ? OUTSIDE : undefined)}`);
   }
   return new NextRequest('http://localhost/api/remote-access/link', { method, headers });
 }

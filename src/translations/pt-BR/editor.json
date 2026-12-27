@@ -10,6 +10,7 @@
       "homeOnly": "Isso só pode ser feito em casa, no seu próprio Wi-Fi.",
       "blocked": "O acesso remoto ainda não pode ser configurado. Esta página diz o que fazer primeiro.",
       "serviceUnreachable": "Não foi possível falar com o serviço de acesso remoto, então nada mudou. Tente de novo daqui a pouco.",
+      "stillLinked": "Não foi possível falar com o serviço de acesso remoto, então este Home Screens continua vinculado. Seu endereço está desligado e nada mais foi removido. Tente remover de novo daqui a pouco.",
       "tooMany": "Foram pedidos códigos demais. Espere alguns minutos e tente de novo.",
       "alreadyLinked": "Este Home Screens já está vinculado.",
       "notLinked": "Este Home Screens ainda não está vinculado a nenhuma conta.",
@@ -1383,6 +1384,7 @@
           "notOn": "Não ativado",
           "turnOn": "Ativar",
           "turnOff": "Desativar",
+          "longerPassword": "Escolher uma senha mais longa",
           "sent": "Trancado · enviado {when}",
           "waiting": "Trancado · será enviado com o próximo backup",
           "room": "{used} de {limit}",
@@ -1395,6 +1397,7 @@
           "errors": {
             "unreachable": "O último backup não pôde ser enviado. Não foi possível acessar o Home Screens Plus. O Home Screens vai tentar de novo.",
             "no-room": "Não há espaço para um novo backup. Exclua alguns no site.",
+            "room-taken": "Não há mais espaço para um novo backup, e tirar os mais antigos deste hub não abriria espaço suficiente. Exclua alguns no site.",
             "wait-for-room": "Ainda não há espaço para um novo backup. O espaço está sendo liberado, e o Home Screens vai tentar de novo no próximo backup. Você não precisa excluir nada.",
             "too-big": "O último backup é grande demais para o Home Screens Plus.",
             "plus-needed": "O último backup não foi enviado. Sua assinatura terminou.",
@@ -1402,6 +1405,7 @@
             "busy": "O Home Screens Plus estava ocupado. O Home Screens vai tentar enviar o backup de novo.",
             "refused": "O Home Screens Plus não aceitou o último backup.",
             "no-password": "O último backup não foi enviado. Escolha primeiro uma senha de backup.",
+            "weak-password": "O último backup não foi enviado. Sua senha de backup é curta demais ou fácil demais de adivinhar para backups guardados fora de casa. Escolha uma mais longa.",
             "failed": "O último backup não pôde ser enviado. O Home Screens vai tentar de novo."
           }
         },
@@ -1411,7 +1415,9 @@
           "what": "Depois de cada backup, este hub o tranca e envia uma cópia para o Home Screens Plus.",
           "locked": "Cada backup é trancado com a sua senha de backup antes de sair da sua casa. Ninguém na Home Screens tem essa senha, então ninguém lá consegue ver o que há nos seus backups, nem abri-los para você caso você perca a senha.",
           "choosePassword": "Escolha uma senha de backup. Cada backup é trancado com ela antes de sair da sua casa. Ninguém na Home Screens tem essa senha, então ninguém lá consegue ver o que há nos seus backups, nem abri-los para você caso você perca a senha.",
+          "longerPassword": "Backups guardados fora de casa precisam de uma senha de backup com {count} caracteres ou mais que não seja fácil de adivinhar. A sua é curta demais ou fácil demais de adivinhar, então escolha uma nova. Cada backup é trancado com ela antes de sair da sua casa, e ninguém na Home Screens tem essa senha.",
           "passwordHint": "Pelo menos {count} caracteres. É a mesma senha de backup que tranca as chaves dentro de um backup.",
+          "commonPassword": "Essa senha é fácil demais de adivinhar. Escolha outra.",
           "follows": "Seus backups automáticos são enviados, com as fotos se o agendamento as incluir.",
           "next": "Avançar",
           "problems": {
@@ -1420,6 +1426,7 @@
             "unreachable": "Não foi possível acessar o Home Screens Plus, então nada foi ativado. Tente de novo em instantes.",
             "noEditorPassword": "Defina primeiro uma senha do editor em {place}.",
             "noPassword": "Escolha primeiro uma senha de backup.",
+            "weakPassword": "Escolha primeiro uma senha de backup mais longa. Ela precisa de {count} caracteres ou mais e não pode ser fácil de adivinhar.",
             "failed": "Não deu certo. Tente de novo."
           }
         },

@@ -17,7 +17,9 @@
  * running, no door left open) and waits for "Try again". A hub whose
  * address has worked before is more patient: the service not answering or
  * the helper's download stopping is tried again by itself, since nobody may
- * be home to press anything. Remote access also turns itself off, and says
+ * be home to press anything. So is one the hub is opening by itself
+ * (`byItself`, kept in the file so a restart does not lose it). Remote
+ * access also turns itself off, and says
  * why, the moment the hub is no longer fit to be open: its password gone or
  * weak, "Only allow these networks" switched on, the subscription ended,
  * the service closing the address, or the helper being told to send
@@ -672,7 +674,9 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         const before = (await readRemoteAccess()).access;
         // A second press while it is already turning on, or on.
         if (!unsaved && before?.wanted && !before.failed && (step !== null || up)) return { ok: true };
-        await updateAccess(hubKey, (access) => ({ ...access, wanted: true, stopped: null, failed: null, address: address ?? access.address, cutOffOwed: false }));
+        await updateAccess(hubKey, (access) => ({
+          ...access, wanted: true, stopped: null, failed: null, address: address ?? access.address, byItself: keepTrying, cutOffOwed: false,
+        }));
         unsaved = null;
         begin(hubKey, keepTrying);
         return { ok: true };
@@ -720,7 +724,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         if (unsaved || !now?.wanted || now.failed || step !== null || up) return;
         const block = await deps.block();
         if (block) return stopNow(hubKey, STOP_FOR_BLOCK[block]);
-        begin(hubKey);
+        // One the hub started by itself, and that a restart cut short, goes on trying what passes by itself.
+        begin(hubKey, now.byItself);
       });
     },
 
@@ -752,7 +757,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
             // An address the family changed meanwhile has to be seen leading here before it counts as open.
             const moved = standing.address !== null && standing.address !== access.address;
             await updateAccess(hubKey, (now) => ({
-              ...now, wanted: true, stopped: null, failed: null, address: standing.address ?? now.address, proved: now.proved && !moved, cutOffOwed: false,
+              ...now, wanted: true, stopped: null, failed: null, address: standing.address ?? now.address, proved: now.proved && !moved, byItself: true, cutOffOwed: false,
             }));
           } catch {
             // The file could not be written this once. The next ask tries again.
@@ -772,7 +777,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         await tearDown();
         await deps.files.removeSecret().catch(() => {});
         try {
-          await updateAccess(hubKey, (now) => ({ ...now, proved: false, address }));
+          await updateAccess(hubKey, (now) => ({ ...now, proved: false, address, byItself: true }));
         } catch {
           return stopNow(hubKey, 'closedByService');
         }

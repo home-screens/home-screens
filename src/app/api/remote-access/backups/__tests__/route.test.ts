@@ -44,6 +44,14 @@ describe('/api/remote-access/backups', () => {
     hub().subscribed = true;
     await autoBackupSecretsStore.write({});
     expect((await (await PUT(send(BASE, 'PUT', { on: true }))).json()).code).toBe('awayBackup.noPassword');
+    // Good enough for a backup that stays at home, not for one that leaves it.
+    await autoBackupSecretsStore.write({ backupPassword: 'summer24' });
+    for (const body of [{ prepare: true }, { on: true }]) {
+      const weak = await PUT(send(BASE, 'PUT', body));
+      expect(weak.status).toBe(409);
+      expect((await weak.json()).code).toBe('awayBackup.weakPassword');
+    }
+    expect((await (await GET(send(BASE, 'GET'))).json())).toMatchObject({ on: false, hasBackupPassword: true, backupPasswordFit: false });
   });
 
   it('says the page is open from outside, where none of this can be changed', async () => {

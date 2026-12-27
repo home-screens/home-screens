@@ -3,7 +3,8 @@
  * `x-hs-client-ip`, whether that peer is a trusted proxy as
  * `x-hs-via-trusted-proxy`, whether a forwarding header came with it as
  * `x-hs-forwarded`, the address the request arrived on as `x-hs-local-ip`,
- * and whether it came in through the remote door as `x-hs-remote`, before
+ * whether it came in through the remote door as `x-hs-remote`, and whether
+ * it reached that door without the tunnel as `x-hs-door-direct`, before
  * Next.js (proxy or route handlers) sees it.
  *
  * Why a prototype patch: App Router route handlers receive a web-standard
@@ -30,7 +31,7 @@ import {
   resolveClientIp,
 } from './client-ip';
 import { normalizeIp } from './ip-allowlist';
-import { DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret } from './remote-request';
+import { DOOR_DIRECT_HEADER, DOOR_SECRET_HEADER, REMOTE_HEADER, getDoorSecret } from './remote-request';
 import { safeEqual } from './signed-payload';
 
 const LOOPBACK_PEERS: ReadonlySet<string> = new Set(['127.0.0.1', '::1']);
@@ -79,10 +80,13 @@ export function stampClientIp(req: http.IncomingMessage, trustedProxies: string[
   const local = req.socket?.localAddress;
   req.headers[LOCAL_IP_HEADER] = local ? normalizeIp(local) : '';
   const through = cameThroughTheDoor(req);
+  // Only the door's word counts for this one, and it is read before anything is written over it.
+  const straightToDoor = through === 'door' && req.headers[DOOR_DIRECT_HEADER] === '1';
   if (through === 'unproved') {
-    for (const mark of [REMOTE_HEADER, CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER]) delete req.headers[mark];
+    for (const mark of [REMOTE_HEADER, DOOR_DIRECT_HEADER, CLIENT_IP_HEADER, FORWARDED_HEADER, VIA_TRUSTED_PROXY_HEADER]) delete req.headers[mark];
     return false;
   }
+  req.headers[DOOR_DIRECT_HEADER] = straightToDoor ? '1' : '0';
   if (through === 'door') {
     // The door is the proxy here, whatever HS_TRUSTED_PROXIES says: the
     // visitor is whoever the tunnel named, and the host and scheme the

@@ -16,6 +16,9 @@
  * all of them at once.
  *
  * A file that is there but cannot be read fails closed: no phone is known.
+ * A phone that asks meanwhile is told that the list cannot be read and never
+ * that it is unknown, which would make it throw a good key away
+ * (`checkPhoneKey`), and the file is tried again every few seconds.
  */
 import crypto from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
@@ -137,8 +140,9 @@ export function keyStillGood(phone: Pick<PhoneEntry, 'keys'>, door: Door, mark: 
  *
  * A phone that signed itself out leaves nothing to show it anything with
  * (`goneKey` is null): it knows that it left. One that was in kid view still
- * leaves which copy of the app it was and that view, so that signing out and
- * joining again is no way out of kid view.
+ * leaves that view, and what it can be known by when it comes back (which
+ * copy of the app it was, or the account sign-in it came with), so that
+ * signing out and joining again is no way out of kid view.
  */
 export interface GonePhone {
   id: string;
@@ -152,7 +156,19 @@ export interface GonePhone {
    * said no name, was a grown-up's, or a later entry of the same copy says.
    */
   installId: string | null;
+  /**
+   * The account sign-in it came with, for a phone that signed itself out in
+   * kid view: a pass from the same sign-in brings it back in kid view. Such a
+   * phone holds that sign-in still, and nobody types the household's password
+   * on the way back in. Null for any other. Never answered and never logged.
+   */
+  signIn: string | null;
   view: Extract<PhoneView, { kind: 'kid' }> | null;
+}
+
+/** Whether an entry kept of a phone that went still says which kid view a phone comes back in. */
+export function keepsKidView(gone: Pick<GonePhone, 'installId' | 'signIn' | 'view'>): boolean {
+  return gone.view !== null && (gone.installId !== null || gone.signIn !== null);
 }
 
 /**
@@ -248,9 +264,19 @@ interface PhoneKeysState {
   /** Changes made in memory, and how many of them have reached the file. */
   changes: number;
   saved: number;
-  /** The file is there and could not be read. Nothing is written until it changes. */
+  /** The file is there and could not be read. Nothing is written until it can be. */
   unreadable: boolean;
+  /** When reading it last failed (ms). */
+  failedAt?: number;
 }
+
+/**
+ * How long after a read that failed the file is tried again, whether or not
+ * it looks changed. What was wrong may have been put right with nothing about
+ * the file changing that a look at it shows: a file handed back to the right
+ * account, or a computer that had run out of open files.
+ */
+const UNREADABLE_RETRY_MS = 10_000;
 
 const key = Symbol.for('home-screens.phone-keys.v1');
 const globals = globalThis as typeof globalThis & { [key]?: PhoneKeysState };
@@ -329,9 +355,16 @@ function cleanGone(value: unknown): GonePhone | null {
   const gone = value as Partial<GonePhone>;
   if (!isText(gone.id) || !(isText(gone.goneKey) || gone.goneKey === null) || !Number.isSafeInteger(gone.since)) return null;
   const view = gone.view ? cleanPhoneView(gone.view) : null;
-  const kept: GonePhone = { id: gone.id, goneKey: gone.goneKey, since: gone.since!, installId: isText(gone.installId) ? gone.installId : null, view: view?.kind === 'kid' ? view : null };
-  // With no key the kid view of a copy of the app is all an entry is for.
-  return kept.goneKey === null && (kept.installId === null || kept.view === null) ? null : kept;
+  const kept: GonePhone = {
+    id: gone.id,
+    goneKey: gone.goneKey,
+    since: gone.since!,
+    installId: isText(gone.installId) ? gone.installId : null,
+    signIn: isText(gone.signIn) ? gone.signIn : null,
+    view: view?.kind === 'kid' ? view : null,
+  };
+  // With no key the kid view a phone comes back in is all an entry is for.
+  return kept.goneKey === null && !keepsKidView(kept) ? null : kept;
 }
 
 function parse(text: string): PhoneKeysFile {
@@ -350,12 +383,37 @@ function parse(text: string): PhoneKeysFile {
   };
 }
 
+/**
+ * The list as it is written to the file: as it is in memory, and beside each
+ * phone's `keys` its key for outside once more as `secretHash`, the one place
+ * a release from before a phone could hold two keys looks for a key. That
+ * release drops every entry without it. A hub put back on it (an update that
+ * did not start and was undone, a test of this release) so keeps the phones
+ * that came through the account, with the key they hold for outside. A phone
+ * with a key for home alone is left out there on purpose: that release knows
+ * no doors, and a key that crossed the home network in the clear must not
+ * become good from outside. This release never reads `secretHash` beside
+ * `keys` (`keysOf`).
+ *
+ * This can stop once no hub can be put back on a release that reads only
+ * `secretHash`: when the oldest release an update may be undone to writes
+ * `keys` itself.
+ */
+export function phoneKeysAsWritten(file: PhoneKeysFile): PhoneKeysFile {
+  return { ...file, phones: file.phones.map((phone) => (phone.keys.remote === null ? phone : { ...phone, secretHash: phone.keys.remote })) };
+}
+
 /** Memory holds something the file does not. */
 export function hasUnsavedPhones(): boolean {
   return state.changes > state.saved;
 }
 
+/**
+ * The file is there and cannot be read, as of now: nobody on it can be told
+ * from a stranger, which is not the same as nobody being on it.
+ */
 export function phonesUnreadable(): boolean {
+  phoneKeysFile();
   return state.unreadable;
 }
 
@@ -363,8 +421,10 @@ export function phonesUnreadable(): boolean {
 export function phoneKeysFile(): PhoneKeysFile {
   if (state.file && hasUnsavedPhones()) return state.file;
   const signature = fileSignature();
-  if (state.file && signature === state.signature) return state.file;
+  const tryAgain = state.unreadable && Date.now() - (state.failedAt ?? 0) >= UNREADABLE_RETRY_MS;
+  if (state.file && signature === state.signature && !tryAgain) return state.file;
   let file: PhoneKeysFile = { version: 1, signedInWith: null, phones: [], turnedAway: [], hubId: null, gone: [] };
+  const wasUnreadable = state.unreadable;
   state.unreadable = false;
   if (signature !== 'missing') {
     try {
@@ -373,9 +433,11 @@ export function phoneKeysFile(): PhoneKeysFile {
       // Gone between the two looks is the same as never there.
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
         state.unreadable = true;
+        state.failedAt = Date.now();
         // Without the error's own words: a parse error quotes what is in the file.
         const code = (error as NodeJS.ErrnoException).code;
-        log.error(`the list of signed-in phones could not be read (${typeof code === 'string' ? code : 'damaged'}); no phone is known until it can`);
+        // Said once, not at every try.
+        if (!wasUnreadable) log.error(`the list of signed-in phones could not be read (${typeof code === 'string' ? code : 'damaged'}); no phone is known until it can`);
       }
     }
   }
@@ -422,5 +484,5 @@ export function phonesUnder(mark: string | null): PhoneEntry[] {
 
 /** @internal Forget the working copy so the next read comes from the file. */
 export function __resetPhoneKeysForTests(): void {
-  Object.assign(state, { file: null, signature: '', changes: 0, saved: 0, unreadable: false });
+  Object.assign(state, { file: null, signature: '', changes: 0, saved: 0, unreadable: false, failedAt: undefined });
 }

@@ -8,7 +8,11 @@
  * Only a hub that offers remote access and is linked to an account has
  * anywhere to send to. A backup is locked with the backup password saved on
  * the hub and, beside it, the recovery code; without a saved password
- * nothing is sent.
+ * nothing is sent. A locked backup is in other hands from then on, where it
+ * can be guessed at for as long as anybody likes, so the password has to
+ * pass the rule the hub has for being reached from outside
+ * (`remote-password.ts`). Backups that stay at home keep their own, shorter
+ * rule.
  */
 import { createReadStream, promises as fs } from 'fs';
 import { Readable } from 'stream';
@@ -32,10 +36,11 @@ import { remoteAccessOffered, remoteServiceUrl } from './remote-access-offer';
 import {
   createRemoteBackupService, type AwayBackup, type BackupFetch, type RemoteBackupService,
 } from './remote-backup-service';
+import { remotePasswordProblem } from './remote-password';
 import { createRemoteService } from './remote-service';
 import { askService } from './remote-service-fetch';
 import {
-  awayBackupsPastKeep, awayBackupToMakeRoom, awayErrorFor, sendBackupAway,
+  awayBackupsPastKeep, awayBackupsToMakeRoom, awayErrorFor, awaySealedSize, sendBackupAway,
   type AwayErrorCode, type AwaySource, type SendAwayOutcome,
 } from './remote-backup-upload';
 import { getPackageVersion } from './version';
@@ -49,11 +54,23 @@ const PIECE_TIMEOUT_MS = 20 * 60_000;
 /** A whole backup coming back, pictures and all. */
 const DOWNLOAD_TIMEOUT_MS = 6 * 60 * 60_000;
 
-const realFetch: BackupFetch = (url, init) => askService(
-  url,
-  { method: init.method, headers: init.headers, body: init.body },
-  !init.slow ? QUESTION_TIMEOUT_MS : init.method === 'GET' ? DOWNLOAD_TIMEOUT_MS : PIECE_TIMEOUT_MS,
-);
+/** The list of what the account keeps, with every hub's backups in it, is the longest answer in words. */
+const QUESTION_MAX_BYTES = 1024 * 1024;
+
+const realFetch: BackupFetch = (url, init) => {
+  const wholeBackup = init.slow === true && init.method === 'GET';
+  return askService(
+    url,
+    {
+      method: init.method,
+      headers: init.headers,
+      body: init.body,
+      // The first bytes of a locked backup are asked for by range, and no more than that range is read.
+      maxAnswerBytes: wholeBackup ? null : init.headers.Range ? SEALED_START_MAX_BYTES : QUESTION_MAX_BYTES,
+    },
+    !init.slow ? QUESTION_TIMEOUT_MS : wholeBackup ? DOWNLOAD_TIMEOUT_MS : PIECE_TIMEOUT_MS,
+  );
+};
 
 interface AwayAccess {
   service: RemoteBackupService;
@@ -114,29 +131,48 @@ async function awaySourceForCopy(name: string): Promise<AwaySource | null> {
 
 type AwayRecord = AutoBackupState['away'];
 
+/** Whether this backup password may lock a backup that is kept away from home. */
+function fitToLockAwayBackups(backupPassword: string): boolean {
+  return remotePasswordProblem(backupPassword) === null;
+}
+
 /**
- * The most old backups one run deletes to make room. A full account is one
- * backup short of room, or two when the new one has grown, so a run that
- * has deleted three and still hears "no room" is being told something this
- * hub does not understand, and stops before it costs the family more.
+ * The most old backups that are deleted to make room for one new one. A full
+ * account is one backup short of room, or two when the new one has grown.
+ * One that needs more than three gone is not worth what it would cost the
+ * family, and nothing is deleted for it.
  */
 const MAX_ROOM_REMOVALS = 3;
 
 /**
+ * What the hub cannot mend by asking again in an hour: somebody has to
+ * delete, subscribe, link or choose a password first, or the service has to
+ * finish making room. The copy is not kept waiting for these, so nothing is
+ * sent or deleted again until the next backup's own turn.
+ */
+const NOT_TRIED_AGAIN: ReadonlySet<AwayErrorCode> = new Set(['wait-for-room', 'no-room', 'room-taken', 'too-big', 'plus-needed', 'not-linked', 'no-password', 'weak-password']);
+
+/**
  * Sends, making room with this hub's own oldest when the account is full.
+ * Whether deleting can make the room is worked out from the account's list
+ * first, and when it cannot, nothing is deleted. The backups that have to go
+ * are deleted once and the send is tried once more: a "no room" after that
+ * is the service saying something its own list does not, and deleting more
+ * would be guessing with the family's backups.
  * `wait-for-room` is the service saying that deleting will not help: what
  * is in the way is already given up and not yet removed there. Nothing is
  * deleted for it, and the run ends.
  */
-async function sendWithRoom(access: AwayAccess, send: () => Promise<SendAwayOutcome>): Promise<SendAwayOutcome> {
-  let outcome = await send();
-  for (let removed = 0; !outcome.ok && outcome.code === 'no-room' && removed < MAX_ROOM_REMOVALS; removed++) {
-    const list = await access.service.list(access.hubKey);
-    const oldest = list.ok ? awayBackupToMakeRoom(list.backups) : null;
-    if (!oldest || !(await access.service.remove(access.hubKey, oldest.id)).ok) break;
-    outcome = await send();
+async function sendWithRoom(access: AwayAccess, size: number, send: () => Promise<SendAwayOutcome>): Promise<SendAwayOutcome> {
+  const outcome = await send();
+  if (outcome.ok || outcome.code !== 'no-room') return outcome;
+  const list = await access.service.list(access.hubKey);
+  const going = list.ok ? awayBackupsToMakeRoom(list, size, MAX_ROOM_REMOVALS) : null;
+  if (!going || going.length === 0) return outcome;
+  for (const old of going) {
+    if (!(await access.service.remove(access.hubKey, old.id)).ok) return outcome;
   }
-  return outcome;
+  return send();
 }
 
 /**
@@ -147,14 +183,15 @@ export async function sendCopyAway(name: string, keep: number, previous: AwayRec
   const failed = (code: AwayErrorCode, detail?: string): AwayRecord => {
     log.warn(`Could not send ${name} to Home Screens Plus (${code})${detail ? `: ${detail}` : ''}`);
     audit({ action: 'auto_backup_away', result: 'failed', code });
-    // Waiting for room is not tried again within the hour: the next backup goes when its own turn comes.
-    return { ...previous, lastAttemptAt: at, lastError: { code, ...(detail ? { detail } : {}) }, pendingFile: code === 'wait-for-room' ? null : name };
+    return { ...previous, lastAttemptAt: at, lastError: { code, ...(detail ? { detail } : {}) }, pendingFile: NOT_TRIED_AGAIN.has(code) ? null : name };
   };
   try {
     const access = await awayAccess();
     if (!access) return failed('not-linked');
     const { backupPassword, recoveryCode } = await readAutoBackupSecrets();
     if (!backupPassword) return failed('no-password');
+    // Said before anything is locked: a hub that was already sending with a short password hears why it stopped.
+    if (!fitToLockAwayBackups(backupPassword)) return failed('weak-password');
     const source = await awaySourceForCopy(name);
     if (!source) return failed('failed', 'the copy is no longer on the hub');
     const hubVersion = await getPackageVersion().catch(() => '');
@@ -163,11 +200,12 @@ export async function sendCopyAway(name: string, keep: number, previous: AwayRec
       .then((config) => scheduledEveryDays(resolveAutoBackupSettings(config.settings?.autoBackup)))
       .catch(() => undefined);
     const noted = recoveryCode ? await zipWithNote(source, await noteForRecoveryCode(backupPassword, recoveryCode)) : source;
-    const outcome = await sendWithRoom(access, () => sendBackupAway({
+    const secrets = { password: backupPassword, ...(recoveryCode ? { recoveryCode } : {}) };
+    const outcome = await sendWithRoom(access, awaySealedSize(noted, secrets), () => sendBackupAway({
       service: access.service,
       hubKey: access.hubKey,
       source: noted,
-      secrets: { password: backupPassword, ...(recoveryCode ? { recoveryCode } : {}) },
+      secrets,
       hubVersion,
       everyDays,
       ...(globals[overridesKey]?.wait ? { wait: globals[overridesKey]!.wait } : {}),
@@ -198,6 +236,8 @@ export interface AwayOverview {
   /** The account has a subscription. Null when the service could not be asked. */
   subscribed: boolean | null;
   hasBackupPassword: boolean;
+  /** The saved backup password is long enough, and not a common one, to lock a backup that leaves the home. False with none saved. */
+  backupPasswordFit: boolean;
   hasRecoveryCode: boolean;
   /** Each backup is being sent. */
   on: boolean;
@@ -216,7 +256,12 @@ export interface AwayOverviewAnswer extends AwayOverview {
 /** Everything the editor needs to draw Home Screens Plus on the backups page. Asks the service. */
 export async function awayOverview(): Promise<AwayOverview> {
   const secrets = await readAutoBackupSecrets();
-  const mine = { on: secrets.sendAway === true, hasBackupPassword: !!secrets.backupPassword, hasRecoveryCode: !!secrets.recoveryCode };
+  const mine = {
+    on: secrets.sendAway === true,
+    hasBackupPassword: !!secrets.backupPassword,
+    backupPasswordFit: !!secrets.backupPassword && fitToLockAwayBackups(secrets.backupPassword),
+    hasRecoveryCode: !!secrets.recoveryCode,
+  };
   const access = await awayAccess();
   if (!access) {
     return { offered: remoteAccessOffered() && remoteServiceUrl() !== null, linked: false, subscribed: null, kept: null, problem: null, ...mine };
@@ -239,11 +284,11 @@ export async function awayOverview(): Promise<AwayOverview> {
 export type AwayReadiness =
   /** `recoveryCode` is set until sending has been switched on once: after that it is never handed out again. */
   | { ok: true; recoveryCode?: string }
-  | { ok: false; problem: 'not-offered' | 'not-linked' | 'plus-needed' | 'unreachable' | 'no-editor-password' | 'no-password' };
+  | { ok: false; problem: 'not-offered' | 'not-linked' | 'plus-needed' | 'unreachable' | 'no-editor-password' | 'no-password' | 'weak-password' };
 
 /**
  * Switch on sending backups away: check the hub is linked to an account
- * with a subscription and has a backup password to lock them with, make the
+ * with a subscription and has a backup password fit to lock them with, make the
  * recovery code if there is none yet, and from the next backup on send each
  * one. Nothing is switched on when a check fails.
  */
@@ -270,7 +315,9 @@ async function readyAwayBackups(switchOn: boolean): Promise<AwayReadiness> {
   if (!standing.subscribed) return { ok: false, problem: 'plus-needed' };
   // The same rule as keys in a backup: with no editor password, anyone on the network could read the code out.
   if (!(await isAuthEnabled())) return { ok: false, problem: 'no-editor-password' };
-  if (!(await readAutoBackupSecrets()).backupPassword) return { ok: false, problem: 'no-password' };
+  const { backupPassword } = await readAutoBackupSecrets();
+  if (!backupPassword) return { ok: false, problem: 'no-password' };
+  if (!fitToLockAwayBackups(backupPassword)) return { ok: false, problem: 'weak-password' };
   let made = false;
   let shown: string | undefined;
   await updateAutoBackupSecrets((current) => {

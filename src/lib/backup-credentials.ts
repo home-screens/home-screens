@@ -8,6 +8,7 @@
  * so a failure anywhere in the restore rolls the credentials back too.
  */
 
+import crypto from 'crypto';
 import { promises as fs } from 'fs';
 import { getDataRoot, readTransactionFile, type TransactionChange } from './data-transaction';
 import path from 'path';
@@ -31,6 +32,7 @@ import { logger } from './logger';
 import type { StoredOAuthTokens, OAuthTokenStore } from './oauth-token-store';
 import type { PluginTokens } from './plugin-auth-types';
 import type {
+  BackedUpAuth,
   CredentialApplyResult,
   CredentialPayload,
   CredentialSection,
@@ -131,7 +133,12 @@ export async function collectCredentials(): Promise<CredentialPayload> {
   // An install with no password and no IP rules has nothing worth carrying.
   const authIsInteresting =
     !!auth.passwordHash || !!auth.displayToken || (auth.ipAllowlist?.length ?? 0) > 0;
-  if (authIsInteresting) payload.auth = auth;
+  if (authIsInteresting) {
+    // The secret that signs sign-in cookies stays on this hub: with it,
+    // whoever opened a backup could sign themselves in without the password.
+    const { cookieSecret: _secret, sessionEpoch: _epoch, ...carried } = auth;
+    payload.auth = carried;
+  }
 
   const { backupPassword, recoveryCode, sendAway, destination } = await readAutoBackupSecrets();
   if (backupPassword || recoveryCode || destination) {
@@ -212,7 +219,11 @@ function sanitizePluginMap<T>(input: unknown): Record<string, T> {
   return out;
 }
 
-/** Every field `AuthState` recognizes. Used to tell an auth state from noise. */
+/**
+ * Every field `AuthState` recognizes. Used to tell an auth state from noise.
+ * `cookieSecret` and `sessionEpoch` are here for backups made when they were
+ * still carried.
+ */
 const AUTH_STATE_KEYS: readonly (keyof AuthState)[] = [
   'passwordHash',
   'salt',
@@ -235,10 +246,10 @@ const AUTH_STATE_KEYS: readonly (keyof AuthState)[] = [
  * The shape check in front matters as much as the hash/salt one. `payload.auth`
  * is untrusted JSON only *typed* as AuthState, and both `{}` and `[]` would
  * otherwise sail through (hash and salt agree at "both absent") and get
- * written verbatim, destroying cookieSecret, displayToken, sessionEpoch and the
+ * written verbatim, destroying the password, the displayToken and the
  * IP allowlist in a single write while reporting nothing.
  */
-function authStateIsCoherent(auth: AuthState): boolean {
+function authStateIsCoherent(auth: BackedUpAuth): boolean {
   if (!auth || typeof auth !== 'object' || Array.isArray(auth)) return false;
   if (!AUTH_STATE_KEYS.some((key) => key in auth)) return false;
   // A hash that is not text is nothing the app writes, and the rule the gate
@@ -246,9 +257,7 @@ function authStateIsCoherent(auth: AuthState): boolean {
   if (auth.passwordHash != null && typeof auth.passwordHash !== 'string') return false;
   const hasHash = hasPassword(auth);
   const hasSalt = typeof auth.salt === 'string' && auth.salt.length > 0;
-  if (hasHash !== hasSalt) return false;
-  if (hasHash && !auth.cookieSecret) return false;
-  return true;
+  return hasHash === hasSalt;
 }
 
 /* ─── Restore ─────────────────────────────────── */
@@ -271,9 +280,14 @@ function authStateIsCoherent(auth: AuthState): boolean {
  * one: the backup route then starts the walls changeover window once the
  * restore has landed.
  *
- * `endsSignIns` is true when the password file it brings is not the one in
+ * `endsSignIns` is true when the password it brings is not the one in
  * force: everybody signed in so far is signed out, and the route then clears
  * the phones too, so none of them comes back to life with an older password.
+ *
+ * The secret that signs sign-in cookies never comes from the backup, not
+ * even from an older one that holds it. A restore of the password this hub
+ * already has keeps the hub's own secret, so nobody is signed out by it; any
+ * other password gets a new secret, and everybody signs in again.
  */
 export async function planCredentialRestore(
   payload: CredentialPayload,
@@ -351,7 +365,16 @@ export async function planCredentialRestore(
       skipped.push('auth');
       log.warn('Skipped restoring auth state: password hash and salt disagree');
     } else {
-      let next: AuthState = { ...auth };
+      const now = await readAuthState();
+      const { cookieSecret: _secret, sessionEpoch: _epoch, ...brought } = auth;
+      const samePassword = hasPassword(brought) && hasPassword(now)
+        && brought.passwordHash === now.passwordHash && brought.salt === now.salt;
+      const keepsSignIns = samePassword && !!now.cookieSecret;
+      let next: AuthState = {
+        ...brought,
+        cookieSecret: !hasPassword(brought) ? null : keepsSignIns ? now.cookieSecret : crypto.randomBytes(32).toString('hex'),
+        ...(keepsSignIns && now.sessionEpoch != null ? { sessionEpoch: now.sessionEpoch } : {}),
+      };
       if (next.ipAllowlist !== undefined) {
         // A backup is untrusted text: keep only entries the save route would take.
         const listed: unknown[] = Array.isArray(next.ipAllowlist) ? next.ipAllowlist : [];
@@ -367,10 +390,9 @@ export async function planCredentialRestore(
         next = { ...next, ipRestrictAccess: false };
         skipped.push('auth.ipRestrictAccess');
       }
-      bringsFirstPassword = hasPassword(next) && !hasPassword(await readAuthState());
+      bringsFirstPassword = hasPassword(next) && !hasPassword(now);
       endsSignIns = (hasPassword(next) ? signInMark(next) : null) !== await currentSignInMark();
       // An older backup does not bring back the account sign-ins that were turned away since it was made.
-      const now = await readAuthState();
       const moments = [next.phonesSignedOutAt, now.phonesSignedOutAt, endsSignIns && hasPassword(now) ? Date.now() : undefined]
         .filter((at): at is number => typeof at === 'number' && at <= Date.now());
       next = { ...next, phonesSignedOutAt: moments.length > 0 ? Math.max(...moments) : undefined };

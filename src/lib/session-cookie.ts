@@ -23,9 +23,13 @@ export interface SessionPayload {
    */
   phone?: string;
   /**
-   * With `phone`: the address it was made for, as in `Host`. An address can come
-   * to belong to somebody else while a page is still open there, and what that
-   * page sends them must be of no use at the one the family has now.
+   * The address it was made for, as in `Host`. An address can come to belong
+   * to somebody else while a page is still open there, or a browser still
+   * signed in, and what is sent to them must be of no use at the one the
+   * family has now. Every sign-in of a phone has it, and every sign-in made
+   * with the password through the remote door. One made with the password at
+   * home has none: it is good at home under any of the hub's names there, and
+   * nowhere else.
    */
   host?: string;
   /** The phone's `viewChanges` when it was made. Switching to kid view or back ends every sign-in from before, at both doors. */
@@ -63,7 +67,9 @@ export function addressAsked(headers: Pick<Headers, 'get'>): string {
 /**
  * The sign-in this cookie holds for a request sent to `host` (`addressAsked`)
  * that came in at `door`, or null when it is forged, out of date, from before
- * everyone was signed out, or made for a phone that has been removed or has
+ * everyone was signed out, made with the password and sent through the
+ * remote door to any address but the one it was made at, or made for a phone
+ * that has been removed or has
  * changed its view since, or for a phone at another address or another door,
  * or with a key of the phone's that has ended since: what a phone's key opens
  * it opens at the door the key is for, and a sign-in traded for that key is
@@ -78,7 +84,11 @@ export function readSession(cookie: string, { host, door }: { host: string; door
   // Check session epoch: reject sessions issued before the current epoch
   if (sessionEpoch != null && (payload.epoch == null || payload.epoch < sessionEpoch)) return null;
 
-  if (payload.phone === undefined) return { kind: payload.setup ? 'setup' : 'password', payload, phone: null };
+  if (payload.phone === undefined) {
+    // From outside, only at the address it was made at. One made at home names none, and is nobody there.
+    if (door === 'remote' && (typeof payload.host !== 'string' || payload.host !== host)) return null;
+    return { kind: payload.setup ? 'setup' : 'password', payload, phone: null };
+  }
   if (payload.host !== host) return null;
 
   const phone = phonesUnder(signInMark({ cookieSecret, sessionEpoch })).find((entry) => entry.id === payload.phone);

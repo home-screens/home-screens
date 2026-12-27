@@ -133,6 +133,11 @@ test('a sign-in somebody was sent at an old address opens nothing at the one the
     expect((await outside.get('/api/family', { headers: { cookie: held, ...old } })).status()).toBe(200);
     for (const base of [door, server.baseURL]) expect((await outside.get(`${base}/api/family`, { headers: { cookie: held } })).status(), base).toBe(401);
   }
+  // A browser that typed the password there, and stayed signed in, is held to that address the same way.
+  const stayed = await outside.post('/api/auth/login', { headers: old, data: { password: PASSWORD, rememberMe: true } });
+  const browserCookie = cookieFrom(stayed.headers()['set-cookie']);
+  expect((await outside.get('/api/family', { headers: { cookie: browserCookie, ...old } })).status()).toBe(200);
+  expect((await outside.get('/api/family', { headers: { cookie: browserCookie } })).status()).toBe(401);
 });
 
 test('every tab works from outside with the phone\'s own sign-in, and nothing behind them is refused', async ({ browser }) => {

@@ -10,7 +10,8 @@ import { earlierKeys, goneKeyFor, phonesUnder } from '@/lib/phone-keys-file';
 import { goneAnswer, HOME_PROOF_USE, isProofNonce, PROOF_USE, proofForPhone } from '@/lib/phone-proof';
 import { PHONE_UNKNOWN } from '@/lib/phone-session-policy';
 import { RefusalError } from '@/lib/refusal';
-import { isRemoteRequest } from '@/lib/remote-request';
+import { readRemoteAccess } from '@/lib/remote-access-data';
+import { cameStraightToDoor, isRemoteRequest } from '@/lib/remote-request';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,12 @@ export async function GET(request: NextRequest): Promise<Response> {
  * nothing the question says (`isRemoteRequest`): what is answered at home is
  * never good for an address on the internet.
  *
+ * The remote door's own port can be open to the home network (a hub in a
+ * container), and a device there can ask at it with any `Host` it likes. To
+ * such a question the proof is made for the address the family's link says
+ * this hub has, whatever was asked for, so the answer is of no use for an
+ * address that was the family's once (`addressToProve`).
+ *
  * At home, a phone this hub took off its list is shown that this hub is the
  * one saying so (`gone`, `GonePhone`): it has no account to ask, and would
  * otherwise say "cannot be reached" for good. Never through the remote door.
@@ -66,12 +73,31 @@ export async function POST(request: NextRequest): Promise<Response> {
   return answerPhoneApp(request, () => prove(request));
 }
 
+/**
+ * The address a proof names: the one the question was sent to. The tunnel
+ * says that truthfully, and at home the proof is for another use anyway. A
+ * question that reached the remote door without the tunnel names whatever it
+ * likes, so for that one the address is the family's own, as the link to the
+ * account's service has it. A hub with no such link knows no address of its
+ * own to hold the question to, and answers for the one asked.
+ */
+async function addressToProve(request: NextRequest): Promise<string | null> {
+  const asked = request.headers.get('host');
+  if (!cameStraightToDoor(request)) return asked;
+  const address = (await readRemoteAccess().catch(() => null))?.access?.address ?? null;
+  try {
+    return address ? new URL(address).host : asked;
+  } catch {
+    return asked;
+  }
+}
+
 async function prove(request: NextRequest): Promise<Response> {
   try {
     const atHome = !isRemoteRequest(request);
     const body = await parseJsonBody<{ phone?: unknown; nonce?: unknown } | null>(request, { maxBytes: SMALL_BODY_BYTES });
     if (body instanceof NextResponse) return body;
-    const host = request.headers.get('host');
+    const host = await addressToProve(request);
     if (typeof body?.phone !== 'string' || !isProofNonce(body.nonce) || !host) throw new RefusalError(400, 'phone.badRequest', 'This question makes no sense here.');
     const { phone: id, nonce } = body;
     const mark = await currentSignInMark();

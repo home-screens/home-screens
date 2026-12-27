@@ -357,6 +357,52 @@ describe('getting round kid view', () => {
     expect(await kindOf(second)).toBeNull();
     await says(await setView(again.key, GROWN_UP, PASSWORD), 401, 'phone.unknown');
   });
+
+  it('is not done by removing a phone that came through the account: its account sign-in brings it back in kid view', async () => {
+    const mark = (await currentSignInMark())!;
+    const outside = { 'x-hs-remote': '1' };
+    const comeIn = async () => createPhone({ name: 'Mia phone', platform: 'ios', mark, signIn: 'account-sign-in-1', door: 'remote' });
+    const first = await comeIn();
+    expect((await view.PUT(ask('/api/phone/view', { method: 'PUT', key: first.key, headers: outside, body: { view: MIA } }))).status).toBe(200);
+    // The one thing a kid's key may do that takes the phone off the list.
+    expect((await me.DELETE(ask('/api/phone/me', { method: 'DELETE', key: first.key, headers: outside }))).status).toBe(200);
+    expect(phonesUnder(mark)).toEqual([]);
+
+    // The pass a phone comes back with is from the same account sign-in, which the phone still holds.
+    __resetPhoneKeysForTests();
+    const back = await comeIn();
+    expect(back.phone.id).not.toBe(first.phone.id);
+    expect(back.phone.view).toEqual({ kind: 'kid', memberId: 'mia', everybody: false });
+    await says(await view.PUT(ask('/api/phone/view', { method: 'PUT', key: back.key, headers: outside, body: { view: GROWN_UP } })), 403, 'phone.kidView');
+    // Once more round, and still.
+    expect((await me.DELETE(ask('/api/phone/me', { method: 'DELETE', key: back.key, headers: outside }))).status).toBe(200);
+    const third = await comeIn();
+    expect(third.phone.view.kind).toBe('kid');
+
+    // Another account sign-in is another phone, and a grown-up's.
+    expect((await createPhone({ name: 'Dad', platform: 'ios', mark, signIn: 'account-sign-in-2', door: 'remote' })).phone.view).toEqual({ kind: 'grownUp' });
+
+    // The password lets it out, and then nothing kept from before puts it back.
+    expect((await view.PUT(ask('/api/phone/view', { method: 'PUT', key: third.key, headers: outside, body: { view: GROWN_UP, password: PASSWORD } }))).status).toBe(200);
+    expect((await me.DELETE(ask('/api/phone/me', { method: 'DELETE', key: third.key, headers: outside }))).status).toBe(200);
+    expect((await comeIn()).phone.view).toEqual({ kind: 'grownUp' });
+  });
+
+  it('keeps that kid view for nobody when the child leaves the family meanwhile', async () => {
+    const mark = (await currentSignInMark())!;
+    const outside = { 'x-hs-remote': '1' };
+    const first = await createPhone({ name: 'Mia phone', platform: 'ios', mark, signIn: 'account-sign-in-1', door: 'remote' });
+    await view.PUT(ask('/api/phone/view', { method: 'PUT', key: first.key, headers: outside, body: { view: MIA } }));
+    await me.DELETE(ask('/api/phone/me', { method: 'DELETE', key: first.key, headers: outside }));
+    const kept = JSON.parse(await fs.readFile(FILE(), 'utf8')) as { gone: unknown[] };
+    expect(kept.gone).toEqual([{ id: first.phone.id, goneKey: null, since: expect.any(Number), installId: null, signIn: 'account-sign-in-1', view: { kind: 'kid', memberId: 'mia', everybody: false } }]);
+
+    const family = await readFamilyData();
+    await replaceFamilyMembers({ members: family.members.filter((member) => member.id !== 'mia'), revision: familyRevision(family), removedIds: ['mia'] });
+    __resetPhoneKeysForTests();
+    const back = await createPhone({ name: 'Mia phone', platform: 'ios', mark, signIn: 'account-sign-in-1', door: 'remote' });
+    expect(back.phone.view).toEqual({ kind: 'kid', memberId: null, everybody: false });
+  });
 });
 
 describe('when the child leaves the family', () => {

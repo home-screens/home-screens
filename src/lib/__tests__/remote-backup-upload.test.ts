@@ -7,7 +7,7 @@ import { createOpenStream, type OpenSecret } from '../backup-seal';
 import { generateRecoveryCode } from '../backup-recovery-code';
 import { createRemoteBackupService } from '../remote-backup-service';
 import {
-  awayBackupsPastKeep, awayBackupToMakeRoom, sendBackupAway, type AwaySource,
+  awayBackupsPastKeep, awayBackupsToMakeRoom, sendBackupAway, type AwaySource,
 } from '../remote-backup-upload';
 import { STAND_IN_HUB_KEY, STAND_IN_URL, standInBackupService } from './helpers/stand-in-backup-service';
 
@@ -134,9 +134,45 @@ describe('which backups a hub deletes', () => {
     expect(awayBackupsPastKeep(list, 0).map((b) => b.id)).toEqual(['b', 'c']);
   });
 
-  it('makes room with its oldest, and never with the last one it has', () => {
-    expect(awayBackupToMakeRoom(list)?.id).toBe('c');
-    expect(awayBackupToMakeRoom([{ id: 'a', mine: true }, { id: 'x', mine: false }])).toBeNull();
-    expect(awayBackupToMakeRoom([])).toBeNull();
+  describe('to make room', () => {
+    // Newest first, 10 bytes each: this hub's are a, b, c and d.
+    const backups = [
+      { id: 'a', mine: true, size: 10 }, { id: 'x', mine: false, size: 10 }, { id: 'b', mine: true, size: 10 },
+      { id: 'c', mine: true, size: 10 }, { id: 'd', mine: true, size: 10 }, { id: 'y', mine: false, size: 10 },
+    ];
+    const ids = (limit: number, size: number, most = 3, kept = backups) =>
+      awayBackupsToMakeRoom({ used: kept.reduce((sum, b) => sum + b.size, 0), limit, backups: kept }, size, most)?.map((b) => b.id) ?? null;
+
+    it('names its oldest, and only as many as it takes', () => {
+      expect(ids(60, 10)).toEqual(['d']);
+      expect(ids(60, 20)).toEqual(['d', 'c']);
+      expect(ids(60, 30)).toEqual(['d', 'c', 'b']);
+    });
+
+    it('names none when the account already shows room', () => {
+      expect(ids(70, 10)).toEqual([]);
+    });
+
+    it('names none at all when deleting cannot make the room', () => {
+      // Its newest and the other hub's stay, so 30 of 60 is the most it can free.
+      expect(ids(60, 31)).toBeNull();
+      // Three would do it, but not within the most it may delete for one backup.
+      expect(ids(60, 30, 2)).toBeNull();
+      expect(ids(15, 10, 3, [{ id: 'a', mine: true, size: 10 }, { id: 'x', mine: false, size: 10 }])).toBeNull();
+      expect(ids(5, 10, 3, [])).toBeNull();
+    });
+  });
+});
+
+describe('what the service says about the pieces', () => {
+  const start = (partBytes: number, size: number) => createRemoteBackupService(STAND_IN_URL, async () => new Response(
+    JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', partBytes, parts: Math.ceil(size / partBytes) }),
+    { status: 200 },
+  )).start(STAND_IN_HUB_KEY, { size, pictures: false, hubVersion: '1.0.0', madeAt: 1 });
+
+  // One piece is held in memory while it is sent.
+  it('is not believed when a piece would be bigger than the service ever asks for', async () => {
+    expect(await start(32 * MB, 100 * MB)).toMatchObject({ ok: true, partBytes: 32 * MB, parts: 4 });
+    expect(await start(64 * MB, 100 * MB)).toEqual({ ok: false, reason: 'unreachable' });
   });
 });

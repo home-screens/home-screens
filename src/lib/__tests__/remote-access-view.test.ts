@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  addressWords, hubLabel, linkedStepFrom, minutesLeft, remoteAccessBlock, remoteAccessView, turnOnSteps,
+  addressWords, failureBelongsTo, hubLabel, linkedStepFrom, minutesLeft, remoteAccessBlock, remoteAccessView, turnOnSteps,
   type RemoteAccessStatus,
 } from '../remote-access-view';
 import { flatten, loadDict } from '@/i18n/__tests__/helpers/dict';
@@ -462,6 +462,11 @@ describe('what the page shows once the hub is linked and the website is done', (
 });
 
 describe('small rules of the page', () => {
+  it('keeps the words about a removal that could not be finished until the next press, since the page moves on at once', () => {
+    expect(failureBelongsTo('remove', 'on')).toBeNull();
+    for (const press of ['start', 'cancel', 'on', 'off'] as const) expect(failureBelongsTo(press, 'ready')).toBe('ready');
+  });
+
   it('counts a code down in whole minutes and never to zero', () => {
     expect(minutesLeft(1800)).toBe(30);
     expect(minutesLeft(1621)).toBe(28);

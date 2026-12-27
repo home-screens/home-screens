@@ -17,7 +17,7 @@ import { HubUnreachableError, refusalSentence } from '@/lib/hub-request';
 import { OUTSIDE_WRONG_TRIES, SIGN_IN_WINDOW_MS } from '@/lib/outside-sign-in';
 import { REMOTE_MIN_PASSWORD_LENGTH } from '@/lib/remote-password';
 import {
-  addressWords, minutesLeft, remoteAccessView,
+  addressWords, failureBelongsTo, minutesLeft, remoteAccessView,
   type NoticeAction, type RemoteAccessBody, type RemoteAccessStatus, type ViewNotice,
 } from '@/lib/remote-access-view';
 import { settingsHref, settingsPlaceText } from '@/lib/settings-route';
@@ -205,7 +205,7 @@ export default function RemoteAccessSection() {
     try {
       return await action();
     } catch (error) {
-      if (!isSessionExpired(error)) setFailure({ words: failureWords(error), during: view.body });
+      if (!isSessionExpired(error)) setFailure({ words: failureWords(error), during: failureBelongsTo(kind, view.body) });
       return null;
     } finally {
       setBusy(null);
@@ -321,7 +321,7 @@ export default function RemoteAccessSection() {
         <Notice tone="success" icon={CheckCircle2} role="status" testId="remote-access-password-passed">{t(`${PAGE}.passwordCheck.passed`)}</Notice>
       )}
 
-      {failure && failure.during === view.body && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
+      {failure && (failure.during === null || failure.during === view.body) && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
 
       {view.body === 'intro' && (
         <SettingsPanel title={<span className="flex items-center gap-2"><PlusMark />{t(`${PAGE}.intro.title`)}</span>}>

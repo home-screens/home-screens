@@ -16,6 +16,19 @@ import type { AuthState } from './auth';
 export type OAuthGrantName = 'google' | 'googlePicker' | 'onedrive';
 
 /**
+ * The sign-in file as a backup carries it: without the secret that signs
+ * every sign-in cookie, and without the moment everyone was last signed out,
+ * which only means something beside that secret. Whoever opens a backup must
+ * not be able to make a sign-in with it, so the hub that is restored makes a
+ * secret of its own. Both stay in the type because a backup made before this
+ * rule still holds them; a restore reads past them.
+ */
+export type BackedUpAuth = Omit<AuthState, 'cookieSecret' | 'sessionEpoch'> & {
+  cookieSecret?: string | null;
+  sessionEpoch?: number;
+};
+
+/**
  * Everything an opt-in credential backup can carry. Every section is
  * optional: a section absent from a bundle is left untouched on restore,
  * and the collector omits sections that are empty on this device so a
@@ -41,8 +54,8 @@ export interface CredentialPayload {
   pluginTokens?: Record<string, PluginTokens>;
   /** data/plugin-member-tokens.json: each person's own plugin sign-ins, by plugin id and then member id. */
   pluginMemberTokens?: Record<string, Record<string, PluginTokens>>;
-  /** data/auth.json: login password hash, cookie secret, IP rules. */
-  auth?: AuthState;
+  /** data/auth.json: login password hash, display key, IP rules. */
+  auth?: BackedUpAuth;
   /**
    * data/auto-backup-secrets.json: the backup password, the recovery code
    * and the storage folder (a WebDAV folder or a network share), so a hub

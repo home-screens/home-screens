@@ -10,6 +10,7 @@
       "homeOnly": "Das geht nur zu Hause, im eigenen WLAN.",
       "blocked": "Der Fernzugriff lässt sich noch nicht einrichten. Auf dieser Seite steht, was zuerst zu tun ist.",
       "serviceUnreachable": "Der Fernzugriffsdienst war nicht erreichbar, es wurde also nichts geändert. Versuch es gleich noch einmal.",
+      "stillLinked": "Der Fernzugriffsdienst war nicht erreichbar, dieses Home Screens ist also weiterhin verknüpft. Eure Adresse ist abgeschaltet, sonst wurde nichts entfernt. Versuch das Entfernen in Kürze noch einmal.",
       "tooMany": "Es wurden zu viele Codes angefordert. Warte ein paar Minuten und versuch es noch einmal.",
       "alreadyLinked": "Dieses Home Screens ist bereits mit einem Konto verknüpft.",
       "notLinked": "Dieses Home Screens ist noch mit keinem Konto verknüpft.",
@@ -1383,6 +1384,7 @@
           "notOn": "Nicht eingeschaltet",
           "turnOn": "Einschalten",
           "turnOff": "Ausschalten",
+          "longerPassword": "Längeres Passwort wählen",
           "sent": "Gesperrt · gesendet {when}",
           "waiting": "Gesperrt · wird mit dem nächsten Backup gesendet",
           "room": "{used} von {limit}",
@@ -1395,6 +1397,7 @@
           "errors": {
             "unreachable": "Das letzte Backup konnte nicht gesendet werden, weil Home Screens Plus nicht erreichbar war. Home Screens versucht es noch einmal.",
             "no-room": "Für ein neues Backup ist kein Platz mehr. Lösche einige auf der Website.",
+            "room-taken": "Für ein neues Backup ist kein Platz mehr, und ältere von diesem Hub zu entfernen würde nicht genug Platz schaffen. Lösche einige auf der Website.",
             "wait-for-room": "Für ein neues Backup ist noch kein Platz. Es wird gerade Platz frei, und Home Screens versucht es mit dem nächsten Backup noch einmal. Du musst nichts löschen.",
             "too-big": "Das letzte Backup ist zu groß für Home Screens Plus.",
             "plus-needed": "Das letzte Backup wurde nicht gesendet. Dein Abo ist abgelaufen.",
@@ -1402,6 +1405,7 @@
             "busy": "Home Screens Plus war ausgelastet. Home Screens versucht es später noch einmal.",
             "refused": "Home Screens Plus hat das letzte Backup nicht angenommen.",
             "no-password": "Das letzte Backup wurde nicht gesendet. Wähle zuerst ein Backup-Passwort.",
+            "weak-password": "Das letzte Backup wurde nicht gesendet. Dein Backup-Passwort ist zu kurz oder zu leicht zu erraten für Backups, die außer Haus aufbewahrt werden. Wähle ein längeres.",
             "failed": "Das letzte Backup konnte nicht gesendet werden. Home Screens versucht es noch einmal."
           }
         },
@@ -1411,7 +1415,9 @@
           "what": "Dieser Hub sperrt jedes neue Backup und schickt eine Kopie an Home Screens Plus.",
           "locked": "Jedes Backup wird mit deinem Backup-Passwort gesperrt, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort niemand sehen, was in deinen Backups steckt, oder sie für dich öffnen, wenn du das Passwort verlierst.",
           "choosePassword": "Wähle ein Backup-Passwort. Jedes Backup wird damit gesperrt, bevor es dein Zuhause verlässt. Niemand bei Home Screens hat dieses Passwort. Deshalb kann dort niemand sehen, was in deinen Backups steckt, oder sie für dich öffnen, wenn du das Passwort verlierst.",
+          "longerPassword": "Backups, die außer Haus aufbewahrt werden, brauchen ein Backup-Passwort mit mindestens {count} Zeichen, das nicht leicht zu erraten ist. Deines ist zu kurz oder zu leicht zu erraten. Wähle deshalb ein neues. Jedes Backup wird damit gesperrt, bevor es dein Zuhause verlässt, und niemand bei Home Screens hat es.",
           "passwordHint": "Mindestens {count} Zeichen. Das ist dasselbe Backup-Passwort, das die Schlüssel in einem Backup sperrt.",
+          "commonPassword": "Dieses Passwort ist zu leicht zu erraten. Wähle ein anderes.",
           "follows": "Deine automatischen Backups werden gesendet, mit Bildern, wenn der Zeitplan sie einschließt.",
           "next": "Weiter",
           "problems": {
@@ -1420,6 +1426,7 @@
             "unreachable": "Home Screens Plus war nicht erreichbar, es wurde also nichts eingeschaltet. Versuch es gleich noch einmal.",
             "noEditorPassword": "Lege zuerst unter {place} ein Editor-Passwort fest.",
             "noPassword": "Wähle zuerst ein Backup-Passwort.",
+            "weakPassword": "Wähle zuerst ein längeres Backup-Passwort. Es braucht mindestens {count} Zeichen und darf nicht leicht zu erraten sein.",
             "failed": "Das hat nicht geklappt. Versuch es noch einmal."
           }
         },

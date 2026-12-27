@@ -343,8 +343,8 @@ describe('what stops linking from starting', () => {
 
 describe('a linked hub', () => {
   /** Linked, with remote access never turned on and not about to turn itself on. */
-  async function linkedRig() {
-    const made = rig();
+  async function linkedRig(over: Partial<RemoteAccessDeps> = {}) {
+    const made = rig(over);
     await made.pass(5);
     await saveHubLink({ hubKey: HUB_KEY, label: 'Kitchen', linkedAt: 5000 });
     return made;
@@ -498,10 +498,13 @@ describe('a linked hub', () => {
     expect((await readRemoteAccess()).linked).toBeNull();
   });
 
-  it('stop and remove keeps the key when the service cannot be told', async () => {
+  it('stop and remove keeps the key when the service cannot be told, and says the hub is still linked', async () => {
     const { controller, state } = await linkedRig();
     state.unlink = UNREACHABLE;
-    expect(await controller.remove()).toEqual({ ok: false, refusal: 'serviceUnreachable' });
+    expect(await controller.remove()).toEqual({ ok: false, refusal: 'stillLinked' });
+    expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+    const unknown = await linkedRig({ service: null });
+    expect(await unknown.controller.remove()).toEqual({ ok: false, refusal: 'stillLinked' });
     expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
   });
 
@@ -584,13 +587,43 @@ describe('opening a linked hub\'s address', () => {
       await until(isOpen(made));
     });
 
-    it('asks less often once the address has been left for later', async () => {
+    it('asks less often once the address has been left for later, and once an hour after the first day', async () => {
       const made = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
       await made.pass(2 * 60 * 60);
       const before = made.state.standingAsks;
       await made.pass(60 * 60);
       expect(made.state.standingAsks - before).toBe(12);
-    });
+      await made.pass(22 * 60 * 60);
+      const later = made.state.standingAsks;
+      await made.pass(12 * 60 * 60);
+      expect(made.state.standingAsks - later).toBe(12);
+    }, 20_000);
+
+    it('stops offering three days after linking: nothing asks the service any more, and the address opens only when a grown-up turns it on', async () => {
+      const made = await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
+      await made.pass(3 * 24 * 60 * 60);
+      expect(made.waiting()).toBe(0);
+      // Chosen on the website months later, for backups or the phones.
+      made.state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' };
+      const asks = made.state.standingAsks;
+      await made.pass(150 * 24 * 60 * 60);
+      expect(made.state.standingAsks).toBe(asks);
+      // The page is read, and offers the button: reading it opens nothing.
+      expect((await made.controller.facts()).linked).toMatchObject({ step: 'ready', access: { state: 'off', everOn: false } });
+      await made.controller.recheck();
+      expect(made.world.did).toEqual([]);
+      expect((await readRemoteAccess()).access).toBeNull();
+      // Nor does a restart.
+      const restarted = rig({ now: () => 200 * 24 * 60 * 60_000 });
+      restarted.state.standing = made.state.standing;
+      await restarted.controller.resume();
+      expect(restarted.waiting()).toBe(0);
+      expect((await restarted.controller.facts()).linked?.access.state).toBe('off');
+      expect(restarted.world.did).toEqual([]);
+      // The button still works.
+      expect(await made.controller.turnOn()).toEqual({ ok: true });
+      await until(isOpen(made));
+    }, 20_000);
 
     it('goes on waiting after a restart', async () => {
       await justLinked(({ state }) => { state.standing = NO_ADDRESS; });
@@ -600,14 +633,70 @@ describe('opening a linked hub\'s address', () => {
       await until(isOpen(after));
     });
 
-    it('stays closed while something is in the way, and opens once it is put right', async () => {
+    it('stays closed while something is in the way, with no clock running, and opens when the password or the network rule is put right', async () => {
       const made = await justLinked(({ world }) => { world.block = 'noPassword'; });
-      await made.pass(60);
-      expect(await stateOf(made.controller)).toBe('off');
+      // Only somebody at home can change this, so nothing goes on asking the service about it.
+      expect(made.waiting()).toBe(0);
+      const asks = made.state.standingAsks;
+      await made.pass(6 * 60 * 60);
+      expect(made.state.standingAsks).toBe(asks);
+      expect((await readRemoteAccess()).access).toBeNull();
       expect(made.world.did).toEqual([]);
       made.world.block = null;
+      await made.controller.recheck();
+      await until(isOpen(made));
+    });
+
+    it('opens as the page is read once what was in the way is gone', async () => {
+      const made = await justLinked(({ world }) => { world.block = 'onlyAllowedNetworks'; });
+      expect(await stateOf(made.controller)).toBe('off');
+      expect(made.waiting()).toBe(0);
+      made.world.block = null;
+      expect(await stateOf(made.controller)).not.toBe('off');
+      await until(isOpen(made));
+    });
+
+    it('sets no clock for a door that was moved, and tries once more after a restart', async () => {
+      const made = await justLinked(({ world }) => { world.doorWhereServiceSends = false; });
+      expect(made.waiting()).toBe(0);
+      expect((await readRemoteAccess()).access).toBeNull();
+      // Started again with the door back where the service sends visitors.
+      const restarted = rig();
+      await restarted.controller.resume();
+      expect(restarted.waiting()).toBe(1);
+      await restarted.pass(15);
+      await until(isOpen(restarted));
+    });
+
+    it('goes on waiting for the address once what was in the way is gone', async () => {
+      const made = await justLinked(({ state, world }) => { state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' }; world.block = 'shortPassword'; });
+      expect(made.waiting()).toBe(0);
+      made.state.standing = NO_ADDRESS;
+      made.world.block = null;
+      await made.pass(11);
+      await made.controller.recheck();
+      expect(made.waiting()).toBe(1);
+      made.state.standing = { ...NO_ADDRESS, address: 'https://smith.example', next: 'setUp' };
       await made.pass(15);
       await until(isOpen(made));
+    });
+
+    it('keeps its patience through a restart while the service is not answering', async () => {
+      const made = await justLinked(({ state }) => { state.setUp = UNREACHABLE; });
+      await until(async () => (await made.controller.facts()).linked?.access.retrying === true);
+      expect((await readRemoteAccess()).access).toMatchObject({ wanted: true, failed: null, proved: false, byItself: true });
+
+      // The hub starts again before the network is up. Nobody is home to press "Try again".
+      const after = rig();
+      after.state.setUp = UNREACHABLE;
+      await after.controller.resume();
+      await until(async () => (await after.controller.facts()).linked?.access.retrying === true);
+      await after.pass(60);
+      expect((await after.controller.facts()).linked?.access).toMatchObject({ state: 'settingUp', problem: null });
+      expect((await readRemoteAccess()).access).toMatchObject({ wanted: true, failed: null });
+      after.state.setUp = { ok: true, address: 'https://smith.example', secret: SECRET };
+      await after.pass(5 * 60);
+      await until(isOpen(after));
     });
 
     it('is not opened again after a grown-up turned it off, before or after it opened', async () => {
@@ -754,7 +843,7 @@ describe('opening a linked hub\'s address', () => {
     expect((await after.controller.facts()).linked?.access.state).toBe('on');
   });
 
-  it('stop and remove stops the helper and removes it and its secret before unlinking', async () => {
+  it('stop and remove closes the address, unlinks, then removes the helper and its secret', async () => {
     const { controller, state, world } = await linkedRig();
     await controller.turnOn();
     await until(async () => await stateOf(controller) === 'on');
@@ -764,23 +853,43 @@ describe('opening a linked hub\'s address', () => {
     const realUnlink = state.unlink;
     Object.defineProperty(state, 'unlink', { get: () => { unlinkedAt(); return realUnlink; } });
     expect(await controller.remove()).toEqual({ ok: true });
-    expect(order).toEqual(['helper.stop', 'door.close', 'helper.stop', 'door.close', 'removeAll', 'unlink']);
+    // The address is closed before the service is asked, and the helper goes once it has answered.
+    expect(order).toEqual(['helper.stop', 'door.close', 'unlink']);
+    expect(world.did).toEqual(['helper.stop', 'door.close', 'helper.stop', 'door.close', 'removeAll']);
     expect(world.disk).toEqual({ helper: 'absent', secret: null });
     expect(await fs.readFile(FILE(), 'utf8')).not.toContain(HUB_KEY);
     expect((await controller.facts()).linked).toBeNull();
   });
 
-  it('stop and remove with the service out of reach leaves nothing running, and the link to try again with', async () => {
-    const { controller, state, world } = await linkedRig();
+  it('stop and remove with the service out of reach closes the address and removes nothing: a hub that was turned off, still linked', async () => {
+    const { controller, state, world, pass } = await linkedRig();
     await controller.turnOn();
     await until(async () => await stateOf(controller) === 'on');
     state.unlink = UNREACHABLE;
-    expect(await controller.remove()).toEqual({ ok: false, refusal: 'serviceUnreachable' });
+    state.cutOff = UNREACHABLE;
+    expect(await controller.remove()).toEqual({ ok: false, refusal: 'stillLinked' });
     expect(world.process.running).toBe(false);
     expect(world.doorOpen).toBe(false);
-    expect(world.disk.secret).toBeNull();
     expect(await stateOf(controller)).toBe('off');
     expect((await readRemoteAccess()).linked?.hubKey).toBe(HUB_KEY);
+    // The helper is kept, so turning on again fetches nothing, and the hub owes the service the word that the address closed.
+    expect(world.did).not.toContain('removeAll');
+    await until(async () => (await readRemoteAccess()).access?.cutOffOwed === true);
+    expect(world.disk).toEqual({ helper: 'real', secret: SECRET });
+
+    // The service is back: it hears by itself that the address closed, with nobody pressing anything.
+    state.cutOff = { ok: true };
+    const told = state.cutOffs.length;
+    await pass(61);
+    await until(async () => (await readRemoteAccess()).access?.cutOffOwed === false);
+    expect(state.cutOffs.length).toBe(told + 1);
+    expect(world.disk.secret).toBeNull();
+
+    // Pressed again, it goes through.
+    state.unlink = { ok: true };
+    expect(await controller.remove()).toEqual({ ok: true });
+    expect(world.disk).toEqual({ helper: 'absent', secret: null });
+    expect((await readRemoteAccess()).linked).toBeNull();
   });
 
   it('turns itself off when told the password or the network rule changed', async () => {

@@ -117,7 +117,7 @@ describe('turning remote access on', () => {
     expect(world.did).toEqual(['saveSecret', 'check', 'fetch', 'check', 'door.open', 'helper.start']);
     expect(world.knocks).toEqual([ADDRESS]);
     expect(await facts()).toMatchObject({ state: 'on', step: null, problem: null, link: 'connected', everOn: true });
-    expect(await access()).toEqual({ wanted: true, stopped: null, failed: null, proved: true, address: ADDRESS, cutOffOwed: false });
+    expect(await access()).toEqual({ wanted: true, stopped: null, failed: null, proved: true, address: ADDRESS, byItself: false, cutOffOwed: false });
     expect(world.notes).toEqual(['on']);
   });
 
@@ -638,6 +638,34 @@ describe('a hub that restarts', () => {
     expect(await facts()).toMatchObject({ state: 'on', link: 'connected' });
   });
 
+  it('goes on trying a turn-on the hub started by itself and that has never worked, when the service is not answering yet', async () => {
+    const before = rig();
+    before.service.setUp = [UNREACHABLE];
+    expect(await before.line.turnOn(HUB_KEY, ADDRESS, true)).toEqual({ ok: true });
+    await before.clock.pass(30);
+    expect(await before.access()).toMatchObject({ wanted: true, failed: null, proved: false, byItself: true });
+
+    // The hub restarts while it waits: the network is not up yet, and nobody is home to press "Try again".
+    const { line, service, clock, facts, access } = rig({ world: before.world });
+    service.setUp = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ok: true, address: ADDRESS, secret: SECRET }];
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(10);
+    expect(await facts()).toMatchObject({ state: 'settingUp', step: 'setUp', retrying: true });
+    expect(await access()).toMatchObject({ wanted: true, failed: null });
+    await clock.pass(120);
+    expect(await facts()).toMatchObject({ state: 'on', link: 'connected' });
+  });
+
+  it('still stops for "Try again" after a restart when a grown-up pressed the button and the address has never worked', async () => {
+    await updateAccess(HUB_KEY, (access) => ({ ...access, wanted: true, address: ADDRESS }));
+    const { line, service, clock, facts, access } = rig();
+    service.setUp = [UNREACHABLE];
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(60);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'setUp', problem: 'unreachable' });
+    expect(service.asked).toEqual(['setUp']);
+  });
+
   it('waits as long as it takes for a hub that was on to connect again', async () => {
     const before = await turnedOn();
     const { line, world, clock, facts, access } = rig({ world: before.world });
@@ -660,7 +688,7 @@ describe('a hub that restarts', () => {
     const failing = rig();
     failing.service.setUp = [UNREACHABLE];
     await failing.line.turnOn(HUB_KEY, ADDRESS);
-    const stale = { wanted: true, stopped: null, failed: null, proved: false, address: ADDRESS, cutOffOwed: false };
+    const stale = { wanted: true, stopped: null, failed: null, proved: false, address: ADDRESS, byItself: false, cutOffOwed: false };
     const reads = Array.from({ length: 5 }, () => failing.line.resume(HUB_KEY, stale));
     await failing.clock.pass(1);
     await Promise.all(reads);

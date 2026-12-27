@@ -13,7 +13,7 @@
 import type { IncomingHttpHeaders, OutgoingHttpHeaders } from 'node:http';
 import { limitedAnswer, limitedPage, sessionMay, type SessionKind } from './phone-session-policy';
 import { tooOldForPhoneRoutes } from './phone-app';
-import { DOOR_SECRET_HEADER } from './remote-request';
+import { DOOR_DIRECT_HEADER, DOOR_SECRET_HEADER } from './remote-request';
 import { DEVIOUS_PATH, matchesRoute } from './route-patterns';
 
 /* ─── What passes with no sign-in ─────────────── */
@@ -145,6 +145,8 @@ export type DoorDecision =
   | { action: 'phone-unknown' }
   /** Too many of those from one visitor. */
   | { action: 'phone-wait'; waitMs: number }
+  /** A phone's key nobody can check, because the list of phones cannot be read: the app keeps its key and tries later. */
+  | { action: 'phone-unreadable' }
   /** A phone's own sign-in, on something it is not for: the page to go to instead, or the refusal. */
   | { action: 'limited-page'; location: string }
   | { action: 'limited'; body: ReturnType<typeof limitedAnswer> }
@@ -186,7 +188,7 @@ export interface DoorRequest {
   userAgent?: string | undefined;
 }
 
-export type PhoneKeyFound = 'none' | 'good' | { waitMs: number };
+export type PhoneKeyFound = 'none' | 'good' | 'unreadable' | { waitMs: number };
 
 /**
  * What the door does with one request. Order matters: no password, or one
@@ -228,6 +230,7 @@ function decideWhoeverAsks(request: DoorRequest): DoorDecision {
   const phoneRoute = phoneRouteFor(method, request.rawUrl);
   if (phoneRoute && request.phoneKey !== 'none') {
     if (request.phoneKey === 'good') return { action: 'pass', maxBodyBytes: phoneRoute.maxBodyBytes };
+    if (request.phoneKey === 'unreadable') return { action: 'phone-unreadable' };
     const { waitMs } = request.phoneKey;
     return waitMs > 0 ? { action: 'phone-wait', waitMs } : { action: 'phone-unknown' };
   }
@@ -322,6 +325,8 @@ export function headersForHub(headers: IncomingHttpHeaders, secret: string, from
     out[name] = value;
   }
   out[DOOR_SECRET_HEADER] = secret;
+  // The hub is told, so that nothing is proved to an address such a caller chose (`cameStraightToDoor`).
+  if (!fromTunnel) out[DOOR_DIRECT_HEADER] = '1';
   return out;
 }
 

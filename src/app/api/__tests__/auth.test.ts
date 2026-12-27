@@ -418,7 +418,7 @@ describe('POST /api/auth/password', () => {
       expect(json.ok).toBe(true);
       expect(json.authEnabled).toBe(true);
       expect(res.headers.get('Set-Cookie')).toContain('hs-session=');
-      expect(setPassword).toHaveBeenCalledWith('mypassword123');
+      expect(setPassword).toHaveBeenCalledWith('mypassword123', expect.any(Request));
       expect(clearAuthCache).toHaveBeenCalled();
     });
 
@@ -460,7 +460,7 @@ describe('POST /api/auth/password', () => {
       );
 
       expect(res.status).toBe(200);
-      expect(setPassword).toHaveBeenCalledWith('12345678');
+      expect(setPassword).toHaveBeenCalledWith('12345678', expect.any(Request));
     });
 
     it('returns 400 when newPassword is missing', async () => {
@@ -560,7 +560,7 @@ describe('POST /api/auth/password', () => {
       expect(res.status).toBe(200);
       expect(json.ok).toBe(true);
       expect(json.authEnabled).toBe(true);
-      expect(setPassword).toHaveBeenCalledWith('newpassword1');
+      expect(setPassword).toHaveBeenCalledWith('newpassword1', expect.any(Request));
       expect(clearAuthCache).toHaveBeenCalled();
     });
 
@@ -583,7 +583,7 @@ describe('POST /api/auth/password', () => {
 
       expect(res.status).toBe(200);
       // setPassword generates new salt + cookieSecret, invalidating old sessions
-      expect(setPassword).toHaveBeenCalledWith('newpassword1');
+      expect(setPassword).toHaveBeenCalledWith('newpassword1', expect.any(Request));
       // A new session cookie is issued for the current user
       expect(res.headers.get('Set-Cookie')).toContain('hs-session=brand-new.token');
     });

@@ -10,6 +10,7 @@
       "homeOnly": "Det går bara att göra hemma, på ditt eget Wi-Fi.",
       "blocked": "Fjärråtkomst går inte att ställa in än. Den här sidan berättar vad du behöver göra först.",
       "serviceUnreachable": "Det gick inte att nå fjärråtkomsttjänsten, så inget har ändrats. Försök igen om en stund.",
+      "stillLinked": "Det gick inte att nå fjärråtkomsttjänsten, så det här Home Screens är fortfarande kopplat. Din adress är avstängd och inget annat har tagits bort. Försök ta bort det igen om en stund.",
       "tooMany": "För många koder har begärts. Vänta några minuter och försök igen.",
       "alreadyLinked": "Det här Home Screens är redan kopplat till ett konto.",
       "notLinked": "Det här Home Screens är inte kopplat till något konto än.",
@@ -1383,6 +1384,7 @@
           "notOn": "Inte påslaget",
           "turnOn": "Slå på",
           "turnOff": "Stäng av",
+          "longerPassword": "Välj ett längre lösenord",
           "sent": "Låst · skickades {when}",
           "waiting": "Låst · skickas med nästa säkerhetskopia",
           "room": "{used} av {limit}",
@@ -1395,6 +1397,7 @@
           "errors": {
             "unreachable": "Den senaste säkerhetskopian gick inte att skicka. Det gick inte att nå Home Screens Plus. Ett nytt försök görs senare.",
             "no-room": "Det finns inget utrymme kvar för en ny säkerhetskopia. Radera några på webbplatsen.",
+            "room-taken": "Det finns inte plats för en ny säkerhetskopia, och att ta bort äldre från den här hubben skulle inte ge tillräckligt med plats. Radera några på webbplatsen.",
             "wait-for-room": "Det finns inget utrymme för en ny säkerhetskopia än. Utrymme håller på att frigöras, och Home Screens försöker igen med nästa säkerhetskopia. Du behöver inte radera något.",
             "too-big": "Den senaste säkerhetskopian är för stor för Home Screens Plus.",
             "plus-needed": "Den senaste säkerhetskopian skickades inte. Ditt abonnemang har gått ut.",
@@ -1402,6 +1405,7 @@
             "busy": "Home Screens Plus var upptaget. Ett nytt försök med säkerhetskopian görs senare.",
             "refused": "Home Screens Plus tog inte emot den senaste säkerhetskopian.",
             "no-password": "Den senaste säkerhetskopian skickades inte. Välj ett lösenord för säkerhetskopior först.",
+            "weak-password": "Den senaste säkerhetskopian skickades inte. Ditt lösenord för säkerhetskopior är för kort eller för lätt att gissa för säkerhetskopior som sparas utanför hemmet. Välj ett längre.",
             "failed": "Den senaste säkerhetskopian gick inte att skicka. Ett nytt försök görs senare."
           }
         },
@@ -1411,7 +1415,9 @@
           "what": "När en säkerhetskopia har gjorts låser den här hubben den och skickar en kopia till Home Screens Plus.",
           "locked": "Varje säkerhetskopia låses med ditt lösenord för säkerhetskopior innan den lämnar ditt hem. Ingen på Home Screens har det lösenordet, så ingen där kan se vad som finns i dina säkerhetskopior, eller öppna dem åt dig om du tappar bort det.",
           "choosePassword": "Välj ett lösenord för säkerhetskopior. Varje säkerhetskopia låses med det innan den lämnar ditt hem. Ingen på Home Screens har det lösenordet, så ingen där kan se vad som finns i dina säkerhetskopior, eller öppna dem åt dig om du tappar bort det.",
+          "longerPassword": "Säkerhetskopior som sparas utanför hemmet kräver ett lösenord för säkerhetskopior med minst {count} tecken som inte är lätt att gissa. Ditt är för kort eller för lätt att gissa, så välj ett nytt. Varje säkerhetskopia låses med det innan den lämnar ditt hem, och ingen på Home Screens har det.",
           "passwordHint": "Minst {count} tecken. Det är samma lösenord som låser nycklarna i en säkerhetskopia.",
+          "commonPassword": "Det lösenordet är för lätt att gissa. Välj ett annat.",
           "follows": "Dina automatiska säkerhetskopior skickas, med bilder om de ingår i schemat.",
           "next": "Nästa",
           "problems": {
@@ -1420,6 +1426,7 @@
             "unreachable": "Det gick inte att nå Home Screens Plus, så inget slogs på. Försök igen om en stund.",
             "noEditorPassword": "Välj ett lösenord till redigeraren först, i {place}.",
             "noPassword": "Välj ett lösenord för säkerhetskopior först.",
+            "weakPassword": "Välj ett längre lösenord för säkerhetskopior först. Det behöver minst {count} tecken och får inte vara lätt att gissa.",
             "failed": "Det fungerade inte. Försök igen."
           }
         },

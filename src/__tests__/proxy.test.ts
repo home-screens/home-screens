@@ -635,13 +635,19 @@ describe('proxy: auth enabled: cookie presence check', () => {
   });
 
   it('reads the sign-in under the name it has at the door the request came through', () => {
-    const outside = signedIn().replace('hs-session=', '__Host-hs-session=');
+    // Made through the remote door, a sign-in names the address it was made at.
+    const outside = signedIn({ host: 'localhost:3000' }).replace('hs-session=', '__Host-hs-session=');
     // From outside, a plain `hs-session` may have been set from another address.
     expect(isRedirect(proxy(makeRequest('/remote', { cookie: signedIn(), remote: true })))).toMatchObject({ pathname: '/login' });
     expect(isPassThrough(proxy(makeRequest('/remote', { cookie: outside, remote: true })))).toBe(true);
     expect(isPassThrough(proxy(makeRequest('/remote', { cookie: `hs-session=planted; ${outside}`, remote: true })))).toBe(true);
     expect((proxy(makeRequest('/api/config', { method: 'PUT', cookie: signedIn(), remote: true })) as Response).status).toBe(401);
     expect(isPassThrough(proxy(makeRequest('/api/config', { method: 'PUT', cookie: outside, remote: true })))).toBe(true);
+    // One made at home, or at an address that was the family's once, is nobody from outside whatever name it comes under.
+    for (const made of [signedIn(), signedIn({ host: 'old-name.example' }), signedIn({ setup: true })]) {
+      const elsewhere = made.replace('hs-session=', '__Host-hs-session=');
+      expect(isRedirect(proxy(makeRequest('/remote', { cookie: elsewhere, remote: true })))).toMatchObject({ pathname: '/login' });
+    }
     // And at home the outside name is nobody's.
     expect(isRedirect(proxy(makeRequest('/remote', { cookie: outside })))).toMatchObject({ pathname: '/login' });
     expect(isPassThrough(proxy(makeRequest('/remote', { cookie: signedIn() })))).toBe(true);

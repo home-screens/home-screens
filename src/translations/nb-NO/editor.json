@@ -10,6 +10,7 @@
       "homeOnly": "Det kan bare gjøres hjemme, på ditt eget Wi-Fi.",
       "blocked": "Fjerntilgang kan ikke settes opp ennå. Denne siden forteller hva du må gjøre først.",
       "serviceUnreachable": "Fikk ikke kontakt med tjenesten for fjerntilgang, så ingenting ble endret. Prøv igjen om litt.",
+      "stillLinked": "Fikk ikke kontakt med tjenesten for fjerntilgang, så Home Screens er fortsatt knyttet til kontoen. Adressen din er slått av, og ingenting annet ble fjernet. Prøv å fjerne den igjen om litt.",
       "tooMany": "Det ble bedt om for mange koder. Vent noen minutter, og prøv igjen.",
       "alreadyLinked": "Home Screens er allerede knyttet til en konto.",
       "notLinked": "Home Screens er ikke knyttet til en konto ennå.",
@@ -1383,6 +1384,7 @@
           "notOn": "Ikke slått på",
           "turnOn": "Slå på",
           "turnOff": "Slå av",
+          "longerPassword": "Velg et lengre passord",
           "sent": "Låst · sendt {when}",
           "waiting": "Låst · sendes med neste sikkerhetskopi",
           "room": "{used} av {limit}",
@@ -1395,6 +1397,7 @@
           "errors": {
             "unreachable": "Den siste sikkerhetskopien kunne ikke sendes. Fikk ikke kontakt med Home Screens Plus. Home Screens prøver igjen.",
             "no-room": "Det er ikke plass til en ny sikkerhetskopi. Slett noen på nettstedet.",
+            "room-taken": "Det er ikke plass til en ny sikkerhetskopi, og det ville ikke gi nok plass å fjerne eldre fra denne huben. Slett noen på nettstedet.",
             "wait-for-room": "Det er ikke plass til en ny sikkerhetskopi ennå. Det blir frigjort plass, og Home Screens prøver igjen med neste sikkerhetskopi. Du trenger ikke å slette noe.",
             "too-big": "Den siste sikkerhetskopien er for stor til å lagres i Home Screens Plus.",
             "plus-needed": "Den siste sikkerhetskopien ble ikke sendt. Abonnementet ditt er avsluttet.",
@@ -1402,6 +1405,7 @@
             "busy": "Home Screens Plus var opptatt. Home Screens prøver å sende sikkerhetskopien igjen.",
             "refused": "Home Screens Plus tok ikke imot den siste sikkerhetskopien.",
             "no-password": "Den siste sikkerhetskopien ble ikke sendt. Velg et passord for sikkerhetskopier først.",
+            "weak-password": "Den siste sikkerhetskopien ble ikke sendt. Passordet ditt for sikkerhetskopier er for kort eller for lett å gjette til sikkerhetskopier som lagres utenfor hjemmet. Velg et lengre.",
             "failed": "Den siste sikkerhetskopien kunne ikke sendes. Home Screens prøver igjen."
           }
         },
@@ -1411,7 +1415,9 @@
           "what": "Hver gang en sikkerhetskopi er laget, låser denne huben den og sender en kopi til Home Screens Plus.",
           "locked": "Hver sikkerhetskopi låses med passordet ditt for sikkerhetskopier før den forlater hjemmet ditt. Ingen hos Home Screens har det passordet, så ingen der kan se hva som er i sikkerhetskopiene dine, eller åpne dem for deg hvis du mister det.",
           "choosePassword": "Velg et passord for sikkerhetskopier. Hver sikkerhetskopi låses med det før den forlater hjemmet ditt. Ingen hos Home Screens har det passordet, så ingen der kan se hva som er i sikkerhetskopiene dine, eller åpne dem for deg hvis du mister det.",
+          "longerPassword": "Sikkerhetskopier som lagres utenfor hjemmet, krever et passord for sikkerhetskopier på minst {count} tegn som ikke er lett å gjette. Ditt er for kort eller for lett å gjette, så velg et nytt. Hver sikkerhetskopi låses med det før den forlater hjemmet ditt, og ingen hos Home Screens har det.",
           "passwordHint": "Minst {count} tegn. Dette er det samme passordet som låser nøklene i en sikkerhetskopi.",
+          "commonPassword": "Det passordet er for lett å gjette. Velg et annet.",
           "follows": "De automatiske sikkerhetskopiene dine sendes, med bilder hvis tidsplanen tar dem med.",
           "next": "Neste",
           "problems": {
@@ -1420,6 +1426,7 @@
             "unreachable": "Fikk ikke kontakt med Home Screens Plus, så ingenting ble slått på. Prøv igjen om litt.",
             "noEditorPassword": "Velg et editorpassord først, under {place}.",
             "noPassword": "Velg et passord for sikkerhetskopier først.",
+            "weakPassword": "Velg et lengre passord for sikkerhetskopier først. Det må ha minst {count} tegn og ikke være lett å gjette.",
             "failed": "Det gikk ikke. Prøv igjen."
           }
         },

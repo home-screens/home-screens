@@ -8,13 +8,14 @@
  *
  * The file is locked with a random key made for that file alone. The key is
  * stored in the header once per way of opening (a "slot"), each time wrapped
- * under a key derived from that secret by the same scrypt settings as the
- * keys section:
+ * under a key derived from that secret by scrypt, with the settings written
+ * in the slot (the keys section's for the recovery code, costlier ones for
+ * the password):
  *
  *   start    magic (8) | version (1) | piece size (4) | nonce prefix (7)
  *            | slot count (1)                                    21 bytes
  *   slot     kind (1) | N (4) | r (1) | p (1) | salt (16)
- *            | wrap nonce (12) | wrapped key (32) | tag (16)     84 bytes each
+ *            | wrap nonce (12) | wrapped key (32) | tag (16)     83 bytes each
  *   pieces   ciphertext | tag (16), one after another
  *
  * Each piece is AES-256-GCM under the file key with the nonce
@@ -75,6 +76,14 @@ const MAX_PIECES = 0xffffffff;
 
 const SLOT_PASSWORD = 1;
 const SLOT_RECOVERY_CODE = 2;
+
+/**
+ * A password is the one way in that a person made up, so each guess at it
+ * costs twice the memory and time of the settings the keys in a backup use.
+ * The recovery code is random and long and gains nothing from more. Every
+ * slot names its own settings, so a file locked before this still opens.
+ */
+const SEAL_PASSWORD_SCRYPT_PARAMS: ScryptParams = { ...DEFAULT_SCRYPT_PARAMS, N: 65536 };
 
 /** What a backup is locked with. The recovery code is a second way in. */
 export interface SealSecrets {
@@ -253,13 +262,15 @@ export async function createSealStream(secrets: SealSecrets, options: SealOption
   if (!Number.isInteger(pieceBytes) || pieceBytes < MIN_PIECE_BYTES || pieceBytes > MAX_PIECE_BYTES) {
     throw new Error('Unusable piece size');
   }
-  const params = options.params ?? DEFAULT_SCRYPT_PARAMS;
-  validateParams(params);
+  const passwordParams = options.params ?? SEAL_PASSWORD_SCRYPT_PARAMS;
+  const codeParams = options.params ?? DEFAULT_SCRYPT_PARAMS;
+  validateParams(passwordParams);
+  validateParams(codeParams);
 
   const fileKey = crypto.randomBytes(KEY_BYTES);
   const prefix = crypto.randomBytes(NONCE_PREFIX_BYTES);
-  const slots = [await makeSlot(SLOT_PASSWORD, secrets.password, fileKey, params)];
-  if (recoveryCode) slots.push(await makeSlot(SLOT_RECOVERY_CODE, recoveryCode, fileKey, params));
+  const slots = [await makeSlot(SLOT_PASSWORD, secrets.password, fileKey, passwordParams)];
+  if (recoveryCode) slots.push(await makeSlot(SLOT_RECOVERY_CODE, recoveryCode, fileKey, codeParams));
 
   const start = Buffer.alloc(START_BYTES);
   let at = MAGIC.copy(start, 0);

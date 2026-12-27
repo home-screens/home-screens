@@ -131,6 +131,10 @@ async function writeAuthState(state: AuthState): Promise<void> {
  * change worked out from an older reading never undoes one made meanwhile (a
  * password being set, most of all). `change` gives back what it was given
  * when there is nothing to do, and nothing is written.
+ *
+ * Every change to one part of the file goes through here. Only setting the
+ * password and taking it away write the whole file (`writeAuthState`), since
+ * they mean to replace what was there.
  */
 async function changeAuthState(change: (current: AuthState) => AuthState): Promise<AuthState> {
   // Read first for the plain refusal a file that cannot be opened gets.
@@ -210,10 +214,9 @@ export async function verifyPassword(password: string): Promise<boolean> {
  */
 async function noteStandingForOutside(salt: string, problem: RemotePasswordProblem | null): Promise<void> {
   try {
-    // Read again: the check above took a while, and something else may have
-    // been saved since.
-    const now = await readAuthState();
-    if (now.salt === salt) await writeAuthState({ ...now, ...standingNotes(salt, problem) });
+    // The check above took a while, and something else may have been saved
+    // since: the note goes on the file as it is now, or nowhere.
+    await changeAuthState((current) => (current.salt === salt ? { ...current, ...standingNotes(salt, problem) } : current));
   } catch {
     // Left for the next sign-in.
   }
@@ -274,21 +277,37 @@ export async function setIpAllowlistConfig(config: {
   bypassAuth: boolean;
   restrictAccess: boolean;
 }): Promise<void> {
-  const state = await readAuthState();
-  await writeAuthState({
-    ...state,
+  await changeAuthState((current) => ({
+    ...current,
     ipAllowlist: config.allowlist,
     ipBypassAuth: config.bypassAuth,
     ipRestrictAccess: config.restrictAccess,
-  });
+  }));
 }
 
-export function createSessionCookie(cookieSecret: string, rememberMe = false, sessionEpoch?: number): string {
+/**
+ * A sign-in made with the password, as a browser keeps it. `host` is the
+ * address it is good at, for one made through the remote door (`madeAt`).
+ */
+export function createSessionCookie(cookieSecret: string, rememberMe = false, sessionEpoch?: number, host?: string): string {
   const now = Math.floor(Date.now() / 1000);
   const maxAge = rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE;
   const payload: SessionPayload = { iat: now, exp: now + maxAge };
   if (sessionEpoch != null) payload.epoch = sessionEpoch;
+  if (host !== undefined) payload.host = host;
   return signSession(payload, cookieSecret);
+}
+
+/**
+ * Where a sign-in made with the password is good. Asked for through the
+ * remote door, only at the address it was asked at: that address can come to
+ * belong to somebody else, a browser left signed in goes on sending them the
+ * cookie for weeks, and it must be worth nothing at the address the family
+ * has by then (`readSession`). Asked for at home it names no address and
+ * stays as it always was.
+ */
+function madeAt(request: Request): Pick<SessionPayload, 'host'> {
+  return doorOf(request) === 'remote' ? { host: addressAsked(request.headers) } : {};
 }
 
 /** The `Set-Cookie` for a payload good for `maxAge` seconds from now under the sign-in in force. */
@@ -317,11 +336,15 @@ export async function passwordSignInCookie(request: Request, rememberMe: boolean
   const phone = held?.phone;
   // It ends with the phone's own sign-in there would: at that door, and with the key that one was asked for with.
   if (phone) return signedCookie(signed, request, PHONE_PASSWORD_SESSION_AGE, { phone: phone.id, host: addressAsked(request.headers), view: phone.viewChanges, door: held.payload.door, key: held.payload.key, password: true });
-  if (isPhoneApp(request.headers.get('user-agent'))) return signedCookie(signed, request, SETUP_SESSION_AGE, { setup: true });
-  return signedCookie(signed, request, rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE, {});
+  if (isPhoneApp(request.headers.get('user-agent'))) return signedCookie(signed, request, SETUP_SESSION_AGE, { setup: true, ...madeAt(request) });
+  return signedCookie(signed, request, rememberMe ? SESSION_REMEMBER_ME_AGE : SESSION_MAX_AGE, madeAt(request));
 }
 
-export async function setPassword(newPassword: string): Promise<string> {
+/**
+ * Set the password, or change it. The answer is the new sign-in for whoever
+ * did it, good where `request` was asked (`madeAt`), or at home with none.
+ */
+export async function setPassword(newPassword: string, request?: Request): Promise<string> {
   const existing = await readAuthState();
   const salt = crypto.randomBytes(32).toString('hex');
   const hash = await scryptHash(newPassword, salt);
@@ -344,7 +367,7 @@ export async function setPassword(newPassword: string): Promise<string> {
     ...standingNotes(salt, remotePasswordProblem(newPassword)),
   });
   await removeAllPhones();
-  return createSessionCookie(cookieSecret, false, existing.sessionEpoch);
+  return createSessionCookie(cookieSecret, false, existing.sessionEpoch, request ? madeAt(request).host : undefined);
 }
 
 export async function clearPassword(): Promise<void> {
@@ -383,9 +406,8 @@ export async function getDisplayToken(): Promise<string> {
 }
 
 export async function regenerateDisplayToken(): Promise<string> {
-  const state = await readAuthState();
   const token = generateDisplayToken();
-  await writeAuthState({ ...state, displayToken: token });
+  await changeAuthState((current) => ({ ...current, displayToken: token }));
   return token;
 }
 
@@ -397,11 +419,12 @@ export async function regenerateDisplayToken(): Promise<string> {
  * is signed out with them.
  */
 export async function revokeAllSessions(): Promise<void> {
-  const state = await readAuthState();
-  // Always a later one than before, or signing everyone out twice in the same
-  // second would leave what was signed in between the two.
-  const epoch = Math.max(Math.floor(Date.now() / 1000), (state.sessionEpoch ?? 0) + 1);
-  await writeAuthState({ ...state, sessionEpoch: epoch, phonesSignedOutAt: Date.now() });
+  await changeAuthState((current) => {
+    // Always a later one than before, or signing everyone out twice in the same
+    // second would leave what was signed in between the two.
+    const epoch = Math.max(Math.floor(Date.now() / 1000), (current.sessionEpoch ?? 0) + 1);
+    return { ...current, sessionEpoch: epoch, phonesSignedOutAt: Date.now() };
+  });
   await removeAllPhones();
 }
 

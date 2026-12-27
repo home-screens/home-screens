@@ -10,6 +10,7 @@
       "homeOnly": "Cela ne peut se faire qu’à la maison, sur votre propre Wi-Fi.",
       "blocked": "L’accès à distance ne peut pas encore être mis en place. Cette page dit quoi faire d’abord.",
       "serviceUnreachable": "Impossible de joindre le service d’accès à distance, rien n’a donc changé. Réessayez dans un instant.",
+      "stillLinked": "Impossible de joindre le service d’accès à distance, ce Home Screens reste donc relié. Votre adresse est désactivée et rien d’autre n’a été retiré. Réessayez de le retirer dans un moment.",
       "tooMany": "Trop de codes ont été demandés. Patientez quelques minutes et réessayez.",
       "alreadyLinked": "Ce Home Screens est déjà relié à un compte.",
       "notLinked": "Ce Home Screens n’est encore relié à aucun compte.",
@@ -1383,6 +1384,7 @@
           "notOn": "Pas activé",
           "turnOn": "Activer",
           "turnOff": "Désactiver",
+          "longerPassword": "Choisir un mot de passe plus long",
           "sent": "Verrouillée · envoyée {when}",
           "waiting": "Verrouillée · envoyée avec la prochaine sauvegarde",
           "room": "{used} sur {limit}",
@@ -1395,6 +1397,7 @@
           "errors": {
             "unreachable": "La dernière sauvegarde n'a pas pu être envoyée, car Home Screens Plus était injoignable. Home Screens réessaiera.",
             "no-room": "Il n'y a plus de place pour une nouvelle sauvegarde. Supprimez-en quelques-unes sur le site web.",
+            "room-taken": "Il n'y a plus de place pour une nouvelle sauvegarde, et retirer les plus anciennes de ce hub n'en libérerait pas assez. Supprimez-en quelques-unes sur le site web.",
             "wait-for-room": "Il n'y a pas encore de place pour une nouvelle sauvegarde. De la place se libère, et Home Screens réessaiera avec la prochaine sauvegarde. Vous n'avez rien à supprimer.",
             "too-big": "La dernière sauvegarde est trop grosse pour Home Screens Plus.",
             "plus-needed": "La dernière sauvegarde n'a pas été envoyée. Votre abonnement est terminé.",
@@ -1402,6 +1405,7 @@
             "busy": "Home Screens Plus était occupé. Home Screens réessaiera.",
             "refused": "Home Screens Plus n'a pas accepté la dernière sauvegarde.",
             "no-password": "La dernière sauvegarde n'a pas été envoyée. Choisissez d'abord un mot de passe de sauvegarde.",
+            "weak-password": "La dernière sauvegarde n'a pas été envoyée. Votre mot de passe de sauvegarde est trop court ou trop facile à deviner pour des sauvegardes gardées hors de la maison. Choisissez-en un plus long.",
             "failed": "La dernière sauvegarde n'a pas pu être envoyée. Home Screens réessaiera."
           }
         },
@@ -1411,7 +1415,9 @@
           "what": "Après chaque sauvegarde, ce hub la verrouille et en envoie une copie à Home Screens Plus.",
           "locked": "Chaque sauvegarde est verrouillée avec votre mot de passe de sauvegarde avant de quitter votre maison. Chez Home Screens, personne n'a ce mot de passe : personne ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
           "choosePassword": "Choisissez un mot de passe de sauvegarde. Chaque sauvegarde est verrouillée avec ce mot de passe avant de quitter votre maison. Chez Home Screens, personne n'a ce mot de passe : personne ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
+          "longerPassword": "Les sauvegardes gardées hors de la maison demandent un mot de passe de sauvegarde de {count} caractères ou plus, difficile à deviner. Le vôtre est trop court ou trop facile à deviner : choisissez-en un nouveau. Chaque sauvegarde est verrouillée avec ce mot de passe avant de quitter votre maison, et personne chez Home Screens ne l'a.",
           "passwordHint": "Au moins {count} caractères. C'est le même mot de passe qui verrouille les clés dans une sauvegarde.",
+          "commonPassword": "Ce mot de passe est trop facile à deviner. Choisissez-en un autre.",
           "follows": "Vos sauvegardes automatiques sont envoyées, avec les photos si la programmation les inclut.",
           "next": "Suivant",
           "problems": {
@@ -1420,6 +1426,7 @@
             "unreachable": "Home Screens Plus est injoignable, donc rien n'a été activé. Réessayez dans un instant.",
             "noEditorPassword": "Choisissez d'abord un mot de passe pour l'éditeur dans {place}.",
             "noPassword": "Choisissez d'abord un mot de passe de sauvegarde.",
+            "weakPassword": "Choisissez d'abord un mot de passe de sauvegarde plus long. Il lui faut {count} caractères ou plus, et il ne doit pas être facile à deviner.",
             "failed": "Cela n'a pas fonctionné. Réessayez."
           }
         },

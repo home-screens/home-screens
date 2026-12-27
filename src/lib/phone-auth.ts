@@ -9,8 +9,8 @@ import { createRateLimiter, errorResponse, withoutDetail } from './api-utils';
 import { phoneFromKey, phoneUnknown } from './auth';
 import { guessKey } from './guess-key';
 import { answerPhoneApp } from './phone-answer';
-import { looksLikePhoneKey, touchPhone } from './phone-keys';
-import type { PhoneEntry } from './phone-keys-file';
+import { looksLikePhoneKey, phonesUnreadableRefusal, touchPhone } from './phone-keys';
+import { phonesUnreadable, type PhoneEntry } from './phone-keys-file';
 import { kidKeyMay, limitedAnswer } from './phone-session-policy';
 import { RefusalError } from './refusal';
 import { doorOf, type Door } from './session-cookie';
@@ -25,8 +25,12 @@ const guesses = createRateLimiter(10, 15 * 60 * 1000);
 
 type PhoneKeyAnswer =
   | { ok: true; phone: PhoneEntry }
-  /** Not a key of a phone that is signed in. `waitMs` once there have been too many of those from here. */
-  | { ok: false; waitMs: number };
+  /**
+   * Not a key of a phone that is signed in. `waitMs` once there have been too
+   * many of those from here. `unreadable`: nobody can say whose key it is,
+   * because the list of phones cannot be read just now.
+   */
+  | { ok: false; waitMs: number; unreadable?: true };
 
 /**
  * Whose key an `Authorization` header holds. Wrong keys are counted against
@@ -39,10 +43,16 @@ type PhoneKeyAnswer =
  * `door` is the one the request came through. A key is good only at the door
  * it was made at: one made at home is a key nobody knows from outside, and the
  * other way round, and is counted as a wrong one like any other.
+ *
+ * While the list of phones cannot be read, something shaped like a key is
+ * neither wrong nor right (`unreadable`): it is not counted, and whoever
+ * answers must not say the phone is unknown, since the app throws its key
+ * away on that and the key is most likely still good.
  */
 export async function checkPhoneKey(authorization: string | null | undefined, guesser: string, door: Door): Promise<PhoneKeyAnswer> {
   const phone = await phoneFromKey(authorization, door);
   if (phone) return { ok: true, phone };
+  if (looksLikePhoneKey(authorization) && phonesUnreadable()) return { ok: false, waitMs: 0, unreadable: true };
   const waitMs = guesses.retryAfterMs(guesser);
   if (waitMs === 0 && looksLikePhoneKey(authorization)) guesses.recordFailure(guesser);
   return { ok: false, waitMs };
@@ -62,7 +72,10 @@ export function waitAnswer(waitMs: number): NextResponse {
  */
 async function requirePhone(request: NextRequest): Promise<PhoneEntry> {
   const answer = await checkPhoneKey(request.headers.get('authorization'), guessKey(request), doorOf(request));
-  if (!answer.ok) throw answer.waitMs > 0 ? waitAnswer(answer.waitMs) : phoneUnknown();
+  if (!answer.ok) {
+    if (answer.unreadable) throw phonesUnreadableRefusal();
+    throw answer.waitMs > 0 ? waitAnswer(answer.waitMs) : phoneUnknown();
+  }
   await touchPhone(answer.phone);
   refuseKidKey(answer.phone, request);
   return answer.phone;
