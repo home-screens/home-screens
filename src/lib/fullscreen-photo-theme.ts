@@ -107,6 +107,20 @@ export function defaultClockBackdrop(theme: FullscreenThemeTokens, color: string
   return Math.round(BACKDROP_SHAPE[resolveBackdrop(theme, color).light ? 'light' : 'dark'].bottom * 100);
 }
 
+/** How solid a dark backdrop is over a collage when the module sets no strength. */
+const COLLAGE_DARK_BACKDROP = 88;
+
+/**
+ * The Clock background percentage a collage draws when the module sets none.
+ * White paper ends up under the clock far more often than a white photo does
+ * in a slideshow, and light text on it cannot be read, so a dark backdrop
+ * starts well above the slideshow's own. A light backdrop carries dark text,
+ * which reads on paper as it is, and more of it would only wash the pictures out.
+ */
+export function collageClockBackdrop(theme: FullscreenThemeTokens, color: string | undefined): number {
+  return resolveBackdrop(theme, color).light ? defaultClockBackdrop(theme, color) : COLLAGE_DARK_BACKDROP;
+}
+
 /**
  * The clock overlay's backdrop and text. The Clock background percentage is
  * how solid the bottom edge is. Below the backdrop's own strength the fade

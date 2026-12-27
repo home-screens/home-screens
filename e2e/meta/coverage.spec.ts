@@ -699,6 +699,9 @@ const DISCRIMINATOR_MEMBER_PENDING = new Set<string>([
 const DISCRIMINATOR_UNION_DECISIONS: Record<string, string> = {
   AffirmationsCategory: 'content-pool selection, not a render mode',
   CalendarDensity: 'spacing scale, not a render mode; field-level row suffices',
+  CollageBackground: 'what one collage is painted on (the theme color or one of three cork photographs through one lookup); the collage-cork-border-one row proves a board is painted and collage-count-straight the theme',
+  CollageChange: 'what the clock replaces, not a render mode; the rule is unit-tested in photo-collage.test.ts and the collage-cork-border-one row draws the one-at-a-time wall',
+  CollageSpacing: 'a size scale on the same prints, not a render mode; field-level row suffices',
   EventOverlapMode: 'two layout strategies; field-level row (columns vs stacked) covers both',
   HourWindowMode: 'two hour-range strategies; the rolling variant row plus the fixed default covers both',
   EventTapStyle: 'tap overlay style exercised in interactive.spec.ts, not a static render mode',
@@ -707,6 +710,7 @@ const DISCRIMINATOR_UNION_DECISIONS: Record<string, string> = {
   IconFlip: 'mirror transform of the same glyph, not a distinct render path; field-level row suffices',
   FullscreenWeatherCard: 'the members of one ordered list, not render modes; the conditions-all-cards row draws every card and the conditions-no-<card> rows prove each one leaves',
   FullscreenWeatherMapStyle: 'one basemap tile set, filtered or not, shared by the Forecast view map card and the Rain Map; the forecast-map-dark and forecast-map-light rows and the rain-map map-style-light row prove each filter lands on the base tiles, and standard is the same tile with no filter',
+  PictureFrame: 'more or less paper round one shared print (FramedPicture); the image polaroid-caption-tilt and frame-border rows and the collage rows draw each papered member, and none is the plain picture every other row draws',
   RecipeTapAction: 'tap behavior exercised in interactive.spec.ts, not a static render mode',
   ShapeArrowDirection: 'rotation transform of one arrow renderer; field-level row suffices',
   ShapeLineStyle: 'stroke dash pattern; field-level row (dashed) suffices',

@@ -160,7 +160,43 @@ export const MEDIA_FULLSCREEN_VARIANTS: ConfigVariant[] = [
     expect: async (mod) => { await expect(mod.locator('img')).toHaveCSS('object-fit', 'fill'); },
   },
 
+  {
+    // A Polaroid with a caption, turned: the picture is drawn as a print (the
+    // shared FramedPicture) with its caption on the foot, rotated by `tilt`.
+    type: 'image', name: 'polaroid-caption-tilt', kind: 'network-free',
+    config: { src: TINY_GIF, objectFit: 'cover', alt: 'e2e', frame: 'polaroid', caption: 'Lake day', tilt: 6 },
+    expect: async (mod) => {
+      const print = mod.getByTestId('print-card');
+      await expect(print).toHaveAttribute('data-picture-frame', 'polaroid');
+      expect((await print.getAttribute('style')) || '').toContain('rotate(6deg)');
+      await expect(mod.getByTestId('picture-caption')).toHaveText('Lake day');
+      await expect(print.locator('img')).toBeAttached();
+    },
+  },
+  {
+    // A white border and no tilt: a print with paper all round, not turned, and no caption line.
+    type: 'image', name: 'frame-border', kind: 'network-free',
+    config: { src: TINY_GIF, objectFit: 'cover', alt: 'e2e', frame: 'border', caption: 'not shown' },
+    expect: async (mod) => {
+      const print = mod.getByTestId('print-card');
+      await expect(print).toHaveAttribute('data-picture-frame', 'border');
+      expect((await print.getAttribute('style')) || '').not.toContain('rotate');
+      await expect(mod.getByTestId('picture-caption')).toHaveCount(0);
+    },
+  },
+
   // ================= photo-slideshow =================
+  {
+    // Framed and turned: the print stays put and the slides change inside it.
+    type: 'photo-slideshow', name: 'framed-tilted', kind: 'networked', stubKey: 'backgrounds', stubBody: [{ url: TINY_GIF, type: 'image' }, { url: TINY_GIF_2, type: 'image' }],
+    config: { frame: 'polaroid', tilt: -5 },
+    expect: async (mod) => {
+      const print = mod.getByTestId('print-card');
+      await expect(print).toHaveAttribute('data-picture-frame', 'polaroid');
+      expect((await print.getAttribute('style')) || '').toContain('rotate(-5deg)');
+      await expect(print.locator('img').first()).toBeAttached();
+    },
+  },
   {
     // Two images + a short interval: the second crossfades in (intervalMs). transition
     // 'none' means the slide layers carry no CSS transition (default 'fade' adds one).
@@ -202,6 +238,39 @@ export const MEDIA_FULLSCREEN_VARIANTS: ConfigVariant[] = [
   },
 
   // ================= fullscreen-photo =================
+  {
+    // Collage mode: `collageCount` prints at once out of a longer list, each a
+    // Polaroid by default, straight when `collageTilt` is 0, on the theme's ground.
+    type: 'fullscreen-photo', name: 'collage-count-straight', kind: 'networked', stubKey: 'backgrounds',
+    stubBody: [1, 2, 3, 4, 5, 6].map((n) => ({ url: `${n % 2 ? TINY_GIF : TINY_GIF_2}#${n}`, type: 'image' })),
+    config: { collage: true, collageCount: 4, collageTilt: 0 },
+    expect: async (mod) => {
+      await expect(mod.getByTestId('photo-collage')).toHaveAttribute('data-collage-background', 'theme');
+      const prints = mod.getByTestId('collage-print');
+      await expect(prints).toHaveCount(4);
+      await expect(prints.first()).toHaveAttribute('data-picture-frame', 'polaroid');
+      for (const style of await prints.evaluateAll((els) => els.map((el) => el.getAttribute('style') || ''))) {
+        expect(style).not.toContain('rotate');
+      }
+      // Each print fades in once its picture is painted.
+      await expect(prints.first()).toHaveCSS('opacity', '1');
+    },
+  },
+  {
+    // A corkboard behind, white borders, spread out, one picture at a time on
+    // a one-minute round: the board is painted and every print carries the frame.
+    type: 'fullscreen-photo', name: 'collage-cork-border-one', kind: 'networked', stubKey: 'backgrounds',
+    stubBody: [1, 2, 3, 4, 5, 6].map((n) => ({ url: `${n % 2 ? TINY_GIF : TINY_GIF_2}#${n}`, type: 'image' })),
+    config: { collage: true, collageCount: 4, collageBackground: 'cork', collageSpacing: 'spread', collageFrame: 'border', collageChange: 'one', collageEveryMs: 60_000 },
+    expect: async (mod) => {
+      const collage = mod.getByTestId('photo-collage');
+      await expect(collage).toHaveAttribute('data-collage-background', 'cork');
+      await expect(collage).toHaveCSS('background-image', /collage\/cork-warm\.webp/);
+      const prints = mod.getByTestId('collage-print');
+      await expect(prints).toHaveCount(4);
+      await expect(prints.first()).toHaveAttribute('data-picture-frame', 'border');
+    },
+  },
   {
     // The full-screen photo's controls: the same bar, and no swipe of its own.
     type: 'fullscreen-photo', name: 'tap-controls', kind: 'networked', stubKey: 'backgrounds', stubBody: [{ url: TINY_GIF, type: 'image' }, { url: TINY_GIF_2, type: 'image' }],

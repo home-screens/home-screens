@@ -17,7 +17,7 @@ const NO_ITEMS: MediaListItem[] = [];
 export const DEFAULT_SLIDE_INTERVAL_MS = 30_000;
 
 /** One asset, whatever access token its address carries this time. */
-const assetKey = (item: MediaListItem) => `${item.type} ${stripMediaToken(item.url)}`;
+export const assetKey = (item: MediaListItem) => `${item.type} ${stripMediaToken(item.url)}`;
 
 /**
  * The slides on screen, each swapped for the newest read's entry for the

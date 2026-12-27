@@ -1371,6 +1371,38 @@ test('image: editing Alt Text persists', async ({ page, request }) => {
   expect((await moduleConfig(request, 'image')).alt).toBe('E2E alt text');
 });
 
+test('image: Frame, Caption and Tilt persist, and going back to plain clears them', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('image', {
+    src: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
+  }));
+
+  // A caption belongs to a Polaroid's foot, so it is only offered with one.
+  await expect(page.getByLabel('Caption')).toHaveCount(0);
+  await autosaved(page, async () => {
+    await page.getByLabel('Frame').selectOption('polaroid');
+  });
+  await autosaved(page, async () => {
+    await page.getByLabel('Caption').fill('Lake day');
+  });
+  const tilt = page.getByRole('slider', { name: 'Tilt' });
+  await expect(tilt).toHaveValue('0');
+  await autosaved(page, async () => {
+    await tilt.focus();
+    await tilt.press('ArrowRight');
+  });
+  expect(await moduleConfig(request, 'image')).toMatchObject({ frame: 'polaroid', caption: 'Lake day', tilt: 1 });
+
+  await autosaved(page, async () => {
+    await tilt.press('ArrowLeft');
+  });
+  await autosaved(page, async () => {
+    await page.getByLabel('Frame').selectOption('none');
+  });
+  const plain = await moduleConfig(request, 'image');
+  expect(plain.frame).toBeUndefined();
+  expect(plain.tilt).toBeUndefined();
+});
+
 test('image: the Image Library offers every source as a tab', async ({ page, request }) => {
   await selectModule(page, request, buildModuleInstance('image', {
     src: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',
@@ -1403,6 +1435,26 @@ test('photo-slideshow: switching Transition persists', async ({ page, request })
   });
 
   expect((await moduleConfig(request, 'photo-slideshow')).transition).toBe('none');
+});
+
+test('photo-slideshow: Frame and Tilt persist, with no caption to write', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('photo-slideshow'));
+
+  await autosaved(page, async () => {
+    await page.getByLabel('Frame').selectOption('border');
+  });
+  const tilt = page.getByRole('slider', { name: 'Tilt' });
+  await autosaved(page, async () => {
+    await tilt.focus();
+    await tilt.press('ArrowLeft');
+  });
+  expect(await moduleConfig(request, 'photo-slideshow')).toMatchObject({ frame: 'border', tilt: -1 });
+
+  // The pictures change, so one line of writing would not fit them all.
+  await autosaved(page, async () => {
+    await page.getByLabel('Frame').selectOption('polaroid');
+  });
+  await expect(page.getByLabel('Caption')).toHaveCount(0);
 });
 
 test('photo-slideshow: the options it shares with Full-Screen Photo persist', async ({ page, request }) => {
@@ -1781,6 +1833,57 @@ test('fullscreen-photo: switching Mode persists', async ({ page, request }) => {
   });
 
   expect((await moduleConfig(request, 'fullscreen-photo')).file).toBe('');
+});
+
+test('fullscreen-photo: Collage mode swaps the slideshow settings for its own, and they persist', async ({ page, request }) => {
+  await selectModule(page, request, buildModuleInstance('fullscreen-photo'));
+
+  await autosaved(page, async () => {
+    await page.getByLabel('Mode').selectOption('collage');
+  });
+  expect((await moduleConfig(request, 'fullscreen-photo')).collage).toBe(true);
+
+  // A collage is stills dealt on the clock: nothing about slides is offered.
+  await expect(page.getByLabel('Transition')).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: 'Slide interval (seconds)' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Shuffle order' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Slow zoom and pan' })).toHaveCount(0);
+  // The source and the clock stay.
+  await expect(page.getByLabel('Photo source')).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Show clock overlay' })).toBeVisible();
+
+  // Each control starts on what the wall draws when nothing is set.
+  await expect(page.getByRole('slider', { name: 'Pictures at once' })).toHaveValue('12');
+  await expect(page.getByLabel('Frame')).toHaveValue('polaroid');
+  await expect(page.getByLabel('Spacing')).toHaveValue('piled');
+  await expect(page.getByLabel('New pictures')).toHaveValue('900000');
+
+  await autosaved(page, async () => {
+    await page.getByRole('combobox', { name: 'Background', exact: true }).selectOption('cork');
+  });
+  // A board is there to be seen: the pictures spread out unless told otherwise.
+  await expect(page.getByLabel('Spacing')).toHaveValue('spread');
+  await autosaved(page, async () => {
+    await page.getByLabel('New pictures').selectOption('3600000');
+  });
+  await autosaved(page, async () => {
+    await page.getByLabel('What changes').selectOption('one');
+  });
+  await autosaved(page, async () => {
+    await page.getByLabel('Frame').selectOption('border');
+  });
+  expect(await moduleConfig(request, 'fullscreen-photo')).toMatchObject({
+    collage: true, collageBackground: 'cork', collageEveryMs: 3_600_000, collageChange: 'one', collageFrame: 'border',
+  });
+
+  // Back to the slideshow: the mode key goes, the collage's choices are kept for next time.
+  await autosaved(page, async () => {
+    await page.getByLabel('Mode').selectOption('slideshow');
+  });
+  const slideshow = await moduleConfig(request, 'fullscreen-photo');
+  expect(slideshow.collage).toBeUndefined();
+  expect(slideshow.collageBackground).toBe('cork');
+  await expect(page.getByLabel('Transition')).toBeVisible();
 });
 
 test('fullscreen-photo: a single picture is offered whatever the slideshow source', async ({ page, request }) => {

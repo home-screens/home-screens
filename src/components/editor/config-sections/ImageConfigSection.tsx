@@ -10,7 +10,8 @@ import Button from '@/components/ui/Button';
 import PicturePicker from '@/components/editor/picture-picker/PicturePicker';
 import { tileThumbnailUrl } from '@/lib/media-paths';
 import { useTranslate } from '@/i18n';
-import type { ModuleInstance } from '@/types/config';
+import type { ModuleInstance, PictureFrame } from '@/types/config';
+import PictureFrameFields from './PictureFrameFields';
 import { useObjectFitOptions } from './option-hooks';
 
 export function ImageConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
@@ -18,7 +19,7 @@ export function ImageConfigSection({ mod, screenId }: { mod: ModuleInstance; scr
   const tCore = useTranslate('core');
   const OBJECT_FIT_OPTIONS = useObjectFitOptions();
 
-  const { config: c, set } = useModuleConfig<{ src?: string; objectFit?: string; alt?: string }>(mod, screenId);
+  const { config: c, set } = useModuleConfig<{ src?: string; objectFit?: string; alt?: string; frame?: PictureFrame; tilt?: number; caption?: string }>(mod, screenId);
   const [tab, setTab] = useState<'url' | 'library'>(() => {
     const src = (c.src as string) || '';
     return src.startsWith('/api/backgrounds/serve') ? 'library' : 'url';
@@ -111,6 +112,7 @@ export function ImageConfigSection({ mod, screenId }: { mod: ModuleInstance; scr
           options={OBJECT_FIT_OPTIONS}
           fieldClassName="flex-1"
         />
+        <PictureFrameFields value={c} onChange={set} caption />
         <LabeledInput
           label={t('configSections.image.altText')}
           value={(c.alt as string) || ''}

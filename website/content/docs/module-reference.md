@@ -134,7 +134,9 @@ The temperature curve draws however many hours your source returns, and its head
 {% module type="fullscreen-photo" %}
 A fullscreen digital photo frame that cycles through photos from any photo source (a library folder, Immich, an iCloud shared album, OneDrive, Unsplash, NASA or [paintings from museums](/docs/backgrounds#paintings-from-museums), with [Google Photos available as an import](/docs/backgrounds#google-photos)), **or displays a single pinned photo** as a static wallpaper. Supports transitions, shuffle, and an optional clock overlay, and can mix in videos from a library folder, Immich or iCloud.
 
-The editor's **Mode** dropdown toggles between Slideshow and Single photo. Single-photo mode simply sets the `file` field, picked in the [Pictures & videos window](/docs/backgrounds#choosing-a-picture) from any of its tabs; the source, interval, transition, and shuffle controls are hidden while `file` is set. "Single photo" is only an editor UI label, nothing stores a "mode" setting on the module itself. The slideshow's source is `photoSource`, described under [PhotoSource](/docs/configuration#photo-source).
+The editor's **Mode** dropdown chooses between Slideshow, Collage and Single photo. Single-photo mode simply sets the `file` field, picked in the [Pictures & videos window](/docs/backgrounds#choosing-a-picture) from any of its tabs; the source, interval, transition, and shuffle controls are hidden while `file` is set. "Single photo" is only an editor UI label, nothing stores a "mode" setting on the module itself. The slideshow's source is `photoSource`, described under [PhotoSource](/docs/configuration#photo-source).
+
+**Collage** scatters several photos across the screen at once, like prints dropped on a table: each at its own angle, some overlapping. You choose how many are out at a time (4 to 24), whether each is a Polaroid, has a white border or no frame, how far they may tilt, and whether they pile up over the whole screen or spread out with gaps between them. **Background** is what shows between them: the theme's own color, or one of three corkboards. **New pictures** is how often the collage changes, from every minute to once a day, and it follows the clock, so every hour changes on the hour and once a day changes at midnight. **What changes** swaps either the whole collage at once or one picture at a time, spread evenly across that time. Every photo in the source is shown once before any comes round again, and a wall that restarts lays out the same collage it had. A collage is photos only: videos and Live Photos in the source are skipped. On a touch display, **Next** deals a new collage right away and **Pause** keeps the one that is up. It stores `collage: true` and the `collage*` fields below.
 
 {% fields /%}
 
@@ -569,7 +571,7 @@ Rich text block with multiple display modes, effects, and styling options.
 {% /module %}
 
 {% module type="image" %}
-Displays a static image: a link, or a picture from the [Pictures & videos window](/docs/backgrounds#choosing-a-picture) (your library, Immich, Unsplash, NASA or the Art tab's paintings; pictures from the last four are copied into your library first). **Upload image** adds a picture from your computer straight to the top of your library.
+Displays a static image: a link, or a picture from the [Pictures & videos window](/docs/backgrounds#choosing-a-picture) (your library, Immich, Unsplash, NASA or the Art tab's paintings; pictures from the last four are copied into your library first). **Upload image** adds a picture from your computer straight to the top of your library. **Frame** puts the picture in a white border or a Polaroid, a Polaroid can carry a short handwritten **Caption** under the picture, and **Tilt** turns it up to 45° either way, so a few Image cards placed over one another make a collage you arrange yourself. A tilted picture is drawn a little smaller so its corners stay inside the card's box.
 {% /module %}
 
 {% module type="video" %}
@@ -588,6 +590,8 @@ MP4 videos with H.264 encoding play smoothly on Raspberry Pi hardware. An upload
 
 {% module type="photo-slideshow" %}
 Rotates through images from any photo source: a library folder, Immich, an iCloud shared album, OneDrive, Unsplash, NASA's picture of the day or [paintings from museums](/docs/backgrounds#paintings-from-museums). A library folder, Immich and iCloud can mix in videos; videos play muted, advance to the next slide when they finish, and use a hard cut instead of a crossfade. Google Photos works too, as an import: the **Import from Google Photos** button under a library folder downloads photos you choose into your library, see [Google Photos](/docs/backgrounds#google-photos). The source is `photoSource` and the per-refresh count is `count`, described under [PhotoSource](/docs/configuration#photo-source); a library folder always plays every picture in it, so it has no count.
+
+**Frame** and **Tilt** work as they do on the [Image module](#image): the frame stays still, tilted or not, and the photos change inside it.
 
 {% fields /%}
 

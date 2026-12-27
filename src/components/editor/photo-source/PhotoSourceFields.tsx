@@ -43,11 +43,13 @@ export interface PhotoSourcePatch {
  * Slide timing, transition and fit are the module's own display settings
  * and stay in each module's section.
  */
-export default function PhotoSourceFields({ use, value, onChange }: {
+export default function PhotoSourceFields({ use, value, onChange, stillsOnly = false }: {
   /** `stream` for a slideshow; `background` never offers video or a count. */
   use: 'stream' | 'background';
   value: { photoSource?: unknown; count?: number; mediaTypes?: SlideshowMediaTypes; maxVideoDurationMs?: number; livePhotos?: LivePhotoMotion };
   onChange: (patch: PhotoSourcePatch) => void;
+  /** A stream that shows pictures only (the collage): no photos-or-videos choice and no Live Photos. */
+  stillsOnly?: boolean;
 }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
@@ -66,7 +68,8 @@ export default function PhotoSourceFields({ use, value, onChange }: {
     return `${name} (${note})`;
   };
 
-  const offersLivePhotos = use === 'stream' && canPlayLivePhotos(source) && value.mediaTypes !== 'videos';
+  const mediaTypes = stillsOnly ? 'photos' : value.mediaTypes;
+  const offersLivePhotos = use === 'stream' && !stillsOnly && canPlayLivePhotos(source) && mediaTypes !== 'videos';
   // Reported by the folder row, which reads the list anyway.
   const [folderHasLivePhoto, setFolderHasLivePhoto] = useState(false);
 
@@ -84,9 +87,9 @@ export default function PhotoSourceFields({ use, value, onChange }: {
         </p>
       )}
 
-      <PhotoSourceEntryFields use={use} source={source} count={count} mediaTypes={value.mediaTypes} onChange={setSource} onLivePhotoFound={setFolderHasLivePhoto} />
+      <PhotoSourceEntryFields use={use} source={source} count={count} mediaTypes={mediaTypes} onChange={setSource} onLivePhotoFound={setFolderHasLivePhoto} />
 
-      {use === 'stream' && canPlayVideo(source.kind) && (
+      {use === 'stream' && !stillsOnly && canPlayVideo(source.kind) && (
         <MediaTypesFields config={value as Record<string, unknown>} set={onChange} />
       )}
 

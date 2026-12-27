@@ -17,6 +17,10 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'the two picks a collage is built from, which the tests ask by themselves: every picture gets its turn before any repeats, and a swap never puts up one that is already out',
+    exports: ['src/lib/photo-collage.ts#dealCollage', 'src/lib/photo-collage.ts#nextCollagePhoto'],
+  },
+  {
     reason: 'the width a timetable label has to fit: the tests hold every label the layout picks against it',
     exports: ['src/lib/timetable-layout.ts#cellWidthPx'],
   },

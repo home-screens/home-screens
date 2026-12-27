@@ -7,6 +7,8 @@ import ModuleWrapper from './ModuleWrapper';
 import { ModuleEmptyState } from './ModuleStates';
 import { useAuthImageState } from '@/components/display/useAuthImage';
 import { displaySizedUrl, type PictureBox } from '@/lib/media-paths';
+import { cardTilt, isPrint, pictureFrame } from '@/lib/picture-frame';
+import PrintCard from './shared/PrintCard';
 
 interface ImageModuleProps {
   config: ImageConfig;
@@ -42,21 +44,31 @@ export default function ImageModule({ config, style, boxSize }: ImageModuleProps
     return <ModuleEmptyState style={style} message={t('image.unavailable')} />;
   }
 
+  const picture = (radius: string | undefined) => src ? (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={config.alt}
+      className="w-full h-full"
+      onError={() => setBrokenSrc(src)}
+      style={{ objectFit: config.objectFit, borderRadius: radius }}
+    />
+  ) : null;
+
+  // Framed or turned: a print on a bare card, sized to stay inside the box.
+  const frame = pictureFrame(config.frame);
+  const tilt = cardTilt(config.tilt);
+  if (isPrint(frame, tilt)) {
+    return (
+      <PrintCard style={style} frame={frame} tilt={tilt} caption={config.caption} boxSize={boxSize} fallbackBox={{ w: 540, h: 360 }}>
+        {() => picture(undefined)}
+      </PrintCard>
+    );
+  }
+
   return (
     <ModuleWrapper style={{ ...style, padding: 0 }}>
-      {src ? (
-        <img
-          ref={imgRef}
-          src={src}
-          alt={config.alt}
-          className="w-full h-full"
-          onError={() => setBrokenSrc(src)}
-          style={{
-            objectFit: config.objectFit,
-            borderRadius: `${style.borderRadius}px`,
-          }}
-        />
-      ) : null}
+      {picture(`${style.borderRadius}px`)}
     </ModuleWrapper>
   );
 }

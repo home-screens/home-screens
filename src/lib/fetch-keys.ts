@@ -7,6 +7,7 @@
 import { RECENT_CHORE_DAYS } from '@/components/modules/chore-chart/types';
 import { DEFAULT_SPORTS_LEAGUES, MAX_FAVORITE_TEAMS, enabledFavorites } from './sports-order';
 import { isCompleteTrafficRoute } from './traffic-routes';
+import { photoMode } from './fullscreen-photo-mode';
 import { PHOTO_SOURCE_MEDIA_PATH, canPlayVideo, clampPhotoCount, normalizePhotoSource, photoSourceParams, usesCount } from './photo-source';
 import type { TrafficRoute } from '@/types/config';
 
@@ -149,7 +150,8 @@ export function photoSlideshowUrl(config: AnyConfig): string {
   const source = normalizePhotoSource(config.photoSource) ?? { kind: 'library', folder: '' };
   const params = photoSourceParams(source);
   if (usesCount(source.kind) && config.count != null) params.set('count', String(clampPhotoCount(config.count, source.kind)));
-  const media = config.mediaTypes;
+  // A collage is stills only, whatever the slideshow was set to play.
+  const media = photoMode(config) === 'collage' ? 'photos' : config.mediaTypes;
   if (canPlayVideo(source.kind) && (media === 'videos' || media === 'both')) params.set('media', media);
   return `${PHOTO_SOURCE_MEDIA_PATH}?${params}`;
 }

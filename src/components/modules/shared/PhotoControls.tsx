@@ -28,6 +28,8 @@ interface PhotoControlsProps {
   enabled: boolean;
   /** A sideways swipe on the photo steps it (the card); off where the photo is the whole screen. */
   ownSwipe: boolean;
+  /** Offer back, pause and next with no position to say: a collage steps a whole wall at a time. */
+  stepsWithoutPosition?: boolean;
 }
 
 /**
@@ -39,7 +41,7 @@ interface PhotoControlsProps {
  * after a minute with nobody touching it. The bar is the timers' wall bar
  * (`WallControlBar`), so every surface a finger controls looks the same.
  */
-export function PhotoControls({ controls, position, album, box, enabled, ownSwipe }: PhotoControlsProps) {
+export function PhotoControls({ controls, position, album, box, enabled, ownSwipe, stepsWithoutPosition = false }: PhotoControlsProps) {
   const t = useTranslate('modules');
   const tCore = useTranslate('core');
   const reveal = useTouchReveal({ idleMs: PHOTO_CONTROLS_IDLE_MS, enabled });
@@ -95,7 +97,7 @@ export function PhotoControls({ controls, position, album, box, enabled, ownSwip
           {chip}
         </div>
       )}
-      {reveal.shown && position && (
+      {reveal.shown && (position || stepsWithoutPosition) && (
         <WallControlBar unit={unit} shade="dark" shadeHeight={420} ariaLabel={t('photoControls.label')} testId="photo-controls-bar">
           <WallControlButton icon={<ChevronLeft />} label={tCore('actions.back')} onPress={controls.back} testId="photo-back" />
           <WallControlButton

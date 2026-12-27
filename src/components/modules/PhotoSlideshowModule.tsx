@@ -13,6 +13,8 @@ import { Images } from 'lucide-react';
 import FamilyEmptyState from './FamilyEmptyState';
 import PhotoCredit from './shared/PhotoCredit';
 import { PhotoControls, photoAlbumName } from './shared/PhotoControls';
+import { cardTilt, isPrint, pictureFrame } from '@/lib/picture-frame';
+import PrintCard from './shared/PrintCard';
 
 interface PhotoSlideshowModuleProps {
   config: PhotoSlideshowConfig;
@@ -55,10 +57,10 @@ export default function PhotoSlideshowModule({ config, style, screenId, moduleId
   // The slide's own length, the same default `usePhotoList` rotates on.
   const live = { motion: config.livePhotos ?? 'once', slideMs: config.intervalMs ?? DEFAULT_SLIDE_INTERVAL_MS };
 
-  const renderLayer = (layer: LayerIndex) => (
+  const renderLayer = (layer: LayerIndex, box: PictureBox | undefined) => (
     <SlideLayer
       item={sources[layer]}
-      box={boxSize}
+      box={box}
       active={activeLayer === layer}
       objectFit={config.objectFit}
       transition={videoAdjacent ? 'none' : config.transition}
@@ -75,22 +77,40 @@ export default function PhotoSlideshowModule({ config, style, screenId, moduleId
     />
   );
 
+  // The slides, their credit and the wall's controls, in a window this size.
+  const slides = (box: PictureBox | undefined) => (
+    <>
+      {config.kenBurns && <style>{KEN_BURNS_CSS}</style>}
+      {renderLayer(0, box)}
+      {renderLayer(1, box)}
+      <PhotoCredit item={sources[activeLayer]} box={box} />
+      {/* Back, pause and next for a finger, and a swipe on the photo steps it. */}
+      <PhotoControls
+        controls={controls}
+        position={position}
+        album={photoAlbumName(normalizePhotoSource(config.photoSource), tCore('library.mainFolder'))}
+        box={box ?? { w: 500, h: 400 }}
+        enabled={playVideos && config.interactive !== false}
+        ownSwipe
+      />
+    </>
+  );
+
+  // Framed or turned: the print stays put and the pictures change inside it.
+  const frame = pictureFrame(config.frame);
+  const tilt = cardTilt(config.tilt);
+  if (isPrint(frame, tilt)) {
+    return (
+      <PrintCard style={style} frame={frame} tilt={tilt} boxSize={boxSize} fallbackBox={{ w: 500, h: 400 }}>
+        {(window) => slides(window)}
+      </PrintCard>
+    );
+  }
+
   return (
     <ModuleWrapper style={{ ...style, padding: 0 }}>
       <div className="relative w-full h-full" style={{ borderRadius: `${style.borderRadius}px`, overflow: 'hidden' }}>
-        {config.kenBurns && <style>{KEN_BURNS_CSS}</style>}
-        {renderLayer(0)}
-        {renderLayer(1)}
-        <PhotoCredit item={sources[activeLayer]} box={boxSize} />
-        {/* Back, pause and next for a finger, and a swipe on the photo steps it. */}
-        <PhotoControls
-          controls={controls}
-          position={position}
-          album={photoAlbumName(normalizePhotoSource(config.photoSource), tCore('library.mainFolder'))}
-          box={boxSize ?? { w: 500, h: 400 }}
-          enabled={playVideos && config.interactive !== false}
-          ownSwipe
-        />
+        {slides(boxSize)}
       </div>
     </ModuleWrapper>
   );

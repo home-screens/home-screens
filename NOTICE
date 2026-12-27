@@ -28,6 +28,12 @@ The paintings in the built-in art collection are files marked public domain
 or CC0 on Wikimedia Commons, found through Wikidata. The list is
 src/lib/photo-sources/art-collection.json.
 
+Corkboards
+----------
+The corkboard backgrounds for the photo collage, in public/collage/, are made
+from the Cork002, Cork003 and Cork004 textures at ambientCG
+(https://ambientcg.com), which are CC0.
+
 Maps
 ----
 Map tiles on the rain map are (c) OpenStreetMap contributors

@@ -3,6 +3,7 @@ import {
   photoThemeTokens,
   inheritedPhotoTheme,
   autoClockBackdropColor,
+  collageClockBackdrop,
   defaultClockBackdrop,
   clockOverlayPaint,
 } from '../fullscreen-photo-theme';
@@ -147,5 +148,20 @@ describe('clockOverlayPaint on a picked color', () => {
     for (const unreadable of ['blue', 'hsl(220 60% 30%)', '', 'not a color']) {
       expect(clockOverlayPaint(linen, { clockBackdropColor: unreadable })).toEqual(clockOverlayPaint(linen, {}));
     }
+  });
+});
+
+describe('collageClockBackdrop', () => {
+  const linen = getThemeTokens('linen');
+  const midnight = getThemeTokens('midnight');
+
+  it('starts a dark backdrop well above the slideshow, for light text over white paper', () => {
+    expect(collageClockBackdrop(midnight, undefined)).toBe(88);
+    expect(collageClockBackdrop(linen, '#1e3a8a')).toBe(88);
+  });
+
+  it('leaves a light backdrop as the slideshow has it', () => {
+    expect(collageClockBackdrop(linen, undefined)).toBe(defaultClockBackdrop(linen, undefined));
+    expect(collageClockBackdrop(midnight, '#ffffff')).toBe(defaultClockBackdrop(midnight, '#ffffff'));
   });
 });

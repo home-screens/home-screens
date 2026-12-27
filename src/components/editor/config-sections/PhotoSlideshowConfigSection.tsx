@@ -8,6 +8,7 @@ import { useModuleConfig } from '@/hooks/useModuleConfig';
 import PhotoSourceFields from '@/components/editor/photo-source/PhotoSourceFields';
 import type { ModuleInstance, PhotoSlideshowConfig } from '@/types/config';
 import { useObjectFitOptions } from './option-hooks';
+import PictureFrameFields from './PictureFrameFields';
 
 export function PhotoSlideshowConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const t = useTranslate('editor');
@@ -51,6 +52,7 @@ export function PhotoSlideshowConfigSection({ mod, screenId }: { mod: ModuleInst
           options={OBJECT_FITS}
           fieldClassName="flex-1"
         />
+        <PictureFrameFields value={c} onChange={set} />
       </div>
 
       <Toggle

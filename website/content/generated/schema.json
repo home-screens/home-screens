@@ -1556,6 +1556,103 @@
           "description": "Color of the backdrop behind the clock overlay (hex or rgb()). The clock's text switches to dark or light, whichever reads best on it. Unset = white on light themes and black on dark ones, with the theme's own text colors"
         },
         {
+          "name": "collage",
+          "optional": true,
+          "type": {
+            "kind": "boolean",
+            "text": "boolean"
+          },
+          "description": "Show a collage: many pictures at once, scattered, tilted and overlapping, with a new set dealt on a timer. Ignored when `file` is set"
+        },
+        {
+          "name": "collageCount",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "Pictures in the collage at once, 4 to 24",
+          "defaultText": "12"
+        },
+        {
+          "name": "collageFrame",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "PictureFrame",
+            "values": [
+              "none",
+              "border",
+              "polaroid"
+            ]
+          },
+          "description": "The paper around each picture in the collage: `none`, `border` or `polaroid`",
+          "defaultText": "\"polaroid\""
+        },
+        {
+          "name": "collageTilt",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "The most a collage picture is turned either way, in degrees, 0 to 30",
+          "defaultText": "12"
+        },
+        {
+          "name": "collageEveryMs",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "How often the collage gets new pictures, in milliseconds (15 min)",
+          "defaultText": "900000"
+        },
+        {
+          "name": "collageChange",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "CollageChange",
+            "values": [
+              "all",
+              "one"
+            ]
+          },
+          "description": "What a change replaces: `all` deals a whole new collage, `one` swaps one picture at a time so the whole collage is new once per interval",
+          "defaultText": "\"all\""
+        },
+        {
+          "name": "collageSpacing",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "CollageSpacing",
+            "values": [
+              "piled",
+              "spread"
+            ]
+          },
+          "description": "How close the pictures sit: `piled` covers the screen, `spread` leaves the background showing between them. Unset = `piled` on the theme's color and `spread` on a corkboard"
+        },
+        {
+          "name": "collageBackground",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "CollageBackground",
+            "values": [
+              "theme",
+              "cork",
+              "cork-fine",
+              "cork-chunky"
+            ]
+          },
+          "description": "What is behind the collage: `theme` (the theme's own color), `cork`, `cork-fine` or `cork-chunky` (photographs of a corkboard)",
+          "defaultText": "\"theme\""
+        },
+        {
           "name": "kenBurns",
           "optional": false,
           "type": {
@@ -6517,6 +6614,38 @@
           },
           "description": "Alt text",
           "default": ""
+        },
+        {
+          "name": "frame",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "PictureFrame",
+            "values": [
+              "none",
+              "border",
+              "polaroid"
+            ]
+          },
+          "description": "The paper around the picture: `none`, `border` (a thin white edge) or `polaroid` (white paper with a wide foot). Unset means none"
+        },
+        {
+          "name": "caption",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "string"
+          },
+          "description": "A line written on a Polaroid's foot. Shows with the `polaroid` frame only"
+        },
+        {
+          "name": "tilt",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "How far the picture is turned, in degrees, from -45 (left) to 45 (right). Unset or 0 is straight"
         }
       ]
     },
@@ -6767,6 +6896,29 @@
           },
           "description": "Tap on the wall: on touch displays, a tap on the photo shows back, pause and next, and which album it is from. Unset means on",
           "default": true
+        },
+        {
+          "name": "frame",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "PictureFrame",
+            "values": [
+              "none",
+              "border",
+              "polaroid"
+            ]
+          },
+          "description": "The paper around the pictures: `none`, `border` (a thin white edge) or `polaroid` (white paper with a wide foot). Unset means none"
+        },
+        {
+          "name": "tilt",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "How far the slideshow is turned, in degrees, from -45 (left) to 45 (right). Unset or 0 is straight"
         }
       ]
     },

@@ -3266,6 +3266,24 @@ export interface ImageConfig {
   objectFit: 'cover' | 'contain' | 'fill';
   /** Alt text */
   alt: string;
+  /**
+   * The paper around the picture: `none`, `border` (a thin white edge) or `polaroid` (white paper
+   * with a wide foot). Unset means none
+   *
+   * Rules in `src/lib/picture-frame.ts`. A framed or tilted picture is drawn
+   * as a print on a bare card: the card's own background, border and shadow
+   * step aside.
+   */
+  frame?: PictureFrame;
+  /** A line written on a Polaroid's foot. Shows with the `polaroid` frame only */
+  caption?: string;
+  /**
+   * How far the picture is turned, in degrees, from -45 (left) to 45 (right). Unset or 0 is straight
+   *
+   * The print is made smaller as it turns so it stays whole inside the
+   * card's box (`fitTiltedPrint`): the wall cuts a module off at its box.
+   */
+  tilt?: number;
 }
 
 // Quote module config
@@ -4071,6 +4089,21 @@ export interface PhotoSlideshowConfig {
    * planners (`openButtonHidden`).
    */
   interactive?: boolean;
+  /**
+   * The paper around the pictures: `none`, `border` (a thin white edge) or `polaroid` (white paper
+   * with a wide foot). Unset means none
+   *
+   * The frame stays put and the pictures change inside it. Rules in
+   * `src/lib/picture-frame.ts`.
+   */
+  frame?: PictureFrame;
+  /**
+   * How far the slideshow is turned, in degrees, from -45 (left) to 45 (right). Unset or 0 is straight
+   *
+   * The print is made smaller as it turns so it stays whole inside the
+   * card's box.
+   */
+  tilt?: number;
 }
 
 // QR code module config
@@ -5771,6 +5804,15 @@ export interface FullscreenWeatherConfig {
 // Fullscreen photo viewer module config
 export type FullscreenPhotoTransition = 'fade' | 'slide' | 'zoom' | 'none';
 
+/** The paper around a picture: none, a thin white border, or a Polaroid with a wide foot. */
+export type PictureFrame = 'none' | 'border' | 'polaroid';
+/** What a collage replaces when it changes: the whole collage, or one picture at a time. */
+export type CollageChange = 'all' | 'one';
+/** How close a collage's pictures sit: piled over the whole screen, or spread out with the background showing. */
+export type CollageSpacing = 'piled' | 'spread';
+/** What is behind a collage: the theme's own color, or a photograph of a corkboard. */
+export type CollageBackground = 'theme' | 'cork' | 'cork-fine' | 'cork-chunky';
+
 export interface FullscreenPhotoConfig {
   /** Where the slideshow's pictures come from (see PhotoSource) */
   photoSource: PhotoSource;
@@ -5811,6 +5853,63 @@ export interface FullscreenPhotoConfig {
    * ones, with the theme's own text colors
    */
   clockBackdropColor?: string;
+  /**
+   * Show a collage: many pictures at once, scattered, tilted and overlapping, with a new set dealt
+   * on a timer. Ignored when `file` is set
+   *
+   * The third mode beside the slideshow and the single photo; `photoMode`
+   * in `src/lib/fullscreen-photo-mode.ts` is the one reading of it. A collage
+   * is stills only and ignores `intervalMs`, `transition`, `objectFit`,
+   * `shuffle`, `kenBurns`, `mediaTypes` and `livePhotos`. Rules in
+   * `src/lib/photo-collage.ts`.
+   */
+  collage?: boolean;
+  /**
+   * Pictures in the collage at once, 4 to 24
+   *
+   * @default 12
+   */
+  collageCount?: number;
+  /**
+   * The paper around each picture in the collage: `none`, `border` or `polaroid`
+   *
+   * @default "polaroid"
+   */
+  collageFrame?: PictureFrame;
+  /**
+   * The most a collage picture is turned either way, in degrees, 0 to 30
+   *
+   * @default 12
+   */
+  collageTilt?: number;
+  /**
+   * How often the collage gets new pictures, in milliseconds (15 min)
+   *
+   * Changes follow the household's clock, not the time the page loaded: an
+   * hourly collage changes on the hour and a daily one at midnight.
+   *
+   * @default 900000
+   */
+  collageEveryMs?: number;
+  /**
+   * What a change replaces: `all` deals a whole new collage, `one` swaps one picture at a time so
+   * the whole collage is new once per interval
+   *
+   * @default "all"
+   */
+  collageChange?: CollageChange;
+  /**
+   * How close the pictures sit: `piled` covers the screen, `spread` leaves the background showing
+   * between them. Unset = `piled` on the theme's color and `spread` on a corkboard
+   */
+  collageSpacing?: CollageSpacing;
+  /**
+   * What is behind the collage: `theme` (the theme's own color), `cork`, `cork-fine` or
+   * `cork-chunky` (photographs of a corkboard)
+   *
+   * @default "theme"
+   */
+  collageBackground?: CollageBackground;
   /** Enable Ken Burns (slow pan/zoom) effect */
   kenBurns: boolean;
   /**

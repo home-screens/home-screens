@@ -35,6 +35,9 @@ const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
   'editor|settings.dataPage.plus.tile.name',
   // "note" and "notes" are the French and Danish words too.
   'remote|savedNotes.scrapbook.count',
+  // Polaroid is the camera's own name, and "collage" is the word in most of the shipped languages.
+  'editor|configSections.pictureFrame.framePolaroid',
+  'editor|configSections.fullscreen-photo.modeCollage',
   // Docker is a product name.
   'editor|settings.systemPage.version.dockerBadge',
   // Standings column headings that stay the US abbreviations everywhere:
