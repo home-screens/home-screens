@@ -108,6 +108,12 @@ export const SHARED_STATE_POLL_MS = 5_000;
 // polls. Derived, so raising the poll cadence cannot strand the flag.
 export const SHARED_STATE_INTEREST_TTL_MS = 3 * SHARED_STATE_POLL_MS;
 
+// How often the phone's Control page asks how a wall is doing. The ask also
+// tells the hub somebody is there, and the wall beats faster meanwhile
+// (`phoneWatching`), so it is derived the same way: two missed asks are fine.
+export const REMOTE_STATUS_POLL_MS = 5_000;
+export const PHONE_INTEREST_TTL_MS = 3 * REMOTE_STATUS_POLL_MS;
+
 
 // Grid snap size (in display pixels)
 export const GRID_SIZE = 20;

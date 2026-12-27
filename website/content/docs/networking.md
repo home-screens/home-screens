@@ -193,7 +193,7 @@ Phone / Home Assistant / Script
         v
    [Server command queue]
         |
-        |  GET /api/display/commands (polled every 3s)
+        |  GET /api/display/commands (polled every 3s, every 1s while a phone's Control page is open)
         v
    Display executes command
 ```

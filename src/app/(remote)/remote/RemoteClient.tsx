@@ -129,12 +129,14 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   // targets: ListsTab unmounts on a tab switch and the pick should survive.
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
+  const [activeTab, setActiveTab] = useState<string>('control');
+
   // Status poll picks up the per-display heartbeat when targeting a specific
   // display. Under "All" it follows the first registered display so hub
   // reachability (and the fast nudge) keep working; the per-display picture
   // for All mode comes from `useAllDisplayStatuses` below.
   const statusPollTarget = allMode ? initialData.displays[0]?.id : displayTarget;
-  const { status, isConnected, lastUpdated, neverConnected, lastPollFailed, nudge } = useRemoteStatus(5_000, statusPollTarget);
+  const { status, isConnected, lastUpdated, neverConnected, lastPollFailed, nudge } = useRemoteStatus(statusPollTarget, activeTab === 'control');
   const { entries: allEntries, nudge: nudgeAll } = useAllDisplayStatuses(hasMultipleDisplays);
   const nudgeAllPolls = useCallback(() => {
     nudge();
@@ -152,7 +154,6 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     channel: initialData.updateChannel,
   });
 
-  const [activeTab, setActiveTab] = useState<string>('control');
   // `?tab=lists` opens straight on that tab: the editor advertises the phone
   // surfaces per feature, and a "edit lists from a phone" link that lands on
   // Control makes the reader hunt. Applied after mount (not during render) so
@@ -366,24 +367,24 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     () => agreedBrightness(targetEntries.map((e) => ({ lastSeen: e.lastSeen, brightness: e.status?.brightness }))),
     [targetEntries],
   );
-  // The slideshows on the screens the targets are showing right now.
-  const slideshowTypes = useMemo(() => {
-    const types = new Set<string>();
-    for (const entry of onlineTargets) {
-      const screenId = entry.status?.currentScreen.id;
-      for (const type of (screenId && initialData.slideshowScreens[screenId]) || []) types.add(type);
-    }
-    return [...types];
-  }, [onlineTargets, initialData.slideshowScreens]);
-  // A calendar that can be moved is on a screen some target is showing right now.
-  const calendarOnScreen = useMemo(
-    () => onlineTargets.some((entry) => {
-      const screenId = entry.status?.currentScreen.id;
-      return !!screenId && initialData.calendarScreens.includes(screenId);
-    }),
-    [onlineTargets, initialData.calendarScreens],
+  // The screens the targets are showing. After a tap on next or back it is
+  // the screen the wall is about to show, as the hero names it already, so
+  // the cards below come and go with the name.
+  const nextScreenId = !allMode && navPending.expected !== null ? targetScreens[navPending.expected]?.id : undefined;
+  const shownScreenIds = useMemo(
+    () => onlineTargets.map((entry) => nextScreenId ?? entry.status?.currentScreen.id ?? ''),
+    [onlineTargets, nextScreenId],
   );
-  const slideshowScreenKey = onlineTargets.map((e) => e.status?.currentScreen.id ?? '').join('|');
+  // Until the wall says it is there, its slideshow or calendar may not be on
+  // it yet and would miss a press: the cards are there, and dimmed.
+  const screenControlsDisabled = controlsDisabled || navPending.expected !== null;
+  const slideshowTypes = useMemo(
+    () => [...new Set(shownScreenIds.flatMap((id) => initialData.slideshowScreens[id] ?? []))],
+    [shownScreenIds, initialData.slideshowScreens],
+  );
+  // A calendar that can be moved is on one of those screens.
+  const calendarOnScreen = shownScreenIds.some((id) => initialData.calendarScreens.includes(id));
+  const slideshowScreenKey = shownScreenIds.join('|');
 
   const activeAlerts = useMemo(() => {
     const known = onlineTargets.flatMap((e) => (typeof e.status?.activeAlerts === 'number' ? [e.status.activeAlerts] : []));
@@ -493,10 +494,10 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 <SlideshowControls
                   moduleTypes={slideshowTypes}
                   screenKey={slideshowScreenKey}
-                  disabled={controlsDisabled}
+                  disabled={screenControlsDisabled}
                 />
               )}
-              {calendarOnScreen && <CalendarControls disabled={controlsDisabled} />}
+              {calendarOnScreen && <CalendarControls disabled={screenControlsDisabled} />}
               <BrightnessCard
                 reported={reportedBrightness}
                 disabled={controlsDisabled}

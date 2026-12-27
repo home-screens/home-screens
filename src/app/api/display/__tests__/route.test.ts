@@ -25,6 +25,8 @@ vi.mock('@/lib/display-commands', () => {
     recordProviderHealthReport: vi.fn(),
     recordViewportReport: vi.fn(),
     markSharedStateInterest: vi.fn(),
+    markPhoneInterest: vi.fn(),
+    hasPhoneInterest: vi.fn(() => false),
     hasSharedStateInterest: vi.fn(() => false),
     // Re-export for type usage
     DisplayCommandType: undefined,
@@ -88,6 +90,8 @@ import {
   getSharedStateReport,
   getProviderHealthReport,
   markSharedStateInterest,
+  markPhoneInterest,
+  hasPhoneInterest,
   hasSharedStateInterest,
 } from '@/lib/display-commands';
 import { readConfig, writeConfig } from '@/lib/config';
@@ -140,6 +144,23 @@ describe('GET /api/display/commands', () => {
     const json = await res.json();
 
     expect(json.sharedStateWatched).toBe(true);
+  });
+
+  it('says when a phone has its controls open on this display', async () => {
+    vi.mocked(hasPhoneInterest).mockReturnValueOnce(true);
+    const watched = await (await GET(makeRequest(), makeParams('commands'))).json();
+    expect(watched.phoneWatching).toBe(true);
+
+    const alone = await (await GET(makeRequest(), makeParams('commands'))).json();
+    expect(alone.phoneWatching).toBe(false);
+  });
+
+  it('takes only a status ask that says so as a phone watching', async () => {
+    vi.mocked(markPhoneInterest).mockClear();
+    await GET(new NextRequest('http://localhost/api/display/status?display=kitchen'), makeParams('status'));
+    expect(markPhoneInterest).not.toHaveBeenCalled();
+    await GET(new NextRequest('http://localhost/api/display/status?watching=1&display=kitchen'), makeParams('status'));
+    expect(markPhoneInterest).toHaveBeenCalledWith('kitchen');
   });
 
   it('carries the revisions, read before the queue is drained', async () => {

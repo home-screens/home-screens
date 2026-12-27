@@ -171,6 +171,37 @@ test('the Calendar card shows only while the screen on show has a calendar that 
   await expect(card).toHaveCount(0, { timeout: 15_000 });
 });
 
+/* The wall takes a few seconds to say that it moved. The card does not come in late meanwhile. */
+test('the Calendar card comes with the name of the next screen, dimmed until the wall is there', async ({ page, request }) => {
+  await putConfig(request, baseConfig({ screens: [
+    makeScreen('screen-0', 'Hello', [textModule('ALPHA')]),
+    makeScreen('screen-1', 'Week', [buildModuleInstance('calendar', { viewMode: 'week' })]),
+  ] }));
+  await postHeartbeat(request, { screenCount: 2, currentIndex: 0 });
+  await page.goto('/remote');
+
+  const card = page.getByTestId('calendar-controls');
+  const next = page.getByRole('button', { name: 'Next screen' });
+  await expect(next).toBeEnabled();
+  await expect(card).toHaveCount(0);
+
+  // The wall has said nothing yet, so a press on the card would go nowhere.
+  await next.click();
+  await expect(card).toBeVisible({ timeout: 1_000 });
+  for (const id of ['calendar-earlier', 'calendar-today', 'calendar-later']) {
+    await expect(card.getByTestId(id)).toBeDisabled();
+  }
+
+  await postHeartbeat(request, { screenCount: 2, currentIndex: 1 });
+  await expect(card.getByTestId('calendar-later')).toBeEnabled();
+
+  // And it goes with the name too.
+  await page.getByRole('button', { name: 'Previous screen' }).click();
+  await expect(card).toHaveCount(0, { timeout: 1_000 });
+  // A wall that never moves: the phone takes its guess back.
+  await expect(card.getByTestId('calendar-later')).toBeEnabled({ timeout: 20_000 });
+});
+
 test('previous-screen button enqueues a prev command', async ({ page, request }) => {
   await putConfig(request, baseConfig({
     screens: [

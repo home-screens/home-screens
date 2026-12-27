@@ -12,6 +12,8 @@ import {
   recordProviderHealthReport,
   getProviderHealthReport,
   markSharedStateInterest,
+  markPhoneInterest,
+  hasPhoneInterest,
   hasSharedStateInterest,
   type DisplayCommandType,
   type DisplayStatus,
@@ -146,10 +148,12 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       const commands = drainCommands(displayId);
       // `sharedStateWatched` tells the display whether an editor is
       // currently polling its shared-state snapshot; only then does the
-      // client arm its fast bus-change status re-reporting.
+      // client arm its fast bus-change status re-reporting. `phoneWatching`
+      // has it beat faster while a phone's Control page is open on it.
       const answer = NextResponse.json({
         commands,
         sharedStateWatched: hasSharedStateInterest(displayId),
+        phoneWatching: hasPhoneInterest(displayId),
         revisions,
       });
       if (wallCookie) answer.headers.set('Set-Cookie', wallCookie);
@@ -165,7 +169,10 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       // `null` (not a 404) until the display's first heartbeat: the phone and
       // the editor poll this, and "has not reported yet" is an expected state
       // on a new install, not an error to fill their consoles with.
-      return NextResponse.json(getDisplayStatus(await resolveTarget(displayId)) ?? null);
+      // `?watching=1` is the phone's Control page, open on this display.
+      const target = await resolveTarget(displayId);
+      if (request.nextUrl.searchParams.get('watching') === '1') markPhoneInterest(target);
+      return NextResponse.json(getDisplayStatus(target) ?? null);
     }
     case 'shared-state': {
       // Empty response (not a 404) when nothing has reported: the editor

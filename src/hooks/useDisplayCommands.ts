@@ -151,6 +151,8 @@ function currentBrowserStats(): BrowserStats | undefined {
 }
 
 const HEARTBEAT_MS = 3_000;
+/** The beat while a phone's Control page is open on this wall, so a tap there shows soon. */
+const WATCHED_HEARTBEAT_MS = 1_000;
 
 const KEY_RELOAD_AT = 'hs-display-key-reload-at';
 const KEY_RELOAD_EVERY_MS = 60_000;
@@ -208,7 +210,8 @@ export function __resetSharedStateReportingForTests(watching = false): void {
 
 
 /**
- * The display's heartbeat: one request to the hub every 3s. It drains this
+ * The display's heartbeat: one request to the hub every 3s, or every second
+ * while a phone's Control page is open on this wall. It drains this
  * display's command queue (dispatching each command to the handlers) and
  * hands the answer's revisions to `display-heartbeat`, whose readers
  * (useLiveConfig, TimerOverlay) fetch their data only when it changed.
@@ -259,6 +262,14 @@ export function useDisplayCommands(handlers: CommandHandlers, displayId?: string
     // take the whole timeout to fail; starting another every 3 s meanwhile
     // would stack five of them on dead sockets.
     let beating = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let everyMs = 0;
+    function beatEvery(ms: number) {
+      if (!mounted || ms === everyMs) return;
+      everyMs = ms;
+      clearInterval(timer);
+      timer = setInterval(beat, ms);
+    }
     async function beat() {
       if (beating) return;
       beating = true;
@@ -273,16 +284,19 @@ export function useDisplayCommands(handlers: CommandHandlers, displayId?: string
           return;
         }
         if (!res.ok) {
+          beatEvery(HEARTBEAT_MS);
           await publishBuildIdAlone();
           return;
         }
-        const { commands, sharedStateWatched, revisions } = (await res.json()) as {
+        const { commands, sharedStateWatched, phoneWatching, revisions } = (await res.json()) as {
           commands?: unknown[];
           sharedStateWatched?: boolean;
+          phoneWatching?: boolean;
           revisions?: DisplayRevisions;
         };
         if (drain) {
           editorWatchingSharedState = sharedStateWatched === true;
+          beatEvery(phoneWatching === true ? WATCHED_HEARTBEAT_MS : HEARTBEAT_MS);
           if (Array.isArray(commands)) runCommands(commands);
         }
         // After the commands, which were drained on the hub and exist
@@ -301,16 +315,17 @@ export function useDisplayCommands(handlers: CommandHandlers, displayId?: string
         // wall says so once it has lasted a while (NetworkIndicator), and
         // keeps polling.
         if (mounted) noteBeatOutcome(false);
+        beatEvery(HEARTBEAT_MS);
       } finally {
         beating = false;
       }
     }
 
     beat();
-    const id = setInterval(beat, HEARTBEAT_MS);
+    beatEvery(HEARTBEAT_MS);
     return () => {
       mounted = false;
-      clearInterval(id);
+      clearInterval(timer);
     };
   }, [displayId, drain]);
 }

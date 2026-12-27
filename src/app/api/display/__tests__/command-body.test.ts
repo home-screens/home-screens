@@ -16,6 +16,8 @@ vi.mock('@/lib/display-commands', () => ({
   recordProviderHealthReport: vi.fn(),
   recordViewportReport: vi.fn(),
   markSharedStateInterest: vi.fn(),
+  markPhoneInterest: vi.fn(),
+  hasPhoneInterest: vi.fn(() => false),
   hasSharedStateInterest: vi.fn(() => false),
 }));
 vi.mock('@/lib/config', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfigAtomic: vi.fn() }));

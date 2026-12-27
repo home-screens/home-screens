@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { editorFetch, isSessionExpired } from '@/lib/editor-fetch';
 import { withDisplayParam } from '@/lib/fetch-keys';
+import { REMOTE_STATUS_POLL_MS } from '@/lib/constants';
 import { usePolledFetch } from '@/hooks/usePolledFetch';
 import type { DisplayStatus } from '@/lib/display-commands';
 import type { DisplayApiEntry, DisplaysApiResponse } from '@/lib/displays-api-types';
@@ -60,9 +61,13 @@ export function useCommand() {
 /**
  * The selected display's heartbeat, polled while the phone is in view.
  * `nudge()` polls in a burst after a command so the phone sees the display
- * act on it.
+ * act on it. `watching` says the controls are on screen, which has the wall
+ * look for commands more often.
  */
-export function useRemoteStatus(pollMs = 5000, displayId?: string) {
+export function useRemoteStatus(displayId?: string, watching = false, pollMs = REMOTE_STATUS_POLL_MS) {
+  // Read at each poll: turning to another tab must not start the status over.
+  const watchingRef = useRef(watching);
+  watchingRef.current = watching;
   const [status, setStatus] = useState<DisplayStatus | null>(null);
   const [isConnected, setIsConnected] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -79,7 +84,7 @@ export function useRemoteStatus(pollMs = 5000, displayId?: string) {
 
   const poll = useCallback(async (isMounted: () => boolean) => {
     try {
-      const res = await editorFetch(withDisplayParam('/api/display/status', displayId));
+      const res = await editorFetch(withDisplayParam(`/api/display/status${watchingRef.current ? '?watching=1' : ''}`, displayId));
       if (res.ok) {
         const data: DisplayStatus | null = await res.json();
         if (!isMounted()) return;

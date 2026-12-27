@@ -13,6 +13,8 @@ import {
   recordProviderHealthReport,
   getProviderHealthReport,
   markSharedStateInterest,
+  markPhoneInterest,
+  hasPhoneInterest,
   hasSharedStateInterest,
   reserveDisplayPlaces,
   __resetForTests,
@@ -690,6 +692,16 @@ describe('shared-state editor interest', () => {
     markSharedStateInterest('kitchen');
     vi.advanceTimersByTime(15_001);
     expect(hasSharedStateInterest('kitchen')).toBe(false);
+  });
+
+  it('keeps a phone on the controls apart from an editor, and forgets it once it stops asking', () => {
+    vi.useFakeTimers();
+    markPhoneInterest('kitchen');
+    expect(hasPhoneInterest('kitchen')).toBe(true);
+    expect(hasSharedStateInterest('kitchen')).toBe(false);
+    expect(hasPhoneInterest('bedroom')).toBe(false);
+    vi.advanceTimersByTime(15_001);
+    expect(hasPhoneInterest('kitchen')).toBe(false);
   });
 
   it('ignores invalid display ids', () => {

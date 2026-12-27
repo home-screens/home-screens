@@ -170,7 +170,7 @@ Keeps the browser that sends it as a wall, so it goes on showing after you sign 
 
 ### GET /api/display/commands
 
-**Client protocol.** Returns and drains all pending commands from the queue. The display polls this endpoint every 3 seconds as its heartbeat. When its beats go unanswered for a minute (no reply at all, or a `502`, `503` or `504` from a proxy in front of the hub), the wall says **Can't reach Home Screens since** the last answer; any other reply, a refusal included, counts as the hub being there. Pass `?display=<id>` to drain a specific display's queue; without it the legacy default queue is drained.
+**Client protocol.** Returns and drains all pending commands from the queue. The display polls this endpoint every 3 seconds as its heartbeat, and every second while a phone has its Control page open on it. When its beats go unanswered for a minute (no reply at all, or a `502`, `503` or `504` from a proxy in front of the hub), the wall says **Can't reach Home Screens since** the last answer; any other reply, a refusal included, counts as the hub being there. Pass `?display=<id>` to drain a specific display's queue; without it the legacy default queue is drained.
 
 **Response:**
 ```json
@@ -180,6 +180,7 @@ Keeps the browser that sends it as a wall, so it goes on showing after you sign 
     { "type": "brightness", "payload": { "value": 50 } }
   ],
   "sharedStateWatched": false,
+  "phoneWatching": false,
   "revisions": {
     "buildId": "Xb2kQ7pL0sR4",
     "plugins": "9f1c0a7e5d3b2c41",
@@ -207,13 +208,15 @@ Keeps the browser that sends it as a wall, so it goes on showing after you sign 
 
 `sharedStateWatched` tells the screen whether anyone is currently watching its shared values in the editor. While it is `true`, the screen reports changes as they happen instead of waiting for its next 30-second heartbeat, so the editor sees live values; while it is `false`, it stays on the slower schedule. A display client that ignores this flag still works, it just never speeds up.
 
+`phoneWatching` is `true` while a phone has its Control page open on this display. The display then polls this endpoint every second instead of every 3, so a tap on the phone shows sooner. A client that ignores it still works.
+
 ### GET /api/display/revisions
 
 The `revisions` object from the command drain on its own, `{ "revisions": { ... } }`, without draining anything or counting as the display checking in. The editor's Preview window uses it to follow edits without taking the real display's commands. Display access.
 
 ### GET /api/display/status
 
-Returns the last-known display status as reported by the display client. Accepts `?display=<id>` for the multi-display case; without a target, it returns the main display's status (or the one display's, on a single-display install). Before the first heartbeat arrives this returns `200` with `null`, because a display that has not reported yet is a normal state on a new install, not an error.
+Returns the last-known display status as reported by the display client. Accepts `?display=<id>` for the multi-display case; without a target, it returns the main display's status (or the one display's, on a single-display install). Before the first heartbeat arrives this returns `200` with `null`, because a display that has not reported yet is a normal state on a new install, not an error. `?watching=1` is what the phone's Control page adds: for the next 15 seconds the display is told `phoneWatching`, see [`GET /api/display/commands`](#get-api-display-commands).
 
 **Response:**
 ```json

@@ -18,6 +18,8 @@ let beatStatus = 200;
 // False plays a hub from before revisions existed, as after a rollback.
 let answersRevisions = true;
 let commands: unknown[] = [];
+// A phone's Control page is open on this wall.
+let phoneWatching = false;
 const fetched: string[] = [];
 // A hub that stopped answering: every beat waits here until the test
 // releases it (or, on the wall, until the request times out).
@@ -33,7 +35,7 @@ vi.mock('@/lib/display-fetch', () => ({
       ok: beatStatus === 200,
       status: beatStatus,
       json: async () => (url.startsWith('/api/display/commands')
-        ? { commands, sharedStateWatched: false, ...(answersRevisions ? { revisions: REVISIONS } : {}) }
+        ? { commands, sharedStateWatched: false, phoneWatching, ...(answersRevisions ? { revisions: REVISIONS } : {}) }
         : { revisions: REVISIONS }),
     };
   }),
@@ -74,6 +76,7 @@ beforeEach(() => {
   release = [];
   answersRevisions = true;
   commands = [];
+  phoneWatching = false;
   fetched.length = 0;
   order.length = 0;
   published.length = 0;
@@ -103,6 +106,35 @@ describe('the display heartbeat', () => {
     await flush(3_000);
     expect(fetched).toHaveLength(2);
     expect(published).toHaveLength(2);
+  });
+
+  it('beats every second while a phone has its controls open, and every 3 s again after', async () => {
+    renderHook(() => useDisplayCommands(handlers(), 'kitchen'));
+    await flush();
+    phoneWatching = true;
+    await flush(3_000);
+    expect(fetched).toHaveLength(2);
+    await flush(3_000);
+    expect(fetched).toHaveLength(5);
+
+    phoneWatching = false;
+    await flush(1_000);
+    expect(fetched).toHaveLength(6);
+    await flush(2_900);
+    expect(fetched).toHaveLength(6);
+    await flush(100);
+    expect(fetched).toHaveLength(7);
+  });
+
+  it('goes back to 3 s when the hub refuses a beat', async () => {
+    phoneWatching = true;
+    renderHook(() => useDisplayCommands(handlers(), 'kitchen'));
+    await flush();
+    beatStatus = 503;
+    await flush(1_000);
+    fetched.length = 0;
+    await flush(2_900);
+    expect(fetched).toEqual([]);
   });
 
   /**

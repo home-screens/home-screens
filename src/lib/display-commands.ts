@@ -28,7 +28,7 @@
 
 import type { CacheStats } from './display-cache';
 import { isValidDisplayId } from './display-filter';
-import { SHARED_STATE_INTEREST_TTL_MS } from './constants';
+import { PHONE_INTEREST_TTL_MS, SHARED_STATE_INTEREST_TTL_MS } from './constants';
 import { MAX_SHARED_STATE_KEYS, MAX_SHARED_STATE_VALUE_LENGTH, SHARED_STATE_KEY_RE, type SharedStateEntry } from './shared-state-types';
 import { PLUGIN_ID_PATTERN } from './plugin-id';
 import { PROVIDER_HEALTH_LIMITS } from './provider-health-limits';
@@ -281,6 +281,7 @@ function forgetDisplay(id: string): void {
   sharedStateReports.delete(id);
   providerHealthReports.delete(id);
   sharedStateInterest.delete(id);
+  phoneInterest.delete(id);
 }
 
 /** Per-tab viewport reports keyed by displayId → clientId. */
@@ -438,26 +439,51 @@ export function recordSharedStateReport(displayId: string | undefined, raw: unkn
  */
 const sharedStateInterest = new Map<string, number>();
 
-export function markSharedStateInterest(displayId?: string): void {
+/**
+ * A phone with its Control page open on a display, marked each time that page
+ * asks for the display's status. The wall hears it as `phoneWatching` on its
+ * commands drain and beats every second meanwhile, so a tap shows on the wall
+ * and is confirmed on the phone sooner.
+ */
+const phoneInterest = new Map<string, number>();
+
+function markInterest(interest: Map<string, number>, displayId: string | undefined): void {
   if (displayId !== undefined && !isValidDisplayId(displayId)) return;
   const key = displayId ?? DEFAULT_DISPLAY_KEY;
   // Same cap posture as the other per-display maps: never let unknown IDs
   // grow the map past the display ceiling.
-  if (sharedStateInterest.size >= MAX_KNOWN_DISPLAYS && !sharedStateInterest.has(key)) return;
-  sharedStateInterest.set(key, Date.now());
+  if (interest.size >= MAX_KNOWN_DISPLAYS && !interest.has(key)) return;
+  interest.set(key, Date.now());
+}
+
+function hasInterest(interest: Map<string, number>, displayId: string | undefined, ttlMs: number): boolean {
+  if (displayId !== undefined && !isValidDisplayId(displayId)) return false;
+  const key = displayId ?? DEFAULT_DISPLAY_KEY;
+  const markedAt = interest.get(key);
+  if (markedAt === undefined) return false;
+  if (Date.now() - markedAt > ttlMs) {
+    interest.delete(key);
+    return false;
+  }
+  return true;
+}
+
+export function markSharedStateInterest(displayId?: string): void {
+  markInterest(sharedStateInterest, displayId);
 }
 
 /** True while an editor has polled this display's shared-state recently. */
 export function hasSharedStateInterest(displayId?: string): boolean {
-  if (displayId !== undefined && !isValidDisplayId(displayId)) return false;
-  const key = displayId ?? DEFAULT_DISPLAY_KEY;
-  const markedAt = sharedStateInterest.get(key);
-  if (markedAt === undefined) return false;
-  if (Date.now() - markedAt > SHARED_STATE_INTEREST_TTL_MS) {
-    sharedStateInterest.delete(key);
-    return false;
-  }
-  return true;
+  return hasInterest(sharedStateInterest, displayId, SHARED_STATE_INTEREST_TTL_MS);
+}
+
+export function markPhoneInterest(displayId?: string): void {
+  markInterest(phoneInterest, displayId);
+}
+
+/** True while a phone has this display's Control page open. */
+export function hasPhoneInterest(displayId?: string): boolean {
+  return hasInterest(phoneInterest, displayId, PHONE_INTEREST_TTL_MS);
 }
 
 /**
@@ -916,4 +942,5 @@ export function __resetForTests(): void {
   sharedStateReports.clear();
   providerHealthReports.clear();
   sharedStateInterest.clear();
+  phoneInterest.clear();
 }
