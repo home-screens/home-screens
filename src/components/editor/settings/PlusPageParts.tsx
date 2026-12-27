@@ -84,7 +84,7 @@ export function BackupStoragePanel({ away }: { away: AwayBackups }) {
       {o.on && (
         <SettingsPanelPart>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
-            {/* "It goes with the next backup" is not so once sending has stopped. */}
+            {/* "It is sent with the next backup" is not so once sending has stopped. */}
             {(!ended || sendError || status.away.lastOkAt) && (
               <>
                 <dt className="text-hs-text-muted">{t(`${PAGE}.storage.lastSent`)}</dt>

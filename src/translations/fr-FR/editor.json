@@ -15,8 +15,8 @@
       "notLinked": "Ce Home Screens n’est encore relié à aucun compte.",
       "notReady": "Il reste d’abord quelque chose à terminer sur le site web.",
       "cannotRun": "L’accès à distance ne peut pas fonctionner sur cet ordinateur.",
-      "updateNeeded": "L’accès à distance a besoin d’un Home Screens plus récent que celui-ci. Mettez-le d’abord à jour.",
-      "doorMoved": "L’accès à distance ne fonctionne que si Home Screens attend les visiteurs sur le port 3001, et celui-ci a été réglé sur un autre. Retirez le réglage HS_REMOTE_PORT là où Home Screens est démarré, redémarrez-le, puis réessayez."
+      "updateNeeded": "L’accès à distance a besoin d’une version plus récente de Home Screens. Mettez-le d’abord à jour.",
+      "doorMoved": "L’accès à distance ne fonctionne que sur le port 3001, et ce Home Screens a été réglé pour en utiliser un autre. Retirez le réglage HS_REMOTE_PORT là où Home Screens est démarré, redémarrez-le, puis réessayez."
     }
   },
   "languageAndRegion": {
@@ -1051,7 +1051,7 @@
         "setDescription": "Ce mot de passe verrouille les clés et les comptes dans votre fichier de sauvegarde. Il vous faudra le saisir pour les remettre en place.",
         "enterTitle": "Cette sauvegarde est verrouillée",
         "enterDescription": "Saisissez le mot de passe choisi lors de la création de cette sauvegarde.",
-        "keysTitle": "Les clés ont leur propre verrou",
+        "keysTitle": "Les clés sont verrouillées à part",
         "keysDescription": "La sauvegarde est ouverte. Les clés et les comptes qu'elle contient sont verrouillés à part, avec le mot de passe de sauvegarde en place quand elle a été faite. Le code de récupération ne les ouvre pas.",
         "passwordLabel": "Mot de passe",
         "confirmLabel": "Confirmer le mot de passe",
@@ -1304,8 +1304,8 @@
           "other": "Aucune sauvegarde depuis {count} jours"
         },
         "behindMissed": "Ce hub était éteint ou occupé au moment prévu.",
-        "waiting": "La première sauvegarde arrive",
-        "waitingNext": "La prochaine sauvegarde arrive",
+        "waiting": "En attente de la première sauvegarde",
+        "waitingNext": "En attente de la prochaine sauvegarde",
         "waitingHelp": "Elle sera enregistrée à la prochaine heure prévue.",
         "never": "Rien n’est encore sauvegardé",
         "neverHelp": "Home Screens peut enregistrer chaque nuit une copie de vos écrans, de votre famille, de vos tâches et de vos photos, et garder les plus récentes. Vous pourrez modifier les détails plus tard.",
@@ -1356,7 +1356,7 @@
         },
         "restore": {
           "title": "Récupérer quelque chose",
-          "description": "Choisissez une sauvegarde. Rien ne change tant que vous n’avez pas vu ce qu’elle contient et dit oui."
+          "description": "Choisissez une sauvegarde pour voir ce qu’elle contient. Rien ne change tant que vous n’avez pas confirmé."
         },
         "markHub": "Sur ce hub",
         "markFolder": "Dans votre dossier de stockage",
@@ -1366,7 +1366,7 @@
             "other": "{every} à {time} · garde les {count} dernières"
           },
           "file": "Enregistrer un fichier à garder",
-          "fileSummary": "Un seul fichier avec tout, à ranger dans un tiroir ou pour un nouvel appareil",
+          "fileSummary": "Un seul fichier avec tout, à garder en lieu sûr ou à transférer sur un nouvel appareil",
           "earlierSummary": "Vos écrans et réglages tels qu’ils étaient avant vos modifications",
           "updateSummary": {
             "zero": "Rien de conservé pour l’instant",
@@ -1379,12 +1379,12 @@
       "plus": {
         "tile": {
           "name": "Home Screens Plus",
-          "why": "À l'abri s'il arrive quelque chose à la maison.",
+          "why": "Une copie verrouillée, conservée hors de la maison.",
           "notOn": "Pas activé",
           "turnOn": "Activer",
           "turnOff": "Désactiver",
           "sent": "Verrouillée · envoyée {when}",
-          "waiting": "Verrouillée · part avec la prochaine sauvegarde",
+          "waiting": "Verrouillée · envoyée avec la prochaine sauvegarde",
           "room": "{used} sur {limit}",
           "mark": "Dans Home Screens Plus",
           "ended": {
@@ -1395,7 +1395,7 @@
           "errors": {
             "unreachable": "La dernière sauvegarde n'a pas pu être envoyée. Home Screens Plus était injoignable. Un nouvel essai sera fait.",
             "no-room": "Il n'y a plus de place pour une nouvelle sauvegarde. Supprimez-en quelques-unes sur le site web.",
-            "wait-for-room": "Il n'y a pas encore de place pour une nouvelle sauvegarde. De la place se libère, et la prochaine sauvegarde sera tentée à son tour. Vous n'avez rien à supprimer.",
+            "wait-for-room": "Il n'y a pas encore de place pour une nouvelle sauvegarde. De la place se libère, et Home Screens réessaiera avec la prochaine sauvegarde. Vous n'avez rien à supprimer.",
             "too-big": "La dernière sauvegarde est trop grosse pour Home Screens Plus.",
             "plus-needed": "La dernière sauvegarde n'a pas été envoyée. Votre abonnement est terminé.",
             "not-linked": "La dernière sauvegarde n'a pas été envoyée. Ce hub n'est plus relié à votre compte.",
@@ -1409,10 +1409,10 @@
           "step": "Étape {step} sur 2",
           "title": "Conserver des sauvegardes dans Home Screens Plus",
           "what": "Après chaque sauvegarde, ce hub la verrouille et en envoie une copie à Home Screens Plus.",
-          "locked": "« Verrouillée » veut dire rendue illisible avec votre mot de passe de sauvegarde avant de quitter votre maison. Personne chez Home Screens n'a ce mot de passe : personne là-bas ne pourra donc jamais voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si le mot de passe est perdu.",
-          "choosePassword": "Choisissez un mot de passe de sauvegarde. Chaque sauvegarde est rendue illisible avec ce mot de passe avant de quitter votre maison : c'est ce que veut dire « verrouillée ». Personne chez Home Screens n'a ce mot de passe : personne là-bas ne pourra donc jamais voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si le mot de passe est perdu.",
+          "locked": "Chaque sauvegarde est verrouillée avec votre mot de passe de sauvegarde avant de quitter votre maison. Personne chez Home Screens n'a ce mot de passe : personne là-bas ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
+          "choosePassword": "Choisissez un mot de passe de sauvegarde. Chaque sauvegarde est verrouillée avec ce mot de passe avant de quitter votre maison. Personne chez Home Screens n'a ce mot de passe : personne là-bas ne peut donc voir ce que contiennent vos sauvegardes, ni les ouvrir pour vous si vous le perdez.",
           "passwordHint": "Au moins {count} caractères. C'est le même mot de passe qui verrouille les clés dans une sauvegarde.",
-          "follows": "Chaque envoi contient ce que la programmation sauvegarde, avec les photos quand elle les inclut.",
+          "follows": "Vos sauvegardes automatiques sont envoyées, avec les photos si la programmation les inclut.",
           "next": "Suivant",
           "problems": {
             "notLinked": "Ce hub n'est plus relié à votre compte. Commencez par le relier de nouveau.",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Désactiver"
         },
-        "homeOnly": "Vous utilisez l’adresse qui sert quand vous n’êtes pas à la maison, donc ceci est verrouillé. Les sauvegardes dans Home Screens Plus s’activent et se désactivent à la maison, sur votre propre Wi-Fi, et c’est aussi là que le code de récupération peut être affiché.",
+        "homeOnly": "Vous n’êtes pas à la maison en ce moment, donc ceci est verrouillé. Les sauvegardes dans Home Screens Plus ne peuvent être activées et désactivées qu’à la maison, sur votre propre Wi-Fi. Le code de récupération ne peut aussi être affiché que là.",
         "get": {
           "button": "Récupérer une sauvegarde depuis Home Screens Plus",
           "title": "Sauvegardes dans Home Screens Plus",
@@ -2918,7 +2918,7 @@
         "remoteAccessConfirm": {
           "title": "Désactiver l’accès à distance ?",
           "body": "« {switchName} » et l’accès à distance ne peuvent pas être activés en même temps. Enregistrer désactive l’adresse de votre famille jusqu’à ce que vous réactiviez l’accès à distance. La liaison avec votre compte et votre abonnement sont conservés.",
-          "confirm": "Enregistrer et fermer l’adresse"
+          "confirm": "Enregistrer et désactiver l’adresse"
         }
       },
       "modal": {
@@ -2952,7 +2952,7 @@
           "short": "L’accès à distance demande un mot de passe de {min} caractères ou plus, et celui-ci est plus court. Il fonctionne à la maison, mais l’enregistrer désactive l’adresse de votre famille jusqu’à ce que vous en choisissiez un plus long et réactiviez l’accès à distance.",
           "common": "Ce mot de passe figure sur la liste de ceux que beaucoup de gens utilisent, il est donc trop facile à deviner pour l’accès à distance. Il fonctionne à la maison, mais l’enregistrer désactive l’adresse de votre famille jusqu’à ce que vous en choisissiez un autre et réactiviez l’accès à distance.",
           "remove": "L’accès à distance ne peut pas rester activé sans mot de passe. Le supprimer désactive l’adresse de votre famille jusqu’à ce que vous définissiez un nouveau mot de passe et réactiviez l’accès à distance.",
-          "confirmRemove": "Supprimer et fermer l’adresse"
+          "confirmRemove": "Supprimer et désactiver l’adresse"
         }
       },
       "errors": {
@@ -3241,7 +3241,7 @@
       },
       "ended": {
         "title": "Rien n’a changé à la maison",
-        "body": "Vos affichages, vos tâches, vos photos et tout le reste dans Home Screens sont exactement comme avant. Seule votre adresse ne fonctionne plus.",
+        "body": "Votre adresse ne fonctionne plus. Vos affichages, vos tâches, vos photos et tout le reste dans Home Screens fonctionnent comme avant.",
         "backups": "Les sauvegardes ne sont plus envoyées hors de la maison non plus. L’envoi reprendra quand vous aurez renouvelé votre abonnement.",
         "addressLabel": "Votre adresse",
         "closed": "désactivée",
@@ -3318,7 +3318,7 @@
       },
       "switch": {
         "label": "Accès à distance",
-        "on": "Désactivez-le pour mettre votre adresse en pause, quand personne n’en a besoin ou le temps de vérifier quelque chose. Votre adresse est conservée et rien ne change à la maison.",
+        "on": "Désactivez-le pour mettre votre adresse en pause. Votre adresse est conservée et rien ne change à la maison.",
         "off": "{address} fonctionne de nouveau quelques secondes après l’activation. Un téléphone qui l’a essayée pendant qu’elle était désactivée peut avoir besoin d’une minute ou deux de plus. Désactiver l’accès à distance n’arrête pas votre abonnement.",
         "blocked": "Ce réglage fonctionnera de nouveau une fois le problème ci-dessus réglé."
       },
@@ -3332,7 +3332,7 @@
         "off": "Désactivé",
         "stopped": "Arrêté",
         "onBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison. Seule votre famille peut l’ouvrir.",
-        "offBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison, pour qu’une carte mémoire abîmée ou un Home Screens perdu ne vous coûte jamais vos écrans, vos tâches et vos photos. C’est inclus dans votre abonnement.",
+        "offBody": "Une copie verrouillée de chaque sauvegarde, conservée hors de la maison. Si une carte mémoire s’abîme ou si vous perdez votre Home Screens, vous pourrez récupérer vos écrans, vos tâches et vos photos. C’est inclus dans votre abonnement.",
         "stoppedBody": "Rien n’est envoyé, car votre abonnement est terminé. Renouvelez-le et les sauvegardes seront de nouveau envoyées.",
         "lastSent": "Dernier envoi",
         "notYet": "Pas encore. Elle sera envoyée avec la prochaine sauvegarde.",

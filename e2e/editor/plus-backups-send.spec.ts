@@ -101,7 +101,7 @@ test('turning it on asks for a backup password, shows the code, and the next bac
   await storage.getByTestId('plus-storage-open').click();
   await expect(page).toHaveURL(/page=data/);
   const tile = page.getByTestId('backup-place-plus');
-  await expect(tile).toContainText('Locked · goes with the next backup');
+  await expect(tile).toContainText('Locked · sent with the next backup');
   await page.getByRole('button', { name: 'Back up now' }).click();
   await expect(tile).toContainText('Locked · sent', { timeout: 30_000 });
   await expect(page.getByTestId('backup-headline')).toContainText('Everything is backed up');

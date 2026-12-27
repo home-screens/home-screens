@@ -16,7 +16,7 @@
       "notReady": "Najpierw trzeba jeszcze coś dokończyć na stronie internetowej.",
       "cannotRun": "Na tym komputerze dostęp zdalny nie może działać.",
       "updateNeeded": "Dostęp zdalny wymaga nowszej wersji Home Screens. Najpierw ją zaktualizuj.",
-      "doorMoved": "Dostęp zdalny działa tylko wtedy, gdy Home Screens czeka na odwiedzających na porcie 3001, a tę kopię ustawiono na inny. Usuń ustawienie HS_REMOTE_PORT w miejscu, w którym uruchamiany jest Home Screens, uruchom go ponownie, a potem spróbuj jeszcze raz."
+      "doorMoved": "Dostęp zdalny działa tylko na porcie 3001, a tę kopię Home Screens ustawiono tak, żeby używała innego. Usuń ustawienie HS_REMOTE_PORT w miejscu, w którym uruchamiany jest Home Screens, uruchom go ponownie, a potem spróbuj jeszcze raz."
     }
   },
   "languageAndRegion": {
@@ -1388,7 +1388,7 @@
         },
         "restore": {
           "title": "Odzyskaj coś z kopii",
-          "description": "Wybierz kopię zapasową. Nic się nie zmieni, dopóki nie zobaczysz, co w niej jest, i się nie zgodzisz."
+          "description": "Wybierz kopię zapasową, żeby zobaczyć, co w niej jest. Nic się nie zmieni, dopóki nie potwierdzisz."
         },
         "markHub": "Na tym hubie",
         "markFolder": "W twoim folderze na dysku",
@@ -1400,7 +1400,7 @@
             "other": "{every} o {time} · zostaje ostatnie {count} kopii"
           },
           "file": "Zapisz plik na przechowanie",
-          "fileSummary": "Jeden plik ze wszystkim, do szuflady albo na nowe urządzenie",
+          "fileSummary": "Jeden plik ze wszystkim, do przechowania w bezpiecznym miejscu albo przeniesienia na nowe urządzenie",
           "earlierSummary": "Twoje ekrany i ustawienia sprzed wprowadzenia zmian",
           "updateSummary": {
             "zero": "Nic tu jeszcze nie ma",
@@ -1415,7 +1415,7 @@
       "plus": {
         "tile": {
           "name": "Home Screens Plus",
-          "why": "Bezpieczne, nawet gdy coś się stanie w domu.",
+          "why": "Zabezpieczona kopia, przechowywana poza domem.",
           "notOn": "Nie włączono",
           "turnOn": "Włącz",
           "turnOff": "Wyłącz",
@@ -1433,7 +1433,7 @@
           "errors": {
             "unreachable": "Ostatniej kopii zapasowej nie udało się wysłać, bo nie było połączenia z Home Screens Plus. Hub spróbuje ponownie.",
             "no-room": "Nie ma już miejsca na nową kopię zapasową. Skasuj kilka na stronie internetowej.",
-            "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Miejsce właśnie się zwalnia, a następna próba będzie wtedy, gdy przyjdzie pora na kolejną kopię. Nie trzeba niczego kasować.",
+            "wait-for-room": "Nie ma jeszcze miejsca na nową kopię zapasową. Miejsce się zwalnia, a hub spróbuje ponownie przy następnej kopii. Nie trzeba niczego kasować.",
             "too-big": "Ostatnia kopia zapasowa jest za duża, żeby trzymać ją w Home Screens Plus.",
             "plus-needed": "Ostatnia kopia zapasowa nie została wysłana. Twoja subskrypcja się skończyła.",
             "not-linked": "Ostatnia kopia zapasowa nie została wysłana. Ten hub nie jest już powiązany z twoim kontem.",
@@ -1447,10 +1447,10 @@
           "step": "Krok {step} z 2",
           "title": "Trzymaj kopie zapasowe w Home Screens Plus",
           "what": "Po utworzeniu każdej kopii zapasowej ten hub zabezpiecza ją hasłem i wysyła jej kopię do Home Screens Plus.",
-          "locked": "Zabezpieczona znaczy, że zanim opuści twój dom, staje się nieczytelna bez twojego hasła kopii zapasowych. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nigdy nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli hasło zginie.",
-          "choosePassword": "Wybierz hasło kopii zapasowych. Każda kopia, zanim opuści twój dom, staje się bez niego nieczytelna. To właśnie znaczy zabezpieczona. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nigdy nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli hasło zginie.",
+          "locked": "Każda kopia zapasowa jest zabezpieczana twoim hasłem kopii zapasowych, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli je zgubisz.",
+          "choosePassword": "Wybierz hasło kopii zapasowych. Każda kopia jest nim zabezpieczana, zanim opuści twój dom. Nikt w firmie Home Screens nie ma tego hasła, więc nikt tam nie zobaczy, co jest w twoich kopiach, ani nie otworzy ich za ciebie, jeśli je zgubisz.",
           "passwordHint": "Minimalna liczba znaków: {count}. To samo hasło kopii zapasowych zabezpiecza klucze w kopii.",
-          "follows": "Wysyłane jest to, co obejmuje harmonogram kopii zapasowych, razem z obrazami, jeśli je uwzględnia.",
+          "follows": "Wysyłane są twoje automatyczne kopie zapasowe, razem z obrazami, jeśli harmonogram je uwzględnia.",
           "next": "Dalej",
           "problems": {
             "notLinked": "Ten hub nie jest już powiązany z twoim kontem. Najpierw powiąż go ponownie.",
@@ -1490,7 +1490,7 @@
           },
           "confirm": "Wyłącz"
         },
-        "homeOnly": "Korzystasz z adresu na czas poza domem, więc to jest zablokowane. Kopie zapasowe w Home Screens Plus włącza się i wyłącza w domu, we własnej sieci Wi-Fi, i tylko tam można też zobaczyć kod odzyskiwania.",
+        "homeOnly": "Jesteś teraz poza domem, więc to jest zablokowane. Kopie zapasowe w Home Screens Plus można włączać i wyłączać tylko w domu, w swojej sieci Wi-Fi. Kod odzyskiwania też można zobaczyć tylko tam.",
         "get": {
           "button": "Pobierz kopię zapasową z Home Screens Plus",
           "title": "Kopie zapasowe w Home Screens Plus",
@@ -2988,7 +2988,7 @@
         "remoteAccessConfirm": {
           "title": "Wyłączyć dostęp zdalny?",
           "body": "Opcja „{switchName}” i dostęp zdalny nie mogą być włączone jednocześnie. Zapisanie tej zmiany wyłącza adres twojej rodziny, dopóki nie włączysz dostępu zdalnego ponownie. Twoje powiązanie i subskrypcja zostają.",
-          "confirm": "Zapisz i zamknij adres"
+          "confirm": "Zapisz i wyłącz adres"
         }
       },
       "modal": {
@@ -3026,7 +3026,7 @@
           "short": "Dostęp zdalny wymaga hasła, które ma co najmniej tyle znaków: {min}, a to jest krótsze. W domu zadziała, ale jego zapisanie wyłącza adres twojej rodziny, dopóki nie wybierzesz dłuższego hasła i nie włączysz dostępu zdalnego ponownie.",
           "common": "To hasło jest na liście haseł, których używa bardzo wiele osób, więc przy dostępie zdalnym zbyt łatwo je odgadnąć. W domu zadziała, ale jego zapisanie wyłącza adres twojej rodziny, dopóki nie wybierzesz innego hasła i nie włączysz dostępu zdalnego ponownie.",
           "remove": "Dostęp zdalny nie może być włączony bez hasła. Usunięcie hasła wyłącza adres twojej rodziny, dopóki nie ustawisz nowego hasła i nie włączysz dostępu zdalnego ponownie.",
-          "confirmRemove": "Usuń hasło i zamknij adres"
+          "confirmRemove": "Usuń hasło i wyłącz adres"
         }
       },
       "errors": {
@@ -3317,7 +3317,7 @@
       },
       "ended": {
         "title": "W domu nic się nie zmieniło",
-        "body": "Twoje wyświetlacze, obowiązki, obrazy i wszystko inne w Home Screens jest dokładnie takie, jak było. Przestał działać tylko twój adres.",
+        "body": "Twój adres przestał działać. Twoje wyświetlacze, obowiązki, obrazy i wszystko inne w Home Screens działa jak dotąd.",
         "backups": "Kopie zapasowe też nie są już wysyłane poza dom. Wysyłanie zacznie się znowu po odnowieniu subskrypcji.",
         "addressLabel": "Twój adres",
         "closed": "wyłączony",
@@ -3394,7 +3394,7 @@
       },
       "switch": {
         "label": "Dostęp zdalny",
-        "on": "Wyłącz, żeby wstrzymać swój adres, gdy nikt go nie potrzebuje albo gdy chcesz coś sprawdzić. Twój adres zostaje zachowany i w domu nic się nie zmienia.",
+        "on": "Wyłącz, żeby wstrzymać swój adres. Twój adres zostaje zachowany i w domu nic się nie zmienia.",
         "off": "Adres {address} zacznie znów działać kilka sekund po włączeniu. Telefon, który próbował go otworzyć, gdy był wyłączony, może potrzebować jeszcze minuty lub dwóch. Wyłączenie nie zatrzymuje subskrypcji.",
         "blocked": "Ten przełącznik zadziała znowu, gdy problem opisany powyżej zostanie rozwiązany."
       },
@@ -3408,7 +3408,7 @@
         "off": "Wył.",
         "stopped": "Zatrzymane",
         "onBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Otworzyć ją może tylko twoja rodzina.",
-        "offBody": "Każda kopia zapasowa także poza domem, zabezpieczona hasłem. Dzięki temu zepsuta karta pamięci lub utrata urządzenia z Home Screens nie pozbawi cię ekranów, obowiązków i obrazów. To część twojej subskrypcji.",
+        "offBody": "Zabezpieczona kopia każdej kopii zapasowej, przechowywana poza domem. Jeśli karta pamięci się zepsuje albo stracisz urządzenie z Home Screens, nadal odzyskasz ekrany, obowiązki i obrazy. To część twojej subskrypcji.",
         "stoppedBody": "Nic nie jest wysyłane, bo twoja subskrypcja się skończyła. Odnów ją, a kopie zapasowe znowu będą wysyłane.",
         "lastSent": "Ostatnio wysłano",
         "notYet": "Jeszcze nie. Wyśle się z następną kopią zapasową.",

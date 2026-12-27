@@ -324,7 +324,7 @@ test('the password window asks before a password that would close the address is
 
     // Yes: saved, the address closes, and the sidebar row asks for a look without the page being opened.
     await fillAndSave();
-    await question.getByRole('button', { name: 'Save and close the address' }).click();
+    await question.getByRole('button', { name: 'Save and turn off the address' }).click();
     await expect(page.getByText('Password changed. Everyone else is signed out.')).toBeVisible();
     await expect(page.locator(NEEDS_A_LOOK)).toBeVisible({ timeout: 15_000 });
     await expect.poll(() => helpersRunning(hub).length).toBe(0);
@@ -408,7 +408,7 @@ test('Security asks when a save would close the address, whichever of the switch
     // Yes: saved, and the address closes.
     await save.click();
     const saved = page.waitForResponse((r) => r.url().includes('/api/auth/ip-allowlist') && r.request().method() === 'PUT' && r.status() === 200);
-    await question.getByRole('button', { name: 'Save and close the address' }).click();
+    await question.getByRole('button', { name: 'Save and turn off the address' }).click();
     await saved;
     await expect.poll(() => helpersRunning(hub).length).toBe(0);
     await expect.poll(() => doorIsOpen(hub)).toBe(false);

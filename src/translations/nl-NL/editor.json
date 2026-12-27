@@ -15,8 +15,8 @@
       "notLinked": "Deze Home Screens is nog niet aan een account gekoppeld.",
       "notReady": "Er moet eerst nog iets worden afgemaakt op de website.",
       "cannotRun": "Toegang op afstand kan op deze computer niet draaien.",
-      "updateNeeded": "Toegang op afstand heeft een nieuwere Home Screens nodig dan deze. Werk hem eerst bij.",
-      "doorMoved": "Toegang op afstand werkt alleen als Home Screens op poort 3001 op bezoekers wacht, en deze is op een andere ingesteld. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan opnieuw."
+      "updateNeeded": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Werk hem eerst bij.",
+      "doorMoved": "Toegang op afstand werkt alleen op poort 3001, en deze Home Screens is ingesteld op een andere poort. Haal de instelling HS_REMOTE_PORT weg op de plek waar Home Screens wordt gestart, start hem opnieuw en probeer het dan nog een keer."
     }
   },
   "languageAndRegion": {
@@ -1051,7 +1051,7 @@
         "setDescription": "Dit wachtwoord vergrendelt de sleutels en accounts in je back-upbestand. Je hebt het nodig om ze terug te zetten.",
         "enterTitle": "Deze back-up is vergrendeld",
         "enterDescription": "Voer het wachtwoord in dat je koos toen je deze back-up maakte.",
-        "keysTitle": "De sleutels hebben hun eigen slot",
+        "keysTitle": "De sleutels zijn apart vergrendeld",
         "keysDescription": "De back-up is open. De sleutels en accounts erin zijn apart vergrendeld, met het back-upwachtwoord dat gold toen hij werd gemaakt. De herstelcode opent ze niet.",
         "passwordLabel": "Wachtwoord",
         "confirmLabel": "Wachtwoord bevestigen",
@@ -1304,8 +1304,8 @@
           "other": "Al {count} dagen geen back-up"
         },
         "behindMissed": "Deze hub stond uit of was bezig toen ze gemaakt moesten worden.",
-        "waiting": "De eerste back-up komt eraan",
-        "waitingNext": "De volgende back-up komt eraan",
+        "waiting": "Wachten op de eerste back-up",
+        "waitingNext": "Wachten op de volgende back-up",
         "waitingHelp": "Die wordt opgeslagen op het eerstvolgende geplande moment.",
         "never": "Er is nog niets geback-upt",
         "neverHelp": "Home Screens kan elke nacht een kopie van je schermen, het gezin, de klusjes en de afbeeldingen opslaan en de nieuwste bewaren. De details kun je later aanpassen.",
@@ -1356,7 +1356,7 @@
         },
         "restore": {
           "title": "Iets terughalen",
-          "description": "Kies een back-up. Er verandert niets voordat je hebt gezien wat erin zit en ja hebt gezegd."
+          "description": "Kies een back-up om te zien wat erin zit. Er verandert niets totdat je bevestigt."
         },
         "markHub": "Op deze hub",
         "markFolder": "In je opslagmap",
@@ -1366,7 +1366,7 @@
             "other": "{every} om {time} · bewaart de laatste {count}"
           },
           "file": "Een bestand opslaan om te bewaren",
-          "fileSummary": "Eén bestand met alles, voor in een la of voor een nieuw apparaat",
+          "fileSummary": "Eén bestand met alles, om veilig te bewaren of over te zetten naar een nieuw apparaat",
           "earlierSummary": "Je schermen en instellingen zoals ze waren voordat je ze aanpaste",
           "updateSummary": {
             "zero": "Nog niets bewaard",
@@ -1379,12 +1379,12 @@
       "plus": {
         "tile": {
           "name": "Home Screens Plus",
-          "why": "Veilig als er thuis iets gebeurt.",
+          "why": "Een vergrendelde kopie, buiten de deur bewaard.",
           "notOn": "Niet aangezet",
           "turnOn": "Aanzetten",
           "turnOff": "Uitzetten",
           "sent": "Vergrendeld · verstuurd {when}",
-          "waiting": "Vergrendeld · gaat mee met de volgende back-up",
+          "waiting": "Vergrendeld · wordt met de volgende back-up verstuurd",
           "room": "{used} van {limit}",
           "mark": "Staat in Home Screens Plus",
           "ended": {
@@ -1395,7 +1395,7 @@
           "errors": {
             "unreachable": "De laatste back-up kon niet worden verstuurd. Home Screens Plus was niet bereikbaar. Het wordt opnieuw geprobeerd.",
             "no-room": "Er is geen ruimte meer voor een nieuwe back-up. Verwijder er een paar op de website.",
-            "wait-for-room": "Er is nog geen ruimte voor een nieuwe back-up. Er wordt ruimte gemaakt, en de volgende back-up wordt geprobeerd wanneer die aan de beurt is. Je hoeft niets te verwijderen.",
+            "wait-for-room": "Er is nog geen ruimte voor een nieuwe back-up. Er komt ruimte vrij, en Home Screens probeert het opnieuw met de volgende back-up. Je hoeft niets te verwijderen.",
             "too-big": "De laatste back-up is te groot voor Home Screens Plus.",
             "plus-needed": "De laatste back-up is niet verstuurd. Je abonnement is afgelopen.",
             "not-linked": "De laatste back-up is niet verstuurd. Deze hub is niet meer aan je account gekoppeld.",
@@ -1409,8 +1409,8 @@
           "step": "Stap {step} van 2",
           "title": "Back-ups bewaren in Home Screens Plus",
           "what": "Na elke back-up vergrendelt deze hub hem en stuurt een kopie naar Home Screens Plus.",
-          "locked": "Vergrendeld betekent dat de back-up met je back-upwachtwoord onleesbaar wordt gemaakt voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus ooit zien wat er in je back-ups zit, of ze voor je openen als het wachtwoord kwijt is.",
-          "choosePassword": "Kies een back-upwachtwoord. Elke back-up wordt daarmee onleesbaar gemaakt voordat hij je huis verlaat. Dat is wat vergrendeld betekent. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus ooit zien wat er in je back-ups zit, of ze voor je openen als het wachtwoord kwijt is.",
+          "locked": "Elke back-up wordt met je back-upwachtwoord vergrendeld voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus zien wat er in je back-ups zit, of ze voor je openen als je het kwijtraakt.",
+          "choosePassword": "Kies een back-upwachtwoord. Elke back-up wordt daarmee vergrendeld voordat hij je huis verlaat. Niemand bij Home Screens heeft dat wachtwoord. Niemand daar kan dus zien wat er in je back-ups zit, of ze voor je openen als je het kwijtraakt.",
           "passwordHint": "Minstens {count} tekens. Dit is hetzelfde back-upwachtwoord dat de sleutels in een back-up vergrendelt.",
           "follows": "De hub verstuurt dezelfde back-ups als het schema maakt, met afbeeldingen als het schema die meeneemt.",
           "next": "Volgende",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Uitzetten"
         },
-        "homeOnly": "Je gebruikt het adres voor onderweg, dus dit is vergrendeld. Back-ups bij Home Screens Plus zet je thuis aan en uit, op je eigen wifi, en daar is ook de herstelcode te zien.",
+        "homeOnly": "Je bent nu niet thuis, dus dit is vergrendeld. Back-ups bij Home Screens Plus kun je alleen thuis aan- en uitzetten, op je eigen wifi. Ook de herstelcode is alleen daar te zien.",
         "get": {
           "button": "Een back-up ophalen uit Home Screens Plus",
           "title": "Back-ups in Home Screens Plus",
@@ -2918,7 +2918,7 @@
         "remoteAccessConfirm": {
           "title": "Toegang op afstand uitzetten?",
           "body": "“{switchName}” en toegang op afstand kunnen niet allebei aan staan. Als je dit opslaat, wordt het adres van je gezin uitgezet totdat je toegang op afstand weer aanzet. Je koppeling en je abonnement blijven bewaard.",
-          "confirm": "Opslaan en adres sluiten"
+          "confirm": "Opslaan en adres uitzetten"
         }
       },
       "modal": {
@@ -2952,7 +2952,7 @@
           "short": "Toegang op afstand heeft een wachtwoord van {min} tekens of meer nodig, en dit is korter. Thuis werkt het, maar als je het opslaat, wordt het adres van je gezin uitgezet totdat je een langer wachtwoord kiest en toegang op afstand weer aanzet.",
           "common": "Dit wachtwoord staat op de lijst met wachtwoorden die heel veel mensen gebruiken, dus het is te makkelijk te raden voor toegang op afstand. Thuis werkt het, maar als je het opslaat, wordt het adres van je gezin uitgezet totdat je een ander kiest en toegang op afstand weer aanzet.",
           "remove": "Toegang op afstand kan niet aan staan zonder wachtwoord. Als je het weghaalt, wordt het adres van je gezin uitgezet totdat je een nieuw wachtwoord instelt en toegang op afstand weer aanzet.",
-          "confirmRemove": "Weghalen en adres sluiten"
+          "confirmRemove": "Weghalen en adres uitzetten"
         }
       },
       "errors": {
@@ -3241,7 +3241,7 @@
       },
       "ended": {
         "title": "Thuis is er niets veranderd",
-        "body": "Je displays, klusjes, afbeeldingen en al het andere in Home Screens zijn precies zoals ze waren. Alleen je adres werkt niet meer.",
+        "body": "Je adres werkt niet meer. Je displays, klusjes, afbeeldingen en al het andere in Home Screens werken zoals altijd.",
         "backups": "Back-ups worden ook niet meer naar de opslag buitenshuis gestuurd. Dat begint weer zodra je verlengt.",
         "addressLabel": "Je adres",
         "closed": "uit",
@@ -3318,7 +3318,7 @@
       },
       "switch": {
         "label": "Toegang op afstand",
-        "on": "Zet dit uit om je adres te pauzeren als niemand het nodig heeft of terwijl je iets uitzoekt. Je adres blijft bewaard en thuis verandert er niets.",
+        "on": "Zet dit uit om je adres te pauzeren. Je adres blijft bewaard en thuis verandert er niets.",
         "off": "{address} werkt weer een paar seconden nadat je dit aanzet. Een telefoon die het adres probeerde terwijl het uit stond, heeft misschien een minuut of twee langer nodig. Uitzetten stopt je abonnement niet.",
         "blocked": "Deze schakelaar werkt weer zodra het probleem hierboven is opgelost."
       },
@@ -3332,7 +3332,7 @@
         "off": "Uit",
         "stopped": "Gestopt",
         "onBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard. Alleen jouw gezin kan hem openen.",
-        "offBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard, zodat een kapotte geheugenkaart of een kwijtgeraakte Home Screens je nooit je schermen, klusjes en afbeeldingen kost. Het hoort bij je abonnement.",
+        "offBody": "Een vergrendelde kopie van elke back-up, buiten de deur bewaard. Als een geheugenkaart kapotgaat of je je Home Screens kwijtraakt, kun je je schermen, klusjes en afbeeldingen toch terugkrijgen. Het hoort bij je abonnement.",
         "stoppedBody": "Er wordt niets verstuurd, omdat je abonnement is afgelopen. Verleng het en je back-ups worden weer verstuurd.",
         "lastSent": "Laatst verstuurd",
         "notYet": "Nog niet. Hij wordt met de volgende back-up meegestuurd.",

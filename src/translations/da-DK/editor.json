@@ -15,8 +15,8 @@
       "notLinked": "Denne Home Screens er ikke knyttet til en konto endnu.",
       "notReady": "Der er først noget, der skal gøres færdigt på hjemmesiden.",
       "cannotRun": "Fjernadgang kan ikke køre på denne computer.",
-      "updateNeeded": "Fjernadgang kræver en nyere Home Screens end denne. Opdater den først.",
-      "doorMoved": "Fjernadgang virker kun, når Home Screens venter på besøgende på port 3001, og denne er sat til at bruge en anden. Fjern indstillingen HS_REMOTE_PORT der, hvor Home Screens bliver startet, genstart den, og prøv så igen."
+      "updateNeeded": "Fjernadgang kræver en nyere version af Home Screens. Opdater den først.",
+      "doorMoved": "Fjernadgang virker kun på port 3001, og denne Home Screens er sat til at bruge en anden. Fjern indstillingen HS_REMOTE_PORT der, hvor Home Screens bliver startet, genstart den, og prøv så igen."
     }
   },
   "languageAndRegion": {
@@ -1051,7 +1051,7 @@
         "setDescription": "Adgangskoden låser nøglerne og kontiene inde i din sikkerhedskopi. Du skal bruge den for at lægge dem tilbage.",
         "enterTitle": "Denne sikkerhedskopi er låst",
         "enterDescription": "Indtast den adgangskode, du valgte, da du lavede sikkerhedskopien.",
-        "keysTitle": "Nøglerne har deres egen lås",
+        "keysTitle": "Nøglerne er låst for sig",
         "keysDescription": "Sikkerhedskopien er åben. Nøglerne og kontiene i den er låst for sig med den adgangskode til sikkerhedskopier, der gjaldt, da den blev lavet. Gendannelseskoden åbner dem ikke.",
         "passwordLabel": "Adgangskode",
         "confirmLabel": "Bekræft adgangskode",
@@ -1304,8 +1304,8 @@
           "other": "Ingen sikkerhedskopi i {count} dage"
         },
         "behindMissed": "Denne hub var slukket eller optaget, da de skulle laves.",
-        "waiting": "Den første sikkerhedskopi er på vej",
-        "waitingNext": "Den næste sikkerhedskopi er på vej",
+        "waiting": "Venter på den første sikkerhedskopi",
+        "waitingNext": "Venter på den næste sikkerhedskopi",
         "waitingHelp": "Den bliver gemt, næste gang det er tid ifølge tidsplanen.",
         "never": "Intet er sikkerhedskopieret endnu",
         "neverHelp": "Home Screens kan gemme en kopi af dine skærme, familien, pligterne og billederne hver nat og beholde de nyeste. Du kan ændre detaljerne senere.",
@@ -1356,7 +1356,7 @@
         },
         "restore": {
           "title": "Få noget tilbage",
-          "description": "Vælg en sikkerhedskopi. Intet ændres, før du har set, hvad der er i den, og sagt ja."
+          "description": "Vælg en sikkerhedskopi for at se, hvad der er i den. Intet ændres, før du bekræfter."
         },
         "markHub": "På denne hub",
         "markFolder": "I din netværksmappe",
@@ -1366,7 +1366,7 @@
             "other": "{every} kl. {time} · beholder de seneste {count}"
           },
           "file": "Gem en fil, du kan beholde",
-          "fileSummary": "Én fil med det hele, til skuffen eller en ny enhed",
+          "fileSummary": "Én fil med det hele, til at gemme et sikkert sted eller flytte til en ny enhed",
           "earlierSummary": "Dine skærme og indstillinger, som de var, før du ændrede dem",
           "updateSummary": {
             "zero": "Intet gemt endnu",
@@ -1379,7 +1379,7 @@
       "plus": {
         "tile": {
           "name": "Home Screens Plus",
-          "why": "I sikkerhed, hvis der sker noget derhjemme.",
+          "why": "En låst kopi, gemt uden for hjemmet.",
           "notOn": "Ikke slået til",
           "turnOn": "Slå til",
           "turnOff": "Slå fra",
@@ -1395,7 +1395,7 @@
           "errors": {
             "unreachable": "Den seneste sikkerhedskopi kunne ikke sendes. Home Screens Plus kunne ikke nås. Det prøves igen.",
             "no-room": "Der er ikke plads til en ny sikkerhedskopi. Slet nogle på hjemmesiden.",
-            "wait-for-room": "Der er ikke plads til en ny sikkerhedskopi endnu. Der bliver gjort plads, og der prøves igen, når det bliver den næste sikkerhedskopis tur. Du behøver ikke slette noget.",
+            "wait-for-room": "Der er ikke plads til en ny sikkerhedskopi endnu. Der bliver frigjort plads, og Home Screens prøver igen med den næste sikkerhedskopi. Du behøver ikke slette noget.",
             "too-big": "Den seneste sikkerhedskopi er for stor til Home Screens Plus.",
             "plus-needed": "Den seneste sikkerhedskopi blev ikke sendt. Dit abonnement er udløbet.",
             "not-linked": "Den seneste sikkerhedskopi blev ikke sendt. Denne hub er ikke længere knyttet til din konto.",
@@ -1409,10 +1409,10 @@
           "step": "Trin {step} af 2",
           "title": "Gem sikkerhedskopier i Home Screens Plus",
           "what": "Hver gang der er lavet en sikkerhedskopi, låser denne hub den og sender en kopi til Home Screens Plus.",
-          "locked": "Låst betyder, at den bliver gjort ulæselig med din adgangskode til sikkerhedskopier, før den forlader dit hjem. Ingen hos Home Screens har den adgangskode, så ingen dér kan nogensinde se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis adgangskoden bliver væk.",
-          "choosePassword": "Vælg en adgangskode til sikkerhedskopier. Hver sikkerhedskopi bliver gjort ulæselig med den, før den forlader dit hjem. Det er det, låst betyder. Ingen hos Home Screens har den adgangskode, så ingen dér kan nogensinde se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis adgangskoden bliver væk.",
+          "locked": "Hver sikkerhedskopi bliver låst med din adgangskode til sikkerhedskopier, før den forlader dit hjem. Ingen hos Home Screens har den adgangskode, så ingen dér kan se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis du mister den.",
+          "choosePassword": "Vælg en adgangskode til sikkerhedskopier. Hver sikkerhedskopi bliver låst med den, før den forlader dit hjem. Ingen hos Home Screens har den adgangskode, så ingen dér kan se, hvad der er i dine sikkerhedskopier, eller åbne dem for dig, hvis du mister den.",
           "passwordHint": "Mindst {count} tegn. Det er den samme adgangskode, som låser nøglerne i en sikkerhedskopi.",
-          "follows": "Der sendes det, som tidsplanen sikkerhedskopierer, også billeder, når tidsplanen tager dem med.",
+          "follows": "Dine automatiske sikkerhedskopier bliver sendt, med billeder, hvis tidsplanen tager dem med.",
           "next": "Næste",
           "problems": {
             "notLinked": "Denne hub er ikke længere knyttet til din konto. Knyt den til kontoen igen først.",
@@ -1450,7 +1450,7 @@
           },
           "confirm": "Slå fra"
         },
-        "homeOnly": "Du bruger adressen til, når I ikke er hjemme, så dette er låst. Sikkerhedskopier hos Home Screens Plus slås til og fra derhjemme, på jeres eget Wi-Fi, og det er også der, gendannelseskoden kan ses.",
+        "homeOnly": "I er ikke hjemme lige nu, så dette er låst. Sikkerhedskopier hos Home Screens Plus kan kun slås til og fra derhjemme, på jeres eget Wi-Fi. Gendannelseskoden kan også kun ses der.",
         "get": {
           "button": "Hent en sikkerhedskopi fra Home Screens Plus",
           "title": "Sikkerhedskopier i Home Screens Plus",
@@ -2918,7 +2918,7 @@
         "remoteAccessConfirm": {
           "title": "Vil I slå fjernadgang fra?",
           "body": "“{switchName}” og fjernadgang kan ikke være slået til samtidig. Når I gemmer dette, bliver familiens adresse slået fra, indtil I slår fjernadgang til igen. Tilknytningen og abonnementet bliver bevaret.",
-          "confirm": "Gem og luk adressen"
+          "confirm": "Gem og slå adressen fra"
         }
       },
       "modal": {
@@ -2952,7 +2952,7 @@
           "short": "Fjernadgang kræver en adgangskode på mindst {min} tegn, og denne er kortere. Den virker derhjemme, men når I gemmer den, bliver familiens adresse slået fra, indtil I vælger en længere og slår fjernadgang til igen.",
           "common": "Denne adgangskode står på listen over dem, som mange bruger, så den er for nem at gætte til fjernadgang. Den virker derhjemme, men når I gemmer den, bliver familiens adresse slået fra, indtil I vælger en anden og slår fjernadgang til igen.",
           "remove": "Fjernadgang kan ikke være slået til uden en adgangskode. Når I fjerner den, bliver familiens adresse slået fra, indtil I vælger en ny adgangskode og slår fjernadgang til igen.",
-          "confirmRemove": "Fjern og luk adressen"
+          "confirmRemove": "Fjern og slå adressen fra"
         }
       },
       "errors": {
@@ -3241,7 +3241,7 @@
       },
       "ended": {
         "title": "Intet derhjemme er ændret",
-        "body": "Jeres displays, pligter, billeder og alt andet i Home Screens er præcis, som det var. Det er kun jeres adresse, der er holdt op med at virke.",
+        "body": "Jeres adresse er holdt op med at virke. Jeres displays, pligter, billeder og alt andet i Home Screens virker som før.",
         "backups": "Sikkerhedskopier bliver heller ikke længere sendt ud af huset. Det begynder igen, når I fornyer.",
         "addressLabel": "Jeres adresse",
         "closed": "slået fra",
@@ -3318,7 +3318,7 @@
       },
       "switch": {
         "label": "Fjernadgang",
-        "on": "Slå den fra for at sætte jeres adresse på pause, når ingen har brug for den, eller mens I undersøger noget. Jeres adresse bliver bevaret, og intet derhjemme ændres.",
+        "on": "Slå den fra for at sætte jeres adresse på pause. Adressen bliver bevaret, og intet derhjemme ændres.",
         "off": "{address} virker igen få sekunder efter, at I slår dette til. En telefon, der prøvede adressen, mens den var slået fra, kan have brug for et minut eller to mere. Abonnementet stopper ikke, når I slår det fra.",
         "blocked": "Kontakten virker igen, når problemet ovenfor er løst."
       },
@@ -3332,7 +3332,7 @@
         "off": "Fra",
         "stopped": "Stoppet",
         "onBody": "En låst kopi af hver sikkerhedskopi, gemt uden for hjemmet. Kun jeres familie kan åbne den.",
-        "offBody": "En låst kopi af hver sikkerhedskopi, gemt uden for hjemmet, så et ødelagt hukommelseskort eller en mistet Home Screens aldrig koster jer jeres skærme, pligter og billeder. Det følger med abonnementet.",
+        "offBody": "En låst kopi af hver sikkerhedskopi, gemt uden for hjemmet. Hvis et hukommelseskort går i stykker, eller I mister jeres Home Screens, kan I stadig få jeres skærme, pligter og billeder tilbage. Det følger med abonnementet.",
         "stoppedBody": "Der bliver ikke sendt noget, fordi jeres abonnement er udløbet. Forny det, så bliver sikkerhedskopierne sendt igen.",
         "lastSent": "Sidst sendt",
         "notYet": "Ikke endnu. Den sendes med den næste sikkerhedskopi.",
