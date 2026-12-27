@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { photoMode, photoModePatch, type PhotoMode } from '@/lib/fullscreen-photo-mode';
 import { COLLAGE_COUNT, COLLAGE_EVERY_MS, COLLAGE_TILT, collageSettings } from '@/lib/photo-collage';
+import { COLLAGE_SCALE, COLLAGE_SPOT_SIZE, collageScale, isArrangedCollage, scatteredSpots, withSpotChanged, withSpotMoved } from '@/lib/collage-places';
+import { MAX_CARD_TILT } from '@/lib/picture-frame';
+import { useEditorStore } from '@/stores/editor-store';
+import { useArrangingCollage, useCollageArrangeStore } from '@/stores/collage-arrange-store';
+import { moduleCollageSpots } from '@/components/editor/CollageArrangeProvider';
 import { usePictureFrameOptions } from './PictureFrameFields';
 import { photoThemeTokens, inheritedPhotoTheme, defaultClockBackdrop, collageClockBackdrop, autoClockBackdropColor } from '@/lib/fullscreen-photo-theme';
 import { useActiveFullscreenTheme } from '@/hooks/useFullscreenThemeTokens';
@@ -14,7 +19,7 @@ import LabeledSelect from '@/components/ui/LabeledSelect';
 import FullscreenThemeSelect from './FullscreenThemeSelect';
 import { useModuleConfig } from '@/hooks/useModuleConfig';
 import { useTranslate } from '@/i18n';
-import type { ModuleInstance, FullscreenPhotoConfig, FullscreenPhotoTransition, CollageBackground, CollageChange, CollageSpacing } from '@/types/config';
+import type { ModuleInstance, FullscreenPhotoConfig, FullscreenPhotoTransition, CollageBackground, CollageChange, CollageLayout, CollageSpacing, CollageSpot, CollageSpotShape } from '@/types/config';
 import PhoneSurfaceLinks from '@/components/editor/PhoneSurfaceLinks';
 import PicturePicker from '@/components/editor/picture-picker/PicturePicker';
 import PhotoSourceFields from '@/components/editor/photo-source/PhotoSourceFields';
@@ -50,6 +55,16 @@ export function FullscreenPhotoConfigSection({ mod, screenId }: { mod: ModuleIns
     { value: 'cork-fine', label: t('configSections.fullscreen-photo.collageBackgroundCorkFine') },
     { value: 'cork-chunky', label: t('configSections.fullscreen-photo.collageBackgroundCorkChunky') },
   ];
+  const LAYOUT_OPTIONS: { value: CollageLayout; label: string }[] = [
+    { value: 'scattered', label: t('configSections.fullscreen-photo.collageLayoutScattered') },
+    { value: 'arranged', label: t('configSections.fullscreen-photo.collageLayoutArranged') },
+  ];
+  const SHAPE_OPTIONS: { value: CollageSpotShape; label: string }[] = [
+    { value: 'photo', label: t('configSections.fullscreen-photo.collageSpotShapePhoto') },
+    { value: 'tall', label: t('configSections.fullscreen-photo.collageSpotShapeTall') },
+    { value: 'wide', label: t('configSections.fullscreen-photo.collageSpotShapeWide') },
+    { value: 'square', label: t('configSections.fullscreen-photo.collageSpotShapeSquare') },
+  ];
   const FRAME_OPTIONS = usePictureFrameOptions();
 
   const TRANSITION_OPTIONS: { value: FullscreenPhotoTransition; label: string }[] = [
@@ -68,6 +83,18 @@ export function FullscreenPhotoConfigSection({ mod, screenId }: { mod: ModuleIns
   const isCollage = mode === 'collage';
   // What the wall draws for whatever is unset, so each control starts where the collage is.
   const collage = collageSettings(c);
+  // A collage arranged by hand: its places, and the one chosen on the canvas while they are being arranged.
+  const arranged = isCollage && isArrangedCollage(c);
+  const arranging = useArrangingCollage(mod.id, useEditorStore((s) => s.selectedModuleId)) && arranged;
+  const pickedSlot = useCollageArrangeStore((s) => s.slot);
+  const spots = arranged ? moduleCollageSpots(mod) : [];
+  const picked: CollageSpot | undefined = arranging && pickedSlot !== null ? spots[pickedSlot] : undefined;
+  const changeSpot = (change: Partial<CollageSpot>) => {
+    if (pickedSlot !== null) set({ collageSpots: withSpotChanged(spots, pickedSlot, change) });
+  };
+  const scatterAgain = () => set({
+    collageSpots: scatteredSpots(collage.count, { w: mod.size.w, h: mod.size.h }, collage, Date.now() % 100_000),
+  });
   const everyMs = COLLAGE_EVERY_MS.reduce((best, ms) => (Math.abs(ms - collage.everyMs) < Math.abs(best - collage.everyMs) ? ms : best), COLLAGE_EVERY_MS[0]);
 
   const showClock = c.showClock ?? true;
@@ -144,26 +171,121 @@ export function FullscreenPhotoConfigSection({ mod, screenId }: { mod: ModuleIns
             options={FRAME_OPTIONS}
           />
           <LabeledSelect
-            label={t('configSections.fullscreen-photo.collageSpacing')}
-            value={collage.spacing}
-            onChange={(v) => set({ collageSpacing: v })}
-            options={SPACING_OPTIONS}
-            hint={t('configSections.fullscreen-photo.collageSpacingHint')}
+            label={t('configSections.fullscreen-photo.collageLayout')}
+            value={arranged ? 'arranged' : 'scattered'}
+            onChange={(v) => {
+              if (v !== 'arranged') useCollageArrangeStore.getState().stop();
+              // The first time, the places start from a scatter and are saved, so what is on the canvas is what gets moved.
+              set(v === 'arranged'
+                ? { collageLayout: 'arranged', collageSpots: c.collageSpots ?? scatteredSpots(collage.count, { w: mod.size.w, h: mod.size.h }, collage) }
+                : { collageLayout: undefined });
+            }}
+            options={LAYOUT_OPTIONS}
+            hint={t(arranged ? 'configSections.fullscreen-photo.collageLayoutArrangedHint' : 'configSections.fullscreen-photo.collageLayoutScatteredHint')}
           />
+          {arranged ? (
+            <>
+              <Slider
+                label={t('configSections.fullscreen-photo.collageScale')}
+                value={Math.round(collageScale(c) * 100)}
+                min={COLLAGE_SCALE.min}
+                max={COLLAGE_SCALE.max}
+                step={5}
+                displayValue={`${Math.round(collageScale(c) * 100)}%`}
+                onChange={(v) => set({ collageScale: v === COLLAGE_SCALE.fallback ? undefined : v })}
+                hint={t('configSections.fullscreen-photo.collageScaleHint')}
+              />
+              <div data-testid="collage-arrange-card" className="flex flex-col gap-2 rounded-md border border-hs-border-strong bg-hs-card p-2.5">
+                {!arranging ? (
+                  <>
+                    <Button variant="primary" size="sm" onClick={() => useCollageArrangeStore.getState().start(mod.id)}>
+                      {t('configSections.fullscreen-photo.collageArrange')}
+                    </Button>
+                    <span className="text-[11px] text-hs-text-faint">{t('configSections.fullscreen-photo.collageArrangeHint')}</span>
+                    <button type="button" className="self-start text-[11px] text-hs-accent-hover hover:underline" onClick={scatterAgain}>
+                      {t('configSections.fullscreen-photo.collageArrangeAgain')}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-hs-text-primary">
+                        {picked && pickedSlot !== null
+                          ? t('configSections.fullscreen-photo.collageSpotName', { number: pickedSlot + 1 })
+                          : t('configSections.fullscreen-photo.collageArranging')}
+                      </span>
+                      <Button size="sm" variant="primary" onClick={() => useCollageArrangeStore.getState().stop()}>
+                        {t('configSections.fullscreen-photo.collageArrangeDone')}
+                      </Button>
+                    </div>
+                    {!picked ? (
+                      <span className="text-[11px] text-hs-text-faint">{t('configSections.fullscreen-photo.collageArrangingHint')}</span>
+                    ) : (
+                      <>
+                        <Slider
+                          label={t('configSections.fullscreen-photo.collageSpotSize')}
+                          value={Math.round(picked.size * 100)}
+                          min={COLLAGE_SPOT_SIZE.min * 100}
+                          max={COLLAGE_SPOT_SIZE.max * 100}
+                          displayValue={`${Math.round(picked.size * 100)}%`}
+                          onChange={(v) => changeSpot({ size: v / 100 })}
+                        />
+                        <LabeledSelect
+                          label={t('configSections.fullscreen-photo.collageSpotShape')}
+                          value={picked.shape ?? 'photo'}
+                          onChange={(v) => changeSpot({ shape: v as CollageSpotShape })}
+                          options={SHAPE_OPTIONS}
+                          hint={t((picked.shape ?? 'photo') === 'photo'
+                            ? 'configSections.fullscreen-photo.collageSpotShapePhotoHint'
+                            : 'configSections.fullscreen-photo.collageSpotShapeFixedHint')}
+                        />
+                        <Slider
+                          label={t('configSections.pictureFrame.tilt')}
+                          value={picked.tilt}
+                          min={-MAX_CARD_TILT}
+                          max={MAX_CARD_TILT}
+                          displayValue={`${picked.tilt}°`}
+                          onChange={(v) => changeSpot({ tilt: v })}
+                        />
+                        <div className="flex gap-2">
+                          <Button size="sm" className="flex-1" onClick={() => pickedSlot !== null && set({ collageSpots: withSpotMoved(spots, pickedSlot, 'front') })}>
+                            {t('configSections.fullscreen-photo.collageSpotFront')}
+                          </Button>
+                          <Button size="sm" className="flex-1" onClick={() => pickedSlot !== null && set({ collageSpots: withSpotMoved(spots, pickedSlot, 'back') })}>
+                            {t('configSections.fullscreen-photo.collageSpotBack')}
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <LabeledSelect
+              label={t('configSections.fullscreen-photo.collageSpacing')}
+              value={collage.spacing}
+              onChange={(v) => set({ collageSpacing: v })}
+              options={SPACING_OPTIONS}
+              hint={t('configSections.fullscreen-photo.collageSpacingHint')}
+            />
+          )}
           <LabeledSelect
             label={t('configSections.fullscreen-photo.collageBackground')}
             value={collage.background}
             onChange={(v) => set({ collageBackground: v })}
             options={BACKGROUND_OPTIONS}
           />
-          <Slider
-            label={t('configSections.pictureFrame.tilt')}
-            value={collage.tilt}
-            min={COLLAGE_TILT.min}
-            max={COLLAGE_TILT.max}
-            displayValue={t('configSections.fullscreen-photo.collageTiltUpTo', { degrees: collage.tilt })}
-            onChange={(v) => set({ collageTilt: v })}
-          />
+          {!arranged && (
+            <Slider
+              label={t('configSections.pictureFrame.tilt')}
+              value={collage.tilt}
+              min={COLLAGE_TILT.min}
+              max={COLLAGE_TILT.max}
+              displayValue={t('configSections.fullscreen-photo.collageTiltUpTo', { degrees: collage.tilt })}
+              onChange={(v) => set({ collageTilt: v })}
+            />
+          )}
           <LabeledSelect
             label={t('configSections.fullscreen-photo.collageEvery')}
             value={String(everyMs)}

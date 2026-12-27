@@ -22,6 +22,8 @@ import type { ModuleInstance } from '@/types/config';
 import { buildModuleShadow, resolveModuleStyle } from '@/lib/module-style';
 import type { LayoutLock } from '@/lib/layout-lock';
 import { useLayoutLockNoticeStore } from '@/stores/layout-lock-notice-store';
+import { useArrangingCollage } from '@/stores/collage-arrange-store';
+import CollageArrangeProvider from './CollageArrangeProvider';
 
 // Memoized: this renders the real module component (animations, canvases,
 // videos), and the canvas re-renders on every shared-state poll and clock
@@ -103,11 +105,14 @@ export default function DraggableModule({
   const t = useTranslate('editor');
   const formattingLocale = useFormattingLocale();
   const timeFormat = useEditorStore((s) => s.config?.settings.timeFormat);
+  // While a collage's pictures are being arranged, a drag on it moves a
+  // picture: the module itself stays where it is.
+  const arrangingCollage = useArrangingCollage(mod.id, useEditorStore((s) => s.selectedModuleId));
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `module-${mod.id}`,
     data: { source: 'canvas', moduleId: mod.id },
     // A locked module is still clicked to select it; it just never drags.
-    disabled: lock !== null,
+    disabled: lock !== null || arrangingCollage,
   });
 
   const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
@@ -190,7 +195,7 @@ export default function DraggableModule({
       {/* Live preview: render module at native size, scale down with CSS */}
       <div
         {...listeners}
-        className={`w-full h-full overflow-hidden transition-shadow ${lock ? 'cursor-default' : 'cursor-grab'} ${
+        className={`w-full h-full overflow-hidden transition-shadow ${lock || arrangingCollage ? 'cursor-default' : 'cursor-grab'} ${
           !isModuleEnabled(mod) ? 'opacity-40 grayscale' : mod.backgroundProvider ? 'opacity-40' : ''
         }`}
         style={{
@@ -209,7 +214,9 @@ export default function DraggableModule({
             pointerEvents: 'none',
           }}
         >
-          <ModulePreview mod={mod} source={dataSource} />
+          <CollageArrangeProvider mod={mod} screenId={screenId} scale={scale} active={arrangingCollage}>
+            <ModulePreview mod={mod} source={dataSource} />
+          </CollageArrangeProvider>
         </div>
       </div>
       {/* Type label overlay. It lies over the drag surface and lets every

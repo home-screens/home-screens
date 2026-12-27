@@ -5812,6 +5812,29 @@ export type CollageChange = 'all' | 'one';
 export type CollageSpacing = 'piled' | 'spread';
 /** What is behind a collage: the theme's own color, or a photograph of a corkboard. */
 export type CollageBackground = 'theme' | 'cork' | 'cork-fine' | 'cork-chunky';
+/** Who places a collage's pictures: the collage itself, a new scatter each time, or the household, by hand. */
+export type CollageLayout = 'scattered' | 'arranged';
+/** The shape of a print in a place: the photo's own, or always tall, wide or square. */
+export type CollageSpotShape = 'photo' | 'tall' | 'wide' | 'square';
+
+/** One place in a collage arranged by hand. The pictures change in it; the place stays. */
+export interface CollageSpot {
+  /** The middle of the print across the module, 0 (left edge) to 1 (right edge) */
+  x: number;
+  /** The middle of the print down the module, 0 (top edge) to 1 (bottom edge) */
+  y: number;
+  /** The print's longer side as a share of the module's shorter side, 0.1 to 0.6 */
+  size: number;
+  /** Degrees the print is turned, -45 to 45 */
+  tilt: number;
+  /**
+   * The print's shape: `photo` follows each picture, `tall`, `wide` and `square` trim every
+   * picture to that shape. Unset = `photo`
+   */
+  shape?: CollageSpotShape;
+  /** Its place in the pile; a higher number lies on top. Unset = the order of the list */
+  z?: number;
+}
 
 export interface FullscreenPhotoConfig {
   /** Where the slideshow's pictures come from (see PhotoSource) */
@@ -5910,6 +5933,28 @@ export interface FullscreenPhotoConfig {
    * @default "theme"
    */
   collageBackground?: CollageBackground;
+  /**
+   * Who places the pictures: `scattered` (a new scatter with every change) or `arranged` (each
+   * picture in the place given to it in `collageSpots`)
+   *
+   * @default "scattered"
+   */
+  collageLayout?: CollageLayout;
+  /**
+   * The places of a collage arranged by hand, one per picture, in the order they are numbered in
+   * the editor. The pictures still change; each place keeps its position, size, shape and tilt
+   *
+   * Read through `arrangedSpots`: a list shorter than `collageCount` is filled out with scattered
+   * places and a longer one is cut, so the count can change without losing the arrangement.
+   */
+  collageSpots?: CollageSpot[];
+  /**
+   * How big every picture of an arranged collage is, as a percentage of the size given to its
+   * place, 50 to 170
+   *
+   * @default 100
+   */
+  collageScale?: number;
   /** Enable Ken Burns (slow pan/zoom) effect */
   kenBurns: boolean;
   /**

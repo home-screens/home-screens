@@ -1876,6 +1876,37 @@ test('fullscreen-photo: Collage mode swaps the slideshow settings for its own, a
     collage: true, collageBackground: 'cork', collageEveryMs: 3_600_000, collageChange: 'one', collageFrame: 'border',
   });
 
+  // Arranged by you: the places start from a scatter and are saved, and the
+  // scatter's own spacing and tilt give way to a size for all of them.
+  await autosaved(page, async () => {
+    await page.getByRole('combobox', { name: 'Layout', exact: true }).selectOption('arranged');
+  });
+  const arranged = await moduleConfig(request, 'fullscreen-photo');
+  expect(arranged.collageLayout).toBe('arranged');
+  expect(arranged.collageSpots).toHaveLength(12);
+  await expect(page.getByLabel('Spacing')).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: 'Size of all pictures' })).toHaveValue('100');
+  await autosaved(page, async () => {
+    await page.getByRole('slider', { name: 'Size of all pictures' }).fill('130');
+  });
+  expect((await moduleConfig(request, 'fullscreen-photo')).collageScale).toBe(130);
+
+  // Arranging: the bar says so, Done and Escape both end it, and the module stays selected.
+  await page.getByRole('button', { name: 'Arrange pictures' }).click();
+  await expect(page.getByTestId('collage-arrange-bar')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('collage-arrange-bar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Arrange pictures' })).toBeVisible();
+
+  // Back to a scatter: the places are kept for next time.
+  await autosaved(page, async () => {
+    await page.getByRole('combobox', { name: 'Layout', exact: true }).selectOption('scattered');
+  });
+  const scattered = await moduleConfig(request, 'fullscreen-photo');
+  expect(scattered.collageLayout).toBeUndefined();
+  expect(scattered.collageSpots).toHaveLength(12);
+  await expect(page.getByLabel('Spacing')).toBeVisible();
+
   // Back to the slideshow: the mode key goes, the collage's choices are kept for next time.
   await autosaved(page, async () => {
     await page.getByLabel('Mode').selectOption('slideshow');

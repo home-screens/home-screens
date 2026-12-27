@@ -56,6 +56,7 @@ import { calendarPeopleForFamily, toEditorSource, type PreviewSettings } from '@
 import { hasCalendarOwners } from '@/lib/calendar-source-refs';
 import { hasAnyCalendarSource } from '@/lib/calendar-sources';
 import CanvasToolbar from './CanvasToolbar';
+import CollageArrangeBar from './CollageArrangeBar';
 import StartFromTemplateButton from './StartFromTemplateButton';
 import { PageBackgroundProvider, usePageBackground } from '@/contexts/PageBackgroundContext';
 
@@ -739,6 +740,7 @@ export default function EditorCanvas({ onScaleChange, canvasRef }: { onScaleChan
       <LayoutLockedToast />
       <EditUndoToast />
 
+      <CollageArrangeBar />
       <CanvasToolbar
         t={t}
         canUndo={canUndo}

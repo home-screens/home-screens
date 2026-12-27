@@ -272,6 +272,44 @@ export const MEDIA_FULLSCREEN_VARIANTS: ConfigVariant[] = [
     },
   },
   {
+    // Arranged by hand: each print sits on the place given to it (its middle
+    // on the place, turned as the place says), a place with a shape of its
+    // own trims the picture to it, and `collageScale` sizes them all together.
+    type: 'fullscreen-photo', name: 'collage-arranged-places', kind: 'networked', stubKey: 'backgrounds',
+    stubBody: [1, 2, 3, 4, 5, 6].map((n) => ({ url: `${n % 2 ? TINY_GIF : TINY_GIF_2}#${n}`, type: 'image' })),
+    config: {
+      collage: true, collageCount: 4, collageFrame: 'none', collageLayout: 'arranged', collageScale: 150,
+      collageSpots: [
+        { x: 0.25, y: 0.25, size: 0.2, tilt: 0, shape: 'wide', z: 1 },
+        { x: 0.75, y: 0.25, size: 0.2, tilt: -20, shape: 'tall', z: 2 },
+        { x: 0.25, y: 0.75, size: 0.2, tilt: 0, shape: 'square', z: 4 },
+        { x: 0.75, y: 0.75, size: 0.2, tilt: 10, z: 3 },
+      ],
+    },
+    expect: async (mod) => {
+      await expect(mod.getByTestId('photo-collage')).toHaveAttribute('data-collage-layout', 'arranged');
+      const prints = mod.getByTestId('collage-print');
+      await expect(prints).toHaveCount(4);
+      const box = (await mod.boundingBox())!;
+      const places = await prints.evaluateAll((els) => els.map((el) => {
+        const e = el as HTMLElement;
+        return { cx: e.offsetLeft + e.offsetWidth / 2, cy: e.offsetTop + e.offsetHeight / 2, w: e.offsetWidth, h: e.offsetHeight, transform: e.style.transform, z: e.style.zIndex, parentW: (e.offsetParent as HTMLElement).offsetWidth, parentH: (e.offsetParent as HTMLElement).offsetHeight };
+      }));
+      expect(box.width).toBeGreaterThan(0);
+      const at = (cx: number, cy: number) => places.find((p) => Math.abs(p.cx / p.parentW - cx) < 0.01 && Math.abs(p.cy / p.parentH - cy) < 0.01)!;
+      const wide = at(0.25, 0.25);
+      const tall = at(0.75, 0.25);
+      const square = at(0.25, 0.75);
+      expect(wide.w).toBeGreaterThan(wide.h);
+      expect(tall.h).toBeGreaterThan(tall.w);
+      expect(square.w).toBe(square.h);
+      expect(tall.transform).toBe('rotate(-20deg)');
+      expect(square.z).toBe('4');
+      // 0.2 of the shorter side, half as big again.
+      expect(Math.abs(wide.w - 0.2 * 1.5 * Math.min(wide.parentW, wide.parentH))).toBeLessThan(2);
+    },
+  },
+  {
     // The full-screen photo's controls: the same bar, and no swipe of its own.
     type: 'fullscreen-photo', name: 'tap-controls', kind: 'networked', stubKey: 'backgrounds', stubBody: [{ url: TINY_GIF, type: 'image' }, { url: TINY_GIF_2, type: 'image' }],
     config: { interactive: true },

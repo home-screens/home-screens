@@ -322,9 +322,10 @@ function evictIdle(): void {
 /**
  * Load a picture into the cache ahead of time and have the browser decode
  * it, so the screen about to rotate in paints it with the screen instead of
- * after it. A picture already kept is left alone.
+ * after it. A picture already kept is left alone. `keepMs` holds it that
+ * long after it is in, whatever else is waiting to be kept.
  */
-export function preloadAuthImage(src: string | undefined): void {
+export function preloadAuthImage(src: string | undefined, keepMs = 0): void {
   if (!src || !isHubImage(src) || cache.has(src)) return;
   // Called once, when the load settles either way.
   const warm = () => {
@@ -333,7 +334,10 @@ export function preloadAuthImage(src: string | undefined): void {
       img.src = entry.url;
       img.decode().catch(() => { /* shown or retried when the screen mounts */ });
     }
-    release(entry, warm);
+    // Held for `keepMs`, so more pictures than the idle ones kept are still
+    // here when the screen that asked for them arrives.
+    if (keepMs > 0) setTimeout(() => release(entry, warm), keepMs);
+    else release(entry, warm);
   };
   const entry = acquire(src, warm);
 }

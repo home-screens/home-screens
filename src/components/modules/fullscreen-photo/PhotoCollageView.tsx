@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { MediaListItem, PictureFrame } from '@/types/config';
 import { useFetchData } from '@/hooks/useFetchData';
 import { useModuleCommand } from '@/hooks/useModuleCommand';
@@ -8,7 +8,7 @@ import type { MediaRotationControls } from '@/hooks/useRotatingIndex';
 import { useAuthImageState } from '@/components/display/useAuthImage';
 import { DISPLAY_FETCH_LONG_TIMEOUT_MS } from '@/lib/display-fetch';
 import { photoSlideshowUrl, FETCH_KEY_REGISTRY } from '@/lib/fetch-keys';
-import { displaySizedUrl, type PictureBox } from '@/lib/media-paths';
+import type { PictureBox } from '@/lib/media-paths';
 import { collageClockBackdrop, photoThemeTokens } from '@/lib/fullscreen-photo-theme';
 import { normalizePhotoSource } from '@/lib/photo-source';
 import {
@@ -16,21 +16,17 @@ import {
   advanceCollageWall,
   COLLAGE_AHEAD_MS,
   collageArrivalDelayMs,
-  collageCells,
-  collageLook,
   collagePictureShape,
-  collagePrint,
   collageSettings,
   collageStep,
   collageStepMs,
   msToNextCollageStep,
   replaceCollagePicture,
   upcomingCollagePictures,
-  type CollageCell,
   type CollagePicture,
-  type CollageSettings,
   type CollageWall,
 } from '@/lib/photo-collage';
+import { collagePictureUrl, collagePlan, placedPrint, planHasSlot, type CollagePlan } from '@/lib/collage-places';
 import { useTranslate } from '@/i18n';
 import { useSetupSentence } from '../ModuleStates';
 import { useModuleSurface } from '../module-surface';
@@ -40,6 +36,8 @@ import { readyWhenDecoded } from '../shared/useCrossfadeLayers';
 import FramedPicture from '../shared/FramedPicture';
 import { PhotoControls, photoAlbumName } from '../shared/PhotoControls';
 import { ClockOverlay, photoListState } from './FullscreenPhotoParts';
+import { CollageArrangingContext, type CollageArranging } from './collage-arranging';
+import CollageArrangeBox from './CollageArrangeBox';
 import type { FullscreenPhotoModuleProps } from './FullscreenPhotoModule';
 
 /** The canvas the collage is laid out for until the box size is known: a portrait 1080p wall. */
@@ -48,13 +46,10 @@ const NO_ITEMS: MediaListItem[] = [];
 
 /** How long a print takes to fade in once its picture is painted, and to fade out once its replacement is. */
 const FADE_MS = 900;
+/** How soon after the collage is put up an opening picture must be ready to count as arriving with the screen. */
+const WITH_SCREEN_MS = 700;
 /** A print that is leaving goes anyway after this long, when its replacement never loads. */
 const LEAVE_ANYWAY_MS = 8_000;
-
-/** The picture a print asks the hub for: a copy about the size of the print, not the camera's original. */
-function printPictureUrl(item: MediaListItem, cell: CollageCell): string | undefined {
-  return displaySizedUrl(item.url, { w: cell.w * 1.4, h: cell.h * 1.4 });
-}
 
 /**
  * A picture the next change will bring, fetched and decoded before it is
@@ -69,7 +64,7 @@ function PictureAhead({ src }: { src: string | undefined }) {
     if (!url) return;
     const img = new Image();
     img.src = url;
-    img.decode().catch(() => { /* the print reports a picture that cannot be shown */ });
+    if (typeof img.decode === 'function') img.decode().catch(() => { /* the print reports a picture that cannot be shown */ });
     decoded.current = img;
     return () => { decoded.current = null; };
   }, [url]);
@@ -79,11 +74,16 @@ function PictureAhead({ src }: { src: string | undefined }) {
 interface PrintProps {
   picture: CollagePicture;
   item: MediaListItem;
-  cell: CollageCell;
-  settings: CollageSettings;
-  box: PictureBox;
+  /** Where the collage's pictures go. One that is leaving keeps the plan it was put up with. */
+  plan: CollagePlan;
+  frame: PictureFrame;
+  /** Set while the collage is being arranged in the editor: the print gets its handles. */
+  arranging: CollageArranging | null;
+  root: React.RefObject<HTMLDivElement | null>;
   /** How long to wait before the picture is put in the print: its turn in a whole deal. */
   delayMs: number;
+  /** One of the pictures the collage opened with: up with the screen when it is in hand, not faded in. */
+  opening: boolean;
   /** On its way out: another print has its slot. It stays whole until `go`. */
   leaving: boolean;
   /** Its replacement is painted (or there is none): fade now. */
@@ -100,8 +100,8 @@ interface PrintProps {
  * list does not say how wide a picture is), so it is sized, placed and faded
  * in together: nothing on the wall jumps.
  */
-function CollagePrintView({ picture, item, cell, settings, box, delayMs, leaving, go, onReady, onFailed, onGone }: PrintProps) {
-  const { url, status } = useAuthImageState(printPictureUrl(item, cell));
+function CollagePrintView({ picture, item, plan, frame, arranging, root, delayMs, opening, leaving, go, onReady, onFailed, onGone }: PrintProps) {
+  const { url, status } = useAuthImageState(collagePictureUrl(plan, picture.slot, item.url));
   const [shape, setShape] = useState<number | null>(null);
   // The picture is fetched right away and put in the print on its turn, so
   // the browser prepares one picture a frame and not the whole deal at once.
@@ -111,6 +111,11 @@ function CollagePrintView({ picture, item, cell, settings, box, delayMs, leaving
     const timer = setTimeout(() => setTurn(true), delayMs);
     return () => clearTimeout(timer);
   }, [turn, delayMs]);
+  // An opening picture that is ready while the screen is still arriving is
+  // simply there, as part of the screen. A later one fades in as any other.
+  const mountedAt = useRef(0);
+  useEffect(() => { mountedAt.current = performance.now(); }, []);
+  const [withScreen, setWithScreen] = useState(false);
   const failedRef = useRef(onFailed);
   failedRef.current = onFailed;
   const readyRef = useRef(onReady);
@@ -131,25 +136,27 @@ function CollagePrintView({ picture, item, cell, settings, box, delayMs, leaving
     return () => clearTimeout(timer);
   }, [leaving, fading, picture.id, onGone]);
 
-  const look = collageLook(picture.seed, settings.tilt);
-  const print = collagePrint(cell, look, shape ?? 1, settings, box);
+  const print = placedPrint(plan, picture, shape ?? 1);
+  if (!print) return null;
   const shown = shape !== null && !fading;
+  const spot = plan.kind === 'arranged' ? plan.spots[picture.slot] : undefined;
   return (
+    <>
     <FramedPicture
       left={print.left}
       top={print.top}
       width={print.width}
       height={print.height}
-      frame={settings.frame as PictureFrame}
-      tilt={look.angle}
-      zIndex={picture.z}
+      frame={frame}
+      tilt={print.angle}
+      zIndex={print.z}
       testId="collage-print"
       // Each print keeps a layer of its own. Without it the browser gives a
       // fading print a layer when the fade starts and takes it back when it
       // ends, and every print lying over it is drawn again both times: on a
       // Pi 4 that was two stalls of about a tenth of a second for each
       // picture that changed. A print that is not fading costs nothing.
-      style={{ opacity: shown ? 1 : 0, transition: `opacity ${FADE_MS}ms ease-in-out`, willChange: 'opacity' }}
+      style={{ opacity: shown ? 1 : 0, transition: withScreen && !fading ? 'none' : `opacity ${FADE_MS}ms ease-in-out`, willChange: 'opacity' }}
     >
       <img
         src={(turn && url) || undefined}
@@ -161,6 +168,7 @@ function CollagePrintView({ picture, item, cell, settings, box, delayMs, leaving
           readyWhenDecoded(
             img,
             () => {
+              if (opening && performance.now() - mountedAt.current < WITH_SCREEN_MS) setWithScreen(true);
               setShape(collagePictureShape(img.naturalWidth, img.naturalHeight));
               readyRef.current(picture.id);
             },
@@ -170,13 +178,16 @@ function CollagePrintView({ picture, item, cell, settings, box, delayMs, leaving
         onError={() => failedRef.current(picture.id)}
       />
     </FramedPicture>
+    {arranging && spot && !leaving && <CollageArrangeBox slot={picture.slot} spot={spot} print={print} arranging={arranging} root={root} />}
+    </>
   );
 }
 
 interface Leaving {
   picture: CollagePicture;
   item: MediaListItem;
-  cell: CollageCell;
+  /** The plan it was put up with, which it keeps on its way out. */
+  plan: CollagePlan;
   /** The print that took its slot; this one goes once that one is painted. */
   replacedBy: string | null;
 }
@@ -211,14 +222,29 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
   // ── The clock, and a hand on it ──
   const shown = Math.min(settings.count, items.length);
   const stepMs = collageStepMs(settings, shown);
-  const [step, setStep] = useState(() => collageStep(new Date(), timezone, stepMs));
+  // The step is kept with the step length it was read at. One at a time, a
+  // step's length follows how many pictures are up, which is not known until
+  // the list is in: a step read at the old length is a different count
+  // altogether, and dealing by it put a collage up only to replace every
+  // picture a moment later.
+  const [clock, setClock] = useState(() => ({ stepMs, step: collageStep(new Date(), timezone, stepMs) }));
+  const step = clock.step;
+  const onStep = clock.stepMs === stepMs;
   const [paused, setPaused] = useState(false);
   const [skipped, setSkipped] = useState(0);
   // The step whose pictures are being fetched ahead; it only counts while it is the next one.
   const [ahead, setAhead] = useState<number | null>(null);
   useEffect(() => {
-    if (paused) return;
-    setStep(collageStep(new Date(), timezone, stepMs));
+    const read = () => setClock((was) => {
+      const now = collageStep(new Date(), timezone, stepMs);
+      return was.stepMs === stepMs && was.step === now ? was : { stepMs, step: now };
+    });
+    if (paused) {
+      // Held where it is, unless the step length itself changed under it.
+      setClock((was) => (was.stepMs === stepMs ? was : { stepMs, step: collageStep(new Date(), timezone, stepMs) }));
+      return;
+    }
+    read();
     let timer: ReturnType<typeof setTimeout>;
     let aheadTimer: ReturnType<typeof setTimeout>;
     const arm = () => {
@@ -227,7 +253,7 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
       aheadTimer = setTimeout(() => setAhead(collageStep(new Date(), timezone, stepMs) + 1), Math.max(0, wait - COLLAGE_AHEAD_MS));
       // A little past the boundary, so the reading is on the new step.
       timer = setTimeout(() => {
-        setStep(collageStep(new Date(), timezone, stepMs));
+        read();
         arm();
       }, wait + 60);
     };
@@ -252,14 +278,22 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
   const [painted, setPainted] = useState<ReadonlySet<string>>(() => new Set());
   // Pictures that would not load, left out of every later deal of this list.
   const bad = useRef(new Set<string>());
-  const cells = useMemo(() => collageCells(box, shown), [box, shown]);
-  const cellsRef = useRef(cells);
-  cellsRef.current = cells;
+  const plan = useMemo(() => collagePlan(config, box, shown), [config, box, shown]);
+  // Only in the editor, and only while this collage's pictures are being arranged there.
+  const arrangingNow = useContext(CollageArrangingContext);
+  const arranging = plan.kind === 'arranged' ? arrangingNow : null;
+  const root = useRef<HTMLDivElement | null>(null);
+  // The pictures the collage opened with, which come up with the screen and are not dealt in.
+  const openingIds = useRef<Set<string> | null>(null);
+  const planRef = useRef(plan);
+  planRef.current = plan;
 
   useEffect(() => {
+    if (!onStep) return;
     const usable = keys.filter((key) => !bad.current.has(key));
     setWall((was) => {
       const next = advanceCollageWall(was, usable, { shown: Math.min(shown, usable.length), change: settings.change, step, skipped });
+      if (openingIds.current === null && next.pictures.length > 0) openingIds.current = new Set(next.pictures.map((picture) => picture.id));
       if (was && next !== was) {
         const still = new Set(next.pictures.map((picture) => picture.id));
         const gone = was.pictures.filter((picture) => !still.has(picture.id));
@@ -268,22 +302,21 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
             ...list,
             ...gone.flatMap((picture) => {
               const item = known.current.get(picture.key);
-              const cell = cellsRef.current[picture.slot];
-              if (!item || !cell) return [];
-              return [{ picture, item, cell, replacedBy: next.pictures.find((fresh) => fresh.slot === picture.slot)?.id ?? null }];
+              if (!item || !planHasSlot(planRef.current, picture.slot)) return [];
+              return [{ picture, item, plan: planRef.current, replacedBy: next.pictures.find((fresh) => fresh.slot === picture.slot)?.id ?? null }];
             }),
           ]);
         }
       }
       return next;
     });
-  }, [keys, shown, settings.change, step, skipped]);
+  }, [keys, shown, settings.change, step, skipped, onStep]);
 
   const upcoming = useMemo(() => {
-    if (paused || ahead !== step + 1) return [];
+    if (paused || !onStep || ahead !== step + 1) return [];
     const usable = keys.filter((key) => !bad.current.has(key));
     return upcomingCollagePictures(wall, usable, { shown: Math.min(shown, usable.length), change: settings.change, step, skipped });
-  }, [paused, ahead, step, keys, wall, shown, settings.change, skipped]);
+  }, [paused, onStep, ahead, step, keys, wall, shown, settings.change, skipped]);
 
   const printReady = useCallback((id: string) => {
     setPainted((was) => (was.has(id) ? was : new Set(was).add(id)));
@@ -315,30 +348,41 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
   if (state) return state;
 
   return (
-    <div data-testid="photo-collage" data-collage-background={settings.background} className="relative w-full h-full overflow-hidden" style={ground}>
+    <div ref={root} data-testid="photo-collage" data-collage-background={settings.background} data-collage-layout={plan.kind} className="relative w-full h-full overflow-hidden" style={ground}>
       {board && (
         // The board is darker toward its edges, as a real one lit from the room is. Still, so it costs nothing to draw.
         <div className="pointer-events-none absolute" style={{ left: 0, top: 0, right: 0, bottom: 0, boxShadow: `inset 0 0 ${Math.round(Math.min(box.w, box.h) * 0.2)}px rgba(0,0,0,0.45)` }} />
       )}
       {/* Its own stacking order: the pile's z-indexes stay under the clock and the controls. */}
       <div className="absolute" style={{ left: 0, top: 0, right: 0, bottom: 0, isolation: 'isolate', zIndex: 0 }}>
+        {arranging && (
+          // Behind the prints while they are being arranged: a press on the board lets go of the chosen picture and moves nothing.
+          <div
+            data-testid="collage-arrange-board"
+            className="absolute"
+            style={{ left: 0, top: 0, right: 0, bottom: 0, zIndex: 0, pointerEvents: 'auto' }}
+            onPointerDown={(event) => { event.stopPropagation(); arranging.pick(null); }}
+            onClick={(event) => event.stopPropagation()}
+          />
+        )}
         {/* One list, so a print keeps its picture and its shape when it starts to leave. */}
         {[
           ...leaving.map((entry) => ({ ...entry, leaving: true })),
           ...(wall?.pictures ?? []).flatMap((picture) => {
             const item = known.current.get(picture.key);
-            const cell = cells[picture.slot];
-            return item && cell ? [{ picture, item, cell, replacedBy: null, leaving: false }] : [];
+            return item && planHasSlot(plan, picture.slot) ? [{ picture, item, plan, replacedBy: null, leaving: false }] : [];
           }),
         ].map((entry) => (
           <CollagePrintView
             key={entry.picture.id}
             picture={entry.picture}
             item={entry.item}
-            cell={entry.cell}
-            settings={settings}
-            box={box}
-            delayMs={collageArrivalDelayMs(entry.picture, shown)}
+            plan={entry.plan}
+            frame={settings.frame}
+            arranging={arranging}
+            root={root}
+            delayMs={openingIds.current?.has(entry.picture.id) ? 0 : collageArrivalDelayMs(entry.picture, shown)}
+            opening={openingIds.current?.has(entry.picture.id) ?? false}
             leaving={entry.leaving}
             go={entry.replacedBy === null || painted.has(entry.replacedBy)}
             onReady={printReady}
@@ -350,8 +394,7 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
 
       {upcoming.map((picture) => {
         const item = known.current.get(picture.key);
-        const cell = cells[picture.slot];
-        return item && cell ? <PictureAhead key={picture.id} src={printPictureUrl(item, cell)} /> : null;
+        return item ? <PictureAhead key={picture.id} src={collagePictureUrl(plan, picture.slot, item.url)} /> : null;
       })}
 
       {showClock && <ClockOverlay theme={theme} backdrop={clockBackdrop} timezone={timezone} timeFormat={timeFormat} />}

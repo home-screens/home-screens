@@ -1653,6 +1653,39 @@
           "defaultText": "\"theme\""
         },
         {
+          "name": "collageLayout",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "CollageLayout",
+            "values": [
+              "scattered",
+              "arranged"
+            ]
+          },
+          "description": "Who places the pictures: `scattered` (a new scatter with every change) or `arranged` (each picture in the place given to it in `collageSpots`)",
+          "defaultText": "\"scattered\""
+        },
+        {
+          "name": "collageSpots",
+          "optional": true,
+          "type": {
+            "kind": "array",
+            "text": "CollageSpot[]"
+          },
+          "description": "The places of a collage arranged by hand, one per picture, in the order they are numbered in the editor. The pictures still change; each place keeps its position, size, shape and tilt"
+        },
+        {
+          "name": "collageScale",
+          "optional": true,
+          "type": {
+            "kind": "number",
+            "text": "number"
+          },
+          "description": "How big every picture of an arranged collage is, as a percentage of the size given to its place, 50 to 170",
+          "defaultText": "100"
+        },
+        {
           "name": "kenBurns",
           "optional": false,
           "type": {

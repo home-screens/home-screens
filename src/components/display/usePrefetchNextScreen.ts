@@ -5,11 +5,16 @@ import type { Screen } from '@/types/config';
 import { prefetchScreen } from '@/lib/prefetch';
 import { wallClockParts } from '@/lib/timezone';
 import { preloadAuthImage } from './useAuthImage';
+import { preloadCollagePictures } from './preloadCollagePictures';
+
+/** How long before the rotation moves on the next screen's data and pictures are asked for. */
+const PREFETCH_LEAD_MS = 5_000;
 
 /**
  * Prefetches the next screen's module data ~5s before rotation fires, and
  * its background picture when `backgroundOf` names one, so the screen
  * paints with its own picture instead of fading in over the previous one.
+ * A photo collage's opening pictures are fetched once its list is in.
  *
  * When `currentDurationMs === 0` the current screen is sticky and will
  * never auto-advance, so there is nothing to prefetch for: the hook
@@ -69,11 +74,14 @@ export function usePrefetchNextScreen({
     if (currentDurationMs <= 0) return; // sticky: no upcoming advance
 
     const nextIndex = (currentIndex + 1) % screensRef.current.length;
-    const delay = Math.max(currentDurationMs - 5000, 0);
+    const delay = Math.max(currentDurationMs - PREFETCH_LEAD_MS, 0);
 
     timerRef.current = setTimeout(() => {
       const next = screensRef.current[nextIndex];
-      prefetchScreen(next, wallClockParts(new Date(), timezone));
+      const arrival = new Date(Date.now() + Math.min(currentDurationMs, PREFETCH_LEAD_MS));
+      void prefetchScreen(next, wallClockParts(new Date(), timezone))
+        .then(() => preloadCollagePictures(next, arrival, timezone))
+        .catch(() => { /* the screen fetches for itself when it arrives */ });
       preloadAuthImage(backgroundOfRef.current?.(next));
     }, delay);
 

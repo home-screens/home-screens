@@ -701,6 +701,7 @@ const DISCRIMINATOR_UNION_DECISIONS: Record<string, string> = {
   CalendarDensity: 'spacing scale, not a render mode; field-level row suffices',
   CollageBackground: 'what one collage is painted on (the theme color or one of three cork photographs through one lookup); the collage-cork-border-one row proves a board is painted and collage-count-straight the theme',
   CollageChange: 'what the clock replaces, not a render mode; the rule is unit-tested in photo-collage.test.ts and the collage-cork-border-one row draws the one-at-a-time wall',
+  CollageLayout: 'who places the prints, through one plan (collage-places.ts); the collage-arranged-places row draws the arranged wall and every other collage row the scattered one',
   CollageSpacing: 'a size scale on the same prints, not a render mode; field-level row suffices',
   EventOverlapMode: 'two layout strategies; field-level row (columns vs stacked) covers both',
   HourWindowMode: 'two hour-range strategies; the rolling variant row plus the fixed default covers both',

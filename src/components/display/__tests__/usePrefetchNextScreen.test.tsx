@@ -6,7 +6,7 @@ import { usePrefetchNextScreen } from '../usePrefetchNextScreen';
 import { prefetchScreen } from '@/lib/prefetch';
 import type { Screen } from '@/types/config';
 
-vi.mock('@/lib/prefetch', () => ({ prefetchScreen: vi.fn() }));
+vi.mock('@/lib/prefetch', () => ({ prefetchScreen: vi.fn(() => Promise.resolve()) }));
 
 const screens = [
   { id: 's1', name: 'One', modules: [] },
