@@ -687,16 +687,15 @@ export const CORE_VARIANTS: ConfigVariant[] = [
     expect: async (mod) => { await expect(mod.locator('[data-day-badge]').first()).toHaveText('AGENDA BADGE'); },
   },
   {
-    // A single-minute event just after midnight today is always in the past
-    // by the time the page renders (any run except literally 00:00-00:01
-    // local), so dimming is assertable at any wall-clock time without a
-    // fake clock. Deliberately not the shared todayCalendarEvents() fixture:
+    // A single-minute event just after midnight, seen at noon, is over at
+    // whatever time the test runs. Deliberately not the shared todayCalendarEvents() fixture:
     // that event is built to always be currently running, never past.
     type: 'calendar', name: 'dim-past-events', kind: 'networked', stubKey: 'calendar',
     stubBody: [{
       id: 'past-1', title: 'Ended Event', start: localIso(0, 0, 1), end: localIso(0, 0, 2),
       allDay: false, calendarColor: '#4073ff', sourceId: 'cal-primary', sourceName: 'Personal',
     }],
+    pageTime: localIso(0, 12),
     config: { viewMode: 'daily', dimPastEvents: true },
     expect: async (mod) => { await expect(mod.locator('[data-event-id="past-1"]')).toHaveCSS('opacity', '0.4'); },
   },
@@ -718,6 +717,7 @@ export const CORE_VARIANTS: ConfigVariant[] = [
       { id: 'ar-allday', title: 'Vacation', start: localDate(0), end: localDate(1), allDay: true, calendarColor: '#4073ff', sourceId: 'cal-primary', sourceName: 'Personal' },
       { id: 'ar-past', title: 'Ended Event', start: localIso(0, 0, 1), end: localIso(0, 0, 2), allDay: false, calendarColor: '#4073ff', sourceId: 'cal-primary', sourceName: 'Personal' },
     ],
+    pageTime: localIso(0, 12),
     config: { viewMode: 'daily', daysToShow: 1, dimPastEvents: true, showNowRule: true },
     expect: async (mod) => {
       // evaluateAll grabs a single DOM snapshot with no auto-wait (unlike

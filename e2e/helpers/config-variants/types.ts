@@ -32,6 +32,12 @@ export interface ConfigVariant {
    * today, but the shared weather fixture uses fixed 2099 dates).
    */
   extraStubs?: Record<string, unknown>;
+  /**
+   * Local-naive time the page's clock is held at (see `localIso`), for rows
+   * whose feed says an event is already over: on the real clock that is untrue
+   * in the first minutes of the day. Omitted = the real clock.
+   */
+  pageTime?: string;
   /** Which local API to seed before rendering: local-data rows only. */
   seed?: 'chores' | 'meals' | 'todos' | 'timetables' | 'notes' | 'dayNotes';
   /**

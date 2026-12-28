@@ -851,9 +851,8 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     expect: async (mod) => { await has('CAL SEP FAR')(mod); await has('Week of')(mod); },
   },
   {
-    // agendaShowFinishedToday: an event that ended at 00:01 today (ended
-    // earlier today at any run time past the first minute of the day) stays
-    // visible, and an ongoing multi-day event started two days ago re-homes
+    // agendaShowFinishedToday: an event that ended at 00:01 today, seen at
+    // noon, stays visible, and an ongoing multi-day event started two days ago re-homes
     // under Today instead of anchoring a weekday-named past-day group.
     // Without the flag the ended row is filtered out and the weekend sits
     // under its start day, so both assertions are flag-dependent.
@@ -862,6 +861,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
       { id: 'chp-1', title: 'CAL RACE WEEKEND', start: localIso(-2, 8), end: localIso(1, 18), allDay: false },
       { id: 'chp-2', title: 'CAL ENDED TODAY', start: localIso(0, 0, 0), end: localIso(0, 0, 1), allDay: false },
     ],
+    pageTime: localIso(0, 12),
     config: { viewMode: 'agenda', agendaShowFinishedToday: true },
     expect: async (mod) => {
       await has('CAL RACE WEEKEND')(mod);

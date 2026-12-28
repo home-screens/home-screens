@@ -64,6 +64,7 @@ async function renderVariant(page: Page, request: APIRequestContext, sandboxDir:
     screens: [makeScreen('s1', 'S1', [anchor, variantModule, ...companions])],
     settings: { ...matrixSettings(), ...(variant.settings ?? {}) },
   }));
+  if (variant.pageTime) await page.clock.setFixedTime(new Date(variant.pageTime));
   await page.goto('/display');
 
   await expect(page.locator('[data-module-id="anchor"]')).toBeVisible();

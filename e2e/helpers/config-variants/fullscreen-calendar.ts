@@ -870,6 +870,7 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     // row fails if the agenda ever stops filtering finished events.
     type: 'fullscreen-calendar', name: 'agenda-show-finished-today', kind: 'networked', stubKey: 'calendar',
     stubBody: [{ id: 'aft1', title: 'AGENDA ENDED TODAY', start: localIso(0, 0, 0), end: localIso(0, 0, 1), allDay: false, calendarColor: BLUE }],
+    pageTime: localIso(0, 12),
     companions: [{ type: 'fullscreen-calendar', config: { view: 'agenda', agendaShowFinishedToday: false } }],
     config: { view: 'agenda', agendaShowFinishedToday: true },
     expect: async (mod, page) => {
