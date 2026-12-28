@@ -53,6 +53,14 @@ export function relaySettings({ connector, relay, doorPort, statusPort, statusPa
   });
 }
 
+/**
+ * The relays listed under `join`. A home's own name server can hand out a list that is minutes old, and an older one
+ * after a newer, so a public one is asked first. The home's own is for networks that let no other be asked.
+ */
+export async function listedRelays(join: string, publicly: (name: string) => Promise<string[]>, here: (name: string) => Promise<string[]>): Promise<string[]> {
+  return (await publicly(join).catch(() => here(join))).sort();
+}
+
 /** Whether a look at the list of relays that failed means nobody is on it. A name server that could not say means no such thing. */
 export const nobodyListed = (error: unknown): boolean => ['ENOTFOUND', 'ENODATA'].includes((error as NodeJS.ErrnoException | null)?.code ?? '');
 

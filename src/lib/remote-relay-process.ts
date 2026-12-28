@@ -92,10 +92,14 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
         lines.set(relay, { supervisor, offListSince: null });
         supervisor.start();
       }
+      const connected = (line: Line) => line.supervisor.state().link === 'connected';
+      const reached = listed.some((relay) => connected(lines.get(relay)!));
       for (const [relay, line] of lines) {
         if (listed.includes(relay)) continue;
         line.offListSince ??= deps.now();
         if (deps.now() - line.offListSince < LET_GO_AFTER_MS) continue;
+        // The list can be wrong. The last way in is only let go of once a relay on the list has taken over.
+        if (connected(line) && !reached) continue;
         lines.delete(relay);
         void line.supervisor.stop();
       }

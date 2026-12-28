@@ -24,6 +24,13 @@ import { whyItFailed } from './remote-access-history';
 const PUBLIC_LOOKUPS = ['1.1.1.1', '1.0.0.1'];
 const LOOKUP_TIMEOUT_MS = 3_000;
 
+/** Where a public lookup says `host` is. Rejects when it says nowhere, or cannot be asked. */
+export async function lookUpPublicly(host: string): Promise<string[]> {
+  const resolver = new Resolver({ timeout: LOOKUP_TIMEOUT_MS, tries: 1 });
+  resolver.setServers(PUBLIC_LOOKUPS);
+  return resolver.resolve4(host);
+}
+
 export interface AddressTryDeps {
   /** Asks by name. Rejects when it could not ask. */
   ask(url: string, headers: Record<string, string>, timeoutMs: number): Promise<number | void>;
@@ -86,9 +93,7 @@ const REAL: AddressTryDeps = {
   },
 
   async lookUpElsewhere(host) {
-    const resolver = new Resolver({ timeout: LOOKUP_TIMEOUT_MS, tries: 1 });
-    resolver.setServers(PUBLIC_LOOKUPS);
-    const found = await resolver.resolve4(host).catch(() => [] as string[]);
+    const found = await lookUpPublicly(host).catch(() => [] as string[]);
     return found[0] ?? null;
   },
 

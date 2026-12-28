@@ -14,7 +14,7 @@ import { createRemoteAccessController, type RemoteAccessController } from './rem
 import { mayTryFamilyAddress, remoteServiceUrl, remoteSiteFallback } from './remote-access-offer';
 import { hubName } from './hub-name';
 import { remoteAccessBlock, type RemoteAccessStatus } from './remote-access-view';
-import { tryFamilyAddress } from './remote-address-try';
+import { lookUpPublicly, tryFamilyAddress } from './remote-address-try';
 import {
   closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, doorIsWhereServiceSends, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from './remote-door';
@@ -26,7 +26,7 @@ import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSpaw
 import { relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
 import { certificateHeldFor, obtainCertificate, relayAuthorityPath, relayChainPath, relayKeyPath } from './remote-relay-certificate';
 import { createRelayLines, RELAY_PROGRAM, type RelayLines } from './remote-relay-process';
-import { nobodyListed, relayIsServing, relaySettings, STATUS_USER } from './remote-relay-settings';
+import { listedRelays, nobodyListed, relayIsServing, relaySettings, STATUS_USER } from './remote-relay-settings';
 import { createRelayUpkeep } from './remote-relay-upkeep';
 import { createRemoteService, type RemoteService, type ServiceFetch } from './remote-service';
 import { askService } from './remote-service-fetch';
@@ -241,7 +241,7 @@ function relayLines(): RelayLines {
       const connector = await savedRelayConnector();
       if (!connector) throw new Error('nothing to connect with');
       try {
-        const listed = (await dns.resolve4(connector.join)).sort();
+        const listed = await listedRelays(connector.join, lookUpPublicly, (name) => dns.resolve4(name));
         noteChange('list of relays', listed.join(', '));
         return listed;
       } catch (error) {

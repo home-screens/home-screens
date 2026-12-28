@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HelperState, HelperSupervisor } from '../remote-helper-process';
 import { createRelayLines, RELAY_PROGRAM } from '../remote-relay-process';
-import { nobodyListed, relayIsServing, relaySettings } from '../remote-relay-settings';
+import { listedRelays, nobodyListed, relayIsServing, relaySettings } from '../remote-relay-settings';
 import { createRelayUpkeep, PASS_LEFT_MS } from '../remote-relay-upkeep';
 import type { RelayConnector } from '../remote-connector';
 import { handClock, RELAY_AUTHORITY } from './helpers/remote-access-rig';
@@ -65,6 +65,31 @@ describe('the lines to the relays', () => {
     await clock.pass(14 * 60);
     expect(did).not.toContain(`stop ${A}`);
     await clock.pass(2 * 60);
+    expect(did).toContain(`stop ${A}`);
+  });
+
+  it('never let go of the only relay that works for one on the list that does not', async () => {
+    const { lines, did, states, world, clock } = rig([A]);
+    lines.start();
+    await clock.pass(1);
+    world.comesBack = false;
+    world.listed = [B];
+    await clock.pass(60 * 60);
+    expect(did).not.toContain(`stop ${A}`);
+    expect(lines.state().link).toBe('connected');
+    states.get(B)!.link = 'connected';
+    await clock.pass(61);
+    expect(did).toContain(`stop ${A}`);
+  });
+
+  it('let go of one that left the list and does not work either', async () => {
+    const { lines, did, states, world, clock } = rig([A]);
+    lines.start();
+    await clock.pass(1);
+    states.get(A)!.link = 'reconnecting';
+    world.comesBack = false;
+    world.listed = [B];
+    await clock.pass(17 * 60);
     expect(did).toContain(`stop ${A}`);
   });
 
@@ -289,5 +314,25 @@ describe('keeping the pass and the certificate fresh', () => {
     world.turnedOff = true;
     expect(await upkeep(false)).toBe(false);
     expect(world.saved).toBeNull();
+  });
+});
+
+describe('the list of relays', () => {
+  const says = (...found: string[]) => async () => found;
+  const fails = (code: string) => async (): Promise<string[]> => { throw Object.assign(new Error(code), { code }); };
+
+  it('is what a public name server says, whatever the home\'s own remembers', async () => {
+    expect(await listedRelays('join.example', says(B, A), says('203.0.113.9'))).toEqual([A, B]);
+  });
+
+  it('is what the home\'s own says on a network that lets no other be asked', async () => {
+    expect(await listedRelays('join.example', fails('ETIMEOUT'), says(A))).toEqual([A]);
+  });
+
+  it('is nobody only when the home\'s own says so too', async () => {
+    const error: unknown = await listedRelays('join.example', fails('ENOTFOUND'), fails('ENODATA')).catch((e: unknown) => e);
+    expect(nobodyListed(error)).toBe(true);
+    const unsure: unknown = await listedRelays('join.example', fails('ENOTFOUND'), fails('ETIMEOUT')).catch((e: unknown) => e);
+    expect(nobodyListed(unsure)).toBe(false);
   });
 });
