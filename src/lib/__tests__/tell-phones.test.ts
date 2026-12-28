@@ -257,7 +257,7 @@ describe('the service', () => {
   it('is told which Home Screens and which helper is asking, on every call', async () => {
     await addPhone('Dana');
     await deliverNews(timerNews());
-    expect(calls[0].agent).toMatch(/^HomeScreensHub\/\d+\.\d+\.\d+\S*(?: cloudflared\/\d{4}\.\d+\.\d+)?$/);
+    expect(calls[0].agent).toMatch(/^HomeScreensHub\/\d+\.\d+\.\d+\S*(?: cloudflared\/\d{4}\.\d+\.\d+)?(?: frpc\/\d+\.\d+\.\d+)?$/);
   });
 
   it('is told a timer running out is worth five minutes of trying, and nothing of the kind for the rest', async () => {
