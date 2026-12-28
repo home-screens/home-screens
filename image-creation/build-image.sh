@@ -192,7 +192,9 @@ main() {
     log_info "Updating base system"
     echo "=============================================="
     apt-get update
-    apt-get -y upgrade
+    # full-upgrade, not upgrade: a new kernel arrives as a new package, which
+    # apt-get upgrade never installs, so images kept the base image's kernel.
+    apt-get -y full-upgrade
     apt-get -y install --no-install-recommends git vim curl
     log_info "Base system updated"
 

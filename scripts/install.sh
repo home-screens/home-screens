@@ -504,7 +504,9 @@ fi
 # --- Step 1: Bootstrap packages ---
 info "Updating system packages..."
 sudo apt-get update -qq
-sudo apt-get upgrade -y -qq
+# --with-new-pkgs lets a new kernel in, which arrives as a new package. Not
+# full-upgrade: this may be somebody's own Pi, and that can remove packages.
+sudo apt-get upgrade --with-new-pkgs -y -qq
 info "Installing bootstrap packages..."
 sudo apt-get install -y -qq curl vim
 
