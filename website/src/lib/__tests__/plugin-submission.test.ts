@@ -5,6 +5,7 @@ import {
   buildEntry,
   checksPass,
   entryAuthor,
+  formatBytes,
   impliedPermissions,
   normalizeSha256,
   parseRepoUrl,
@@ -37,6 +38,34 @@ describe('parseRepoUrl', () => {
     expect(parseRepoUrl('https://gitlab.com/a/b')).toBeNull()
     expect(parseRepoUrl('not a repo')).toBeNull()
     expect(parseRepoUrl('')).toBeNull()
+  })
+})
+
+describe('formatBytes', () => {
+  it('carries rounded sizes across unit boundaries', () => {
+    const cases: Array<[number, string]> = [
+      [-1, '-1 B'],
+      [0, '0 B'],
+      [1023, '1023 B'],
+      [1024, '1 KB'],
+      [1536, '2 KB'],
+      [1_048_063, '1023 KB'],
+      [1_048_064, '1.0 MB'],
+      [1_048_570, '1.0 MB'],
+      [1_048_575, '1.0 MB'],
+      [1_048_576, '1.0 MB'],
+      [10_485_760, '10.0 MB'],
+      [1_073_689_395, '1023.9 MB'],
+      [1_073_689_396, '1.0 GB'],
+      [1_073_741_000, '1.0 GB'],
+      [1_073_741_823, '1.0 GB'],
+      [1_073_741_824, '1.0 GB'],
+      [1_610_612_736, '1.5 GB'],
+      [2_147_483_648, '2.0 GB'],
+    ]
+    for (const [bytes, expected] of cases) {
+      expect(formatBytes(bytes), String(bytes)).toBe(expected)
+    }
   })
 })
 
@@ -129,6 +158,13 @@ describe('buildChecks', () => {
       manifest: 'ok', release: 'ok', sha256: 'ok', category: 'ok', minAppVersion: 'ok', permissions: 'ok', id: 'ok', license: 'ok',
     })
     expect(rows.find((r) => r.key === 'release')?.detail).toBe('Published Sep 29, 2026 · 184 KB')
+  })
+
+  it('shows the carried release size', () => {
+    const f = facts()
+    f.release!.asset!.size = 1_048_575
+    const detail = buildChecks(f).find((r) => r.key === 'release')?.detail
+    expect(detail).toBe('Published Sep 29, 2026 · 1.0 MB')
   })
 
   it('stops at a missing repo', () => {
