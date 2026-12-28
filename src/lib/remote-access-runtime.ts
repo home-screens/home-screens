@@ -25,7 +25,7 @@ import {
 import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSpawnOptions, type HelperSupervisor } from './remote-helper-process';
 import { relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
 import { certificateHeldFor, obtainCertificate, relayAuthorityPath, relayChainPath, relayKeyPath } from './remote-relay-certificate';
-import { createRelayLines, RELAY_PROGRAM, type RelayLines } from './remote-relay-process';
+import { createRelayLines, MAX_RELAY_LINES, RELAY_PROGRAM, type RelayLines } from './remote-relay-process';
 import { listedRelays, nobodyListed, relayIsServing, relaySettings, STATUS_USER } from './remote-relay-settings';
 import { createRelayUpkeep } from './remote-relay-upkeep';
 import { createRemoteService, type RemoteService, type ServiceFetch } from './remote-service';
@@ -242,7 +242,8 @@ function relayLines(): RelayLines {
       if (!connector) throw new Error('nothing to connect with');
       try {
         const listed = await listedRelays(connector.join, lookUpPublicly, (name) => dns.resolve4(name));
-        noteChange('list of relays', listed.join(', '));
+        const more = listed.length > MAX_RELAY_LINES ? `${listed.length}, more than the ${MAX_RELAY_LINES} this hub connects to: ` : '';
+        noteChange('list of relays', `${more}${listed.join(', ') || 'no address a relay can have'}`);
         return listed;
       } catch (error) {
         noteChange('list of relays', `could not be looked up: ${whyItFailed(error)}`);

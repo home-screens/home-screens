@@ -2,7 +2,9 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { seedDataFile, silenceConsole } from '@/test-utils';
+import dns from 'node:dns';
 import { __forgetRemoteHistoryForTests, noteRemote } from '../remote-access-history';
+import { networkHere } from '../remote-connection-checks';
 import { collectRemoteAccess } from '../remote-access-collect';
 import { whatStandsOut, type RemoteAccessReport } from '../remote-access-report';
 import { ensureRemoteHelperDir, remoteHelperDir, saveConnector } from '../remote-helper-file';
@@ -82,6 +84,26 @@ describe('what the diagnostics bundle says about remote access', () => {
     expect(asked.ports).toContain('region1.v2.argotunnel.com:7844');
     expect(made!.summary).toMatch(/clock is \d+ seconds behind/);
     expect(made!.summary).toContain('The pass this hub shows the relays has run out.');
+  });
+
+  it('says a tunnel is named, not where in the home it is', async () => {
+    await link();
+    vi.stubEnv('HS_REMOTE_TUNNEL', '192.168.7.31');
+    const made = await collectRemoteAccess();
+    expect(JSON.parse(made!.report).settings).toMatchObject({ HS_REMOTE_TUNNEL: 'set', HS_REMOTE_HELPER_PATH: '/nowhere/helper' });
+    expect(made!.report).not.toContain('192.168.7.31');
+  });
+
+  it('names a name server only when it is a public one everybody knows', () => {
+    const before = dns.promises.getServers();
+    try {
+      dns.promises.setServers(['1.1.1.1', '[2001:4860:4860::8888]:5353', '8.8.8.8:5353', '192.168.1.1:5353', '[fe80::1]:53', '127.0.0.53', '2601:246:5a80:1234::1', '203.0.113.7:54']);
+      expect(networkHere({}).nameServers).toEqual([
+        '1.1.1.1', '2001:4860:4860::8888', '8.8.8.8', 'one inside this home', 'one inside this home', 'one inside this home', 'another one', 'another one',
+      ]);
+    } finally {
+      dns.promises.setServers(before);
+    }
   });
 
   it('holds no secret, and never the family\'s address, wherever they turn up', async () => {

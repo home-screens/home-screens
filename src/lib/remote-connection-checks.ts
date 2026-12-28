@@ -98,13 +98,26 @@ export async function checkCertificate(host: string, port = 443): Promise<Certif
   return { host, trusted: value?.trusted ?? false, failed: failed ?? value?.why ?? null, issuer: value?.issuer ?? null, validTo: value?.validTo ?? null, ms };
 }
 
+/** The public name servers people choose by hand. Any other may be this home's own router, under its public address. */
+const PUBLIC_NAME_SERVERS = [
+  '1.1.1.1', '1.0.0.1', '2606:4700:4700::1111', '2606:4700:4700::1001', '8.8.8.8', '8.8.4.4', '2001:4860:4860::8888', '2001:4860:4860::8844',
+  '9.9.9.9', '149.112.112.112', '2620:fe::fe', '2620:fe::9', '208.67.222.222', '208.67.220.220',
+];
+
+function whichNameServer(server: string): string {
+  // `[address]:port`, `address:port` or an address alone.
+  const address = /^\[(.*)\](?::\d+)?$/.exec(server)?.[1] ?? /^([\d.]+):\d+$/.exec(server)?.[1] ?? server;
+  if (PUBLIC_NAME_SERVERS.includes(address)) return address;
+  return isPrivateAddressLiteral(address) ? 'one inside this home' : 'another one';
+}
+
 /** What kind of network this is, without a single address of this home. */
 export function networkHere(env: Record<string, string | undefined> = process.env) {
   const addresses = Object.values(os.networkInterfaces()).flatMap((list) => list ?? []).filter(({ internal }) => !internal);
   return {
     ipv4: addresses.some(({ family }) => family === 'IPv4'),
     ipv6: addresses.some(({ family, address }) => family === 'IPv6' && !isPrivateAddressLiteral(address)),
-    nameServers: dns.getServers().map((server) => (isPrivateAddressLiteral(server.replace(/^\[|\](:\d+)?$/g, '')) ? 'one inside this home' : server)),
+    nameServers: dns.getServers().map(whichNameServer),
     proxySettings: ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'NODE_EXTRA_CA_CERTS', 'NODE_TLS_REJECT_UNAUTHORIZED'].filter((name) => env[name] || env[name.toLowerCase()]),
   };
 }

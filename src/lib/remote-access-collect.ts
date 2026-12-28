@@ -168,8 +168,9 @@ export async function collectRemoteAccess(): Promise<CollectedRemoteAccess | nul
     relays: innards.relays,
     door: { ...remoteDoorFacts(), ...remoteDoorTally(), whereServiceSends: doorIsWhereServiceSends() },
     files,
+    // The tunnel is named by an address inside this home, so only that it is.
     settings: Object.fromEntries(['HS_REMOTE_PORT', 'HS_REMOTE_DOOR', 'HS_REMOTE_TUNNEL', 'HS_REMOTE_HELPER_PATH', 'HS_RELAY_HELPER_PATH']
-      .flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : []))),
+      .flatMap((name) => (process.env[name] ? [[name, name === 'HS_REMOTE_TUNNEL' ? 'set' : process.env[name]]] : []))),
     checks: {
       network: networkHere(),
       clockAheadSeconds: clockAheadMs === null ? null : Math.round(clockAheadMs / 1000),

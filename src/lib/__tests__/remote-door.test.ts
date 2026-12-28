@@ -513,6 +513,37 @@ describe('what a stranger may send', () => {
     expect(seen).toHaveLength(1);
   });
 
+  it.each<[string, string, Record<string, string>, boolean]>([
+    ['a sign-in', '/api/auth/login', {}, true],
+    ['a request of somebody signed in', '/api/backgrounds/upload', { cookie: '__Host-hs-session=good' }, false],
+  ])('gives a body a quarter of a minute, bar one of somebody signed in: %s', async (_what, path, headers, ends) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const real = () => new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
+    const socket = net.connect(doorPort, '127.0.0.1');
+    let closed = false;
+    socket.on('close', () => { closed = true; });
+    socket.on('error', () => {});
+    socket.on('data', () => {});
+    try {
+      const sent = Object.entries(headers).map(([name, value]) => `${name}: ${value}\r\n`).join('');
+      socket.write(`POST ${path} HTTP/1.1\r\nhost: smith.example\r\n${sent}content-type: application/json\r\ncontent-length: 20\r\n\r\n{`);
+      for (let turn = 0; turn < 50; turn += 1) await real();
+      await vi.advanceTimersByTimeAsync(14_000);
+      for (let turn = 0; turn < 50; turn += 1) await real();
+      expect(closed).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_100);
+      for (let turn = 0; turn < 50; turn += 1) await real();
+      expect(closed).toBe(ends);
+    } finally {
+      vi.useRealTimers();
+      socket.destroy();
+    }
+  });
+
+  it('holds so many connections at once and no more', () => {
+    expect(door.maxConnections).toBe(256);
+  });
+
   it('does not limit someone who has signed in', async () => {
     const answer = await ask('/api/auth/login', { method: 'POST', headers: { cookie: '__Host-hs-session=good' }, body: Buffer.alloc(64 * 1024, 'a') });
     expect(answer.status).toBe(200);

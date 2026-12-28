@@ -264,6 +264,8 @@ describe('asking the service to open the address', () => {
     const service = createRemoteService('https://api.example', fetchImpl, ['cloudflared', 'frp']);
     expect(await service.setUp(HUB_KEY, 'smith.example')).toMatchObject({ ok: true, connector: { kind: 'frp', host: 'smith.example' } });
     expect(JSON.parse(String((fetchImpl.mock.calls as unknown as [string, { body: string }][])[0][1].body))).toEqual({ connectors: ['cloudflared', 'frp'], certificateFor: 'smith.example' });
+    await service.setUp(HUB_KEY, null, true);
+    expect(JSON.parse(String((fetchImpl.mock.calls as unknown as [string, { body: string }][])[1][1].body))).toEqual({ connectors: ['cloudflared'] });
     // The same answer on a computer with no relay helper is a service ahead of it.
     expect(await createRemoteService('https://api.example', fetchImpl).setUp(HUB_KEY)).toEqual({ ok: false, reason: 'updateNeeded' });
   });

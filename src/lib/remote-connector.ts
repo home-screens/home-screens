@@ -28,7 +28,7 @@ export interface RelayConnector {
   hub: string;
   /** Shown to each relay. The secret of this kind. */
   pass: string;
-  /** The service's own certificate authority, in PEM. A relay that cannot show it was signed by this one is not the service's, and is never shown the pass. */
+  /** The service's own certificate authority, in PEM, or a few of them. A relay that cannot show it was signed by one of these is not the service's, and is never shown the pass. */
   relayAuthority: string;
   /** When the pass runs out. A new one is asked for well before. */
   passUntil: number;
@@ -40,7 +40,8 @@ export type ConnectorKind = Connector['kind'];
 /** One run of base64, with nothing that could be read as anything else. */
 const TUNNEL_TOKEN = /^[A-Za-z0-9+/_=-]{16,4096}$/;
 const RELAY_PASS = /^v1\.[A-Za-z0-9_-]{16,4000}\.[A-Za-z0-9_-]{16,200}$/;
-const CERTIFICATE = /^-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]{100,8000}\n-----END CERTIFICATE-----\n$/;
+/** One to four, one after the other: while the authority is being replaced, both are good. */
+const CERTIFICATES = /^(?:-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]{100,8000}\n-----END CERTIFICATE-----\n){1,4}$/;
 const HUB_ID = /^[A-Za-z0-9-]{8,64}$/;
 /** A whole name in lower case, never a bare word and never a number address. */
 const HOST = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
@@ -55,7 +56,7 @@ export function readConnector(value: unknown): Connector | 'newer' | null {
   if (kind === 'frp') {
     if (!isHostName(join) || !isHostName(host)) return null;
     if (typeof hub !== 'string' || !HUB_ID.test(hub) || typeof pass !== 'string' || !RELAY_PASS.test(pass)) return null;
-    if (typeof relayAuthority !== 'string' || !CERTIFICATE.test(relayAuthority)) return null;
+    if (typeof relayAuthority !== 'string' || !CERTIFICATES.test(relayAuthority)) return null;
     if (typeof passUntil !== 'number' || !Number.isFinite(passUntil)) return null;
     return { kind, join, host, hub, pass, relayAuthority, passUntil };
   }

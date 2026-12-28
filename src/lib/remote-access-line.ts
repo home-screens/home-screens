@@ -208,6 +208,12 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
   let renewal: { hubKey: string; stop: () => void } | null = null;
   /** The service is being told the address was closed, or the wait until it is told again. */
   let owed: Owed | null = null;
+  /** The last ask to make the line, for as long as it takes. */
+  let making: Promise<unknown> = Promise.resolve();
+  /** The service may hold a line although this hub kept no secret of it: the answer came too late, or never. */
+  let mayBeMade = false;
+  /** The service said, while the helper was still connecting, that it holds no line for this hub. Asked again before anything is done about it. */
+  let saidGone = false;
   /** Ends the download of the turn-on under way. */
   let download: AbortController | null = null;
   /** The helper is being fetched, or a step is waiting to be tried again. */
@@ -333,13 +339,15 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     const stillMine = () => owed === mine && step === null && !up;
     const noteOwed = (cutOffOwed: boolean) => updateAccess(hubKey, (access) => (access.cutOffOwed === cutOffOwed ? access : { ...access, cutOffOwed }));
 
+    // An ask to make the line that is still under way ends first, or the line would be made after the service was told.
+    await making;
     const toTell = await inTurn(async () => {
       if (!stillMine()) return false;
       const file = await readRemoteAccess();
       // No longer linked before this got its turn.
       if (file.linked?.hubKey !== hubKey) return false;
-      // No secret is no line: the service never made one, or has been told already.
-      if (await deps.files.hasSecret()) return true;
+      // No secret is no line, bar one the service made without this hub hearing of it, or was never told about.
+      if (mayBeMade || file.access?.cutOffOwed || await deps.files.hasSecret()) return true;
       await noteOwed(false);
       return false;
     });
@@ -355,6 +363,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
       const heard = cutOffHeard(answer);
       // Nobody left to tell: the line was taken down, or the service holds none, or does not know this hub.
       if (cutOffIsOver(heard)) {
+        mayBeMade = false;
         if (cutOffEndsSecret(heard)) await deps.files.removeSecret();
         await noteOwed(false);
         return 'done';
@@ -431,10 +440,14 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     const service = deps.service;
     if (!service) return { ok: false, problem: 'unreachable' };
     let certificates = 0;
+    let withoutRelays = false;
     for (let again = 0; again < 2 + certificates; again++) {
       // A turn-on that was cancelled asks for nothing more: a new secret would retire the one a later turn-on has just kept.
       if (!live()) return null;
-      const made = await service.setUp(hubKey, await deps.certificate.heldFor());
+      const asked = service.setUp(hubKey, await deps.certificate.heldFor(), withoutRelays);
+      making = asked.catch(() => {});
+      const made = await asked;
+      mayBeMade = made.ok || made.reason !== 'refused' || made.code === 'hub.alreadySetUp' || made.code === 'hub.busy';
       if (made.ok) return made;
       if (made.reason === 'refused' && made.code === 'hub.certificateNeeded' && certificates < 2) {
         certificates += 1;
@@ -442,8 +455,10 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         if (!standing.ok) return refusal(standing);
         if (!standing.address) return { ok: false, problem: 'noAddress' };
         const got = await deps.certificate.obtain(hubKey, new URL(standing.address).hostname, live);
-        // With no certificate to be had the service sends this hub to Cloudflare when it asks again, which needs none.
-        if (!got.ok && got.reason === 'refused') return refusal(got);
+        // No more certificates for now, which can last for days. Cloudflare needs none.
+        if (!got.ok && got.reason === 'refused' && got.status === 429) withoutRelays = true;
+        // With no certificate to be had the service sends this hub to Cloudflare when it asks again.
+        else if (!got.ok && got.reason === 'refused') return refusal(got);
         continue;
       }
       if (made.reason !== 'refused' || made.code !== 'hub.alreadySetUp') return refusal(made);
@@ -465,6 +480,20 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
     if (!answer) return 'unknown';
     if (answer.ok) return answer.setUp ? 'there' : 'gone';
     return answer.reason === 'refused' && answer.code === 'hub.notRecognised' ? 'unlinked' : 'unknown';
+  }
+
+  /** What comes of a service that handed over nothing to connect with. */
+  async function noSecret(hubKey: string, mine: number, got: Exclude<Secret, { ok: true }>): Promise<void> {
+    if ('unlinked' in got) return hooks.keyRefused(hubKey);
+    if ('stop' in got) return stopBecause(hubKey, mine, got.stop);
+    return fail(hubKey, mine, 'setUp', got.problem);
+  }
+
+  async function keepSecret(hubKey: string, { connector, address }: Extract<Secret, { ok: true }>): Promise<void> {
+    deps.trace?.(`the service set it up, to connect with ${connector.kind}`);
+    await deps.files.saveSecret(connector);
+    // A line made under a new address (the family changed it while this hub was closed) has to be seen leading here.
+    if (address) await updateAccess(hubKey, (access) => ({ ...access, address, proved: access.proved && (access.address === null || access.address === address) }));
   }
 
   async function advance(hubKey: string, mine: number, stop: AbortSignal, keepTrying: boolean): Promise<void> {
@@ -496,22 +525,9 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
             if (!live()) return;
           }
           retrying = false;
-          if (!got.ok) {
-            if ('unlinked' in got) {
-              await hooks.keyRefused(hubKey);
-            } else if ('stop' in got) {
-              await stopBecause(hubKey, mine, got.stop);
-            } else {
-              await fail(hubKey, mine, 'setUp', got.problem);
-            }
-            return;
-          }
-          deps.trace?.(`the service set it up, to connect with ${got.connector.kind}`);
-          await deps.files.saveSecret(got.connector);
+          if (!got.ok) return await noSecret(hubKey, mine, got);
+          await keepSecret(hubKey, got);
           freshSecret = true;
-          const { address } = got;
-          // A line made under a new address (the family changed it while this hub was closed) has to be seen leading here.
-          if (address) await updateAccess(hubKey, (access) => ({ ...access, address, proved: access.proved && (access.address === null || access.address === address) }));
           if (!live()) return;
         }
 
@@ -547,6 +563,7 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
           if (!live()) return 'gone';
           if (!(await deps.door.open()).ok) return 'doorTaken';
           startedAt = deps.now();
+          saidGone = false;
           deps.process.start();
           up = true;
           return 'started';
@@ -561,17 +578,28 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
         const deadline = patient ? null : deps.now() + CONNECT_WAIT_MS;
         let line: Awaited<ReturnType<typeof lineStanding>> = 'unknown';
         let askAgainAt = 0;
+        let renewed: Extract<Secret, { ok: true }> | null = null;
         for (;;) {
           const now = deps.process.state();
           if (now.link === 'connected' || now.problem) break;
-          if (now.lineGone && deps.now() >= askAgainAt) {
-            askAgainAt = deps.now() + WATCH_MS;
+          if ((now.lineGone || saidGone) && deps.now() >= askAgainAt) {
+            askAgainAt = deps.now() + ASK_SERVICE_EVERY * WATCH_MS;
+            saidGone = false;
             line = await lineStanding(hubKey);
             if (!live()) return;
             deps.trace?.(`the helper cannot get in. Asked about the line, the service says: ${line}`);
             if (line === 'unlinked' || line === 'gone') break;
-            // The line is there, so the secret on the hub may be an old one: a new one is asked for, once.
-            if (line === 'there' && !freshSecret && attempt === 0) break;
+            // The line is there and refuses the secret on the hub, which may be an old one: a new one is asked for, once.
+            // The old one is kept until the new one is here.
+            if (line === 'there' && now.lineGone && !freshSecret && attempt === 0) {
+              const got = await obtainSecret(hubKey, live);
+              if (!got || !live()) return;
+              if (got.ok) {
+                renewed = got;
+                break;
+              }
+              if (!('problem' in got) || !passes(got.problem)) return await noSecret(hubKey, mine, got);
+            }
             line = 'unknown';
           }
           if (!patient && now.failedStarts >= STARTS_BEFORE_GIVING_UP) break;
@@ -580,20 +608,22 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
           if (!live()) return;
         }
         const helperNow = deps.process.state();
-        if (helperNow.link === 'connected') break;
+        if (helperNow.link === 'connected' && !renewed) break;
         if (helperNow.problem === 'badRouting') return await stopBecause(hubKey, mine, 'badRouting');
         if (helperNow.problem === 'notReal') return await fail(hubKey, mine, 'check', 'notReal');
         if (line === 'unlinked') return await hooks.keyRefused(hubKey);
         // The service made this line a moment ago, or made it again already, and says it is gone.
         if (line === 'gone' && (freshSecret || attempt > 0)) return await stopBecause(hubKey, mine, 'closedByService');
-        if (line === 'gone' || line === 'there') {
+        if (line === 'gone' || renewed) {
           const stopped = await inOrder(async () => {
             if (!live()) return false;
             await deps.process.stop();
             return true;
           });
           if (!stopped) return;
-          await deps.files.removeSecret();
+          if (renewed) await keepSecret(hubKey, renewed);
+          else await deps.files.removeSecret();
+          if (!live()) return;
           continue;
         }
         return await fail(hubKey, mine, 'start', helperNow.problem === 'wontRun' || helperNow.failedStarts >= STARTS_BEFORE_GIVING_UP ? 'wontRun' : 'notConnected');
@@ -812,7 +842,8 @@ export function createRemoteLine(deps: RemoteLineDeps, hooks: RemoteLineHooks): 
           return;
         }
         if (!standing.subscribed) return stopNow(hubKey, 'subscription');
-        // While turning on the service has no line yet, and that is expected.
+        // While turning on the service may have no line yet, and that is expected. The steps look into it once they are at connecting.
+        if (!standing.setUp && step !== null) saidGone = true;
         if (standing.setUp || step !== null || !up || !access.proved) return;
         const moved = standing.ready && standing.address !== null && standing.address !== access.address;
         // Taken down under the same address: the service is moving this hub, to other relays or between those and

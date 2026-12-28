@@ -5,6 +5,7 @@
  * and nowhere else. Pure, so every line has a test.
  */
 
+import { isPrivateAddressLiteral } from './private-address';
 import type { RelayConnector } from './remote-connector';
 
 /** Where a relay listens for hubs. */
@@ -53,12 +54,16 @@ export function relaySettings({ connector, relay, doorPort, statusPort, statusPa
   });
 }
 
+/** 0.x, and everything from 224 up: groups, reserved and "everybody". */
+const NO_COMPUTER = /^(?:0|22[4-9]|2[3-5]\d)\./;
+
 /**
  * The relays listed under `join`. A home's own name server can hand out a list that is minutes old, and an older one
  * after a newer, so a public one is asked first. The home's own is for networks that let no other be asked.
+ * An address no relay can have, inside a home or no computer's at all, is left out.
  */
 export async function listedRelays(join: string, publicly: (name: string) => Promise<string[]>, here: (name: string) => Promise<string[]>): Promise<string[]> {
-  return (await publicly(join).catch(() => here(join))).sort();
+  return (await publicly(join).catch(() => here(join))).filter((ip) => !isPrivateAddressLiteral(ip) && !NO_COMPUTER.test(ip)).sort();
 }
 
 /** Whether a look at the list of relays that failed means nobody is on it. A name server that could not say means no such thing. */

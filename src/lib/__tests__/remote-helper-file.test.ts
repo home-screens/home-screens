@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -196,6 +196,13 @@ describe('the helper\'s secret', () => {
     expect(await mode(helperSecretPath())).toBe(0o600);
     expect(await mode(remoteHelperDir())).toBe(0o700);
     expect(await inDir()).toEqual(['secret']);
+  });
+
+  it('is on the card before it takes the place of the one before, for a power cut', async () => {
+    const write = vi.spyOn(fs, 'writeFile');
+    await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });
+    expect(write).toHaveBeenCalledWith(expect.stringMatching(/\.new$/), expect.any(String), expect.objectContaining({ flush: true }));
+    write.mockRestore();
   });
 
   it('is replaced whole by a newer one', async () => {

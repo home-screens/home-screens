@@ -129,7 +129,7 @@ export interface RemoteService {
    * `certificateFor` is the address this hub holds a certificate for. Refused with `hub.certificateNeeded` when it is to
    * go to the relays and has none.
    */
-  setUp(hubKey: string, certificateFor?: string | null): Promise<LineSetUp | ServiceFailure | ServiceNeedsNewerHub>;
+  setUp(hubKey: string, certificateFor?: string | null, withoutRelays?: boolean): Promise<LineSetUp | ServiceFailure | ServiceNeedsNewerHub>;
   /** The old secret stops working. */
   rotate(hubKey: string): Promise<LineRotated | ServiceFailure | ServiceNeedsNewerHub>;
   /** Asks for the certificate of this hub's address, or how it is coming on. `csr` is DER in base64url. */
@@ -325,9 +325,9 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch, co
       return answer.ok ? { ok: true } : answer;
     },
 
-    async setUp(hubKey, certificateFor) {
+    async setUp(hubKey, certificateFor, withoutRelays = false) {
       // Says which helpers this release can run, so a service with none of them to offer can say so.
-      const answer = await ask('POST', '/v1/hub/set-up', { hubKey, body: { connectors: [...connectors], ...(certificateFor ? { certificateFor } : {}) }, timeoutMs: LINE_CALL_TIMEOUT_MS });
+      const answer = await ask('POST', '/v1/hub/set-up', { hubKey, body: { connectors: connectors.filter((kind) => kind !== 'frp' || !withoutRelays), ...(certificateFor ? { certificateFor } : {}) }, timeoutMs: LINE_CALL_TIMEOUT_MS });
       if (!answer.ok) return answer;
       const connector = connectorIn(answer.json);
       if ('ok' in connector) return connector;

@@ -41,12 +41,21 @@ const log = logger('remote-door');
 const DEFAULT_REMOTE_PORT = SERVICE_DOOR_PORT;
 
 /**
- * How long a visitor has to send a whole request. Node's own limit is five
- * minutes, which a large upload over a slow phone connection outlasts. The
- * tunnel in front is what absorbs deliberately slow connections; the header
- * limit below stays at Node's one minute.
+ * How long somebody signed in has to send a whole request. Node's own limit
+ * is five minutes, which a large upload over a slow phone connection
+ * outlasts. The header limit stays at Node's one minute.
  */
 const REQUEST_TIMEOUT_MS = 30 * 60 * 1000;
+/**
+ * How long anybody else has for what comes after the headers, which is a few
+ * words at most. A relay passes a deliberately slow visitor straight on, and
+ * each one waiting would keep a place at the door from the family. The relay
+ * helper goes on holding its own side until that visitor leaves, so how many
+ * there can be is for the relay to limit.
+ */
+const STRANGER_BODY_MS = 15_000;
+/** How many may be connected at once, so they cannot use up this computer's memory here. A family with every phone loading pictures stays far below it. */
+const MAX_CONNECTIONS = 256;
 
 /** What the door decided, or what went wrong behind it. */
 type DoorAnswer = DoorDecision['action'] | 'couldNotCheck' | 'hubNotAnswering' | 'hubError';
@@ -288,6 +297,13 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
   });
 }
 
+/** Ends the connection of a request that is not all here in time. */
+function hangUpWhenSlow(req: http.IncomingMessage): void {
+  if (req.complete) return;
+  const late = setTimeout(() => req.socket.destroy(), STRANGER_BODY_MS);
+  for (const over of ['end', 'close']) req.once(over, () => clearTimeout(late));
+}
+
 /** What the request's `Authorization` header is worth on the route it asks for. */
 async function phoneKeyOf(req: http.IncomingMessage, options: RemoteDoorOptions): Promise<PhoneKeyFound> {
   const { authorization } = req.headers;
@@ -324,6 +340,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
         userAgent: req.headers['user-agent'],
       });
       options.answered?.(decision.action);
+      if (signedIn === null && phoneKey !== 'good') hangUpWhenSlow(req);
       if (decision.action !== 'pass') {
         // Whatever body came with a refused request is not read.
         req.resume();
@@ -344,6 +361,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
     });
   });
   server.requestTimeout = REQUEST_TIMEOUT_MS;
+  server.maxConnections = MAX_CONNECTIONS;
   // The hub uses no websockets, and nothing else has a reason to switch protocol here.
   const hangUp = (_req: http.IncomingMessage, socket: Socket) => socket.destroy();
   server.on('upgrade', hangUp);

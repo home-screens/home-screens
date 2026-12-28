@@ -12,6 +12,10 @@ describe('what the service hands a hub to connect with', () => {
     expect(readConnector({ kind: 'carrierPigeon' })).toBe('newer');
   });
 
+  it('may name up to four authorities the relays are known by, one after the other', () => {
+    for (const many of [2, 4]) expect(readConnector({ ...RELAY, relayAuthority: RELAY_AUTHORITY.repeat(many) })).toMatchObject({ relayAuthority: RELAY_AUTHORITY.repeat(many) });
+  });
+
   it.each<[string, unknown]>([
     ['nothing', null],
     ['words', 'frp'],
@@ -23,6 +27,9 @@ describe('what the service hands a hub to connect with', () => {
     ['a pass of another shape', { ...RELAY, pass: 'v2.a.b' }],
     ['nothing to know the relays by', { ...RELAY, relayAuthority: undefined }],
     ['something else to know them by', { ...RELAY, relayAuthority: '/etc/passwd' }],
+    ['five authorities', { ...RELAY, relayAuthority: RELAY_AUTHORITY.repeat(5) }],
+    ['something between two authorities', { ...RELAY, relayAuthority: `${RELAY_AUTHORITY}\n${RELAY_AUTHORITY}` }],
+    ['half an authority after a whole one', { ...RELAY, relayAuthority: RELAY_AUTHORITY + RELAY_AUTHORITY.slice(0, 60) }],
     ['no end to the pass', { ...RELAY, passUntil: 'never' }],
     ['a secret that is not one', { ...TUNNEL, token: 'two words here, and more' }],
   ])('is not believed with %s', (_what, value) => {

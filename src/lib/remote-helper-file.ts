@@ -264,11 +264,12 @@ export function helperSecretPath(): string {
   return path.join(remoteHelperDir(), 'secret');
 }
 
-/** Keeps a file in the helper's folder, readable by the hub alone. Written whole or not at all. */
+/** Keeps a file in the helper's folder, readable by the hub alone. Written whole or not at all, a power cut included. */
 export async function writeHelperFile(to: string, text: string): Promise<void> {
   const arriving = `${to}.${randomBytes(6).toString('hex')}.new`;
   try {
-    await fs.writeFile(arriving, text, { mode: 0o600, flag: 'wx' });
+    // On the card before it takes the old one's place, or a power cut could leave an empty file under its name.
+    await fs.writeFile(arriving, text, { mode: 0o600, flag: 'wx', flush: true });
     await fs.rename(arriving, to);
   } finally {
     await fs.rm(arriving, { force: true }).catch(() => {});

@@ -47,6 +47,17 @@ describe('what happened to remote access', () => {
     expect(text).not.toContain('from before that');
   });
 
+  it('writes so many lines a minute and counts the rest', async () => {
+    for (let n = 0; n < 3000; n += 1) noteRemote('relay', `trouble ${n}`);
+    let text = await readRemoteHistory();
+    expect(text!.match(/^2026.*trouble/gm)).toHaveLength(30);
+    expect(text).toContain('2970 more lines in a minute than are kept');
+    vi.setSystemTime(Date.now() + 60_000);
+    noteRemote('service', 'answered 200');
+    text = await readRemoteHistory();
+    expect(text).toMatch(/2970 more lines in a minute than are kept\n.*service: answered 200\n$/);
+  });
+
   it('holds nothing long enough to be a secret, and nothing on more than one line', async () => {
     noteRemote('service', `said eyJhIjoic2VjcmV0In0 and hsk_${'a'.repeat(40)} and v1.${'b'.repeat(20)}.${'c'.repeat(20)}\n2026 made up: line`);
     const text = await readRemoteHistory();
@@ -58,9 +69,10 @@ describe('what happened to remote access', () => {
 describe('a helper\'s own words', () => {
   it.each([
     ['2026-12-27 20:25:25.978 [W] [client/service.go:380] [f3e7a1b2c3d4e5f6] connect to server error: this pass has run out', '[W] connect to server error: this pass has run out'],
-    ['[W] [client/service.go:380] connect to server error: dial tcp 203.0.113.9:7000: connect: connection refused', '[W] connect to server error: dial tcp [address]:7000: connect: connection refused'],
+    ['[W] [client/service.go:380] connect to server error: dial tcp 203.0.113.9:7000: connect: connection refused', '[W] connect to server error: dial tcp [address]: connect: connection refused'],
     ['2026-12-27T20:25:25Z ERR Unable to reach the edge', 'ERR Unable to reach the edge'],
-    ['[W] TLS handshake error from [2001:db8::7]:4433: EOF', '[W] TLS handshake error from [[address]]:4433: EOF'],
+    ['[W] TLS handshake error from [2001:db8::7]:4433: EOF', '[W] TLS handshake error from [address]: EOF'],
+    ['[W] readfrom tcp 127.0.0.1:40001->127.0.0.1:3001: unexpected EOF', '[W] readfrom tcp [address]->[address]: unexpected EOF'],
   ])('are the same each time, with no address in them: %s', (line, words) => {
     expect(helperWords(line)).toBe(words);
   });

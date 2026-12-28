@@ -28,32 +28,44 @@ export interface UpkeepDeps {
   renewCertificate(hubKey: string, host: string): Promise<{ ok: true; changed: boolean } | { ok: false }>;
 }
 
-export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean) => Promise<boolean> {
-  let passAfter = 0;
-  let certificateAfter = 0;
+/** Something new was kept, for the lines to start again with. */
+export interface Renewed {
+  /** Puts the old pass back, for when no relay takes the new one. Null when it is not a pass that is new. */
+  takeBack: (() => Promise<void>) | null;
+}
+
+export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean) => Promise<Renewed | null> {
+  let passAskedAt: number | null = null;
+  let certificateAskedAt: number | null = null;
+  // An ask that lies ahead was made by a clock that was wrong, and says nothing.
+  const mayAsk = (askedAt: number | null) => askedAt === null || deps.now() < askedAt || deps.now() - askedAt >= ASK_AGAIN_MS;
   return async (refused) => {
     const connector = await deps.connector();
     const hubKey = await deps.hubKey();
-    if (!connector || !hubKey || !deps.service) return false;
-    let changed = false;
+    if (!connector || !hubKey || !deps.service) return null;
 
-    if (deps.now() >= passAfter && (refused || connector.passUntil - deps.now() < PASS_LEFT_MS)) {
-      passAfter = deps.now() + ASK_AGAIN_MS;
+    if (mayAsk(passAskedAt) && (refused || connector.passUntil - deps.now() < PASS_LEFT_MS)) {
+      passAskedAt = deps.now();
       const answer = await deps.service.relayPass(hubKey);
       // Set up again, or turned off, while the service was being asked: that one is not to be written over.
       const still = await deps.connector();
       if (answer.ok && answer.connector.kind === 'frp' && still?.pass === connector.pass) {
-        await deps.save(answer.connector);
-        changed = true;
+        const newer = answer.connector;
+        await deps.save(newer);
+        return {
+          async takeBack() {
+            if ((await deps.connector())?.pass === newer.pass) await deps.save(connector);
+          },
+        };
       }
     }
 
     const due = deps.renewCertificateAt();
-    if (due !== null && deps.now() >= due && deps.now() >= certificateAfter) {
-      certificateAfter = deps.now() + ASK_AGAIN_MS;
+    if (due !== null && deps.now() >= due && mayAsk(certificateAskedAt)) {
+      certificateAskedAt = deps.now();
       const answer = await deps.renewCertificate(hubKey, connector.host);
-      if (answer.ok && answer.changed) changed = true;
+      if (answer.ok && answer.changed) return { takeBack: null };
     }
-    return changed;
+    return null;
   };
 }

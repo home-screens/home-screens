@@ -48,6 +48,8 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
     made.world.held = over.world.held;
   }
   const service = {
+    /** Holds every answer to a set-up until the test lets it go. */
+    setUpHold: null as Promise<void> | null,
     setUp: [{ ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }] as Array<Awaited<ReturnType<RemoteService['setUp']>>>,
     rotate: [{ ok: true, connector: { kind: 'cloudflared', token: `${SECRET}2` } }] as Array<Awaited<ReturnType<RemoteService['rotate']>>>,
     cutOff: { ok: true } as Awaited<ReturnType<RemoteService['cutOff']>>,
@@ -74,7 +76,11 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
       pollLink: async () => UNREACHABLE, cancelLink: async () => UNREACHABLE,
       async hubStanding() { service.asked.push('standing'); return service.standing; },
       unlink: async () => ({ ok: true }),
-      async setUp(_hubKey, certificateFor) { service.asked.push(certificateFor ? `setUp with a certificate for ${certificateFor}` : 'setUp'); return next(service.setUp); },
+      async setUp(_hubKey, certificateFor, withoutRelays) {
+        service.asked.push(`setUp${certificateFor ? ` with a certificate for ${certificateFor}` : ''}${withoutRelays ? ' without relays' : ''}`);
+        await service.setUpHold;
+        return next(service.setUp);
+      },
       async rotate() { service.asked.push('rotate'); return next(service.rotate); },
       async cutOff(_hubKey, giveUp) {
         service.asked.push('cutOff');
@@ -209,7 +215,8 @@ describe('turning remote access on', () => {
     service.standing = standing;
     await line.turnOn(HUB_KEY, ADDRESS);
     await clock.pass(1);
-    expect(world.did).toEqual(['check', 'check', 'door.open', 'helper.start', 'helper.stop', 'removeSecret', 'saveSecret', 'check', 'check', 'door.open', 'helper.start']);
+    // An old secret of a line that is there is only given up with the new one in hand.
+    expect(world.did).toEqual(['check', 'check', 'door.open', 'helper.start', 'helper.stop', ...(standing.setUp ? [] : ['removeSecret']), 'saveSecret', 'check', 'check', 'door.open', 'helper.start']);
     expect(service.asked).toEqual(['standing', 'setUp']);
     expect(world.disk.secret).toBe(SECRET);
     expect((await facts()).state).toBe('on');
@@ -250,6 +257,48 @@ describe('turning remote access on', () => {
     await line.turnOn(HUB_KEY, ADDRESS);
     await clock.pass(1);
     expect(hooks.unlinked).toEqual([HUB_KEY]);
+  });
+
+  it('keeps the secret a restarted hub has until the service hands it a new one', async () => {
+    const before = await turnedOn();
+    const { line, world, service, clock, access, facts } = rig({ world: before.world });
+    world.onStart = 'lineGone';
+    service.standing = STANDING;
+    service.setUp = [refused(409, 'hub.alreadySetUp')];
+    service.rotate = [UNREACHABLE];
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(600);
+    expect(world.disk.secret).toBe(SECRET);
+    expect(world.did).not.toContain('helper.stop');
+    expect(service.asked.filter((ask) => ask === 'standing').length).toBeLessThanOrEqual(11);
+    service.rotate = [{ ok: true, connector: { kind: 'cloudflared', token: `${SECRET}2` } }];
+    world.onStart = 'connect';
+    await clock.pass(61);
+    expect(world.disk.secret).toBe(`${SECRET}2`);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('asks for no new secret while the helper only cannot connect, and still finds out that the hub was moved', async () => {
+    const before = await turnedOn();
+    const { line, world, service, clock, access, facts } = rig({ world: before.world });
+    world.onStart = 'nothing';
+    service.standing = STANDING;
+    await line.resume(HUB_KEY, await access());
+    await clock.pass(600);
+    expect(service.asked).toEqual([]);
+    expect(world.disk.secret).toBe(SECRET);
+    // The hub's own look, once a minute, brings this. A line that is there after all changes nothing.
+    const gone = { subscribed: true, setUp: false, ready: true, address: ADDRESS };
+    await line.heard(HUB_KEY, gone);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['standing']);
+    expect(world.did).not.toContain('helper.stop');
+    service.standing = { ...STANDING, setUp: false };
+    world.onStart = 'connect';
+    await line.heard(HUB_KEY, gone);
+    await clock.pass(61);
+    expect(service.asked).toEqual(['standing', 'standing', 'setUp']);
+    expect((await facts()).state).toBe('on');
   });
 
   it('is a no-op the second time it is pressed', async () => {
@@ -1389,6 +1438,17 @@ describe('a hub that is sent to the relays', () => {
     expect((await facts()).state).toBe('on');
   });
 
+  it('goes to Cloudflare when it may have no more certificates this week', async () => {
+    const { line, world, service, clock, facts } = rig();
+    world.certificate = refused(429, 'request.tooMany');
+    service.setUp = [NEEDED, { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
+    service.standing = STANDING;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp', 'standing', 'setUp without relays']);
+    expect((await facts()).state).toBe('on');
+  });
+
   it('asks for no more than two certificates before it says the service cannot be reached', async () => {
     const { line, world, service, clock, facts } = rig();
     service.setUp = [NEEDED];
@@ -1431,6 +1491,40 @@ describe('telling the service the address was closed from here', () => {
     await clock.pass(1);
     expect(service.asked).toEqual([]);
     expect((await facts()).state).toBe('on');
+  });
+
+  it('is told of a line that was still being made as remote access was turned off', async () => {
+    const { line, service, clock } = rig();
+    let answer = () => {};
+    service.setUpHold = new Promise((resolve) => { answer = resolve; });
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.settle();
+    await line.turnOff(HUB_KEY);
+    line.letGo(HUB_KEY);
+    await clock.settle();
+    expect(service.asked).toEqual(['setUp']);
+    answer();
+    await clock.settle();
+    expect(service.asked).toEqual(['setUp', 'cutOff']);
+    await clock.pass(DAY);
+    expect(service.asked).toEqual(['setUp', 'cutOff']);
+  });
+
+  it('is told of a line whose making was never answered, after a restart too', async () => {
+    const { line, service, clock, access } = rig();
+    service.setUp = [UNREACHABLE];
+    service.cutOff = UNREACHABLE;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    await line.turnOff(HUB_KEY);
+    line.letGo(HUB_KEY);
+    await clock.settle();
+    expect((await access())?.cutOffOwed).toBe(true);
+    const after = rig();
+    await after.line.resume(HUB_KEY, await access());
+    await after.clock.settle();
+    expect(after.service.asked).toEqual(['cutOff']);
+    expect((await access())?.cutOffOwed).toBe(false);
   });
 
   it('is not done once remote access is on again', async () => {

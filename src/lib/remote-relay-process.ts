@@ -13,19 +13,23 @@
  * together look like one helper: connected while any of them is.
  *
  * A new pass or certificate is taken up by starting each line again, one
- * after the other, waiting for each to be back before the next.
+ * after the other. A line that worked and does not come back holds up the
+ * others that work, and a new pass nobody has taken yet is given back for
+ * the old one: relays that refuse it must not cost a hub its working lines.
  *
  * Everything outside is handed in, so the tests turn the clock by hand.
  */
 
 import type { HelperProgram, HelperState, HelperSupervisor } from './remote-helper-process';
+import type { Renewed } from './remote-relay-upkeep';
 import { RELAY_SAYS_GONE } from './remote-relay-settings';
 
 export const RELAY_PROGRAM: HelperProgram = {
   name: 'relay helper',
   arguments: (run) => ['-c', run.secretFile],
   lineGone: RELAY_SAYS_GONE,
-  trouble: /\[[WE]\]\s+\S/,
+  // Not the ones about a single visit that was broken off: there can be thousands, and they say nothing about the line.
+  trouble: /^(?!.*\bhttp: proxy error\b).*\[[WE]\]\s+\S/,
   // The hub writes its settings, so where it sends visitors is not up to anybody else.
   routed: false,
 };
@@ -33,12 +37,12 @@ export const RELAY_PROGRAM: HelperProgram = {
 /** How often the list is looked up: at a walk, and quickly while there is nobody to connect to. */
 const LOOK_UP_MS = 60_000;
 const LOOK_UP_SOON_MS = 5_000;
-/** A relay off the list is let go of after this long. */
+/** Each line is a program of its own, so whoever answers for the list does not decide how many there are. */
+export const MAX_RELAY_LINES = 6;
+/** A relay off the list is let go of after this long, and one that worked is remembered as working for as long. */
 const LET_GO_AFTER_MS = 15 * 60_000;
 /** How long one line gets to come back before the next is started again. */
 const BACK_WITHIN_MS = 30_000;
-/** Not connected to any relay for this long hints that this hub belongs somewhere else by now: its relays may be gone, and nobody is left to say so. */
-const HINT_AFTER_MS = 60_000;
 const LOOK_MS = 500;
 
 export interface RelayLinesDeps {
@@ -50,12 +54,19 @@ export interface RelayLinesDeps {
   line(relay: string): HelperSupervisor;
   /**
    * Sees to a pass or certificate that is running out, or a pass every relay
-   * has `refused`. True when the lines have to sign in again with a new one.
+   * has `refused`. Answers when the lines have to start again with a new one.
    */
-  upkeep(refused: boolean): Promise<boolean>;
+  upkeep(refused: boolean): Promise<Renewed | null>;
 }
 
-interface Line { supervisor: HelperSupervisor; offListSince: number | null }
+interface Line {
+  supervisor: HelperSupervisor;
+  offListSince: number | null;
+  /** It still runs on the pass or certificate from before. */
+  outdated: boolean;
+}
+
+const isConnected = (line: Line) => line.supervisor.state().link === 'connected';
 
 export interface RelayLines extends Omit<HelperSupervisor, 'stopNow'> {
   /** Tells every helper to stop without waiting. Answers their process ids. */
@@ -73,8 +84,18 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
   let since = deps.now();
   let link: HelperState['link'] = 'notConnected';
   let lastConnectedAt: number | null = null;
+  /** Goes back to the old pass. Only there until a relay has taken the new one. */
+  let takeBack: Renewed['takeBack'] = null;
+  /** A line that worked, was started again with something new, and had not come back when last looked at. */
+  let missing: Line | null = null;
 
   const wait = (ms: number) => new Promise<void>((resolve) => { deps.later(ms, async () => resolve()); });
+
+  /** Whether it was connected a short while ago. */
+  function worked(line: Line): boolean {
+    const { lastConnectedAt: last } = line.supervisor.state();
+    return last !== null && deps.now() - last < LET_GO_AFTER_MS;
+  }
 
   async function lookUp(): Promise<void> {
     const mine = run;
@@ -84,28 +105,42 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
     if (listed) {
       for (const relay of listed) {
         const line = lines.get(relay);
-        if (line) {
-          line.offListSince = null;
-          continue;
-        }
-        const supervisor = deps.line(relay);
-        lines.set(relay, { supervisor, offListSince: null });
-        supervisor.start();
+        if (line) line.offListSince = null;
       }
-      const connected = (line: Line) => line.supervisor.state().link === 'connected';
-      const reached = listed.some((relay) => connected(lines.get(relay)!));
+      const reached = listed.some((relay) => lines.has(relay) && isConnected(lines.get(relay)!));
+      // The list can be wrong. The last way in is only let go of once a relay on the list has taken over, and an interruption does not change that.
+      const lastWayIn = (line: Line) => !reached && (isConnected(line) || worked(line));
+      const letGo = (relay: string, line: Line) => {
+        lines.delete(relay);
+        void line.supervisor.stop();
+      };
       for (const [relay, line] of lines) {
         if (listed.includes(relay)) continue;
         line.offListSince ??= deps.now();
-        if (deps.now() - line.offListSince < LET_GO_AFTER_MS) continue;
-        // The list can be wrong. The last way in is only let go of once a relay on the list has taken over.
-        if (connected(line) && !reached) continue;
-        lines.delete(relay);
-        void line.supervisor.stop();
+        if (deps.now() - line.offListSince >= LET_GO_AFTER_MS && !lastWayIn(line)) letGo(relay, line);
+      }
+      for (const relay of listed) {
+        if (lines.has(relay)) continue;
+        if (lines.size >= MAX_RELAY_LINES) {
+          // One that is off the list and does not work makes room at once.
+          const spare = [...lines].find(([, line]) => line.offListSince !== null && !isConnected(line) && !lastWayIn(line));
+          if (!spare) break;
+          letGo(...spare);
+        }
+        const supervisor = deps.line(relay);
+        lines.set(relay, { supervisor, offListSince: null, outdated: false });
+        supervisor.start();
       }
     }
     void tend(live);
     cancel = deps.later(lines.size > 0 ? LOOK_UP_MS : LOOK_UP_SOON_MS, lookUp);
+  }
+
+  async function startAgain(line: Line, held: () => boolean): Promise<void> {
+    await line.supervisor.stop();
+    if (!held()) return;
+    line.outdated = false;
+    line.supervisor.start();
   }
 
   /** Beside the list, not in its way: a certificate can take minutes to come. */
@@ -114,15 +149,33 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
     tending = true;
     try {
       const states = [...lines.values()].map(({ supervisor }) => supervisor.state());
-      if (!(await deps.upkeep(states.length > 0 && states.every((one) => one.lineGone)))) return;
-      for (const { supervisor } of [...lines.values()]) {
-        if (!live()) return;
-        await supervisor.stop();
-        // Turned off meanwhile: it must not be started again.
-        if (!live()) return;
-        supervisor.start();
+      const renewed = await deps.upkeep(states.length > 0 && states.every((one) => one.lineGone));
+      if (!live()) return;
+      if (renewed) {
+        takeBack = renewed.takeBack;
+        for (const line of lines.values()) line.outdated = true;
+      }
+      for (const [relay, line] of [...lines]) {
+        // Let go of, or all of them turned off, meanwhile: it must not be started again.
+        const held = () => live() && lines.get(relay) === line;
+        if (!held() || !line.outdated) continue;
+        const working = isConnected(line);
+        // Held up until that one is back or let go of. The rest is done at a later look.
+        if (working && missing && [...lines.values()].includes(missing) && !isConnected(missing)) continue;
+        await startAgain(line, held);
         const until = deps.now() + BACK_WITHIN_MS;
-        while (live() && supervisor.state().link !== 'connected' && deps.now() < until) await wait(LOOK_MS);
+        while (held() && !isConnected(line) && deps.now() < until) await wait(LOOK_MS);
+        if (!held()) continue;
+        if (isConnected(line)) {
+          takeBack = null;
+        } else if (working) {
+          missing = line;
+          if (!takeBack) continue;
+          await takeBack();
+          takeBack = null;
+          for (const each of lines.values()) each.outdated = false;
+          await startAgain(line, held);
+        }
       }
     } catch {
       // Tried again at the next look.
@@ -147,7 +200,7 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
       since,
       lastConnectedAt,
       // One relay that says so is not enough while another may still answer.
-      lineGone: link === 'reconnecting' && (every((one) => one.lineGone) || deps.now() - since >= HINT_AFTER_MS),
+      lineGone: link === 'reconnecting' && every((one) => one.lineGone),
       problem: link === 'connected' ? null : some((one) => one.problem === 'notReal') ? 'notReal' : every((one) => one.problem === 'wontRun') ? 'wontRun' : null,
       failedStarts: link === 'connected' || states.length === 0 ? 0 : Math.min(...states.map((one) => one.failedStarts)),
       trouble: link === 'connected' ? null : [...new Set(states.flatMap((one) => one.trouble ?? []))].join('; ') || null,
@@ -159,6 +212,8 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
       if (wanted) return;
       wanted = true;
       run += 1;
+      takeBack = null;
+      missing = null;
       state();
       void lookUp();
     },
