@@ -258,6 +258,7 @@ function relayLines(): RelayLines {
       service: state.service ?? null,
       save: saveConnector,
       renewCertificateAt: () => state.renewCertificateAt ?? null,
+      holdsCertificate: async (host) => (await certificateHeldFor(Date.now()))?.host === host,
       renewCertificate: (hubKey, host) => certificateFrom(hubKey, host, () => true),
     }),
   });

@@ -3,7 +3,8 @@
  * the certificate of its address. Both are asked for well before the ones it
  * has stop working, and going without an answer for days changes nothing. A
  * pass that every relay refuses is replaced at once, however long it had left:
- * the key it was signed with may have been changed.
+ * the key it was signed with may have been changed. So is a certificate that
+ * is lost, damaged or run out, because no visit can be unlocked without one.
  *
  * Everything outside is handed in.
  */
@@ -24,6 +25,8 @@ export interface UpkeepDeps {
   save(connector: RelayConnector): Promise<void>;
   /** When the service last said the certificate is due, or null. */
   renewCertificateAt(): number | null;
+  /** Whether this hub has a working certificate for this host. */
+  holdsCertificate(host: string): Promise<boolean>;
   /** Gets the certificate of this host again. `changed` is whether another one came. */
   renewCertificate(hubKey: string, host: string): Promise<{ ok: true; changed: boolean } | { ok: false }>;
 }
@@ -61,7 +64,7 @@ export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean) => Promi
     }
 
     const due = deps.renewCertificateAt();
-    if (due !== null && deps.now() >= due && mayAsk(certificateAskedAt)) {
+    if (mayAsk(certificateAskedAt) && ((due !== null && deps.now() >= due) || !(await deps.holdsCertificate(connector.host)))) {
       certificateAskedAt = deps.now();
       const answer = await deps.renewCertificate(hubKey, connector.host);
       if (answer.ok && answer.changed) return { takeBack: null };

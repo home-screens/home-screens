@@ -330,7 +330,7 @@ describe('what the relay helper is told', () => {
 describe('keeping the pass and the certificate fresh', () => {
   function upkeepRig(passUntil: number) {
     const world = {
-      now: 0, saved: { ...CONNECTOR, passUntil } as RelayConnector | null, renewAt: null as number | null, asks: 0, certificates: 0, reachable: true, turnedOff: false,
+      now: 0, saved: { ...CONNECTOR, passUntil } as RelayConnector | null, renewAt: null as number | null, holds: true, asks: 0, certificates: 0, reachable: true, turnedOff: false,
     };
     const upkeep = createRelayUpkeep({
       now: () => world.now,
@@ -345,6 +345,7 @@ describe('keeping the pass and the certificate fresh', () => {
       },
       async save(connector) { world.saved = connector; },
       renewCertificateAt: () => world.renewAt,
+      holdsCertificate: async (host) => host === CONNECTOR.host && world.holds,
       async renewCertificate() { world.certificates += 1; return world.reachable ? { ok: true, changed: true } : { ok: false }; },
     });
     return { upkeep, world };
@@ -409,6 +410,26 @@ describe('keeping the pass and the certificate fresh', () => {
     world.now = 5000;
     expect(await upkeep(false)).not.toBeNull();
     expect(world.certificates).toBe(1);
+  });
+
+  it('gets the certificate again at once when it is lost, long before it is due, and then tries once an hour', async () => {
+    const { upkeep, world } = upkeepRig(9e12);
+    world.renewAt = 8e12;
+    expect(await upkeep(false)).toBeNull();
+    expect(world.certificates).toBe(0);
+    world.holds = false;
+    world.reachable = false;
+    expect(await upkeep(false)).toBeNull();
+    world.now = 59 * 60_000;
+    expect(await upkeep(false)).toBeNull();
+    expect(world.certificates).toBe(1);
+    world.now = 60 * 60_000;
+    world.reachable = true;
+    expect(await upkeep(false)).toEqual({ takeBack: null });
+    world.holds = true;
+    world.now = 3 * 60 * 60_000;
+    expect(await upkeep(false)).toBeNull();
+    expect(world.certificates).toBe(2);
   });
 
   it('writes nothing back when remote access was turned off while it was asking', async () => {
