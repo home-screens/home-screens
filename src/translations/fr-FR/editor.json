@@ -3113,7 +3113,9 @@
         "helperTooOld": {
           "title": "Mettez à jour Home Screens pour garder l’accès à distance",
           "body": "L’accès à distance a besoin d’une version plus récente de Home Screens. La vôtre fonctionne jusqu’au {day}, puis votre adresse ne fonctionnera plus. La mise à jour prend quelques minutes.",
-          "bodyElsewhere": "L’accès à distance a besoin d’une version plus récente de Home Screens. La vôtre fonctionne jusqu’au {day}, puis votre adresse ne fonctionnera plus. Mettez à jour Home Screens sur l’ordinateur où il tourne, de la même façon qu’il a été installé."
+          "bodyElsewhere": "L’accès à distance a besoin d’une version plus récente de Home Screens. La vôtre fonctionne jusqu’au {day}, puis votre adresse ne fonctionnera plus. Mettez à jour Home Screens sur l’ordinateur où il tourne, de la même façon qu’il a été installé.",
+          "ownTitle": "Mettez à jour cloudflared pour garder l’accès à distance",
+          "ownBody": "L’accès à distance a besoin d’une version plus récente de cloudflared, un programme installé sur l’ordinateur par la personne qui a installé Home Screens. La vôtre fonctionne jusqu’au {day}, puis votre adresse ne fonctionnera plus. Mettez à jour cloudflared sur cet ordinateur, puis redémarrez Home Screens."
         },
         "notConnected": {
           "title": "Votre adresse n’est pas connectée pour le moment",

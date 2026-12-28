@@ -3113,7 +3113,9 @@
         "helperTooOld": {
           "title": "Opdater Home Screens for at beholde fjernadgang",
           "body": "Fjernadgang kræver en nyere version af Home Screens. Jeres virker indtil {day}, derefter holder jeres adresse op med at virke. Det tager nogle få minutter at opdatere.",
-          "bodyElsewhere": "Fjernadgang kræver en nyere version af Home Screens. Jeres virker indtil {day}, derefter holder jeres adresse op med at virke. Opdater Home Screens på den computer, den kører på, på samme måde som den blev installeret."
+          "bodyElsewhere": "Fjernadgang kræver en nyere version af Home Screens. Jeres virker indtil {day}, derefter holder jeres adresse op med at virke. Opdater Home Screens på den computer, den kører på, på samme måde som den blev installeret.",
+          "ownTitle": "Opdater cloudflared for at beholde fjernadgang",
+          "ownBody": "Fjernadgang kræver en nyere version af cloudflared, et program, som den, der satte Home Screens op, har installeret på computeren. Jeres virker indtil {day}, derefter holder jeres adresse op med at virke. Opdater cloudflared på den computer, og genstart derefter Home Screens."
         },
         "notConnected": {
           "title": "Jeres adresse har ikke forbindelse lige nu",

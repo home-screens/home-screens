@@ -3113,7 +3113,9 @@
         "helperTooOld": {
           "title": "Werk Home Screens bij om toegang op afstand te houden",
           "body": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Die van jou werkt nog tot {day}, daarna werkt je adres niet meer. Bijwerken duurt een paar minuten.",
-          "bodyElsewhere": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Die van jou werkt nog tot {day}, daarna werkt je adres niet meer. Werk Home Screens bij op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd."
+          "bodyElsewhere": "Toegang op afstand heeft een nieuwere versie van Home Screens nodig. Die van jou werkt nog tot {day}, daarna werkt je adres niet meer. Werk Home Screens bij op de computer waarop het draait, op dezelfde manier als het is geïnstalleerd.",
+          "ownTitle": "Werk cloudflared bij om toegang op afstand te houden",
+          "ownBody": "Toegang op afstand heeft een nieuwere versie van cloudflared nodig, een programma dat op de computer is gezet door degene die Home Screens heeft ingesteld. Die van jou werkt nog tot {day}, daarna werkt je adres niet meer. Werk cloudflared bij op die computer en start Home Screens daarna opnieuw."
         },
         "notConnected": {
           "title": "Je adres is nu niet verbonden",

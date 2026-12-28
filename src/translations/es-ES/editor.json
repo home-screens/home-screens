@@ -3128,7 +3128,9 @@
         "helperTooOld": {
           "title": "Actualiza Home Screens para conservar el acceso remoto",
           "body": "El acceso remoto necesita una versión más reciente de Home Screens. La tuya sigue funcionando hasta el {day}; después tu dirección dejará de funcionar. Actualizar lleva unos minutos.",
-          "bodyElsewhere": "El acceso remoto necesita una versión más reciente de Home Screens. La tuya sigue funcionando hasta el {day}; después tu dirección dejará de funcionar. Actualiza Home Screens en el ordenador donde funciona, igual que se instaló."
+          "bodyElsewhere": "El acceso remoto necesita una versión más reciente de Home Screens. La tuya sigue funcionando hasta el {day}; después tu dirección dejará de funcionar. Actualiza Home Screens en el ordenador donde funciona, igual que se instaló.",
+          "ownTitle": "Actualiza cloudflared para conservar el acceso remoto",
+          "ownBody": "El acceso remoto necesita una versión más reciente de cloudflared, un programa que quien instaló Home Screens puso en su ordenador. La tuya sigue funcionando hasta el {day}; después tu dirección dejará de funcionar. Actualiza cloudflared en ese ordenador y luego reinicia Home Screens."
         },
         "notConnected": {
           "title": "Tu dirección no está conectada ahora mismo",

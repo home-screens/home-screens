@@ -3187,7 +3187,9 @@
         "helperTooOld": {
           "title": "Zaktualizuj Home Screens, żeby zachować dostęp zdalny",
           "body": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie działać. Aktualizacja zajmuje kilka minut.",
-          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie działać. Zaktualizuj Home Screens na komputerze, na którym działa, tak samo jak przy instalacji."
+          "bodyElsewhere": "Dostęp zdalny wymaga nowszej wersji Home Screens. Twoja będzie działać do dnia {day}, a potem twój adres przestanie działać. Zaktualizuj Home Screens na komputerze, na którym działa, tak samo jak przy instalacji.",
+          "ownTitle": "Zaktualizuj cloudflared, żeby zachować dostęp zdalny",
+          "ownBody": "Dostęp zdalny wymaga nowszej wersji cloudflared, programu, który osoba instalująca Home Screens umieściła na komputerze. Twoja będzie działać do dnia {day}, a potem twój adres przestanie działać. Zaktualizuj cloudflared na tym komputerze, a potem uruchom Home Screens ponownie."
         },
         "notConnected": {
           "title": "Twój adres nie jest teraz połączony",

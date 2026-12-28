@@ -526,6 +526,17 @@ describe('a helper the service says is too old', () => {
     expect(view.notices[0]).toMatchObject({ id: 'helperTooOld', action: null, bodyKey: 'settings.remoteAccessPage.notices.helperTooOld.bodyElsewhere' });
   });
 
+  it('asks for a newer cloudflared where somebody installed that themselves, and for a newer Home Screens where the image carries it', () => {
+    const own = remoteAccessView({ ...linked(OLD, ON), helper: 'provided' });
+    expect(own.notices[0]).toMatchObject({
+      id: 'helperTooOld', tone: 'warning', action: null,
+      titleKey: 'settings.remoteAccessPage.notices.helperTooOld.ownTitle', bodyKey: 'settings.remoteAccessPage.notices.helperTooOld.ownBody',
+    });
+    expect(own.needsAttention).toBe(true);
+    const image = remoteAccessView({ ...linked(OLD, ON), helper: 'provided', canUpdateItself: false });
+    expect(image.notices[0]).toMatchObject({ action: null, bodyKey: 'settings.remoteAccessPage.notices.helperTooOld.bodyElsewhere' });
+  });
+
   it('says nothing while the helper is new enough', () => {
     expect(remoteAccessView(linked({}, ON)).notices).toEqual([]);
   });

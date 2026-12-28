@@ -3113,7 +3113,9 @@
         "helperTooOld": {
           "title": "Update Home Screens to keep remote access",
           "body": "Remote access needs a newer version of Home Screens. Yours keeps working until {day}, then your address stops working. Updating takes a few minutes.",
-          "bodyElsewhere": "Remote access needs a newer version of Home Screens. Yours keeps working until {day}, then your address stops working. Update Home Screens on the computer that runs it, the same way it was installed."
+          "bodyElsewhere": "Remote access needs a newer version of Home Screens. Yours keeps working until {day}, then your address stops working. Update Home Screens on the computer that runs it, the same way it was installed.",
+          "ownTitle": "Update cloudflared to keep remote access",
+          "ownBody": "Remote access needs a newer version of cloudflared, a program that whoever set up Home Screens installed on its computer. Yours keeps working until {day}, then your address stops working. Update cloudflared on that computer, then restart Home Screens."
         },
         "notConnected": {
           "title": "Your address is not connected right now",

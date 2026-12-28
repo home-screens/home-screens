@@ -104,6 +104,20 @@ function updateNotice(id: ViewNotice['id'], words: 'helperTooOld' | 'updateNeede
   };
 }
 
+/**
+ * A helper that is too old comes with a newer Home Screens, on every install
+ * but one: where somebody put cloudflared on the computer themselves, that is
+ * what they update. The Docker image also carries its own, and is the one
+ * install that cannot update itself: there a newer image brings a newer helper.
+ */
+function helperTooOldNotice({ helper, canUpdateItself }: RemoteAccessStatus): ViewNotice {
+  if (helper !== 'provided' || !canUpdateItself) return updateNotice('helperTooOld', 'helperTooOld', canUpdateItself);
+  return {
+    id: 'helperTooOld', tone: 'warning', actionStrong: true, action: null,
+    titleKey: `${NOTICES}.helperTooOld.ownTitle`, bodyKey: `${NOTICES}.helperTooOld.ownBody`,
+  };
+}
+
 /** What a notice's one button does. */
 export type NoticeAction = 'setPassword' | 'changePassword' | 'checkPassword' | 'openSecurity' | 'openUpdates' | 'newCode' | 'tryAgain';
 
@@ -252,7 +266,7 @@ export function remoteAccessView(status: RemoteAccessStatus): RemoteAccessView {
   if (!status.linked.helperStopsOn) return view;
   return {
     ...view,
-    notices: [updateNotice('helperTooOld', 'helperTooOld', status.canUpdateItself), ...view.notices],
+    notices: [helperTooOldNotice(status), ...view.notices],
     needsAttention: true,
   };
 }

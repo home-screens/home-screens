@@ -3113,7 +3113,9 @@
         "helperTooOld": {
           "title": "Aktualisiere Home Screens, um den Fernzugriff zu behalten",
           "body": "Der Fernzugriff braucht eine neuere Version von Home Screens. Eure läuft noch bis {day}, danach funktioniert eure Adresse nicht mehr. Das Aktualisieren dauert ein paar Minuten.",
-          "bodyElsewhere": "Der Fernzugriff braucht eine neuere Version von Home Screens. Eure läuft noch bis {day}, danach funktioniert eure Adresse nicht mehr. Aktualisiere Home Screens auf dem Computer, auf dem es läuft, auf demselben Weg, auf dem es installiert wurde."
+          "bodyElsewhere": "Der Fernzugriff braucht eine neuere Version von Home Screens. Eure läuft noch bis {day}, danach funktioniert eure Adresse nicht mehr. Aktualisiere Home Screens auf dem Computer, auf dem es läuft, auf demselben Weg, auf dem es installiert wurde.",
+          "ownTitle": "Aktualisiere cloudflared, um den Fernzugriff zu behalten",
+          "ownBody": "Der Fernzugriff braucht eine neuere Version von cloudflared, einem Programm, das beim Einrichten von Home Screens auf dem Computer installiert wurde. Eure läuft noch bis {day}, danach funktioniert eure Adresse nicht mehr. Aktualisiere cloudflared auf diesem Computer und starte danach Home Screens neu."
         },
         "notConnected": {
           "title": "Eure Adresse ist gerade nicht verbunden",
