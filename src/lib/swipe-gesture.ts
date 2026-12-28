@@ -53,3 +53,15 @@ export function classifySwipe(start: SwipePoint, end: SwipePoint): SwipeDirectio
   if (Math.abs(dy) > Math.abs(dx) * SWIPE_MAX_CROSS_RATIO) return null; // vertical-ish: scrolling
   return dx < 0 ? 'left' : 'right';
 }
+
+/** How much of the display's width, and of its height, a module covers before it fills the screen. */
+const FILLS_SCREEN_SHARE = 0.8;
+
+/**
+ * Whether a module fills the screen: it covers so much of it both ways that a
+ * finger has nowhere beside it to swipe to the next screen. The box is what is
+ * on the display (`getBoundingClientRect`), so scaling is already in it.
+ */
+export function fillsScreen(box: { width: number; height: number }, screen: { width: number; height: number }): boolean {
+  return box.width >= screen.width * FILLS_SCREEN_SHARE && box.height >= screen.height * FILLS_SCREEN_SHARE;
+}

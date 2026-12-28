@@ -3742,7 +3742,7 @@
         "one": "{count} affichage en attente d’ajout",
         "other": "{count} affichages en attente d’ajout"
       },
-      "unadoptedHintPrefix": "Ces Pis sont connectés au hub mais ne sont pas encore ajoutés. Cliquez sur ",
+      "unadoptedHintPrefix": "Ces affichages sont connectés au hub mais ne sont pas encore ajoutés. Cliquez sur ",
       "unadoptedHintSuffix": " pour leur attribuer des écrans.",
       "adoptStrong": "Ajouter",
       "adoptButton": "Ajouter",

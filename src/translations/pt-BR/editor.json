@@ -3745,7 +3745,7 @@
         "one": "{count} display aguardando ser adicionado",
         "other": "{count} displays aguardando ser adicionados"
       },
-      "unadoptedHintPrefix": "Esses Pis estão conectados ao hub, mas ainda não foram adicionados. Clique em ",
+      "unadoptedHintPrefix": "Esses displays estão conectados ao hub, mas ainda não foram adicionados. Clique em ",
       "unadoptedHintSuffix": " para atribuir telas a eles.",
       "adoptStrong": "Adicionar",
       "adoptButton": "Adicionar",

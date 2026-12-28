@@ -3742,7 +3742,7 @@
         "one": "{count} display wacht om toegevoegd te worden",
         "other": "{count} displays wachten om toegevoegd te worden"
       },
-      "unadoptedHintPrefix": "Deze Pis zijn verbonden met de hub maar nog niet toegevoegd. Klik op ",
+      "unadoptedHintPrefix": "Deze displays zijn verbonden met de hub maar nog niet toegevoegd. Klik op ",
       "unadoptedHintSuffix": " om schermen aan ze toe te wijzen.",
       "adoptStrong": "Toevoegen",
       "adoptButton": "Toevoegen",

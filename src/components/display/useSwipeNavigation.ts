@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { classifySwipe } from '@/lib/swipe-gesture';
+import { ownsSwipe, SWIPE_OWNER_ATTR } from '@/components/modules/shared/useOwnedSwipe';
 
 interface UseSwipeNavigationOptions {
   /**
@@ -53,7 +54,7 @@ interface UseSwipeNavigationOptions {
  * inside one large interactive element fires both navigation and that
  * element's click: touch never does, so the kiosk is unaffected.
  *
- * Two kinds of surface legitimately own a horizontal drag, so gestures that
+ * Three kinds of surface legitimately own a horizontal drag, so gestures that
  * START on them are excluded at pointerdown:
  * - range inputs (display-control brightness sliders): a slider drag ends in
  *   pointerup, never pointercancel, so without the exclusion every brightness
@@ -65,7 +66,9 @@ interface UseSwipeNavigationOptions {
  * - `[data-swipe-owner]` modules: a calendar or meal planner with look-ahead
  *   arrows, whose own sideways swipe steps its week (`useLookAhead`). Unlike
  *   `data-swipe-ignore` it keeps `touch-action: pan-y`, so the swipe still
- *   arrives as pointer events and its lists still scroll.
+ *   arrives as pointer events and its lists still scroll. One that fills the
+ *   screen gives the swipe up (`ownsSwipe`), or there would be nowhere left
+ *   to swipe to the next screen.
  * Everything else stays unexcluded: vertical scrolls abort via
  * pointercancel, and taps stay taps.
  */
@@ -99,10 +102,12 @@ export function useSwipeNavigation({ enabled, onSwipeLeft, onSwipeRight }: UseSw
       }
       // Surfaces that own horizontal drags (sliders, sideways-scroll
       // containers) opt out of gesture tracking entirely, see docblock.
-      if (e.target instanceof Element
-        && e.target.closest('input[type="range"], [data-swipe-ignore], [data-swipe-owner]')) {
-        startRef.current = null;
-        return;
+      if (e.target instanceof Element) {
+        const owner = e.target.closest(`[${SWIPE_OWNER_ATTR}]`);
+        if (e.target.closest('input[type="range"], [data-swipe-ignore]') || (owner && ownsSwipe(owner))) {
+          startRef.current = null;
+          return;
+        }
       }
       startRef.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, pointerId: e.pointerId };
     };

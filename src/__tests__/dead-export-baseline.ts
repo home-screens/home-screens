@@ -97,7 +97,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/components/modules/shared/recipe-book/useWallRecipeBook.ts#RECIPE_BOOK_CHECK_MS',
   'src/components/modules/shared/useLookAhead.ts#LOOK_AHEAD_LIMIT_NOTICE_MS',
   'src/components/modules/shared/useMealRecipe.ts#MEALIE_RECIPE_TTL_MS',
-  'src/components/modules/shared/useOwnedSwipe.ts#SWIPE_OWNER_ATTR',
   'src/components/modules/shared/usePagedFit.ts#pageRows',
   'src/components/modules/shared/usePhotoList.ts#withNewestTokens',
   'src/components/modules/shared/useRedeemReward.ts#REDEEM_IDLE_MS',

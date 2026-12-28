@@ -3742,7 +3742,7 @@
         "one": "{count} Display wartet auf das Hinzufügen",
         "other": "{count} Displays warten auf das Hinzufügen"
       },
-      "unadoptedHintPrefix": "Diese Pis sind mit dem Hub verbunden, aber noch nicht hinzugefügt. Klick auf ",
+      "unadoptedHintPrefix": "Diese Displays sind mit dem Hub verbunden, aber noch nicht hinzugefügt. Klick auf ",
       "unadoptedHintSuffix": ", um ihnen Bildschirme zuzuweisen.",
       "adoptStrong": "Hinzufügen",
       "adoptButton": "Hinzufügen",

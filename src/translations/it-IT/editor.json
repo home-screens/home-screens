@@ -3742,7 +3742,7 @@
         "one": "{count} display in attesa di essere aggiunto",
         "other": "{count} display in attesa di essere aggiunti"
       },
-      "unadoptedHintPrefix": "Questi Pi sono collegati all'hub ma non sono ancora stati aggiunti. Clicca ",
+      "unadoptedHintPrefix": "Questi display sono collegati all'hub ma non sono ancora stati aggiunti. Clicca ",
       "unadoptedHintSuffix": " per assegnare loro delle schermate.",
       "adoptStrong": "Aggiungi",
       "adoptButton": "Aggiungi",

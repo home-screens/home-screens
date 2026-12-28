@@ -3742,7 +3742,7 @@
         "one": "{count} display venter på å bli lagt til",
         "other": "{count} displayer venter på å bli lagt til"
       },
-      "unadoptedHintPrefix": "Disse Pi-ene er koblet til huben, men er ikke lagt til ennå. Klikk på ",
+      "unadoptedHintPrefix": "Disse displayene er koblet til huben, men er ikke lagt til ennå. Klikk på ",
       "unadoptedHintSuffix": " for å gi dem skjermer.",
       "adoptStrong": "Legg til",
       "adoptButton": "Legg til",

@@ -3742,7 +3742,7 @@
         "one": "{count} display venter på at blive tilføjet",
         "other": "{count} displays venter på at blive tilføjet"
       },
-      "unadoptedHintPrefix": "Disse Pi'er er forbundet til hubben, men er ikke tilføjet endnu. Klik på ",
+      "unadoptedHintPrefix": "Disse displays er forbundet til hubben, men er ikke tilføjet endnu. Klik på ",
       "unadoptedHintSuffix": " for at give dem skærme.",
       "adoptStrong": "Tilføj",
       "adoptButton": "Tilføj",

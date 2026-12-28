@@ -3828,7 +3828,7 @@
         "many": "{count} wyświetlaczy czeka na dodanie",
         "other": "{count} wyświetlacza czeka na dodanie"
       },
-      "unadoptedHintPrefix": "Te Raspberry Pi są połączone z hubem, ale nie zostały jeszcze dodane. Kliknij ",
+      "unadoptedHintPrefix": "Te wyświetlacze są połączone z hubem, ale nie zostały jeszcze dodane. Kliknij ",
       "unadoptedHintSuffix": " i przypisz im ekrany.",
       "adoptStrong": "Dodaj",
       "adoptButton": "Dodaj",
