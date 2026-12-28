@@ -8,6 +8,7 @@ import {
   removeRemoteHelperDir, saveConnector, savedConnectorKind, savedRelayConnector, writeHelperFile, type HelperFetch,
 } from '../remote-helper-file';
 import type { PinnedHelper } from '../remote-helper-release';
+import { RELAY_AUTHORITY } from './helpers/remote-access-rig';
 
 const BYTES = Buffer.from('#!/bin/sh\necho the real helper\n'.repeat(400));
 const HELPER: PinnedHelper = {
@@ -272,7 +273,7 @@ describe('a helper that comes in an archive', () => {
 });
 
 describe('what the hub was handed for the relays', () => {
-  const RELAY = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, passUntil: 9e12 } as const;
+  const RELAY = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, relayAuthority: RELAY_AUTHORITY, passUntil: 9e12 } as const;
 
   it('takes the place of the other secret, and the other way round, in a file only the hub can read', async () => {
     await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });

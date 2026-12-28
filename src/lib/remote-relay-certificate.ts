@@ -21,6 +21,8 @@ import type { CertificateAnswer, ServiceFailure } from './remote-service';
 
 export const relayKeyPath = () => path.join(remoteHelperDir(), 'relay-key.pem');
 export const relayChainPath = () => path.join(remoteHelperDir(), 'relay-chain.pem');
+/** What this hub knows the service's relays by, written afresh from the connector before each start of a line. */
+export const relayAuthorityPath = () => path.join(remoteHelperDir(), 'relay-authority.pem');
 const requestPath = () => path.join(remoteHelperDir(), 'relay-request.json');
 
 /** The most the hub waits between two asks, whatever it is told. */

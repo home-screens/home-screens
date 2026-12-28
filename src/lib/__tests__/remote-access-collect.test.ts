@@ -6,6 +6,7 @@ import { __forgetRemoteHistoryForTests, noteRemote } from '../remote-access-hist
 import { collectRemoteAccess } from '../remote-access-collect';
 import { whatStandsOut, type RemoteAccessReport } from '../remote-access-report';
 import { ensureRemoteHelperDir, remoteHelperDir, saveConnector } from '../remote-helper-file';
+import { RELAY_AUTHORITY } from './helpers/remote-access-rig';
 
 silenceConsole();
 
@@ -68,7 +69,7 @@ describe('what the diagnostics bundle says about remote access', () => {
 
   it('says how things stand, what was tried and who this hub is to the service', async () => {
     await link();
-    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', pass: PASS, passUntil: 5 });
+    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', pass: PASS, relayAuthority: RELAY_AUTHORITY, passUntil: 5 });
     const made = await collectRemoteAccess();
     const report = JSON.parse(made!.report) as RemoteAccessReport;
     expect(report).toMatchObject({
@@ -85,7 +86,7 @@ describe('what the diagnostics bundle says about remote access', () => {
 
   it('holds no secret, and never the family\'s address, wherever they turn up', async () => {
     await link({ linking: { deviceCode: 'a-long-code-for-the-service', userCode: 'ABCD-2345', label: 'x', linkUrl: 'https://x.example', startedAt: 1, expiresAt: 2 } });
-    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', pass: PASS, passUntil: 5 });
+    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', pass: PASS, relayAuthority: RELAY_AUTHORITY, passUntil: 5 });
     noteRemote('helper said', `start proxy for ${HOST}`);
     const made = await collectRemoteAccess();
     const log = made!.hide(`helper: ${HOST} ${HUB_KEY} ${PASS} ABCD-2345 a-long-code-for-the-service`);
@@ -159,6 +160,7 @@ describe('what stands out', () => {
     ['a helper that is not real', (r) => { r.helper.file = 'notReal'; }, /not the real one/],
     ['a helper that will not run', (r) => { r.helper.state.problem = 'wontRun'; }, /wontRun/],
     ['relays that refuse it', (r) => { r.facts.link = 'reconnecting'; r.helper.state.trouble = '[W] this pass has run out'; }, /not connected\. Last it said: \[W\] this pass has run out/],
+    ['a relay that is somebody else\'s', (r) => { r.relays = [{ ...r.helper.state, relay: '203.0.113.1', leftTheListAt: null, trouble: '[W] connect to server error: tls: failed to verify certificate: x509: certificate signed by unknown authority' }]; }, /could not prove that it belongs/],
     ['a door that is shut', (r) => { r.door.open = false; }, /door for outside is not open/],
     ['a hub that does not answer its own door', (r) => { r.door.answers.hubNotAnswering = 3; }, /3 visits/],
     ['an address that leads elsewhere', (r) => { r.checks.addressFromOutside = { tried: true, arrivedHere: false, answer: 'answered 530', ms: 1 }; }, /answered 530/],

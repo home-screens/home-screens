@@ -28,6 +28,8 @@ export interface RelayConnector {
   hub: string;
   /** Shown to each relay. The secret of this kind. */
   pass: string;
+  /** The service's own certificate authority, in PEM. A relay that cannot show it was signed by this one is not the service's, and is never shown the pass. */
+  relayAuthority: string;
   /** When the pass runs out. A new one is asked for well before. */
   passUntil: number;
 }
@@ -38,6 +40,7 @@ export type ConnectorKind = Connector['kind'];
 /** One run of base64, with nothing that could be read as anything else. */
 const TUNNEL_TOKEN = /^[A-Za-z0-9+/_=-]{16,4096}$/;
 const RELAY_PASS = /^v1\.[A-Za-z0-9_-]{16,4000}\.[A-Za-z0-9_-]{16,200}$/;
+const CERTIFICATE = /^-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]{100,8000}\n-----END CERTIFICATE-----\n$/;
 const HUB_ID = /^[A-Za-z0-9-]{8,64}$/;
 /** A whole name in lower case, never a bare word and never a number address. */
 const HOST = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
@@ -47,13 +50,14 @@ export const isHostName = (value: unknown): value is string => typeof value === 
 /** `newer` is a kind this release has never heard of: the service is ahead of it. Null is no answer at all. */
 export function readConnector(value: unknown): Connector | 'newer' | null {
   if (!value || typeof value !== 'object') return null;
-  const { kind, token, join, host, hub, pass, passUntil } = value as Record<string, unknown>;
+  const { kind, token, join, host, hub, pass, relayAuthority, passUntil } = value as Record<string, unknown>;
   if (kind === 'cloudflared') return typeof token === 'string' && TUNNEL_TOKEN.test(token) ? { kind, token } : null;
   if (kind === 'frp') {
     if (!isHostName(join) || !isHostName(host)) return null;
     if (typeof hub !== 'string' || !HUB_ID.test(hub) || typeof pass !== 'string' || !RELAY_PASS.test(pass)) return null;
+    if (typeof relayAuthority !== 'string' || !CERTIFICATE.test(relayAuthority)) return null;
     if (typeof passUntil !== 'number' || !Number.isFinite(passUntil)) return null;
-    return { kind, join, host, hub, pass, passUntil };
+    return { kind, join, host, hub, pass, relayAuthority, passUntil };
   }
   return typeof kind === 'string' && kind !== '' ? 'newer' : null;
 }

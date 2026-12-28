@@ -3,7 +3,7 @@ import { readRemoteAccess, updateAccess, type AccessState, type RemoteAccessFile
 import { createRemoteLine, type RemoteLineHooks } from '../remote-access-line';
 import type { RemoteHelper } from '../remote-helper-release';
 import type { RemoteService, ServiceFailure } from '../remote-service';
-import { handClock, madeUpLine } from './helpers/remote-access-rig';
+import { handClock, madeUpLine, RELAY_AUTHORITY } from './helpers/remote-access-rig';
 
 /**
  * The hub's file kept in memory, so the steps run to their next wait
@@ -1363,7 +1363,7 @@ describe('a hub the service is moving', () => {
 });
 
 describe('a hub that is sent to the relays', () => {
-  const RELAY = { ok: true, address: ADDRESS, connector: { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: 'v1.a-pass.signed', passUntil: 9e12 } } as const;
+  const RELAY = { ok: true, address: ADDRESS, connector: { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: 'v1.a-pass.signed', relayAuthority: RELAY_AUTHORITY, passUntil: 9e12 } } as const;
   const NEEDED = refused(409, 'hub.certificateNeeded');
 
   it('gets a certificate for its address first, then asks again and starts on what it is handed', async () => {

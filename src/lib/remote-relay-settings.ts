@@ -21,19 +21,25 @@ export interface RelaySettings {
   statusPassword: string;
   keyPath: string;
   chainPath: string;
+  /** The file of the authority every relay has to be signed by. */
+  authorityPath: string;
 }
 
 export const STATUS_USER = 'hub';
 
 /** The settings file for one line to one relay. It holds the pass, so it is the hub's alone to read. */
-export function relaySettings({ connector, relay, doorPort, statusPort, statusPassword, keyPath, chainPath }: RelaySettings): string {
+export function relaySettings({ connector, relay, doorPort, statusPort, statusPassword, keyPath, chainPath, authorityPath }: RelaySettings): string {
   return JSON.stringify({
     serverAddr: relay,
     serverPort: RELAY_PORT,
     // Goes on trying: a relay that is being replaced comes back or leaves the list.
     loginFailExit: false,
     // The relays have this off too, and both sides have to agree.
-    transport: { tcpMux: false },
+    transport: {
+      tcpMux: false,
+      // A relay that is not the service's, or not of this hub's group, is hung up on before it is shown the pass.
+      tls: { trustedCaFile: authorityPath, serverName: connector.join },
+    },
     log: { to: 'console', level: 'info', disablePrintColor: true },
     webServer: { addr: '127.0.0.1', port: statusPort, user: STATUS_USER, password: statusPassword },
     metadatas: { pass: connector.pass },

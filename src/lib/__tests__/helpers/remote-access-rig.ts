@@ -7,6 +7,9 @@ import type { RemoteAccessBlock } from '../../remote-access-view';
 import type { ServiceFailure } from '../../remote-service';
 
 /** A clock turned by hand, with the timers set against it. */
+/** Of the right shape, and nobody's. */
+export const RELAY_AUTHORITY = `-----BEGIN CERTIFICATE-----\n${'A'.repeat(120)}\n-----END CERTIFICATE-----\n`;
+
 export function handClock() {
   let now = 0;
   const timers: Array<{ at: number; run: () => Promise<void>; off: boolean }> = [];

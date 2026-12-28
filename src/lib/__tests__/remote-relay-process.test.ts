@@ -4,11 +4,11 @@ import { createRelayLines, RELAY_PROGRAM } from '../remote-relay-process';
 import { nobodyListed, relayIsServing, relaySettings } from '../remote-relay-settings';
 import { createRelayUpkeep, PASS_LEFT_MS } from '../remote-relay-upkeep';
 import type { RelayConnector } from '../remote-connector';
-import { handClock } from './helpers/remote-access-rig';
+import { handClock, RELAY_AUTHORITY } from './helpers/remote-access-rig';
 
 const A = '203.0.113.1';
 const B = '203.0.113.2';
-const CONNECTOR: RelayConnector = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: 'v1.said.signed', passUntil: 0 };
+const CONNECTOR: RelayConnector = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: 'v1.said.signed', relayAuthority: RELAY_AUTHORITY, passUntil: 0 };
 
 function rig(listed: string[] = [A, B]) {
   const clock = handClock();
@@ -183,7 +183,7 @@ describe('the lines to the relays', () => {
 });
 
 describe('what the relay helper is told', () => {
-  const settings = JSON.parse(relaySettings({ connector: CONNECTOR, relay: A, doorPort: 3001, statusPort: 40_000, statusPassword: 'pw', keyPath: '/d/key', chainPath: '/d/chain' }));
+  const settings = JSON.parse(relaySettings({ connector: CONNECTOR, relay: A, doorPort: 3001, statusPort: 40_000, statusPassword: 'pw', keyPath: '/d/key', chainPath: '/d/chain', authorityPath: '/d/authority' }));
 
   it('sends visitors to this hub\'s own door and nowhere else, under the one address', () => {
     expect(settings.proxies).toEqual([{
@@ -193,7 +193,7 @@ describe('what the relay helper is told', () => {
 
   it('answers how it is doing on the hub itself only, behind a password, and shows the pass to the relay', () => {
     expect(settings.webServer).toEqual({ addr: '127.0.0.1', port: 40_000, user: 'hub', password: 'pw' });
-    expect(settings).toMatchObject({ serverAddr: A, serverPort: 7000, loginFailExit: false, transport: { tcpMux: false }, metadatas: { pass: CONNECTOR.pass } });
+    expect(settings).toMatchObject({ serverAddr: A, serverPort: 7000, loginFailExit: false, transport: { tcpMux: false, tls: { trustedCaFile: '/d/authority', serverName: CONNECTOR.join } }, metadatas: { pass: CONNECTOR.pass } });
   });
 
   // Copied from a real frpc 0.72.1.

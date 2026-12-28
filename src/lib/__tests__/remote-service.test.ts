@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createRemoteService, type ServiceFetch } from '../remote-service';
+import { RELAY_AUTHORITY } from './helpers/remote-access-rig';
 
 const DEVICE_CODE = `hsd_${'d'.repeat(40)}`;
 const HUB_KEY = `hsk_${'k'.repeat(40)}`;
@@ -259,7 +260,7 @@ describe('asking the service to open the address', () => {
   });
 
   it('says it can run the relay helper too where it can, and which address it holds a certificate for', async () => {
-    const fetchImpl = vi.fn(async () => json({ ...SET_UP, connector: { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, passUntil: 5 } }));
+    const fetchImpl = vi.fn(async () => json({ ...SET_UP, connector: { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, relayAuthority: RELAY_AUTHORITY, passUntil: 5 } }));
     const service = createRemoteService('https://api.example', fetchImpl, ['cloudflared', 'frp']);
     expect(await service.setUp(HUB_KEY, 'smith.example')).toMatchObject({ ok: true, connector: { kind: 'frp', host: 'smith.example' } });
     expect(JSON.parse(String((fetchImpl.mock.calls as unknown as [string, { body: string }][])[0][1].body))).toEqual({ connectors: ['cloudflared', 'frp'], certificateFor: 'smith.example' });

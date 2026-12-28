@@ -56,6 +56,8 @@ export interface RemoteAccessReport {
 
 /** A clock this far out makes certificates and passes look too old or too new. */
 const CLOCK_SECONDS = 120;
+/** The relay helper's words when the certificate a relay shows is not one to trust. */
+const NOT_OURS = /\bx509: |\btls: failed to verify/;
 export const RELAY_PORT = 7000;
 export const CLOUDFLARE_PORT = 7844;
 
@@ -95,6 +97,7 @@ export function whatStandsOut(report: RemoteAccessReport): string[] {
   if (connector?.kind === 'frp' && !report.certificate?.good) says.push('This hub holds no good certificate for its address, so phones cannot open it.');
   if (!door.whereServiceSends) says.push('The door for outside is on another port than the service sends visitors to.');
   if (report.wanted && facts.state === 'on' && !door.open) says.push('Remote access is on, and the door for outside is not open.');
+  if (report.relays.some((one) => NOT_OURS.test(one.trouble ?? ''))) says.push('A relay could not prove that it belongs to the service, so this hub did not sign in to it. Something on this network may be answering in its place, or this computer\'s clock is wrong.');
   if (facts.state === 'on' && facts.link !== 'connected') says.push(`Remote access is on, and the helper is not connected.${helper.state.trouble ? ` Last it said: ${helper.state.trouble}` : ''}`);
   if (door.answers.hubNotAnswering) says.push(`${door.answers.hubNotAnswering} visits reached this hub's door while the hub behind it did not answer.`);
   const outside = checks.addressFromOutside;

@@ -24,7 +24,7 @@ import {
 } from './remote-helper-file';
 import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSpawnOptions, type HelperSupervisor } from './remote-helper-process';
 import { relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
-import { certificateHeldFor, obtainCertificate, relayChainPath, relayKeyPath } from './remote-relay-certificate';
+import { certificateHeldFor, obtainCertificate, relayAuthorityPath, relayChainPath, relayKeyPath } from './remote-relay-certificate';
 import { createRelayLines, RELAY_PROGRAM, type RelayLines } from './remote-relay-process';
 import { nobodyListed, relayIsServing, relaySettings, STATUS_USER } from './remote-relay-settings';
 import { createRelayUpkeep } from './remote-relay-upkeep';
@@ -213,8 +213,9 @@ function relayLine(relay: string): HelperSupervisor {
       const statusPort = await freeLocalPort();
       statusPassword = randomBytes(24).toString('hex');
       hub = connector.hub;
+      await writeHelperFile(relayAuthorityPath(), connector.relayAuthority);
       await writeHelperFile(relayLinePath(relay), relaySettings({
-        connector, relay, doorPort, statusPort, statusPassword, keyPath: relayKeyPath(), chainPath: relayChainPath(),
+        connector, relay, doorPort, statusPort, statusPassword, keyPath: relayKeyPath(), chainPath: relayChainPath(), authorityPath: relayAuthorityPath(),
       }));
       return { path: program, secretFile: relayLinePath(relay), statusPort, home, doorPort };
     },
