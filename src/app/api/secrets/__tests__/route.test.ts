@@ -85,6 +85,7 @@ describe('GET /api/secrets', () => {
       immich_api_key: false,
       mealie_url: false,
       mealie_api_key: false,
+      mealie_link_url: false,
       microsoft_client_id: false,
     };
     vi.mocked(getSecretStatus).mockResolvedValue(mockStatus);

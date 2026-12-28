@@ -112,6 +112,21 @@ describe('getMealieContext', () => {
     expect(await getMealieContext()).toEqual({ baseUrl: 'http://mealie.local', groupSlug: 'home' });
   });
 
+  it('links to the address for phones when one is saved, and still calls Mealie at its own', async () => {
+    await readMealiePlan('2026-11-01', '2026-11-07');
+    secrets.values = { ...secrets.values, mealie_link_url: 'https://recipes.example.com/' };
+    expect(await getMealieContext()).toEqual({ baseUrl: 'https://recipes.example.com', groupSlug: 'home' });
+    // The plan read a moment ago still carries the old links, so it is not used again.
+    expect(await readMealiePlan('2026-11-01', '2026-11-07')).toMatchObject({ read: { baseUrl: 'https://recipes.example.com' } });
+    const called = vi.mocked(fetchWithTimeout).mock.calls.map(([url]) => String(url));
+    expect(called.every((url) => url.startsWith('http://mealie.local/'))).toBe(true);
+  });
+
+  it('passes over an address for phones that is not a web address', async () => {
+    secrets.values = { ...secrets.values, mealie_link_url: 'ftp://pantry' };
+    expect(await getMealieContext()).toEqual({ baseUrl: 'http://mealie.local', groupSlug: 'home' });
+  });
+
   it('says Mealie is not connected when nothing is saved', async () => {
     secrets.values = {};
     await expect(getMealieContext()).rejects.toMatchObject({ failure: 'not-set-up' });

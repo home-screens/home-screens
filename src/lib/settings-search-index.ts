@@ -269,7 +269,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
 
   { pageId: 'integrations', fieldId: 'integrations.google', labelKey: 'settings.integrationsPage.google.name', keywordKeys: ['settings.integrationsPage.google.calendarBand.title', 'settings.integrationsPage.google.photosBand.title', 'settings.integrationsPage.google.mapsBand.title', 'settings.integrationsPage.google.clientIdLabel', 'settings.integrationsPage.google.mapsKeyLabel', 'settings.integrationsPage.google.ownApp.title'] },
   { pageId: 'integrations', fieldId: 'integrations.immich', labelKey: 'settings.integrationsPage.immich.name' },
-  { pageId: 'integrations', fieldId: 'integrations.mealie', labelKey: 'settings.integrationsPage.mealie.name', keywordKeys: ['settings.integrationsPage.mealie.description'], keywords: ['recipes', 'meal plan', 'api token'] },
+  { pageId: 'integrations', fieldId: 'integrations.mealie', labelKey: 'settings.integrationsPage.mealie.name', keywordKeys: ['settings.integrationsPage.mealie.description', 'settings.integrationsPage.mealie.linkLabel'], keywords: ['recipes', 'meal plan', 'api token', 'docker'] },
   { pageId: 'integrations', fieldId: 'integrations.microsoft', labelKey: 'settings.integrationsPage.microsoft.name' },
   { pageId: 'integrations', fieldId: 'integrations.unsplash', labelKey: 'settings.integrationsPage.unsplash.name' },
   { pageId: 'integrations', fieldId: 'integrations.todoist', labelKey: 'settings.integrationsPage.todoist.name' },

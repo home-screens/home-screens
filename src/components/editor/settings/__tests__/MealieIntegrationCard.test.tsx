@@ -223,3 +223,34 @@ describe('the Mealie card', () => {
     expect(validateCalls()).toBe(0);
   });
 });
+
+describe('the address for phones', () => {
+  const linkBox = (view: ReturnType<typeof renderCard>['view']) =>
+    view.queryByPlaceholderText('e.g. https://recipes.example.com') as HTMLInputElement | null;
+
+  it('stays folded away until somebody asks for it', async () => {
+    answer(CONNECTED);
+    const { view } = renderCard();
+    expect(linkBox(view)).toBeNull();
+    fireEvent.click(view.getByTestId('mealie-link-toggle'));
+    expect(linkBox(view)).not.toBeNull();
+    await waitFor(() => expect(validateCalls()).toBe(1));
+  });
+
+  it('is open, showing the address, once one is saved', async () => {
+    answer({ ...CONNECTED, linkUrl: 'https://recipes.home' });
+    const { view } = renderCard({ mealie_url: true, mealie_api_key: true, mealie_link_url: true });
+    await waitFor(() => expect(linkBox(view)?.value).toBe('https://recipes.home'));
+  });
+
+  it('refuses words that are not a web address before saving them', async () => {
+    answer(CONNECTED);
+    const { view } = renderCard();
+    fireEvent.click(view.getByTestId('mealie-link-toggle'));
+    const box = linkBox(view)!;
+    fireEvent.change(box, { target: { value: 'ftp://pantry' } });
+    fireEvent.click(within(box.parentElement!).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(view.getByTestId('secret-check-mealie_link_url').textContent).toContain("doesn't look like a web address"));
+    expect(mocks.editorFetch.mock.calls.some(([url]) => url === '/api/secrets')).toBe(false);
+  });
+});

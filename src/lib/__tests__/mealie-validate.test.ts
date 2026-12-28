@@ -23,6 +23,11 @@ beforeEach(() => {
 });
 
 describe('validateMealieConnection', () => {
+  it('names the address saved for phones, whatever the check found', async () => {
+    secrets.values = { mealie_link_url: 'recipes.example.com/' };
+    expect(await validateMealieConnection()).toEqual({ ok: false, failure: 'not-set-up', linkUrl: 'http://recipes.example.com' });
+  });
+
   it('names the household and the address the hub uses', async () => {
     vi.mocked(fetchWithTimeout).mockImplementation(async (url) => (String(url).endsWith('/api/app/about')
       ? json(200, { version: 'v3.29.0' })

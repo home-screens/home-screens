@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChefHat, CircleCheck, CookingPot, RotateCw, TriangleAlert } from 'lucide-react';
+import { ChefHat, ChevronRight, CircleCheck, CookingPot, RotateCw, TriangleAlert } from 'lucide-react';
 import Button from '@/components/ui/Button';
-import SecretField, { type SecretStatus } from './shared/SecretField';
+import SecretField, { type SecretCheck, type SecretStatus } from './shared/SecretField';
 import IntegrationCard from './shared/IntegrationCard';
 import { getStatusInfo } from './shared/integration-status';
 import { checkMealie, type MealieCheck } from '@/hooks/useMealieCheck';
 import { settingsPath } from '@/lib/settings-route';
 import { editorFetch } from '@/lib/editor-fetch';
 import { loadMealPlanSource, saveMealPlanSource } from '@/lib/meal-client';
-import { mealieProblem, type MealieProblem } from '@/lib/meal-sources';
+import { mealieProblem, normalizeMealieUrl, type MealieProblem } from '@/lib/meal-sources';
 import { useTranslate, type TranslateFn } from '@/i18n';
 import Notice from '@/components/ui/Notice';
 import FieldHint from '@/components/ui/FieldHint';
@@ -31,13 +31,13 @@ interface Props {
   defaultOpen?: boolean;
 }
 
-/** What asked for a check: the card being shown, a save or a removal, or the Test button. */
-type CheckAsked = 'opening' | 'save' | 'test';
+/** What asked for a check: the card being shown, a save or a removal, the same for the address for phones, or the Test button. */
+type CheckAsked = 'opening' | 'save' | 'link' | 'test';
 
 /**
  * Where the meal plan lived when a save or a Test was answered: `null` when
- * the card was only being shown (it is not asked then) or the hub could not
- * say.
+ * the card was only being shown or the address for phones changed (it is not
+ * asked then), or the hub could not say.
  */
 type PlanHome = 'mealie' | 'home' | null;
 
@@ -55,6 +55,10 @@ const MEALS_PLAN_SOURCE = settingsPath({ kind: 'defaults', page: 'meals' }, { hi
  * whose token Mealie refuses are not "Connected"), and the address box shows
  * the saved address. A connected answer to a save or a Test goes on to ask
  * whether the meal plan should live in Mealie, while it does not yet.
+ *
+ * A second address, for the links phones and laptops follow, stays folded
+ * away until asked for or saved: only a hub that reaches Mealie by an address
+ * phones cannot open (a Docker container name) needs it.
  */
 export default function MealieIntegrationCard({ status, onSaved, defaultOpen }: Props) {
   const t = useTranslate('editor');
@@ -65,6 +69,8 @@ export default function MealieIntegrationCard({ status, onSaved, defaultOpen }: 
   // The saved address as the last check named it. Kept through a save, so
   // the box does not empty while the next check is on its way.
   const [savedUrl, setSavedUrl] = useState<string | undefined>(undefined);
+  const [savedLinkUrl, setSavedLinkUrl] = useState<string | undefined>(undefined);
+  const [linkOpen, setLinkOpen] = useState(!!status.mealie_link_url);
   // Only the newest check's answer counts: a slow one from before a save
   // must not land over the answer about what is saved now.
   const latest = useRef(0);
@@ -77,20 +83,23 @@ export default function MealieIntegrationCard({ status, onSaved, defaultOpen }: 
     // that may have answered long ago.
     const [check, plan] = await Promise.all([
       checkMealie(),
-      asked === 'opening'
+      asked === 'opening' || asked === 'link'
         ? null
         : loadMealPlanSource(editorFetch).then((source): PlanHome => (source === 'mealie' ? 'mealie' : 'home'), () => null),
     ]);
     if (n !== latest.current) return;
     setResult({ check, asked, plan, n });
     // A failed call to the hub says nothing about the address.
-    if (check.ok || check.failure !== 'network') setSavedUrl(check.url);
+    if (check.ok || check.failure !== 'network') {
+      setSavedUrl(check.url);
+      setSavedLinkUrl(check.linkUrl);
+    }
     setAsking(null);
   }, []);
 
   // Once as the card is shown, when there is an address to check (and once
   // only, even where React runs the effect twice).
-  const checkOnOpening = useRef(!!status.mealie_url);
+  const checkOnOpening = useRef(!!status.mealie_url || !!status.mealie_link_url);
   useEffect(() => {
     if (!checkOnOpening.current) return;
     checkOnOpening.current = false;
@@ -103,6 +112,18 @@ export default function MealieIntegrationCard({ status, onSaved, defaultOpen }: 
     onSaved();
     void runCheck('save');
   }, [onSaved, runCheck]);
+
+  // The check is how the box learns the address as the hub will use it.
+  const linkSaved = useCallback(() => {
+    onSaved();
+    void runCheck('link');
+  }, [onSaved, runCheck]);
+
+  const checkLink = useCallback(async (value: string): Promise<SecretCheck> => (
+    normalizeMealieUrl(value)
+      ? { ok: true }
+      : { ok: false, message: t('settings.integrationsPage.mealie.result.bad-address.title'), allowAnyway: false }
+  ), [t]);
 
   // While the meal plan lives in Mealie, removing the address or the token
   // takes the plan off the wall and the phone: ask first.
@@ -164,6 +185,33 @@ export default function MealieIntegrationCard({ status, onSaved, defaultOpen }: 
           onSaved={saved}
           removeQuestion={removeQuestion}
         />
+        <div>
+          <button
+            type="button"
+            onClick={() => setLinkOpen((open) => !open)}
+            aria-expanded={linkOpen}
+            data-testid="mealie-link-toggle"
+            className="flex items-center gap-1.5 text-left text-xs text-hs-text-muted hover:text-hs-text-body transition-colors"
+          >
+            <ChevronRight className={`w-3.5 h-3.5 shrink-0 transition-transform ${linkOpen ? 'rotate-90' : ''}`} aria-hidden />
+            {t('settings.integrationsPage.mealie.linkToggle')}
+          </button>
+          {linkOpen && (
+            <div className="mt-3">
+              <SecretField
+                label={t('settings.integrationsPage.mealie.linkLabel')}
+                secretKey="mealie_link_url"
+                placeholder={t('settings.integrationsPage.mealie.linkPlaceholder')}
+                helpText={t('settings.integrationsPage.mealie.linkHelp')}
+                status={!!status.mealie_link_url}
+                onSaved={linkSaved}
+                validate={checkLink}
+                plainText
+                savedValue={status.mealie_link_url ? savedLinkUrl : undefined}
+              />
+            </div>
+          )}
+        </div>
         <div className="pt-3.5 border-t border-hs-border-strong/60 space-y-2.5">
           <div className="flex items-center gap-2.5">
             <Button variant="secondary" onClick={() => void runCheck('test')} disabled={testing} className="inline-flex items-center gap-1.5">

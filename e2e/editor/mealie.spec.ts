@@ -80,6 +80,34 @@ test('a passing Test shows the saved address and asks to plan in Mealie, which m
   await expect(choice.getByRole('button', { name: /^Mealie/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('an address for phones, folded away until asked for, is where links to Mealie go', async ({ page, request }) => {
+  mealie = await startFakeMealie(fakeEntriesWithWeekMeals());
+  await connectFakeMealie(request, mealie);
+  await page.goto(API_KEYS);
+  const card = page.locator('[data-field-id="integrations.mealie"]');
+  await card.locator('button[aria-expanded]').first().click();
+  const box = card.getByPlaceholder('e.g. https://recipes.example.com');
+  await expect(box).toHaveCount(0);
+  await card.getByTestId('mealie-link-toggle').click();
+  await box.fill('https://recipes.home.example/');
+  await box.locator('xpath=..').getByRole('button', { name: 'Save' }).click();
+  // Shown back the way the hub will use it.
+  await expect(box).toHaveValue('https://recipes.home.example');
+
+  // Still open, with the address, when the page is opened again.
+  await page.reload();
+  await expect(async () => {
+    if (!(await box.isVisible())) await card.locator('button[aria-expanded]').first().click();
+    await expect(box).toHaveValue('https://recipes.home.example', { timeout: 2_000 });
+  }).toPass();
+
+  const plan = await (await request.get('/api/meals/data')).json();
+  expect(plan.mealie.meals.length).toBeGreaterThan(0);
+  for (const meal of plan.mealie.meals) expect(meal.recipeUrl).toMatch(/^https:\/\/recipes\.home\.example\/g\//);
+  const shopping = await (await request.get('/api/mealie/shopping')).json();
+  expect(shopping.baseUrl).toBe('https://recipes.home.example');
+});
+
 test('Suggest in the planner window fills only the empty dinners in Mealie, and Undo takes them back', async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);

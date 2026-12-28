@@ -39,7 +39,7 @@ export interface LookAhead {
   anchor: Date;
   /** An arrow (or a swipe) went past the end of the reach a moment ago: which end. */
   limit: 'back' | 'forward' | null;
-  /** For the module's root: a sideways swipe steps the week, and any touch keeps it there. */
+  /** For the module's root: a sideways swipe steps the week (unless the module fills the screen), and any touch keeps it there. */
   rootProps: LookAheadRootProps;
 }
 
@@ -139,7 +139,8 @@ export function useLookAhead({ step: stepIn, enabled, remote = false, today, mod
   // Taps switched off or another view picked: back to now.
   useEffect(() => { home(); }, [on, steppable, stepKey, home]);
   // A module shown on every screen stays mounted through a screen change.
-  const screenId = useRotation()?.activeScreenId ?? null;
+  const rotation = useRotation();
+  const screenId = rotation?.activeScreenId ?? null;
   useEffect(() => { home(); }, [screenId, home]);
   useEffect(() => () => {
     clearTimer();
@@ -158,8 +159,10 @@ export function useLookAhead({ step: stepIn, enabled, remote = false, today, mod
   }, [away, touched]);
 
   // A sideways swipe on the module steps the week: left for later, right for
-  // earlier. A vertical scroll cancels the pointer.
-  const rootProps: LookAheadRootProps = useOwnedSwipe(on, forward, back, touched);
+  // earlier. A vertical scroll cancels the pointer. A module that fills the
+  // screen leaves the swipe to change screens, and its arrows step the week;
+  // where a swipe changes no screen, it steps the week there too.
+  const rootProps: LookAheadRootProps = useOwnedSwipe(on, forward, back, touched, rotation?.swipeChangesScreen ?? false);
 
   // Stepped away and borrowed at once: both together, so coming back to now
   // narrows to the borrowed view's days rather than dropping them.

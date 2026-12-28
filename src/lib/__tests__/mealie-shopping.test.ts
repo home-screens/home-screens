@@ -56,6 +56,15 @@ describe('mealie-shopping', () => {
   /** How many times the household's lists were read from Mealie. */
   const listReads = () => json.mock.calls.filter(([path]) => path === LISTS).length;
 
+  it('opens the lists at the address for phones, with or without an answer from Mealie', async () => {
+    vi.mocked(requireMealieConfig).mockResolvedValue({ url: 'http://mealie:9000', apiKey: 'k', linkUrl: 'https://recipes.example.com' });
+    household({ 'list-g': { name: 'Groceries', items: [] } });
+    expect(await readMealieShopping(undefined)).toMatchObject({ status: 'ok', baseUrl: 'https://recipes.example.com' });
+    clearMealieShoppingCache();
+    json.mockRejectedValue(new MealieError('unreachable', 'Mealie did not answer'));
+    expect(await readMealieShopping(undefined)).toMatchObject({ status: 'failed', baseUrl: 'https://recipes.example.com' });
+  });
+
   describe('setMealieShoppingItemChecked', () => {
     it('sends the whole item back: an update carrying only the tick blanks the name', async () => {
       json.mockResolvedValueOnce(TOWELS as never).mockResolvedValueOnce({ updatedItems: [] } as never);

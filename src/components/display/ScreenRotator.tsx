@@ -560,15 +560,19 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     [openedScreen, pinnedShowing, displayW, displayH],
   );
 
+  // Also true on an opened or pinned screen, where a swipe goes back to the rotation.
+  const swipeChangesScreen = (settings.swipeEnabled ?? true) && dockScreens.some((s) => s.id !== renderedScreenId);
+
   const rotationState = useMemo<RotationState>(
     () => ({
       screens: dockScreens,
       allScreens: dockAllScreens,
       activeScreenId: renderedScreenId,
       showScreen,
+      swipeChangesScreen,
       ...(showDots ? { dotsWidth: paginationDotsWidth(dockScreens.length) } : {}),
     }),
-    [dockScreens, dockAllScreens, renderedScreenId, showScreen, showDots],
+    [dockScreens, dockAllScreens, renderedScreenId, showScreen, swipeChangesScreen, showDots],
   );
 
   // Status reports name the takeover screen when one is pinned, so the

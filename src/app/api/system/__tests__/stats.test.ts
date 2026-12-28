@@ -80,6 +80,7 @@ beforeEach(() => {
     immich_api_key: false,
     mealie_url: false,
     mealie_api_key: false,
+    mealie_link_url: false,
     microsoft_client_id: false,
   });
 
@@ -284,6 +285,7 @@ describe('GET /api/system/stats - app stats', () => {
       immich_api_key: false,
       mealie_url: false,
       mealie_api_key: false,
+      mealie_link_url: false,
       microsoft_client_id: false,
     });
 

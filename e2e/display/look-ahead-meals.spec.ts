@@ -2,7 +2,8 @@ import { test, expect } from '../fixtures';
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { putConfig, seedMeals } from '../helpers/api';
-import { buildModuleInstance } from '../helpers/module-fixtures';
+import { renderOnDisplay } from '../helpers/display';
+import { buildModuleInstance, matrixSettings } from '../helpers/module-fixtures';
 import { WALL_SCROLL_IDLE_MS } from '@/lib/wall-scroll';
 import { formatDayRange } from '@/i18n/formatters';
 
@@ -313,4 +314,48 @@ test('the Grocery List has no arrows and keeps this week\'s list', async ({ page
   await expect(mod.getByText('Peanuts')).toHaveCount(0);
   await expect(mod.getByText('Ricotta')).toHaveCount(0);
   await expect(mod.getByTestId('look-ahead-bar')).toHaveCount(0);
+});
+
+test.describe('a sideways swipe on a meal planner that fills the screen', () => {
+  const open = async (page: Page, request: APIRequestContext, others: number) => {
+    await seedWeeks(request);
+    const meals = buildModuleInstance('fullscreen-meal-planner', { view: 'week', interactive: true });
+    const clocks = Array.from({ length: others }, (_, i) => {
+      const clock = buildModuleInstance('clock', {});
+      clock.id = `clock-${i}`;
+      return makeScreen(`other-${i}`, `Other ${i}`, [clock]);
+    });
+    await renderOnDisplay(page, request, baseConfig({
+      screens: [makeScreen('meals', 'Meals', [meals]), ...clocks],
+      settings: { ...matrixSettings(), rotationIntervalMs: 3_600_000 },
+    }));
+    const mod = page.locator(`[data-module-id="${meals.id}"]`);
+    await expect(mod.getByTestId('look-ahead-forward')).toBeVisible();
+    const box = (await mod.boundingBox())!;
+    const swipe = async (dx: number) => {
+      const x = box.x + box.width / 2 - dx / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y, { steps: 5 });
+      await page.mouse.up();
+    };
+    return { mod, swipe };
+  };
+
+  test('changes screens, on another week as well, and the arrows step the week', async ({ page, request }) => {
+    const { mod, swipe } = await open(page, request, 1);
+    await mod.getByTestId('look-ahead-forward').click();
+    await expect(mod.getByTestId('look-ahead-home')).toBeVisible();
+    await swipe(-300);
+    await expect(page.locator('[data-module-id="clock-0"]')).toBeVisible();
+    await expect(mod).toHaveCount(0);
+  });
+
+  test('steps the week where there is no other screen', async ({ page, request }) => {
+    const { mod, swipe } = await open(page, request, 0);
+    await expect(mod.getByTestId('look-ahead-home')).toHaveCount(0);
+    await swipe(-300);
+    await expect(mod.getByTestId('look-ahead-home')).toBeVisible();
+  });
 });

@@ -6,7 +6,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { addDays } from 'date-fns';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { LOOK_AHEAD_LIMIT_NOTICE_MS, useLookAhead, useLookAheadCommands } from '../useLookAhead';
-import { SWIPE_OWNER_ATTR } from '../useOwnedSwipe';
+import { ownsSwipe, SWIPE_OWNER_ATTR } from '../useOwnedSwipe';
 import { calendarLookAhead, daySteps } from '@/lib/look-ahead';
 import { WALL_SCROLL_IDLE_MS } from '@/lib/wall-scroll';
 import { releaseRotationHold, rotationIsHeld } from '@/lib/interaction-hold';
@@ -92,6 +92,36 @@ describe('useLookAhead', () => {
     // With taps off the module does not claim the swipe.
     const off = renderHook(() => useLookAhead({ step: WEEK, enabled: false, today: TODAY }));
     expect(off.result.current.rootProps).toEqual({});
+  });
+
+  /* On a screen that is all meal planner there was nowhere left to swipe to the next screen. */
+  describe('on a module that fills the screen', () => {
+    const swipeOn = (width: number, height: number, swipeChangesScreen: boolean) => {
+      const { result } = renderHook(() => useLookAhead({ step: WEEK, enabled: true, today: TODAY }), {
+        wrapper: ({ children }: { children: ReactNode }) => createElement(RotationProvider, { value: { ...rotation('s1'), swipeChangesScreen } }, children),
+      });
+      const root = document.createElement('div');
+      root.setAttribute(SWIPE_OWNER_ATTR, result.current.rootProps[SWIPE_OWNER_ATTR]!);
+      root.getBoundingClientRect = () => ({ width, height }) as DOMRect;
+      act(() => {
+        const props = result.current.rootProps;
+        const at = { isPrimary: true, clientY: 400, pointerId: 1, currentTarget: root };
+        props.onPointerDown!({ ...at, clientX: 500, timeStamp: 1000 } as unknown as ReactPointerEvent);
+        props.onPointerUp!({ ...at, clientX: 200, timeStamp: 1200 } as unknown as ReactPointerEvent);
+      });
+      return { offset: result.current.offset, owns: ownsSwipe(root) };
+    };
+    const { innerWidth: w, innerHeight: h } = window;
+
+    it('leaves the swipe to change screens', () => {
+      expect(swipeOn(w * 0.94, h * 0.88, true)).toEqual({ offset: 0, owns: false });
+    });
+
+    it('keeps it with room beside or below, or where a swipe changes no screen', () => {
+      expect(swipeOn(w * 0.94, h * 0.6, true)).toEqual({ offset: 1, owns: true });
+      expect(swipeOn(w * 0.6, h * 0.94, true)).toEqual({ offset: 1, owns: true });
+      expect(swipeOn(w, h, false)).toEqual({ offset: 1, owns: true });
+    });
   });
 
   it('stops at the reach either way', () => {

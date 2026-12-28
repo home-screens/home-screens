@@ -16,7 +16,7 @@ In the editor, drag **Meal Planner** from the **Personal** group onto a screen. 
 
 The planner is empty until you add meals, which you do on a phone or in the editor with **Edit meal plan** in the module's settings (the Full-Screen Meal Planner has it too).
 
-On a touchscreen, the week and the list have arrows at the top (or a sideways swipe) to see next week's plan, and back: eight weeks either way, or, while the plan lives in Mealie, three weeks ahead and one back. **Back to this week** comes straight back, and a minute after the last touch the planner slides back to this week on its own. The week your meal plan starts on is its own setting, apart from the calendars'.
+On a touchscreen, the week and the list have arrows at the top (or a sideways swipe) to see next week's plan, and back: eight weeks either way, or, while the plan lives in Mealie, three weeks ahead and one back.<!-- unreleased: the rest of 1.18 --> When the meal planner fills the screen, a swipe changes screens instead, and the arrows change the week.<!-- /unreleased --> **Back to this week** comes straight back, and a minute after the last touch the planner slides back to this week on its own. The week your meal plan starts on is its own setting, apart from the calendars'.
 
 {% screenshot name="display-meals" caption="The Full-Screen Meal Planner on the wall." /%}
 
@@ -75,7 +75,7 @@ The gear on the Meals tab, and the **Meals** page in the editor's Settings, edit
 If your family keeps its recipes in [Mealie](https://mealie.io), Home Screens can use them directly. Your recipe library stays in Mealie: nothing is copied over.
 
 1. In Mealie, open your profile, then **API Tokens**, and make a new token. The meal plan Home Screens shows is the one for the household of the person who made the token.
-2. In the editor, go to **Settings > API keys**, fill in the **Mealie** card with your Mealie address (for example `http://192.168.1.20:9925`) and the token, and press **Test**. It says which household it found.
+2. In the editor, go to **Settings > API keys**, fill in the **Mealie** card with your Mealie address (for example `http://192.168.1.20:9925`) and the token, and press **Test**. It says which household it found.<!-- unreleased: the rest of 1.18 --> If phones open Mealie at another address, see [below](#mealie-address-for-phones).<!-- /unreleased -->
 3. The card then asks **Use Mealie for your meal plan?** Press **Use Mealie**. You can also switch later, or switch back, in **Settings > Meals** (or the gear on the phone's Meals tab), under **Your meal plan lives in**.
 
 From then on:
@@ -101,6 +101,12 @@ From then on:
 - If you keep more than one list in Mealie, pick the one you shop from at the top of the Grocery tab. It is one choice for the whole family: the phone, the editor and voice ("what's on the grocery list?") all use that list, and the tab says so with an **Undo**. Until anyone picks, it is the list you made first.
 
 If Mealie stops answering, the wall keeps showing the last plan it had, and planning waits until Mealie is back. Switching back to **Home Screens** brings back the plan you had before; nothing in it was changed while Mealie was in charge.
+
+<!-- unreleased: the rest of 1.18 -->
+### When phones open Mealie at another address {% #mealie-address-for-phones %}
+
+Home Screens uses the server URL to talk to Mealie, and also for the links and QR codes that open a recipe or a list in Mealie. If Home Screens and Mealie run together in Docker, the server URL may be a container name such as `http://mealie:9000`, which a phone can't open. In the **Mealie** card, open **Phones open Mealie at a different address**, type the address you use on your phone (for example `http://192.168.1.20:9925` or `https://recipes.example.com`) and press **Save**. Links change to it within a couple of minutes. Leave it empty if your phones open Mealie at the server URL.
+<!-- /unreleased -->
 
 Mealie 2.0 or newer is needed. Only want the meals on your calendar? Mealie 3.29 and newer can share the meal plan as a calendar link, which you can add on the [Calendar page](/docs/calendars) like any other.
 

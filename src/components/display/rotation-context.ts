@@ -29,6 +29,8 @@ export interface RotationState {
    * share the foot of the screen with them. Absent where none are drawn.
    */
   dotsWidth?: number;
+  /** A sideways swipe leads to another screen: swiping is on and there is one to go to. */
+  swipeChangesScreen?: boolean;
 }
 
 const RotationContext = createContext<RotationState | null>(null);

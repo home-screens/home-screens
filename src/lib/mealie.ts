@@ -4,6 +4,7 @@ import { createLastGoodCache, createTTLCache, type FetchRetryOptions } from './a
 import { fetchHomeServer } from './home-server-fetch';
 import { compareMealieEntries, type MealieContext } from './mealie-map';
 import { mealiePlanRevision } from './meals-hub-revision';
+import { normalizeMealieUrl } from './meal-sources';
 
 /**
  * The hub's side of a connected Mealie (https://mealie.io): where it is, how
@@ -133,36 +134,32 @@ export class MealieError extends Error {
 // ── Connection ──
 
 export interface MealieConfig {
+  /** Where the hub reaches Mealie: every call goes here. */
   url: string;
   apiKey: string;
+  /**
+   * Where a phone or a laptop opens Mealie, when that is somewhere else: a
+   * hub in Docker may reach it by a container name no phone can open. Only
+   * for links; the hub never calls it.
+   */
+  linkUrl?: string;
 }
 
-/**
- * The address as a base to put `/api/...` after: trailing slashes go, and so
- * does a pasted `/api` or `/docs`, which is what people copy from Mealie's own
- * help pages. Null when it is not an http(s) address at all.
- */
-export function normalizeMealieUrl(raw: string): string | null {
-  const trimmed = raw.trim();
-  // Another scheme (ftp://) is refused, not read as a host called "ftp".
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return null;
-  let parsed: URL;
-  try {
-    parsed = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-  const path = parsed.pathname.replace(/\/+$/, '').replace(/\/(api|docs)$/i, '');
-  return `${parsed.protocol}//${parsed.host}${path}`;
+/** The address links to Mealie start with. */
+export function mealieLinkBase(cfg: MealieConfig): string {
+  return cfg.linkUrl ?? cfg.url;
 }
 
 export async function getMealieConfig(): Promise<MealieConfig | null> {
-  const [rawUrl, apiKey] = await Promise.all([getSecret('mealie_url'), getSecret('mealie_api_key')]);
+  const [rawUrl, apiKey, rawLinkUrl] = await Promise.all([
+    getSecret('mealie_url'), getSecret('mealie_api_key'), getSecret('mealie_link_url'),
+  ]);
   if (!rawUrl || !apiKey) return null;
   const url = normalizeMealieUrl(rawUrl);
   if (!url) throw new MealieError('bad-address', 'The Mealie address is not a web address');
-  return { url, apiKey: apiKey.trim() };
+  // An address for links that is not a web address is passed over: it must never take the plan down.
+  const linkUrl = rawLinkUrl ? normalizeMealieUrl(rawLinkUrl) : null;
+  return { url, apiKey: apiKey.trim(), ...(linkUrl ? { linkUrl } : {}) };
 }
 
 export async function requireMealieConfig(): Promise<MealieConfig> {
@@ -171,9 +168,12 @@ export async function requireMealieConfig(): Promise<MealieConfig> {
   return cfg;
 }
 
-/** Keys caches by connection, so a new address or key never answers from the old one's copy. */
+/**
+ * Keys caches by connection, so a new address or key never answers from the
+ * old one's copy. The address for links counts too: cached reads carry it.
+ */
 export function mealieConnectionKey(cfg: MealieConfig): string {
-  return `${cfg.url}#${createHash('sha256').update(cfg.apiKey).digest('hex').slice(0, 12)}`;
+  return `${cfg.url}#${createHash('sha256').update(cfg.apiKey).digest('hex').slice(0, 12)}${cfg.linkUrl ? `#${cfg.linkUrl}` : ''}`;
 }
 
 /** The header Mealie reads its key from; never carried to another server by a redirect. */
@@ -256,7 +256,12 @@ export function mealieMajorVersion(version: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-export type MealieValidation =
+export type MealieValidation = MealieConnectionCheck & {
+  /** The address saved for links, the same way as `url`. Absent when none is saved. */
+  linkUrl?: string;
+};
+
+type MealieConnectionCheck =
   /**
    * `url`: the saved address, as the hub uses it when it is a web address and
    * as typed when it is not, so the family can check it for a typo. Absent
@@ -271,14 +276,23 @@ export type MealieValidation =
  * that is decided by whoever made the key.
  */
 export async function validateMealieConnection(): Promise<MealieValidation> {
+  const [check, linkUrl] = await Promise.all([checkConnection(), savedAddress('mealie_link_url')]);
+  return linkUrl ? { ...check, linkUrl } : check;
+}
+
+async function checkConnection(): Promise<MealieConnectionCheck> {
   let cfg: MealieConfig | null;
+  const saved = async () => {
+    const url = await savedAddress('mealie_url');
+    return url ? { url } : {};
+  };
   try {
     cfg = await getMealieConfig();
   } catch (err) {
-    if (err instanceof MealieError && err.failure === 'bad-address') return { ok: false, failure: 'bad-address', ...(await savedAddress()) };
+    if (err instanceof MealieError && err.failure === 'bad-address') return { ok: false, failure: 'bad-address', ...(await saved()) };
     throw err;
   }
-  if (!cfg) return { ok: false, failure: 'not-set-up', ...(await savedAddress()) };
+  if (!cfg) return { ok: false, failure: 'not-set-up', ...(await saved()) };
   const url = cfg.url;
 
   let version: string;
@@ -305,10 +319,10 @@ export async function validateMealieConnection(): Promise<MealieValidation> {
   }
 }
 
-/** The address saved for Mealie with no working connection to go with it: as the hub would use it, or as typed. */
-async function savedAddress(): Promise<{ url?: string }> {
-  const raw = (await getSecret('mealie_url'))?.trim();
-  return raw ? { url: normalizeMealieUrl(raw) ?? raw } : {};
+/** A saved address as the hub would use it, or as typed when it is not a web address. */
+async function savedAddress(key: 'mealie_url' | 'mealie_link_url'): Promise<string | undefined> {
+  const raw = (await getSecret(key))?.trim();
+  return raw ? normalizeMealieUrl(raw) ?? raw : undefined;
 }
 
 // ── Who the key belongs to (for recipe page links) ──
@@ -324,11 +338,11 @@ async function getMealieUser(cfg: MealieConfig): Promise<MealieUser> {
   return user;
 }
 
-/** Where a recipe's links point: Mealie's address and the group its pages live under. */
+/** Where a recipe's links point: Mealie's address for links and the group its pages live under. */
 export async function getMealieContext(cfg?: MealieConfig): Promise<MealieContext> {
   const conn = cfg ?? await requireMealieConfig();
   const user = await getMealieUser(conn);
-  return { baseUrl: conn.url, groupSlug: user.groupSlug };
+  return { baseUrl: mealieLinkBase(conn), groupSlug: user.groupSlug };
 }
 
 // ── The meal plan ──

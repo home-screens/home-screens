@@ -17,6 +17,7 @@ export type SecretKey =
   | 'immich_api_key'
   | 'mealie_url'
   | 'mealie_api_key'
+  | 'mealie_link_url'
   | 'microsoft_client_id';
 
 type SecretsStore = Partial<Record<SecretKey, string>>;
@@ -38,6 +39,7 @@ const ALL_KEYS: SecretKey[] = [
   'immich_api_key',
   'mealie_url',
   'mealie_api_key',
+  'mealie_link_url',
   'microsoft_client_id',
 ];
 
