@@ -1,0 +1,59 @@
+/**
+ * What the service hands a hub to connect with. There are two kinds, and
+ * which one a hub gets is the service's choice:
+ *
+ *   cloudflared   a tunnel at Cloudflare. A visit is unlocked there and sent
+ *                 on to the hub.
+ *   frp           a line to each of the service's own relays (`frpc`). A
+ *                 visit passes the relay still locked and is unlocked here,
+ *                 so the hub also holds a certificate for its address
+ *                 (`remote-relay-certificate.ts`).
+ *
+ * Every field is checked before it is believed: some of them end up in a
+ * settings file for a program the hub runs. Pure.
+ */
+
+export interface TunnelConnector {
+  kind: 'cloudflared';
+  /** The secret the helper signs in with. */
+  token: string;
+}
+
+export interface RelayConnector {
+  kind: 'frp';
+  /** The name to look up for the relays. The hub connects to every address listed there. */
+  join: string;
+  /** The one address this hub may serve, such as `smith.example`, and the name it serves it under. */
+  host: string;
+  hub: string;
+  /** Shown to each relay. The secret of this kind. */
+  pass: string;
+  /** When the pass runs out. A new one is asked for well before. */
+  passUntil: number;
+}
+
+export type Connector = TunnelConnector | RelayConnector;
+export type ConnectorKind = Connector['kind'];
+
+/** One run of base64, with nothing that could be read as anything else. */
+const TUNNEL_TOKEN = /^[A-Za-z0-9+/_=-]{16,4096}$/;
+const RELAY_PASS = /^v1\.[A-Za-z0-9_-]{16,4000}\.[A-Za-z0-9_-]{16,200}$/;
+const HUB_ID = /^[A-Za-z0-9-]{8,64}$/;
+/** A whole name in lower case, never a bare word and never a number address. */
+const HOST = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
+
+export const isHostName = (value: unknown): value is string => typeof value === 'string' && HOST.test(value);
+
+/** `newer` is a kind this release has never heard of: the service is ahead of it. Null is no answer at all. */
+export function readConnector(value: unknown): Connector | 'newer' | null {
+  if (!value || typeof value !== 'object') return null;
+  const { kind, token, join, host, hub, pass, passUntil } = value as Record<string, unknown>;
+  if (kind === 'cloudflared') return typeof token === 'string' && TUNNEL_TOKEN.test(token) ? { kind, token } : null;
+  if (kind === 'frp') {
+    if (!isHostName(join) || !isHostName(host)) return null;
+    if (typeof hub !== 'string' || !HUB_ID.test(hub) || typeof pass !== 'string' || !RELAY_PASS.test(pass)) return null;
+    if (typeof passUntil !== 'number' || !Number.isFinite(passUntil)) return null;
+    return { kind, join, host, hub, pass, passUntil };
+  }
+  return typeof kind === 'string' && kind !== '' ? 'newer' : null;
+}

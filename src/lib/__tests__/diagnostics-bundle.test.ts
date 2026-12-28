@@ -79,6 +79,7 @@ function minimalInput(): BundleInput {
       failedUpdate: null,
     },
     errorsSummary: 'No ERROR lines in last 500 journal entries.\n',
+    remoteAccess: null,
   };
 }
 
@@ -98,6 +99,16 @@ describe('composeDiagnosticsBundle', () => {
     expect(entries).toContain('updates.json');
     expect(entries).toContain('errors-summary.txt');
     expect(entries).toContain('README.md');
+  });
+
+  it('has how remote access is doing on a hub that uses it, and not a word of it on one that does not', async () => {
+    const without = minimalInput();
+    expect(await collectZipEntries(composeDiagnosticsBundle(without))).not.toContain('remote-access.json');
+    expect(await readZipEntry(composeDiagnosticsBundle(without), 'README.md')).not.toContain('remote-access');
+    const used = { ...without, remoteAccess: { report: '{"wanted":true}', history: 'what happened\n' } };
+    expect(await readZipEntry(composeDiagnosticsBundle(used), 'remote-access.json')).toBe('{"wanted":true}');
+    expect(await readZipEntry(composeDiagnosticsBundle(used), 'logs/remote-access-history.log')).toBe('what happened\n');
+    expect(await readZipEntry(composeDiagnosticsBundle(used), 'README.md')).toContain('`remote-access.json`');
   });
 
   it('emits one subdirectory per display with status/hw/browser/console files', async () => {

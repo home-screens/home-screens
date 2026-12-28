@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { gzipSync } from 'zlib';
 import {
-  checkPinnedHelper, fetchPinnedHelper, hasHelperSecret, helperSecretPath, pinnedHelperPath, remoteHelperDir,
-  removeHelperSecret, removeRemoteHelperDir, saveHelperSecret, type HelperFetch,
+  checkPinnedHelper, fetchPinnedHelper, helperSecretPath, pinnedHelperPath, relayLinePath, remoteHelperDir, removeConnector,
+  removeRemoteHelperDir, saveConnector, savedConnectorKind, savedRelayConnector, writeHelperFile, type HelperFetch,
 } from '../remote-helper-file';
 import type { PinnedHelper } from '../remote-helper-release';
 
@@ -132,7 +133,7 @@ describe('fetching the remote access helper', () => {
     await fs.writeFile(leftBehind, 'half');
     const yesterday = new Date(Date.now() - 24 * 60 * 60_000);
     await fs.utimes(leftBehind, yesterday, yesterday);
-    await saveHelperSecret('kept-secret-kept-secret');
+    await saveConnector({ kind: 'cloudflared', token: 'kept-secret-kept-secret' });
     await fetchPinnedHelper(HELPER, github(BYTES).fetchImpl);
     expect(await inDir()).toEqual(['cloudflared-linux-arm64-9.9.9', 'secret']);
   });
@@ -187,9 +188,9 @@ describe('checking the helper before it runs', () => {
 
 describe('the helper\'s secret', () => {
   it('is kept in a file only the hub can read', async () => {
-    expect(await hasHelperSecret()).toBe(false);
-    await saveHelperSecret('eyJhIjoic2VjcmV0In0');
-    expect(await hasHelperSecret()).toBe(true);
+    expect(await savedConnectorKind()).toBeNull();
+    await saveConnector({ kind: 'cloudflared', token: 'eyJhIjoic2VjcmV0In0' });
+    expect(await savedConnectorKind()).toBe('cloudflared');
     expect((await fs.readFile(helperSecretPath(), 'utf8')).trim()).toBe('eyJhIjoic2VjcmV0In0');
     expect(await mode(helperSecretPath())).toBe(0o600);
     expect(await mode(remoteHelperDir())).toBe(0o700);
@@ -197,17 +198,17 @@ describe('the helper\'s secret', () => {
   });
 
   it('is replaced whole by a newer one', async () => {
-    await saveHelperSecret('first-secret-first-secret');
-    await saveHelperSecret('second-secret-second-secret');
+    await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });
+    await saveConnector({ kind: 'cloudflared', token: 'second-secret-second-secret' });
     expect((await fs.readFile(helperSecretPath(), 'utf8')).trim()).toBe('second-secret-second-secret');
     expect(await mode(helperSecretPath())).toBe(0o600);
   });
 
   it('goes when it is removed, and with the folder on stop and remove', async () => {
-    await saveHelperSecret('first-secret-first-secret');
-    await removeHelperSecret();
-    expect(await hasHelperSecret()).toBe(false);
-    await saveHelperSecret('first-secret-first-secret');
+    await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });
+    await removeConnector();
+    expect(await savedConnectorKind()).toBeNull();
+    await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });
     await fetchPinnedHelper(HELPER, github(BYTES).fetchImpl);
     await removeRemoteHelperDir();
     await expect(fs.stat(remoteHelperDir())).rejects.toThrow();
@@ -225,5 +226,72 @@ describe('the helper folder and a backup', () => {
     for (const name of backupCode) {
       expect(await fs.readFile(path.join(lib, name), 'utf8'), name).not.toMatch(/remote-helper|remoteHelperDir|helperSecretPath/);
     }
+  });
+});
+
+describe('a helper that comes in an archive', () => {
+  const block = (name: string, body: Buffer) => {
+    const head = Buffer.alloc(512);
+    head.write(name, 0);
+    head.write(`${body.length.toString(8).padStart(11, '0')}\0`, 124);
+    return Buffer.concat([head, body, Buffer.alloc((512 - (body.length % 512)) % 512)]);
+  };
+  const FOLDER = 'frp_9.9.9_linux_arm64';
+  const archive = (program: Buffer) => gzipSync(Buffer.concat([
+    block(`${FOLDER}/`, Buffer.alloc(0)), block(`${FOLDER}/frps`, Buffer.alloc(70_000, 'x')), block(`${FOLDER}/frpc`, program), block(`${FOLDER}/LICENSE`, Buffer.from('words')), Buffer.alloc(1024),
+  ]));
+  const packed = (bytes: Buffer): PinnedHelper => ({
+    ...HELPER, asset: 'frpc-linux-arm64', packed: { size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), member: `${FOLDER}/frpc` },
+  });
+
+  it('is unpacked into place, beside the other one, with nothing left over', async () => {
+    await writeHelperFile(pinnedHelperPath(HELPER), 'the other helper').catch(async () => { await fs.mkdir(remoteHelperDir(), { recursive: true }); await writeHelperFile(pinnedHelperPath(HELPER), 'the other helper'); });
+    await fs.writeFile(path.join(remoteHelperDir(), 'frpc-linux-arm64-9.9.8'), 'an older one');
+    const bytes = archive(BYTES);
+    const helper = packed(bytes);
+    expect(await fetchPinnedHelper(helper, github(bytes).fetchImpl)).toEqual({ ok: true, path: pinnedHelperPath(helper) });
+    expect(await fs.readFile(pinnedHelperPath(helper))).toEqual(BYTES);
+    expect(await mode(pinnedHelperPath(helper))).toBe(0o755);
+    expect(await checkPinnedHelper(helper)).toBe('real');
+    expect(await inDir()).toEqual(['cloudflared-linux-arm64-9.9.9', 'frpc-linux-arm64-9.9.9']);
+  });
+
+  it('is refused when the archive is not the real one, before anything in it is read', async () => {
+    const bytes = archive(BYTES);
+    const other = Buffer.from(bytes);
+    other[other.length - 1] ^= 1;
+    expect(await fetchPinnedHelper(packed(bytes), github(other).fetchImpl)).toEqual({ ok: false, problem: 'notReal' });
+    expect(await inDir()).toEqual([]);
+  });
+
+  it('is refused when the program inside is not the pinned one', async () => {
+    const bytes = archive(Buffer.from('something else'));
+    expect((await fetchPinnedHelper(packed(bytes), github(bytes).fetchImpl)).ok).toBe(false);
+    expect(await inDir()).toEqual([]);
+  });
+});
+
+describe('what the hub was handed for the relays', () => {
+  const RELAY = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, passUntil: 9e12 } as const;
+
+  it('takes the place of the other secret, and the other way round, in a file only the hub can read', async () => {
+    await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });
+    await saveConnector(RELAY);
+    expect(await savedConnectorKind()).toBe('frp');
+    expect(await savedRelayConnector()).toEqual(RELAY);
+    expect(await inDir()).toEqual(['relay.json']);
+    expect(await mode(path.join(remoteHelperDir(), 'relay.json'))).toBe(0o600);
+    await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });
+    expect(await savedConnectorKind()).toBe('cloudflared');
+    expect(await inDir()).toEqual(['secret']);
+  });
+
+  it('goes with every settings file that holds the pass, and leaves the certificate', async () => {
+    await saveConnector(RELAY);
+    await writeHelperFile(relayLinePath('203.0.113.1'), RELAY.pass);
+    await writeHelperFile(path.join(remoteHelperDir(), 'relay-key.pem'), 'key');
+    await removeConnector();
+    expect(await savedConnectorKind()).toBeNull();
+    expect(await inDir()).toEqual(['relay-key.pem']);
   });
 });

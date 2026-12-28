@@ -48,6 +48,9 @@ const DEFAULT_REMOTE_PORT = SERVICE_DOOR_PORT;
  */
 const REQUEST_TIMEOUT_MS = 30 * 60 * 1000;
 
+/** What the door decided, or what went wrong behind it. */
+type DoorAnswer = DoorDecision['action'] | 'couldNotCheck' | 'hubNotAnswering' | 'hubError';
+
 export interface RemoteDoorOptions {
   /** The hub's own port, where requests that pass are sent. */
   appPort: number;
@@ -77,6 +80,8 @@ export interface RemoteDoorOptions {
   arrived?: (reachCheck: string | undefined) => void;
   /** Told each time a request with a sign-in that checks out is let through. */
   passedSignedIn?: () => void;
+  /** Told what became of each request, in one word and nothing about whose it was. */
+  answered?: (how: DoorAnswer) => void;
   /**
    * A refusal the door gives the phone app itself, with its sentence in the
    * household's language, as the app's routes answer theirs
@@ -260,6 +265,7 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
 
   upstream.on('response', (answer) => {
     if (answered) return;
+    if ((answer.statusCode ?? 502) >= 500) options.answered?.('hubError');
     res.writeHead(answer.statusCode ?? 502, answer.statusMessage, headersForVisitor(passing.pathname, answer.headers));
     pipeline(answer, res, () => {});
   });
@@ -269,6 +275,8 @@ function passToHub(req: http.IncomingMessage, res: http.ServerResponse, options:
       res.destroy();
       return;
     }
+    // A visitor who left ends this side too, and says nothing about the hub.
+    if (!res.destroyed) options.answered?.('hubNotAnswering');
     void notAnswering(res, to);
   });
   // The visitor went away: stop the hub working on an answer nobody will read.
@@ -315,6 +323,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
         phoneKey,
         userAgent: req.headers['user-agent'],
       });
+      options.answered?.(decision.action);
       if (decision.action !== 'pass') {
         // Whatever body came with a refused request is not read.
         req.resume();
@@ -329,6 +338,7 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
       });
     })().catch(() => {
       // A check that could not be made (the password file unreadable) is a no.
+      options.answered?.('couldNotCheck');
       if (!res.headersSent) void couldNotCheck(res, speaksTo(req.url, options));
       else res.destroy();
     });
@@ -381,6 +391,9 @@ interface DoorState {
   port?: number;
   /** When a signed-in request last came through. Kept in memory only. */
   lastSignedInAt?: number;
+  /** When anything last arrived, and what became of all of it. */
+  lastArrivedAt?: number;
+  answers?: Record<string, number>;
   /** The number the hub's check of its own address is waiting to see arrive. */
   expecting?: string;
   /** The number that did arrive. */
@@ -486,9 +499,14 @@ async function listen(env: Record<string, string | undefined>, opener: DoorOpene
     phoneWords: bodyInHouseholdWords,
     isTunnel: tunnelCheckFrom(env.HS_REMOTE_TUNNEL),
     arrived: (reachCheck) => {
+      state.lastArrivedAt = Date.now();
       if (reachCheck && state.expecting && sameText(reachCheck, state.expecting)) state.reached = state.expecting;
     },
     passedSignedIn: () => { state.lastSignedInAt = Date.now(); },
+    answered: (how) => {
+      state.answers ??= {};
+      state.answers[how] = (state.answers[how] ?? 0) + 1;
+    },
   });
   const host = getInstallType(env) === 'docker' && opener === 'switch' ? '0.0.0.0' : '127.0.0.1';
   return new Promise<DoorOpening>((resolve) => {
@@ -575,6 +593,11 @@ export function doorIsWhereServiceSends(env: Record<string, string | undefined> 
 /** Whether the door is open and on which port, and when a signed-in request last came through it since the hub started. */
 export function remoteDoorFacts(): { open: boolean; port: number | null; lastSignedInAt: number | null } {
   return { open: state.server !== undefined, port: state.server ? state.port ?? null : null, lastSignedInAt: state.lastSignedInAt ?? null };
+}
+
+/** What became of everything that arrived at the door since the hub started: how many of each, never whose. */
+export function remoteDoorTally(): { lastArrivedAt: number | null; answers: Record<string, number> } {
+  return { lastArrivedAt: state.lastArrivedAt ?? null, answers: { ...state.answers } };
 }
 
 /**

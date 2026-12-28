@@ -1,0 +1,66 @@
+/**
+ * What the relay helper (`frpc`) is started with, and how its answers are
+ * read. The hub writes these settings itself, so unlike the other helper
+ * nobody else can say where visitors go: to this hub's own door for outside,
+ * and nowhere else. Pure, so every line has a test.
+ */
+
+import type { RelayConnector } from './remote-connector';
+
+/** Where a relay listens for hubs. */
+const RELAY_PORT = 7000;
+
+export interface RelaySettings {
+  connector: RelayConnector;
+  /** The relay's own address, as looked up. */
+  relay: string;
+  /** The hub's door for outside. */
+  doorPort: number;
+  /** Where, on the hub itself only, the helper answers how it is doing, and the password for asking. */
+  statusPort: number;
+  statusPassword: string;
+  keyPath: string;
+  chainPath: string;
+}
+
+export const STATUS_USER = 'hub';
+
+/** The settings file for one line to one relay. It holds the pass, so it is the hub's alone to read. */
+export function relaySettings({ connector, relay, doorPort, statusPort, statusPassword, keyPath, chainPath }: RelaySettings): string {
+  return JSON.stringify({
+    serverAddr: relay,
+    serverPort: RELAY_PORT,
+    // Goes on trying: a relay that is being replaced comes back or leaves the list.
+    loginFailExit: false,
+    // The relays have this off too, and both sides have to agree.
+    transport: { tcpMux: false },
+    log: { to: 'console', level: 'info', disablePrintColor: true },
+    webServer: { addr: '127.0.0.1', port: statusPort, user: STATUS_USER, password: statusPassword },
+    metadatas: { pass: connector.pass },
+    proxies: [{
+      name: connector.hub,
+      type: 'https',
+      customDomains: [connector.host],
+      // Unlocks the visit here and hands it to the door, with the visitor's address last in X-Forwarded-For.
+      plugin: { type: 'https2http', localAddr: `127.0.0.1:${doorPort}`, crtPath: chainPath, keyPath },
+    }],
+  });
+}
+
+/** Whether a look at the list of relays that failed means nobody is on it. A name server that could not say means no such thing. */
+export const nobodyListed = (error: unknown): boolean => ['ENOTFOUND', 'ENODATA'].includes((error as NodeJS.ErrnoException | null)?.code ?? '');
+
+/** Whether the helper's own answer (`GET /api/status`) says visitors can come through. Null when it makes no sense. */
+export function relayIsServing(answer: unknown, hub: string): boolean | null {
+  if (!answer || typeof answer !== 'object') return null;
+  const lines = (answer as { https?: unknown }).https;
+  // Nothing listed is a helper that has not signed in to its relay.
+  if (lines === undefined) return false;
+  return Array.isArray(lines) && lines.some((line: unknown) => {
+    const { name, status } = (line ?? {}) as { name?: unknown; status?: unknown };
+    return name === hub && status === 'running';
+  });
+}
+
+/** The relay's own words for a pass that does not open anything any more (`relay/helper` in the service). */
+export const RELAY_SAYS_GONE = /this home is not connected any more|this pass (?:is not valid|has run out|is for another address)/;

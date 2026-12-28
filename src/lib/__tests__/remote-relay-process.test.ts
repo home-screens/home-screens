@@ -1,0 +1,293 @@
+import { describe, expect, it } from 'vitest';
+import type { HelperState, HelperSupervisor } from '../remote-helper-process';
+import { createRelayLines, RELAY_PROGRAM } from '../remote-relay-process';
+import { nobodyListed, relayIsServing, relaySettings } from '../remote-relay-settings';
+import { createRelayUpkeep, PASS_LEFT_MS } from '../remote-relay-upkeep';
+import type { RelayConnector } from '../remote-connector';
+import { handClock } from './helpers/remote-access-rig';
+
+const A = '203.0.113.1';
+const B = '203.0.113.2';
+const CONNECTOR: RelayConnector = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: 'v1.said.signed', passUntil: 0 };
+
+function rig(listed: string[] = [A, B]) {
+  const clock = handClock();
+  const did: string[] = [];
+  const states = new Map<string, HelperState>();
+  const world = { listed: listed as string[] | null, due: false, comesBack: true, stopping: null as Promise<void> | null, refused: [] as boolean[] };
+  const lines = createRelayLines({
+    now: clock.now,
+    later: clock.later,
+    async relays() {
+      if (!world.listed) throw new Error('no answer');
+      return world.listed;
+    },
+    line(relay) {
+      const state: HelperState = { running: false, link: 'notConnected', since: 0, lastConnectedAt: null, lineGone: false, problem: null, failedStarts: 0, trouble: null };
+      states.set(relay, state);
+      return {
+        start() { did.push(`start ${relay}`); Object.assign(state, { running: true, link: world.comesBack ? 'connected' : 'reconnecting' }); },
+        async stop() { did.push(`stop ${relay}`); await world.stopping; Object.assign(state, { running: false, link: 'notConnected' }); },
+        stopNow: () => 7,
+        state: () => ({ ...state }),
+        whenUnsafe() {},
+      } satisfies HelperSupervisor;
+    },
+    async upkeep(refused) {
+      world.refused.push(refused);
+      const due = world.due;
+      world.due = false;
+      return due;
+    },
+  });
+  return { lines, did, states, world, clock };
+}
+
+describe('the lines to the relays', () => {
+  it('are one to each relay listed, and connected while any one of them is', async () => {
+    const { lines, did, states, clock } = rig();
+    lines.start();
+    await clock.pass(1);
+    expect(did).toEqual([`start ${A}`, `start ${B}`]);
+    states.get(A)!.link = 'reconnecting';
+    expect(lines.state()).toMatchObject({ link: 'connected', running: true });
+    states.get(B)!.link = 'reconnecting';
+    expect(lines.state()).toMatchObject({ link: 'reconnecting' });
+  });
+
+  it('follow the list: a new relay at the next look, and one that left a quarter of an hour later', async () => {
+    const { lines, did, world, clock } = rig([A]);
+    lines.start();
+    await clock.pass(1);
+    world.listed = [B];
+    await clock.pass(60);
+    expect(did).toEqual([`start ${A}`, `start ${B}`]);
+    await clock.pass(14 * 60);
+    expect(did).not.toContain(`stop ${A}`);
+    await clock.pass(2 * 60);
+    expect(did).toContain(`stop ${A}`);
+  });
+
+  it('keep one that comes back on the list in time, and all of them while nobody can say who is on it', async () => {
+    const { lines, did, world, clock } = rig([A, B]);
+    lines.start();
+    world.listed = [A, B];
+    await clock.pass(1);
+    world.listed = [A];
+    await clock.pass(10 * 60);
+    world.listed = [A, B];
+    await clock.pass(10 * 60);
+    world.listed = null;
+    await clock.pass(60 * 60);
+    expect(did.filter((what) => what.startsWith('stop'))).toEqual([]);
+  });
+
+  it('give a relay that came back and left again its whole quarter of an hour', async () => {
+    const { lines, did, world, clock } = rig([A, B]);
+    lines.start();
+    await clock.pass(1);
+    for (const listed of [[A], [A, B], [A]]) {
+      world.listed = listed;
+      await clock.pass(10 * 60);
+    }
+    expect(did).not.toContain(`stop ${B}`);
+  });
+
+  it('are started again one after the other for a new pass, so a visitor always finds one', async () => {
+    const { lines, did, states, world, clock } = rig();
+    lines.start();
+    await clock.pass(1);
+    did.length = 0;
+    world.due = true;
+    world.comesBack = false;
+    await clock.pass(61);
+    // The first is not back yet, so the second is left alone.
+    expect(did).toEqual([`stop ${A}`, `start ${A}`]);
+    expect(lines.state().link).toBe('connected');
+    states.get(A)!.link = 'connected';
+    await clock.pass(1);
+    expect(did).toEqual([`stop ${A}`, `start ${A}`, `stop ${B}`, `start ${B}`]);
+  });
+
+  it('stay stopped when they are turned off half way through that', async () => {
+    const { lines, did, world, clock } = rig();
+    lines.start();
+    await clock.pass(1);
+    world.due = true;
+    world.comesBack = false;
+    await clock.pass(61);
+    await lines.stop();
+    did.length = 0;
+    await clock.pass(300);
+    expect(did).toEqual([]);
+    expect(lines.state()).toMatchObject({ link: 'notConnected', running: false });
+  });
+
+  it('stay stopped when they are turned off while one of them is still stopping for that', async () => {
+    const { lines, did, world, clock } = rig([A]);
+    lines.start();
+    await clock.pass(1);
+    let stopped = () => {};
+    world.stopping = new Promise((resolve) => { stopped = resolve; });
+    world.due = true;
+    await clock.pass(61);
+    const off = lines.stop();
+    did.length = 0;
+    stopped();
+    await off;
+    await clock.pass(60);
+    expect(did).toEqual([]);
+  });
+
+  it('hint that the hub belongs elsewhere when every relay says so, or none has answered for a minute', async () => {
+    const { lines, states, world, clock } = rig();
+    world.comesBack = false;
+    lines.start();
+    await clock.pass(1);
+    states.get(A)!.lineGone = true;
+    expect(lines.state().lineGone).toBe(false);
+    states.get(B)!.lineGone = true;
+    expect(lines.state().lineGone).toBe(true);
+    const nobody = rig([]);
+    nobody.lines.start();
+    await nobody.clock.pass(30);
+    expect(nobody.lines.state().lineGone).toBe(false);
+    await nobody.clock.pass(31);
+    expect(nobody.lines.state().lineGone).toBe(true);
+  });
+
+  it('say so when every relay refuses the pass, and in whose words, but not while one of them takes it', async () => {
+    const { lines, states, world, clock } = rig();
+    world.comesBack = false;
+    lines.start();
+    await clock.pass(1);
+    Object.assign(states.get(A)!, { lineGone: true, trouble: '[W] this pass is not valid' });
+    await clock.pass(60);
+    Object.assign(states.get(B)!, { lineGone: true, trouble: '[W] this pass is not valid' });
+    expect(lines.state().trouble).toBe('[W] this pass is not valid');
+    await clock.pass(60);
+    expect(world.refused).toEqual([false, false, true]);
+    states.get(B)!.link = 'connected';
+    expect(lines.state().trouble).toBeNull();
+  });
+
+  it('tell of a helper that is not the real one, and name every process as the hub exits', async () => {
+    const { lines, states, world, clock } = rig();
+    world.comesBack = false;
+    lines.start();
+    await clock.pass(1);
+    states.get(A)!.problem = 'notReal';
+    expect(lines.state().problem).toBe('notReal');
+    expect(lines.stopNow()).toEqual([7, 7]);
+  });
+});
+
+describe('what the relay helper is told', () => {
+  const settings = JSON.parse(relaySettings({ connector: CONNECTOR, relay: A, doorPort: 3001, statusPort: 40_000, statusPassword: 'pw', keyPath: '/d/key', chainPath: '/d/chain' }));
+
+  it('sends visitors to this hub\'s own door and nowhere else, under the one address', () => {
+    expect(settings.proxies).toEqual([{
+      name: 'hub-12345', type: 'https', customDomains: ['smith.example'], plugin: { type: 'https2http', localAddr: '127.0.0.1:3001', crtPath: '/d/chain', keyPath: '/d/key' },
+    }]);
+  });
+
+  it('answers how it is doing on the hub itself only, behind a password, and shows the pass to the relay', () => {
+    expect(settings.webServer).toEqual({ addr: '127.0.0.1', port: 40_000, user: 'hub', password: 'pw' });
+    expect(settings).toMatchObject({ serverAddr: A, serverPort: 7000, loginFailExit: false, transport: { tcpMux: false }, metadatas: { pass: CONNECTOR.pass } });
+  });
+
+  // Copied from a real frpc 0.72.1.
+  it.each<[string, unknown, boolean | null]>([
+    ['serving', { https: [{ name: 'hub-12345', type: 'https', status: 'running', err: '' }] }, true],
+    ['one that could not start', { https: [{ name: 'hub-12345', type: 'https', status: 'start error', err: 'x509' }] }, false],
+    ['another hub\'s', { https: [{ name: 'hub-99999', status: 'running' }] }, false],
+    ['not signed in', {}, false],
+    ['nonsense', 'nonsense', null],
+  ])('reads its answer: %s', (_name, answer, serving) => {
+    expect(relayIsServing(answer, 'hub-12345')).toBe(serving);
+  });
+
+  it.each([['ENOTFOUND', true], ['ENODATA', true], ['ETIMEOUT', false], ['ECONNREFUSED', false], ['ESERVFAIL', false]])('a list that fails with %s is empty: %s', (code, empty) => {
+    expect(nobodyListed(Object.assign(new Error(code), { code }))).toBe(empty);
+  });
+
+  it.each([
+    ['2026-12-27 20:25:25.978 [W] [client/service.go:380] [f3e7] connect to server error: this pass has run out', true, true],
+    ['2026-12-27 20:25:25.978 [W] [client/service.go:380] [f3e7] connect to server error: this home is not connected any more', true, true],
+    ['2026-12-27 20:25:21.507 [W] [client/service.go:380] [f3e7] connect to server error: dial tcp 127.0.0.1:17000: connect: connection refused', true, false],
+    ['2026-12-27 20:25:17.493 [I] [client/service.go:389] [f3e7] login to server success, get run id [f3e7]', false, false],
+  ])('reads its words: %s', (line, trouble, gone) => {
+    expect(RELAY_PROGRAM.trouble.test(line)).toBe(trouble);
+    expect(RELAY_PROGRAM.lineGone.test(line)).toBe(gone);
+  });
+});
+
+describe('keeping the pass and the certificate fresh', () => {
+  function upkeepRig(passUntil: number) {
+    const world = {
+      now: 0, saved: { ...CONNECTOR, passUntil } as RelayConnector | null, renewAt: null as number | null, asks: 0, certificates: 0, reachable: true, turnedOff: false,
+    };
+    const upkeep = createRelayUpkeep({
+      now: () => world.now,
+      connector: async () => world.saved,
+      hubKey: async () => 'hsk_key',
+      service: {
+        async relayPass() {
+          world.asks += 1;
+          if (world.turnedOff) world.saved = null;
+          return world.reachable ? { ok: true, connector: { ...CONNECTOR, pass: 'v1.newer.signed', passUntil: world.now + 3 * PASS_LEFT_MS } } : { ok: false, reason: 'unreachable' };
+        },
+      },
+      async save(connector) { world.saved = connector; },
+      renewCertificateAt: () => world.renewAt,
+      async renewCertificate() { world.certificates += 1; return world.reachable ? { ok: true, changed: true } : { ok: false }; },
+    });
+    return { upkeep, world };
+  }
+
+  it('asks for a new pass with ten days left on the old one, and not before', async () => {
+    const { upkeep, world } = upkeepRig(PASS_LEFT_MS + 1000);
+    expect(await upkeep(false)).toBe(false);
+    world.now = 1001;
+    expect(await upkeep(false)).toBe(true);
+    expect(world.saved?.pass).toBe('v1.newer.signed');
+    expect(await upkeep(false)).toBe(false);
+    expect(world.asks).toBe(1);
+  });
+
+  it('asks once an hour while the service cannot be reached, and goes on with what it has', async () => {
+    const { upkeep, world } = upkeepRig(1000);
+    world.reachable = false;
+    world.renewAt = 0;
+    for (; world.now < 2 * 60 * 60_000; world.now += 60_000) expect(await upkeep(false)).toBe(false);
+    expect([world.asks, world.certificates]).toEqual([2, 2]);
+    expect(world.saved?.pass).toBe(CONNECTOR.pass);
+  });
+
+  it('asks at once for a new pass when every relay refuses the one it has, and then once an hour', async () => {
+    const { upkeep, world } = upkeepRig(9e12);
+    expect(await upkeep(true)).toBe(true);
+    expect(world.saved?.pass).toBe('v1.newer.signed');
+    world.now = 59 * 60_000;
+    expect(await upkeep(true)).toBe(false);
+    world.now = 60 * 60_000;
+    expect(await upkeep(true)).toBe(true);
+    expect(world.asks).toBe(2);
+  });
+
+  it('renews the certificate when the service says it is time', async () => {
+    const { upkeep, world } = upkeepRig(9e12);
+    world.renewAt = 5000;
+    expect(await upkeep(false)).toBe(false);
+    world.now = 5000;
+    expect(await upkeep(false)).toBe(true);
+    expect(world.certificates).toBe(1);
+  });
+
+  it('writes nothing back when remote access was turned off while it was asking', async () => {
+    const { upkeep, world } = upkeepRig(1000);
+    world.turnedOff = true;
+    expect(await upkeep(false)).toBe(false);
+    expect(world.saved).toBeNull();
+  });
+});

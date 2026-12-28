@@ -83,7 +83,13 @@ export interface BundleInput {
     autoBackupDestination?: StorageKind | null;
   };
   errorsSummary: string;
+  /** How remote access is doing and what happened to it, already safe to share. Null on a hub that never used it. */
+  remoteAccess: { report: string; history: string } | null;
 }
+
+const REMOTE_ACCESS_FILES = `- \`remote-access.json\`: how remote access is doing, and how everything it depends on answered when this bundle was made (names, ports, certificates, the clock, the service, the family's address asked for from outside). The address, keys and passes are left out; \`connector.id\` is what the service knows this hub by
+- \`logs/remote-access-history.log\`: what happened to remote access, across restarts
+`;
 
 function renderReadme(input: BundleInput): string {
   const displays = input.displays.map((d) => `- **${d.id}**`).join('\n');
@@ -114,7 +120,7 @@ Platform:  ${input.meta.platform} (node ${input.meta.node}${input.meta.timeZoneD
 - \`plugins.json\`: installed plugin manifests
 - \`telemetry-recent.json\`: recent anonymous telemetry
 - \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
-- \`errors-summary.txt\`: any storage problem first (a data folder that refuses, a full disk, a password file that will not open), then the ERROR/WARN lines and refused saves from \`logs/journalctl-home-screens.log\`
+${input.remoteAccess ? REMOTE_ACCESS_FILES : ''}- \`errors-summary.txt\`: how remote access is doing and what stands out, when it is used, then any storage problem first (a data folder that refuses, a full disk, a password file that will not open), then the ERROR/WARN lines and refused saves from \`logs/journalctl-home-screens.log\`
 
 Displays included:
 ${displays}
@@ -166,6 +172,10 @@ export function composeDiagnosticsBundle(input: BundleInput): Readable {
   archive.append(JSON.stringify(input.telemetryRecent, null, 2), { name: 'telemetry-recent.json' });
   archive.append(JSON.stringify(input.updates, null, 2), { name: 'updates.json' });
   archive.append(input.errorsSummary, { name: 'errors-summary.txt' });
+  if (input.remoteAccess) {
+    archive.append(input.remoteAccess.report, { name: 'remote-access.json' });
+    archive.append(input.remoteAccess.history, { name: 'logs/remote-access-history.log' });
+  }
   archive.append(renderReadme(input), { name: 'README.md' });
 
   archive.finalize();

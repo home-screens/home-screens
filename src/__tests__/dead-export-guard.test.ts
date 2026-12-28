@@ -60,16 +60,24 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
     reason: 'the running hub and its helper: finding a helper a dead hub left behind, and telling the helper to stop as the hub exits, are each tested against a real process, which nothing but calling them directly can do',
     exports: [
       'src/lib/remote-access-runtime.ts#stopStrayHelper',
-      'src/lib/remote-access-runtime.ts#stopHelperAsHubExits',
+      'src/lib/remote-access-runtime.ts#stopHelpersAsHubExits',
+    ],
+  },
+  {
+    reason: 'remote access in the diagnostics bundle and on the relays: what stands out is a pure rule tried one fault at a time, the counting of lines that come back starts again between tests, and the tests turn the clock to just before and after a new pass is due',
+    exports: [
+      'src/lib/remote-access-history.ts#__forgetRemoteHistoryForTests',
+      'src/lib/remote-access-report.ts#whatStandsOut',
+      'src/lib/remote-relay-upkeep.ts#PASS_LEFT_MS',
     ],
   },
   {
     reason: 'the remote access helper: what it is started with and what its environment holds are tested as lists, so a secret can be shown to be in neither, the scrubbing of its output is tested a line at a time, and the table of pinned files is held to its shape',
     exports: [
       'src/lib/remote-helper-process.ts#helperArguments',
-      'src/lib/remote-helper-process.ts#helperEnvironment',
       'src/lib/remote-helper-process.ts#scrubHelperLine',
       'src/lib/remote-helper-release.ts#pinnedHelpers',
+      'src/lib/remote-helper-release.ts#pinnedRelayHelpers',
     ],
   },
   {

@@ -45,7 +45,7 @@ function rig(over: { prepare?: () => Promise<HelperRun | null> } = {}) {
   const clock = handClock();
   const spawned: Array<{ command: string; args: string[]; options: HelperSpawnOptions; proc: ReturnType<typeof madeUpChild> }> = [];
   const world = {
-    connections: 0 as number | null, logs: [] as string[], pids: [] as Array<number | null>, prepared: 0, spawnThrows: false,
+    connections: 0 as number | null, logs: [] as string[], said: [] as string[], pids: [] as Array<number | null>, prepared: 0, spawnThrows: false,
     /** What the helper answers about where it sends visitors, or null for no answer at all. */
     routing: routingTo('http://127.0.0.1:3001') as unknown, routingReads: 0, unsafe: 0,
   };
@@ -67,6 +67,7 @@ function rig(over: { prepare?: () => Promise<HelperRun | null> } = {}) {
     },
     path: '/usr/bin:/bin',
     log: (line) => { world.logs.push(line); },
+    said: (line) => { world.said.push(line); },
     started: (pid) => { world.pids.push(pid); },
   });
   supervisor.whenUnsafe(() => { world.unsafe += 1; });
@@ -154,7 +155,7 @@ describe('keeping the helper running', () => {
     world.connections = 2;
     await clock.pass(1);
     expect(supervisor.state()).toMatchObject({ link: 'connected', since: 11000 });
-    expect(world.logs).toEqual(['The remote access helper is connected.', 'The remote access helper is connected.']);
+    expect(world.logs).toEqual(['The remote access helper is connected.', 'The remote access helper lost its connection.', 'The remote access helper is connected.']);
   });
 
   it('starts it again when it stops, waiting longer each time', async () => {
@@ -202,6 +203,36 @@ describe('keeping the helper running', () => {
     await clock.pass(120);
     expect(spawned).toHaveLength(1);
     expect(supervisor.state()).toMatchObject({ running: false, link: 'notConnected', problem: 'notReal' });
+  });
+
+  it('says it could not be started, and tries again, when getting ready failed: that says nothing about the file', async () => {
+    let full = true;
+    const { supervisor, spawned, clock, world } = rig({ prepare: async () => { if (full) throw Object.assign(new Error('x'), { code: 'ENOSPC' }); return RUN; } });
+    supervisor.start();
+    await clock.pass(0);
+    expect(supervisor.state()).toMatchObject({ running: false, problem: 'wontRun', failedStarts: 1 });
+    expect(world.logs.join()).toContain('ENOSPC');
+    full = false;
+    await clock.pass(2);
+    expect(spawned).toHaveLength(1);
+    expect(supervisor.state().problem).toBeNull();
+  });
+
+  it('tells of trouble the moment the helper prints it, and of a connection that is lost', async () => {
+    const { supervisor, clock, last, world } = rig();
+    supervisor.start();
+    world.connections = 1;
+    await clock.pass(2);
+    last().proc.prints('2026-12-27T20:25:25Z ERR Unable to reach the edge connIndex=0 ip=198.51.100.7\n');
+    // The made-up process says it on both of its outputs.
+    expect(new Set(world.said)).toEqual(new Set(['2026-12-27T20:25:25Z ERR Unable to reach the edge']));
+    await clock.pass(5);
+    expect(supervisor.state().trouble).toBeNull();
+    world.connections = 0;
+    await clock.pass(10);
+    last().proc.prints('2026-12-27T20:25:40Z ERR Unable to reach the edge connIndex=0 ip=198.51.100.7\n');
+    expect(supervisor.state().trouble).toBe('ERR Unable to reach the edge');
+    expect(world.logs.filter((line) => line.includes('lost its connection'))).toHaveLength(1);
   });
 
   it('says so when the program cannot be started at all', async () => {

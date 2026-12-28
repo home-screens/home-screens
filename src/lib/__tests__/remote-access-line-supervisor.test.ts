@@ -80,12 +80,14 @@ function rig() {
   const service: RemoteService = {
     startLink: async () => UNREACHABLE,
     pollLink: async () => UNREACHABLE, cancelLink: async () => UNREACHABLE,
-    async hubStanding() { asked.push('standing'); return { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, nextUrl: null, helper: null }; },
+    async hubStanding() { asked.push('standing'); return { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, nextUrl: null, helper: null, renewCertificateAt: null }; },
     unlink: async () => ({ ok: true }),
-    async setUp() { asked.push('setUp'); return { ok: true, address: ADDRESS, secret: `eyJ${'s'.repeat(60)}` }; },
-    async rotate() { asked.push('rotate'); return { ok: true, secret: `eyJ${'r'.repeat(60)}` }; },
+    async setUp() { asked.push('setUp'); return { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: `eyJ${'s'.repeat(60)}` } }; },
+    async rotate() { asked.push('rotate'); return { ok: true, connector: { kind: 'cloudflared', token: `eyJ${'r'.repeat(60)}` } }; },
     async cutOff() { asked.push('cutOff'); return { ok: true }; },
     checkPass: async () => UNREACHABLE,
+    certificate: async () => ({ ok: false, reason: 'unreachable' }),
+    relayPass: async () => ({ ok: false, reason: 'unreachable' }),
     endedSignIns: async () => UNREACHABLE,
   };
   const hooks = { asks: 0, unlinked: 0 };

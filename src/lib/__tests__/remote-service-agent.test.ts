@@ -15,6 +15,11 @@ describe('how the hub names itself to the remote access service', () => {
     expect(serviceUserAgent('1.18.0-rc.2', '2026.5.0')).toBe('HomeScreensHub/1.18.0-rc.2 cloudflared/2026.5.0');
   });
 
+  it('says its relay helper too, which is how the service knows it may send the hub to a relay', () => {
+    expect(serviceUserAgent('1.18.0', '2026.5.0', '0.72.1')).toBe('HomeScreensHub/1.18.0 cloudflared/2026.5.0 frpc/0.72.1');
+    expect(serviceUserAgent('1.18.0', null, '0.72.1')).toBe('HomeScreensHub/1.18.0 frpc/0.72.1');
+  });
+
   it('leaves the helper out on a computer it has none for', () => {
     expect(serviceUserAgent('1.18.0', null)).toBe('HomeScreensHub/1.18.0');
   });
@@ -35,7 +40,7 @@ describe('a request to the remote access service', () => {
     expect(url).toBe('https://service.example/v1/hub');
     expect(init).toMatchObject({ method: 'POST', body: '{"a":1}', cache: 'no-store', redirect: 'error' });
     // The caller's own word for itself never wins.
-    expect(init!.headers).toEqual({ Authorization: 'Bearer hsk_x', 'User-Agent': expect.stringMatching(/^HomeScreensHub\/\d+\.\d+\.\d+\S*(?: cloudflared\/\S+)?$/) });
+    expect(init!.headers).toEqual({ Authorization: 'Bearer hsk_x', 'User-Agent': expect.stringMatching(/^HomeScreensHub\/\d+\.\d+\.\d+\S*(?: cloudflared\/\S+)?(?: frpc\/\S+)?$/) });
     expect(init!.signal).toBeInstanceOf(AbortSignal);
   });
 

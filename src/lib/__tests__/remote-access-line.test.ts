@@ -31,7 +31,7 @@ const SECRET = `eyJ${'s'.repeat(60)}`;
 const ADDRESS = 'https://smith.example';
 const UNREACHABLE: ServiceFailure = { ok: false, reason: 'unreachable' };
 const refused = (status: number, code: string): ServiceFailure => ({ ok: false, reason: 'refused', status, code });
-const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, nextUrl: null, helper: null } as const;
+const STANDING = { ok: true, subscribed: true, address: ADDRESS, next: null, setUp: true, website: null, nextUrl: null, helper: null, renewCertificateAt: null } as const;
 /** In seconds, as the hand clock passes them. */
 const DAY = 24 * 3600;
 const PROVIDED: RemoteHelper = { kind: 'provided', path: '/usr/local/bin/helper' };
@@ -45,10 +45,11 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
   if (over.world) {
     // The same storage, a new process: what was running is not.
     made.world.disk = over.world.disk;
+    made.world.held = over.world.held;
   }
   const service = {
-    setUp: [{ ok: true, address: ADDRESS, secret: SECRET }] as Array<Awaited<ReturnType<RemoteService['setUp']>>>,
-    rotate: [{ ok: true, secret: `${SECRET}2` }] as Array<Awaited<ReturnType<RemoteService['rotate']>>>,
+    setUp: [{ ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }] as Array<Awaited<ReturnType<RemoteService['setUp']>>>,
+    rotate: [{ ok: true, connector: { kind: 'cloudflared', token: `${SECRET}2` } }] as Array<Awaited<ReturnType<RemoteService['rotate']>>>,
     cutOff: { ok: true } as Awaited<ReturnType<RemoteService['cutOff']>>,
     /** What the service says when asked where this hub stands. */
     standing: UNREACHABLE as Awaited<ReturnType<RemoteService['hubStanding']>>,
@@ -73,7 +74,7 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
       pollLink: async () => UNREACHABLE, cancelLink: async () => UNREACHABLE,
       async hubStanding() { service.asked.push('standing'); return service.standing; },
       unlink: async () => ({ ok: true }),
-      async setUp() { service.asked.push('setUp'); return next(service.setUp); },
+      async setUp(_hubKey, certificateFor) { service.asked.push(certificateFor ? `setUp with a certificate for ${certificateFor}` : 'setUp'); return next(service.setUp); },
       async rotate() { service.asked.push('rotate'); return next(service.rotate); },
       async cutOff(_hubKey, giveUp) {
         service.asked.push('cutOff');
@@ -86,7 +87,9 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
         return service.cutOff;
       },
       checkPass: async () => UNREACHABLE,
-      endedSignIns: async () => UNREACHABLE,
+      certificate: async () => ({ ok: false, reason: 'unreachable' }),
+    relayPass: async () => ({ ok: false, reason: 'unreachable' }),
+    endedSignIns: async () => UNREACHABLE,
     },
   }, lineHooks);
   const access = async () => (await readRemoteAccess()).access;
@@ -184,7 +187,7 @@ describe('turning remote access on', () => {
 
   it('makes the line afresh when it was closed between the two asks', async () => {
     const { line, service, clock, facts } = rig();
-    service.setUp = [refused(409, 'hub.alreadySetUp'), { ok: true, address: ADDRESS, secret: SECRET }];
+    service.setUp = [refused(409, 'hub.alreadySetUp'), { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
     service.rotate = [refused(409, 'hub.notSetUp')];
     await line.turnOn(HUB_KEY, ADDRESS);
     await clock.pass(1);
@@ -647,7 +650,7 @@ describe('a hub that restarts', () => {
 
     // The hub restarts while it waits: the network is not up yet, and nobody is home to press "Try again".
     const { line, service, clock, facts, access } = rig({ world: before.world });
-    service.setUp = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ok: true, address: ADDRESS, secret: SECRET }];
+    service.setUp = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
     await line.resume(HUB_KEY, await access());
     await clock.pass(10);
     expect(await facts()).toMatchObject({ state: 'settingUp', step: 'setUp', retrying: true });
@@ -978,7 +981,7 @@ describe('a hub that has been open before and is held up', () => {
     const before = await turnedOn();
     const { line, world, service, clock, facts, access } = rig({ world: before.world });
     world.disk.secret = null;
-    service.setUp = [UNREACHABLE, refused(429, 'rate.limited'), { ok: true, address: ADDRESS, secret: SECRET }];
+    service.setUp = [UNREACHABLE, refused(429, 'rate.limited'), { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
     await line.resume(HUB_KEY, await access());
     await clock.pass(1);
     expect(await facts()).toMatchObject({ state: 'settingUp', step: 'setUp', retrying: true });
@@ -991,7 +994,7 @@ describe('a hub that has been open before and is held up', () => {
     const before = await turnedOn();
     const { line, world, service, clock, facts, access } = rig({ world: before.world });
     world.disk.secret = null;
-    service.setUp = [refused(409, 'hub.busy'), refused(409, 'hub.busy'), { ok: true, address: ADDRESS, secret: SECRET }];
+    service.setUp = [refused(409, 'hub.busy'), refused(409, 'hub.busy'), { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
     await line.resume(HUB_KEY, await access());
     await clock.pass(1);
     expect(await facts()).toMatchObject({ state: 'settingUp', step: 'setUp', retrying: true });
@@ -1052,7 +1055,7 @@ describe('a turn-on that is cancelled', () => {
     const { line, world, service, clock, facts } = rig();
     let answerFirst!: (answer: ServiceFailure) => void;
     const first = new Promise<ServiceFailure>((resolve) => { answerFirst = resolve; });
-    service.setUp = [first as never, { ok: true, address: ADDRESS, secret: SECRET }];
+    service.setUp = [first as never, { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
     await line.turnOn(HUB_KEY, ADDRESS);
     await clock.settle();
     expect(service.asked).toEqual(['setUp']);
@@ -1275,7 +1278,7 @@ describe('an address the family changed on the website', () => {
     const { line, world, service, clock, facts, access } = await turnedOn();
     service.asked.length = 0;
     world.knocks.length = 0;
-    service.setUp = [{ ok: true, address: NEW_ADDRESS, secret: `${SECRET}3` }];
+    service.setUp = [{ ok: true, address: NEW_ADDRESS, connector: { kind: 'cloudflared', token: `${SECRET}3` } }];
     await line.heard(HUB_KEY, { subscribed: true, setUp: false, ready: true, address: NEW_ADDRESS });
     await clock.pass(1);
     expect(service.asked).toEqual(['setUp']);
@@ -1290,7 +1293,7 @@ describe('an address the family changed on the website', () => {
     await line.heard(HUB_KEY, { subscribed: false, setUp: false, ready: false, address: ADDRESS });
     world.disk.secret = null;
     world.knocks.length = 0;
-    service.setUp = [{ ok: true, address: NEW_ADDRESS, secret: `${SECRET}3` }];
+    service.setUp = [{ ok: true, address: NEW_ADDRESS, connector: { kind: 'cloudflared', token: `${SECRET}3` } }];
     await line.heard(HUB_KEY, { subscribed: true, setUp: false, ready: true, address: NEW_ADDRESS });
     await clock.pass(1);
     expect(world.knocks).toEqual([NEW_ADDRESS]);
@@ -1299,7 +1302,7 @@ describe('an address the family changed on the website', () => {
 
   it('keeps trying by itself when the service cannot be reached just then', async () => {
     const { line, service, clock, facts } = await turnedOn();
-    service.setUp = [UNREACHABLE, { ok: true, address: NEW_ADDRESS, secret: `${SECRET}3` }];
+    service.setUp = [UNREACHABLE, { ok: true, address: NEW_ADDRESS, connector: { kind: 'cloudflared', token: `${SECRET}3` } }];
     await line.heard(HUB_KEY, { subscribed: true, setUp: false, ready: true, address: NEW_ADDRESS });
     await clock.pass(1);
     expect(await facts()).toMatchObject({ state: 'settingUp', retrying: true });
@@ -1307,11 +1310,101 @@ describe('an address the family changed on the website', () => {
     expect((await facts()).state).toBe('on');
   });
 
-  it('is not what happened when the address is the same: that one was closed, and stays closed', async () => {
+});
+
+describe('a hub the service is moving', () => {
+  const TAKEN_DOWN = { subscribed: true, setUp: false, ready: true, address: ADDRESS };
+
+  it('sets itself up again with nobody at home, and is on all the while: the address has not changed', async () => {
+    const { line, world, service, clock, facts } = await turnedOn();
+    service.asked.length = 0;
+    service.setUp = [{ ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: `${SECRET}4` } }];
+    await line.heard(HUB_KEY, TAKEN_DOWN);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp']);
+    expect(world.disk.secret).toBe(`${SECRET}4`);
+    expect(world.did).toEqual(['helper.stop', 'door.close', 'removeSecret', 'saveSecret', 'check', 'check', 'door.open', 'helper.start']);
+    expect(await facts()).toMatchObject({ state: 'on', stopped: null, link: 'connected', everOn: true });
+  });
+
+  it('keeps trying by itself when the service is busy or out of reach just then', async () => {
+    const { line, service, clock, facts } = await turnedOn();
+    service.setUp = [refused(409, 'hub.busy'), UNREACHABLE, { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
+    await line.heard(HUB_KEY, TAKEN_DOWN);
+    await clock.pass(30);
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('stops when it is taken down again and again: that is not a move', async () => {
     const { line, clock, facts } = await turnedOn();
-    await line.heard(HUB_KEY, { subscribed: true, setUp: false, ready: true, address: ADDRESS });
-    await clock.pass(120);
+    for (let n = 0; n < 3; n += 1) {
+      await line.heard(HUB_KEY, TAKEN_DOWN);
+      await clock.pass(60);
+      expect((await facts()).state).toBe('on');
+    }
+    await line.heard(HUB_KEY, TAKEN_DOWN);
     expect(await facts()).toMatchObject({ state: 'off', stopped: 'closedByService' });
+  });
+
+  it.each([['ready', { ...TAKEN_DOWN, ready: false }], ['given an address', { ...TAKEN_DOWN, address: null }]])('is closed when the family is not %s any more', async (_what, standing) => {
+    const { line, facts } = await turnedOn();
+    await line.heard(HUB_KEY, standing);
+    expect(await facts()).toMatchObject({ state: 'off', stopped: 'closedByService' });
+  });
+
+  it('counts those in an hour, not for ever', async () => {
+    const { line, clock, facts } = await turnedOn();
+    for (let n = 0; n < 6; n += 1) {
+      await line.heard(HUB_KEY, TAKEN_DOWN);
+      await clock.pass(30 * 60);
+      expect((await facts()).state).toBe('on');
+    }
+  });
+});
+
+describe('a hub that is sent to the relays', () => {
+  const RELAY = { ok: true, address: ADDRESS, connector: { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: 'v1.a-pass.signed', passUntil: 9e12 } } as const;
+  const NEEDED = refused(409, 'hub.certificateNeeded');
+
+  it('gets a certificate for its address first, then asks again and starts on what it is handed', async () => {
+    const { line, world, service, clock, facts } = rig();
+    service.setUp = [NEEDED, RELAY];
+    service.standing = STANDING;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(service.asked).toEqual(['setUp', 'standing', 'setUp with a certificate for smith.example']);
+    expect(world.did[0]).toBe('certificate smith.example');
+    expect(world.held.kind).toBe('frp');
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('goes to Cloudflare when no certificate can be had', async () => {
+    const { line, world, service, clock, facts } = rig();
+    world.certificate = UNREACHABLE;
+    service.setUp = [NEEDED, { ok: true, address: ADDRESS, connector: { kind: 'cloudflared', token: SECRET } }];
+    service.standing = STANDING;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(world.held.kind).toBe('cloudflared');
+    expect((await facts()).state).toBe('on');
+  });
+
+  it('asks for no more than two certificates before it says the service cannot be reached', async () => {
+    const { line, world, service, clock, facts } = rig();
+    service.setUp = [NEEDED];
+    service.standing = STANDING;
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(world.did.filter((what) => what.startsWith('certificate'))).toHaveLength(2);
+    expect(await facts()).toMatchObject({ state: 'failed', step: 'setUp' });
+  });
+
+  it('fetches the relay helper although the other one came with the install', async () => {
+    const { line, world, service, clock } = rig({ helper: { kind: 'provided', path: '/usr/local/bin/cloudflared' } });
+    service.setUp = [RELAY];
+    await line.turnOn(HUB_KEY, ADDRESS);
+    await clock.pass(1);
+    expect(world.did).toContain('fetch');
   });
 });
 

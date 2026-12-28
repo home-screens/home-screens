@@ -1,11 +1,14 @@
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { promises as dns } from 'node:dns';
 import { promises as fs, readFileSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { audit } from './audit';
 import { getIpAllowlistConfig, passwordStandingForOutside } from './auth';
 import { readConfig } from './config';
+import { readRemoteAccess } from './remote-access-data';
+import { helperWords, noteRemote, whyItFailed } from './remote-access-history';
 import { logger } from './logger';
 import { createRemoteAccessController, type RemoteAccessController } from './remote-access-controller';
 import { mayTryFamilyAddress, remoteServiceUrl, remoteSiteFallback } from './remote-access-offer';
@@ -16,12 +19,16 @@ import {
   closeRemoteDoorForAccess, expectReachCheck, openRemoteDoorForAccess, doorIsWhereServiceSends, reachCheckArrived, remoteDoorFacts, REACH_CHECK_HEADER,
 } from './remote-door';
 import {
-  checkPinnedHelper, ensureRemoteHelperDir, fetchPinnedHelper, hasHelperSecret, helperSecretPath, pinnedHelperPath,
-  remoteHelperDir, removeHelperSecret, removeRemoteHelperDir, saveHelperSecret,
+  checkPinnedHelper, ensureRemoteHelperDir, fetchPinnedHelper, helperSecretPath, pinnedHelperPath, relayLinePath, remoteHelperDir, removeConnector,
+  removeRemoteHelperDir, saveConnector, savedConnectorKind, savedRelayConnector, writeHelperFile, type HelperFetch,
 } from './remote-helper-file';
-import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSupervisor } from './remote-helper-process';
-import { remoteHelperFor } from './remote-helper-release';
-import { createRemoteService } from './remote-service';
+import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSpawnOptions, type HelperSupervisor } from './remote-helper-process';
+import { relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
+import { certificateHeldFor, obtainCertificate, relayChainPath, relayKeyPath } from './remote-relay-certificate';
+import { createRelayLines, RELAY_PROGRAM, type RelayLines } from './remote-relay-process';
+import { nobodyListed, relayIsServing, relaySettings, STATUS_USER } from './remote-relay-settings';
+import { createRelayUpkeep } from './remote-relay-upkeep';
+import { createRemoteService, type RemoteService, type ServiceFetch } from './remote-service';
 import { askService } from './remote-service-fetch';
 
 /**
@@ -48,9 +55,19 @@ const EXIT_WAIT_MS = 4_000;
 interface RuntimeState {
   controller?: RemoteAccessController;
   helper?: HelperSupervisor;
-  /** The process id of the helper this hub is running now, when it is. */
-  helperPid?: number;
+  relays?: RelayLines;
+  /** Both of those as one, as the line sees them. */
+  process?: HelperSupervisor;
+  /** The process ids of the helpers this hub is running now, by the note each is kept in. */
+  running?: Map<string, number>;
+  service?: RemoteService | null;
+  /** When the service last said this hub's certificate is due. */
+  renewCertificateAt?: number | null;
   exitHook?: boolean;
+  /** How things last stood, by what they are, so only a change is noted. */
+  stood?: Map<string, string>;
+  /** How far this computer's clock was ahead of the service's when it last answered. */
+  clockAheadMs?: number;
 }
 const key = Symbol.for('home-screens.remote-access.v1');
 const globals = globalThis as typeof globalThis & { [key]?: RuntimeState };
@@ -76,6 +93,7 @@ function freeLocalPort(): Promise<number> {
 }
 
 const pidFile = () => path.join(remoteHelperDir(), 'helper.pid');
+const relayPidFile = (relay: string) => path.join(remoteHelperDir(), `relay-line-${relay}.pid`);
 
 /** What a process was started with, or null when it cannot be read (it is gone, or not ours to read). */
 async function commandLineOf(pid: number): Promise<string | null> {
@@ -95,45 +113,67 @@ async function commandLineOf(pid: number): Promise<string | null> {
  * starts, before a new one starts, and whenever remote access stops. Only a
  * process still started with this hub's own secret file is touched, so a
  * number that has since been given to something else is left alone, and so
- * is the helper this hub is running right now.
+ * is a helper this hub is running right now.
  */
 export async function stopStrayHelper(): Promise<void> {
+  const notes = (await fs.readdir(remoteHelperDir()).catch(() => [] as string[])).filter((name) => name.endsWith('.pid'));
+  await Promise.all(notes.map((name) => stopStray(path.join(remoteHelperDir(), name))));
+}
+
+async function stopStray(note: string): Promise<void> {
+  const secretFile = note === pidFile() ? helperSecretPath() : note.replace(/\.pid$/, '.json');
   try {
-    const pid = Number((await fs.readFile(pidFile(), 'utf8')).trim());
+    const pid = Number((await fs.readFile(note, 'utf8')).trim());
     // The note is of the helper that is running. It is not a stray, and its note stays.
-    if (pid === state.helperPid) return;
-    if (Number.isInteger(pid) && pid > 1 && (await commandLineOf(pid))?.includes(helperSecretPath())) {
+    if (pid === state.running?.get(note)) return;
+    if (Number.isInteger(pid) && pid > 1 && (await commandLineOf(pid))?.includes(secretFile)) {
       process.kill(pid, 'SIGTERM');
       log.info('A remote access helper left from before was told to stop.');
     }
   } catch {
     // No note of one, or it has gone already.
   }
-  await fs.rm(pidFile(), { force: true }).catch(() => {});
+  await fs.rm(note, { force: true }).catch(() => {});
 }
 
+/** Keeps the note of a running helper, for a hub that starts after this one went without stopping it. */
+function noteStarted(note: string, pid: number | null): void {
+  state.running ??= new Map();
+  if (pid === null) {
+    state.running.delete(note);
+    void fs.rm(note, { force: true }).catch(() => {});
+  } else {
+    state.running.set(note, pid);
+    void fs.writeFile(note, String(pid), { mode: 0o600 }).catch(() => {});
+  }
+}
+
+/** Where the program is, checked just now, or null when it is not the real one. Every start asks: a file changed since it was fetched is never run. */
+async function programPath(helper: RemoteHelper | null): Promise<string | null> {
+  if (helper?.kind !== 'pinned') return helper?.path ?? null;
+  return await checkPinnedHelper(helper) === 'real' ? pinnedHelperPath(helper) : null;
+}
+
+const childDeps = {
+  spawn: (command: string, args: string[], options: HelperSpawnOptions) => spawn(command, args, { ...options, env: options.env as NodeJS.ProcessEnv }),
+  now: () => Date.now(),
+  later,
+  path: process.env.PATH,
+  log: (line: string) => {
+    log.info(line);
+    noteRemote('helper', helperWords(line));
+  },
+};
+
 function helperSupervisor(): HelperSupervisor {
-  if (state.helper) return state.helper;
-  const helper = remoteHelperFor();
-  state.helper = createHelperSupervisor({
-    spawn: (command, args, options) => spawn(command, args, { ...options, env: options.env as NodeJS.ProcessEnv }),
-    now: () => Date.now(),
-    later,
-    path: process.env.PATH,
-    log: (line) => log.info(line),
+  return state.helper ??= createHelperSupervisor({
+    ...childDeps,
     async prepare(): Promise<HelperRun | null> {
-      if (!helper) return null;
-      // Every start, not only the first: a file changed since it was fetched is never run.
-      if (helper.kind === 'pinned' && await checkPinnedHelper(helper) !== 'real') return null;
+      const program = await programPath(remoteHelperFor());
+      if (!program) return null;
       const home = await ensureRemoteHelperDir();
-      await stopStrayHelper();
-      return {
-        path: helper.kind === 'pinned' ? pinnedHelperPath(helper) : helper.path,
-        secretFile: helperSecretPath(),
-        statusPort: await freeLocalPort(),
-        home,
-        doorPort: remoteDoorFacts().port,
-      };
+      await stopStray(pidFile());
+      return { path: program, secretFile: helperSecretPath(), statusPort: await freeLocalPort(), home, doorPort: remoteDoorFacts().port };
     },
     async ready(statusPort) {
       const res = await fetch(`http://127.0.0.1:${statusPort}/ready`, { signal: AbortSignal.timeout(READY_TIMEOUT_MS), cache: 'no-store' });
@@ -145,22 +185,126 @@ function helperSupervisor(): HelperSupervisor {
       if (!res.ok) throw new Error('The helper did not say where it sends visitors.');
       return await res.json() as unknown;
     },
-    started(pid) {
-      state.helperPid = pid ?? undefined;
-      if (pid === null) void fs.rm(pidFile(), { force: true }).catch(() => {});
-      else void fs.writeFile(pidFile(), String(pid), { mode: 0o600 }).catch(() => {});
-    },
+    said: (line) => noteRemote('helper said', helperWords(line)),
+    started: (pid) => noteStarted(pidFile(), pid),
   });
-  if (!state.exitHook) {
-    state.exitHook = true;
-    process.once('exit', () => stopHelperAsHubExits(state.helper));
-  }
-  return state.helper;
 }
 
-/** The hub is going away: tell the helper, and give it a moment to finish. */
-export function stopHelperAsHubExits(helper: Pick<HelperSupervisor, 'stopNow'> | undefined): void {
-  waitUntilGone(helper?.stopNow() ?? null);
+/** The line to one relay: the same supervisor, running the relay helper on settings written afresh at each start. */
+function relayLine(relay: string): HelperSupervisor {
+  // It guards how the helper is doing on this computer, and is made up again each time.
+  let statusPassword = '';
+  let hub = '';
+  return createHelperSupervisor({
+    ...childDeps,
+    log(line) {
+      log.info(`${line} (relay ${relay})`);
+      noteRemote(`relay ${relay}`, helperWords(line));
+    },
+    said: (line) => noteRemote(`relay ${relay} said`, helperWords(line)),
+    program: RELAY_PROGRAM,
+    async prepare(): Promise<HelperRun | null> {
+      const [program, connector, doorPort] = [await programPath(relayHelperFor()), await savedRelayConnector(), remoteDoorFacts().port];
+      if (!program) return null;
+      // Being turned off this moment: stopped before anything is written.
+      if (!connector || doorPort === null) throw new Error('nothing to connect with');
+      const home = await ensureRemoteHelperDir();
+      await stopStray(relayPidFile(relay));
+      const statusPort = await freeLocalPort();
+      statusPassword = randomBytes(24).toString('hex');
+      hub = connector.hub;
+      await writeHelperFile(relayLinePath(relay), relaySettings({
+        connector, relay, doorPort, statusPort, statusPassword, keyPath: relayKeyPath(), chainPath: relayChainPath(),
+      }));
+      return { path: program, secretFile: relayLinePath(relay), statusPort, home, doorPort };
+    },
+    async ready(statusPort) {
+      const res = await fetch(`http://127.0.0.1:${statusPort}/api/status`, {
+        signal: AbortSignal.timeout(READY_TIMEOUT_MS), cache: 'no-store',
+        headers: { Authorization: `Basic ${Buffer.from(`${STATUS_USER}:${statusPassword}`).toString('base64')}` },
+      });
+      const serving = relayIsServing(await res.json(), hub);
+      return serving === null ? null : Number(serving);
+    },
+    routing: async () => null,
+    started: (pid) => noteStarted(relayPidFile(relay), pid),
+  });
+}
+
+function relayLines(): RelayLines {
+  return state.relays ??= createRelayLines({
+    now: () => Date.now(),
+    later,
+    line: relayLine,
+    async relays() {
+      const connector = await savedRelayConnector();
+      if (!connector) throw new Error('nothing to connect with');
+      try {
+        const listed = (await dns.resolve4(connector.join)).sort();
+        noteChange('list of relays', listed.join(', '));
+        return listed;
+      } catch (error) {
+        noteChange('list of relays', `could not be looked up: ${whyItFailed(error)}`);
+        if (nobodyListed(error)) return [];
+        throw error;
+      }
+    },
+    upkeep: createRelayUpkeep({
+      now: () => Date.now(),
+      connector: savedRelayConnector,
+      hubKey: async () => (await readRemoteAccess()).linked?.hubKey ?? null,
+      service: state.service ?? null,
+      save: saveConnector,
+      renewCertificateAt: () => state.renewCertificateAt ?? null,
+      renewCertificate: (hubKey, host) => certificateFrom(hubKey, host, () => true),
+    }),
+  });
+}
+
+function certificateFrom(hubKey: string, host: string, live: () => boolean) {
+  return obtainCertificate(host, {
+    now: () => Date.now(),
+    wait: (ms) => new Promise((resolve) => { later(ms, async () => resolve()); }),
+    ask: async (csr) => (state.service ? state.service.certificate(hubKey, csr) : { ok: false, reason: 'unreachable' }),
+    live,
+  });
+}
+
+/** Whichever helper this hub holds something to connect with for, as one. */
+function anyHelper(): HelperSupervisor {
+  let current: Pick<HelperSupervisor, 'start' | 'stop' | 'state'> = helperSupervisor();
+  let run = 0;
+  /** Asked to start, and still finding out which. What went wrong last time says nothing about this one. */
+  let choosing: number | null = null;
+  return {
+    start() {
+      const mine = ++run;
+      choosing = Date.now();
+      void savedConnectorKind().then((kind) => {
+        if (mine !== run) return;
+        choosing = null;
+        current = kind === 'frp' ? relayLines() : helperSupervisor();
+        current.start();
+      });
+    },
+    async stop() {
+      run += 1;
+      choosing = null;
+      await Promise.all([helperSupervisor().stop(), state.relays?.stop()]);
+      await stopStrayHelper();
+    },
+    stopNow: () => null,
+    state: () => (choosing === null
+      ? current.state()
+      : { running: false, link: 'reconnecting', since: choosing, lastConnectedAt: current.state().lastConnectedAt, lineGone: false, problem: null, failedStarts: 0, trouble: null }),
+    whenUnsafe: (listener) => helperSupervisor().whenUnsafe(listener),
+  };
+}
+
+/** The hub is going away: tell every helper first, and then give them a moment to finish. */
+export function stopHelpersAsHubExits(helper: Pick<HelperSupervisor, 'stopNow'> | undefined, relays?: Pick<RelayLines, 'stopNow'>): void {
+  const going = [helper?.stopNow() ?? null, ...(relays?.stopNow() ?? [])];
+  for (const pid of going) waitUntilGone(pid);
 }
 
 /**
@@ -191,65 +335,152 @@ function later(ms: number, run: () => Promise<void>): () => void {
   return () => clearTimeout(timer);
 }
 
+/** Notes how something stands only when that is not how it stood before. */
+function noteChange(subject: string, words: string): void {
+  state.stood ??= new Map();
+  if (state.stood.get(subject) === words) return;
+  state.stood.set(subject, words);
+  noteRemote(subject, words);
+}
+
+/** Every ask of the service: how it went is noted when it is not how the last one of its kind went, and its clock is read. */
+const askServiceAndNote: ServiceFetch = async (url, { timeoutMs, signal, ...init }) => {
+  const asked = `service ${init.method} ${new URL(url).pathname.split('/').slice(0, 5).join('/')}`;
+  const began = Date.now();
+  try {
+    const res = await askService(url, init, timeoutMs ?? SERVICE_TIMEOUT_MS, signal);
+    const itsClock = Date.parse(res.headers.get('date') ?? '');
+    if (Number.isFinite(itsClock)) state.clockAheadMs = Math.round((began + Date.now()) / 2) - itsClock;
+    let why = '';
+    if (res.status >= 400) {
+      const body = await res.clone().json().catch(() => null) as { error?: { code?: unknown } } | null;
+      why = typeof body?.error?.code === 'string' ? ` ${body.error.code}` : '';
+    }
+    noteChange(asked, `answered ${res.status}${why}`);
+    return res;
+  } catch (error) {
+    if (!signal?.aborted) noteChange(asked, `no answer: ${whyItFailed(error)}`);
+    throw error;
+  }
+};
+
+/** The helper's download, with what stopped it noted. */
+const fetchAndNote: HelperFetch = async (url, init) => {
+  const from = `download from ${new URL(url).hostname}`;
+  try {
+    const res = await fetch(url, { ...init, cache: 'no-store' });
+    noteRemote(from, `answered ${res.status}`);
+    return res;
+  } catch (error) {
+    noteRemote(from, `no answer: ${whyItFailed(error)}`);
+    throw error;
+  }
+};
+
 export function remoteAccess(): RemoteAccessController {
   if (state.controller) return state.controller;
   const serviceUrl = remoteServiceUrl();
   const helper = remoteHelperFor();
-  const supervisor = helperSupervisor();
+  const relayHelper = relayHelperFor();
+  if (!state.exitHook) {
+    state.exitHook = true;
+    process.once('exit', () => stopHelpersAsHubExits(state.helper, state.relays));
+  }
   // A hub that starts with remote access off never starts a helper, so it looks for one left behind here.
   void stopStrayHelper();
+  // One try each time: the controller already asks again at the pace the
+  // service set, and a retry in between would break that pace. The
+  // service never sends the hub elsewhere, so being sent elsewhere is
+  // not an answer.
+  const service = serviceUrl
+    ? createRemoteService(
+      serviceUrl,
+      askServiceAndNote,
+      relayHelper ? ['cloudflared', 'frp'] : ['cloudflared'],
+    )
+    : null;
+  state.service = service && {
+    ...service,
+    async hubStanding(hubKey) {
+      const answer = await service.hubStanding(hubKey);
+      if (answer.ok) state.renewCertificateAt = answer.renewCertificateAt;
+      return answer;
+    },
+  };
   state.controller = createRemoteAccessController({
-    service: serviceUrl
-      // One try each time: the controller already asks again at the pace the
-      // service set, and a retry in between would break that pace. The
-      // service never sends the hub elsewhere, so being sent elsewhere is
-      // not an answer.
-      ? createRemoteService(serviceUrl, (url, { timeoutMs, signal, ...init }) => askService(url, init, timeoutMs ?? SERVICE_TIMEOUT_MS, signal))
-      : null,
+    service: state.service,
     siteFallback: remoteSiteFallback(),
     now: () => Date.now(),
     later,
     label: async () => hubName(await readConfig()),
-    note: (event) => audit({ action: event === 'linked' ? 'remote_access_linked' : 'remote_access_unlinked_elsewhere' }),
+    note(event) {
+      noteRemote('link', event);
+      audit({ action: event === 'linked' ? 'remote_access_linked' : 'remote_access_unlinked_elsewhere' });
+    },
     line: {
       helper,
       files: {
-        check: async () => (helper?.kind === 'pinned' ? checkPinnedHelper(helper) : 'real'),
-        bring: async (stop) => (helper?.kind === 'pinned'
-          ? fetchPinnedHelper(helper, (url, init) => fetch(url, { ...init, cache: 'no-store' }), AbortSignal.any([stop, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)]))
-          : { ok: false, problem: 'download' }),
-        hasSecret: hasHelperSecret,
-        saveSecret: saveHelperSecret,
-        removeSecret: removeHelperSecret,
+        async check() {
+          const needed = await helperFor();
+          return needed?.kind === 'pinned' ? checkPinnedHelper(needed) : 'real';
+        },
+        async bring(stop) {
+          const needed = await helperFor();
+          return needed?.kind === 'pinned'
+            ? fetchPinnedHelper(needed, fetchAndNote, AbortSignal.any([stop, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)]))
+            : { ok: false, problem: 'download' };
+        },
+        hasSecret: async () => await savedConnectorKind() !== null,
+        kind: savedConnectorKind,
+        saveSecret: saveConnector,
+        removeSecret: removeConnector,
         removeAll: removeRemoteHelperDir,
       },
       door: {
-        open: () => openRemoteDoorForAccess(),
+        async open() {
+          const opened = await openRemoteDoorForAccess();
+          if (!opened.ok) noteRemote('door', `could not open on port ${opened.port}: ${opened.reason}`);
+          return opened;
+        },
         close: closeRemoteDoorForAccess,
         expect: expectReachCheck,
         arrived: reachCheckArrived,
         lastOpenedAt: () => remoteDoorFacts().lastSignedInAt,
         whereServiceSends: () => doorIsWhereServiceSends(),
       },
-      process: {
-        start: () => supervisor.start(),
-        state: () => supervisor.state(),
-        whenUnsafe: (listener) => supervisor.whenUnsafe(listener),
-        async stop() {
-          await supervisor.stop();
-          await stopStrayHelper();
-        },
+      certificate: {
+        heldFor: async () => (await certificateHeldFor(Date.now()))?.host ?? null,
+        obtain: certificateFrom,
       },
+      process: state.process = anyHelper(),
       async knock(address, nonce) {
         if (!mayTryFamilyAddress(address, serviceUrl)) return;
         // The sign-in page's own question, which the door lets anyone ask. The answer is not read:
         // what counts is the number arriving at this hub's door.
-        await tryFamilyAddress(new URL(address).origin, '/api/auth/status', { [REACH_CHECK_HEADER]: nonce }, KNOCK_TIMEOUT_MS);
+        const how = await tryFamilyAddress(new URL(address).origin, '/api/auth/status', { [REACH_CHECK_HEADER]: nonce }, KNOCK_TIMEOUT_MS);
+        noteRemote('address from outside', how);
       },
       nonce: () => randomBytes(24).toString('hex'),
+      trace: (words) => noteRemote('remote access', words),
       block: async () => remoteAccessBlock(await outsideStanding()),
       note: (event) => audit(event === 'on' ? { action: 'remote_access_on' } : event === 'off' ? { action: 'remote_access_off' } : { action: 'remote_access_stopped', why: event }),
     },
   });
   return state.controller;
+}
+
+/** The helper for what the service handed this hub, or null when this computer has none. */
+export async function helperFor(): Promise<RemoteHelper | null> {
+  return await savedConnectorKind() === 'frp' ? relayHelperFor() : remoteHelperFor();
+}
+
+/** How the running parts are doing, for the diagnostics bundle. */
+export function remoteAccessInnards() {
+  return {
+    helper: (state.process ?? helperSupervisor()).state(),
+    relays: state.relays?.each() ?? [],
+    service: state.service ?? null,
+    renewCertificateAt: state.renewCertificateAt ?? null,
+    clockAheadMs: state.clockAheadMs ?? null,
+  };
 }

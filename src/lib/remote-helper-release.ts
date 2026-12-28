@@ -26,6 +26,8 @@ export interface PinnedHelper {
   size: number;
   /** Lower-case hex. */
   sha256: string;
+  /** When the release file is an archive (`.tar.gz`): what it is pinned to, and the program inside it. Above is the program itself. */
+  packed?: { size: number; sha256: string; member: string };
 }
 
 export interface ProvidedHelper {
@@ -93,6 +95,53 @@ export function remoteHelperFor(
   if (provided) return provided.startsWith('/') ? { kind: 'provided', path: provided } : null;
   const row = PINNED[`${platform}-${arch}`];
   return row ? { kind: 'pinned', version: REMOTE_HELPER_VERSION, url: `${RELEASE_URL}/${row.asset}`, ...row } : null;
+}
+
+/**
+ * The other helper: `frpc`, which holds the lines to the service's own
+ * relays. Fetched only for a hub the service sends there. The version is the
+ * relays' own (`relay/frp-version` in the service), and `HS_RELAY_HELPER_PATH`
+ * names one that is already on the computer.
+ */
+export const RELAY_HELPER_VERSION = '0.72.1';
+
+const PINNED_RELAY: Record<string, { name: string; size: number; sha256: string; packedSize: number; packedSha256: string }> = {
+  'linux-arm64': {
+    name: 'linux_arm64', size: 15_532_194, sha256: '2c191a30884ff935a076814e2948b5684d33cdcf0f5d8f5d826b6468c24adb35',
+    packedSize: 12_931_461, packedSha256: '3e871c34999cc25a20078fe3ccd3e58c6bdd339abe7a07320c5431cb08f0ce2d',
+  },
+  'linux-arm': {
+    name: 'linux_arm', size: 15_794_338, sha256: '2520ecaa6b6a476afe37bf82837c4249651f35a6a4c22b9d9949897b4c1b1876',
+    packedSize: 13_559_961, packedSha256: 'a94b9b2d1fb7e585b02fac06de99c576b54547c3cac0a1494b212fb1f87f17c7',
+  },
+  'linux-x64': {
+    name: 'linux_amd64', size: 17_465_506, sha256: 'ff9b49e525437cd048a449eeb05cceef0e0242048772ce264d96aa71c7049542',
+    packedSize: 14_564_462, packedSha256: '2cd1ea94ad059d457d52a74a5346fa7807ed196187405e834f5547df20ee4394',
+  },
+};
+
+function pinnedRelayHelper({ name, size, sha256, packedSize, packedSha256 }: (typeof PINNED_RELAY)[string]): PinnedHelper {
+  const folder = `frp_${RELAY_HELPER_VERSION}_${name}`;
+  return {
+    kind: 'pinned', version: RELAY_HELPER_VERSION, asset: `frpc-${name.replace('_', '-')}`, size, sha256,
+    url: `https://github.com/fatedier/frp/releases/download/v${RELAY_HELPER_VERSION}/${folder}.tar.gz`,
+    packed: { size: packedSize, sha256: packedSha256, member: `${folder}/frpc` },
+  };
+}
+
+/** Every pinned relay helper, for the tests that hold the table to its shape. */
+export const pinnedRelayHelpers = (): PinnedHelper[] => Object.values(PINNED_RELAY).map(pinnedRelayHelper);
+
+/** The relay helper this computer runs, or null when there is none for it: the service then keeps the hub on Cloudflare. */
+export function relayHelperFor(
+  platform: string = process.platform,
+  arch: string = process.arch,
+  env: Record<string, string | undefined> = process.env,
+): RemoteHelper | null {
+  const provided = env.HS_RELAY_HELPER_PATH?.trim();
+  if (provided) return provided.startsWith('/') ? { kind: 'provided', path: provided } : null;
+  const row = PINNED_RELAY[`${platform}-${arch}`];
+  return row ? pinnedRelayHelper(row) : null;
 }
 
 /**

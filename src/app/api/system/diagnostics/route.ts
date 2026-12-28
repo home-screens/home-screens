@@ -40,6 +40,8 @@ import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
 import { readFailedUpdate } from '@/lib/upgrade-failed-state';
 import { getStorageStatus, type StorageStatus } from '@/lib/storage-health';
 import { summarizeLogErrors } from '@/lib/diagnostics-errors';
+import { logger } from '@/lib/logger';
+import { collectRemoteAccess } from '@/lib/remote-access-collect';
 import { checkedUpdateChannel, classifyVersion, parseUpdateChannel } from '@/lib/semver';
 import {
   clearConsoleLog,
@@ -53,6 +55,8 @@ import {
   type BundleDisplayEntry,
   type BundlePlugin,
 } from '@/lib/diagnostics-bundle';
+
+const log = logger('diagnostics');
 
 export const dynamic = 'force-dynamic';
 
@@ -271,6 +275,7 @@ export const GET = withAuth(async (request) => {
     autoBackupDestination,
     kioskCheckText,
     kioskJournal,
+    remote,
   ] = await Promise.all([
     Promise.resolve(getAllDisplayStatuses()),
     solicitConsoleLogs(displayIds),
@@ -297,7 +302,13 @@ export const GET = withAuth(async (request) => {
     readAutoBackupSecrets().then((secrets) => secrets.destination?.kind ?? null).catch(() => null),
     readKioskCheck(),
     runKioskJournal(),
+    // A bundle without it is still worth having, and says why it is missing.
+    collectRemoteAccess().catch((error: unknown) => {
+      log.error('Remote access could not be looked at for the diagnostics bundle.', error);
+      return 'failed' as const;
+    }),
   ]);
+  const remoteAccess = remote === 'failed' ? null : remote;
 
   const knownSecretValues = Object.values(secretsResolved).filter(
     (v): v is string => typeof v === 'string' && v.length > 0,
@@ -331,9 +342,10 @@ export const GET = withAuth(async (request) => {
   // under the low megabytes in the common case without needing a mid-stream
   // abort or a cumulative size accumulator here.
   const journalTruncated = journal.length > JOURNAL_MAX_BYTES;
-  const journalText = journalTruncated
+  const journalKept = journalTruncated
     ? journal.slice(-JOURNAL_MAX_BYTES)
     : journal;
+  const journalText = remoteAccess ? remoteAccess.hide(journalKept) : journalKept;
 
   const capabilities = getHostCapabilities();
   // Stated in the summary whatever the log kept: the same check /api/health makes.
@@ -373,7 +385,9 @@ export const GET = withAuth(async (request) => {
     // "Why did my wall not update overnight" is answered here.
     // "Why did my backup not run" too. The record holds no password.
     updates: { autoUpdate, failedUpdate, autoBackup, autoBackupDestination },
-    errorsSummary: summarizeLogErrors(journalText, storage, JOURNAL_LINES),
+    errorsSummary: (remote === 'failed' ? 'Remote access: could not be looked at.\n\n' : remoteAccess ? `${remoteAccess.summary}\n` : '')
+      + summarizeLogErrors(journalText, storage, JOURNAL_LINES),
+    remoteAccess,
   });
 
   const ts = new Date().toISOString().replace(/[:.]/g, '-');

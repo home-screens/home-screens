@@ -1,8 +1,10 @@
 import type { RemoteLineDeps } from '../../remote-access-line';
+import type { ConnectorKind } from '../../remote-connector';
 import type { HelperFileResult } from '../../remote-helper-file';
 import type { HelperState } from '../../remote-helper-process';
 import type { RemoteHelper } from '../../remote-helper-release';
 import type { RemoteAccessBlock } from '../../remote-access-view';
+import type { ServiceFailure } from '../../remote-service';
 
 /** A clock turned by hand, with the timers set against it. */
 export function handClock() {
@@ -50,16 +52,19 @@ export const PINNED_HELPER: RemoteHelper = {
  */
 export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
   const did: string[] = [];
-  const process: HelperState = { running: false, link: 'notConnected', since: 0, lastConnectedAt: null, lineGone: false, problem: null, failedStarts: 0 };
+  const process: HelperState = { running: false, link: 'notConnected', since: 0, lastConnectedAt: null, lineGone: false, problem: null, failedStarts: 0, trouble: null };
   const world = {
     did,
     /** What is on the hub's storage: these outlive a restart. */
     disk: { helper: 'absent' as 'real' | 'absent' | 'notReal', secret: null as string | null },
+    /** Which kind that secret is, and the address this hub holds a certificate for. */
+    held: { kind: 'cloudflared' as ConnectorKind, certificateFor: null as string | null },
     fetch: { ok: true, path: '/data/remote-helper/helper' } as HelperFileResult,
     /** What the next fetches answer, in order, before `fetch` is answered from then on. */
     fetches: [] as HelperFileResult[],
     /** The signal each fetch was handed, so a test can see a cancelled turn-on end its download. */
     fetchStops: [] as AbortSignal[],
+    certificate: { ok: true } as { ok: true } | ServiceFailure,
     doorOpens: true,
     doorOpen: false,
     /** What the helper does when it is started. */
@@ -106,9 +111,13 @@ export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
         await world.secretHold;
         return world.disk.secret !== null;
       },
-      async saveSecret(secret) {
+      async kind() {
+        return world.disk.secret === null ? null : world.held.kind;
+      },
+      async saveSecret(connector) {
         did.push('saveSecret');
-        world.disk.secret = secret;
+        world.held.kind = connector.kind;
+        world.disk.secret = connector.kind === 'frp' ? connector.pass : connector.token;
       },
       async removeSecret() {
         did.push('removeSecret');
@@ -118,6 +127,15 @@ export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
         did.push('removeAll');
         world.disk.secret = null;
         world.disk.helper = 'absent';
+      },
+    },
+    certificate: {
+      heldFor: async () => world.held.certificateFor,
+      async obtain(_hubKey, host) {
+        did.push(`certificate ${host}`);
+        const answer = world.certificate;
+        if (answer.ok) world.held.certificateFor = host;
+        return answer;
       },
     },
     door: {

@@ -128,7 +128,7 @@ describe('a linked hub', () => {
   it('asks where it stands with its key as the bearer', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(STANDING));
     expect(await service.hubStanding(HUB_KEY)).toEqual({
-      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null,
+      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null, renewCertificateAt: null,
     });
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub', {
       method: 'GET',
@@ -248,7 +248,7 @@ describe('asking the service to open the address', () => {
 
   it('asks with its key and reads the address and the secret', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(SET_UP));
-    expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: 'https://smith.example', secret: SECRET });
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: 'https://smith.example', connector: { kind: 'cloudflared', token: SECRET } });
     // It says which helpers it can run, and waits half a minute: making a line is several steps.
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub/set-up', {
       method: 'POST',
@@ -256,6 +256,24 @@ describe('asking the service to open the address', () => {
       body: JSON.stringify({ connectors: ['cloudflared'] }),
       timeoutMs: 30_000,
     });
+  });
+
+  it('says it can run the relay helper too where it can, and which address it holds a certificate for', async () => {
+    const fetchImpl = vi.fn(async () => json({ ...SET_UP, connector: { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, passUntil: 5 } }));
+    const service = createRemoteService('https://api.example', fetchImpl, ['cloudflared', 'frp']);
+    expect(await service.setUp(HUB_KEY, 'smith.example')).toMatchObject({ ok: true, connector: { kind: 'frp', host: 'smith.example' } });
+    expect(JSON.parse(String((fetchImpl.mock.calls as unknown as [string, { body: string }][])[0][1].body))).toEqual({ connectors: ['cloudflared', 'frp'], certificateFor: 'smith.example' });
+    // The same answer on a computer with no relay helper is a service ahead of it.
+    expect(await createRemoteService('https://api.example', fetchImpl).setUp(HUB_KEY)).toEqual({ ok: false, reason: 'updateNeeded' });
+  });
+
+  it.each([
+    ['still being made', { state: 'working', askAgainInMs: 5000 }, { ok: true, state: 'working', askAgainInMs: 5000 }],
+    ['told to wait far too long', { state: 'working', askAgainInMs: 9e9 }, { ok: true, state: 'working', askAgainInMs: 120_000 }],
+    ['something that is not a certificate', { state: 'ready', host: 'smith.example', chain: 'ssl_certificate /etc/passwd' }, { ok: false, reason: 'unreachable' }],
+    ['a word it does not know', { state: 'later' }, { ok: false, reason: 'unreachable' }],
+  ])('reads how a certificate is coming on: %s', async (_name, body, read) => {
+    expect(await serviceAnswering(() => json(body)).service.certificate(HUB_KEY, 'csr')).toEqual(read);
   });
 
   it('gives an ordinary question no longer wait of its own', async () => {
@@ -277,7 +295,7 @@ describe('asking the service to open the address', () => {
 
   it('asks for a new secret the same way', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json({ connector: { kind: 'cloudflared', token: SECRET } }));
-    expect(await service.rotate(HUB_KEY)).toEqual({ ok: true, secret: SECRET });
+    expect(await service.rotate(HUB_KEY)).toEqual({ ok: true, connector: { kind: 'cloudflared', token: SECRET } });
     expect(fetchImpl.mock.calls[0][0]).toBe('https://api.example/v1/hub/rotate');
     expect(fetchImpl.mock.calls[0][1]).toMatchObject({ timeoutMs: 30_000 });
   });
@@ -295,7 +313,7 @@ describe('asking the service to open the address', () => {
 
   it('reads no address when that is not an address, and still keeps the secret', async () => {
     const { service } = serviceAnswering(() => json({ ...SET_UP, address: 'javascript:alert(1)' }));
-    expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: null, secret: SECRET });
+    expect(await service.setUp(HUB_KEY)).toEqual({ ok: true, address: null, connector: { kind: 'cloudflared', token: SECRET } });
   });
 
   it.each([

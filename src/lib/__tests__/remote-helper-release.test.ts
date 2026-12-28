@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { BACKUP_SECTIONS } from '../backup-sections';
-import { helperIsOlderThan, isHelperDownloadAddress, pinnedHelpers, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
+import { helperIsOlderThan, isHelperDownloadAddress, pinnedHelpers, pinnedRelayHelpers, relayHelperFor, RELAY_HELPER_VERSION, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
 
 describe('the pinned remote access helper', () => {
   it('has one whole row for each computer a hub runs on', () => {
@@ -32,6 +32,30 @@ describe('the pinned remote access helper', () => {
     expect(named).toBe('/usr/local/bin/cloudflared');
     expect(dockerfile).toContain(`/helper/cloudflared ${named}`);
     expect(remoteHelperFor('linux', 'x64', { HS_REMOTE_HELPER_PATH: named })).toEqual({ kind: 'provided', path: named });
+  });
+
+  it('has the relay helper beside it, for the same computers and in the same image', () => {
+    const rows = pinnedRelayHelpers();
+    expect(rows.map((row) => row.asset).sort()).toEqual(['frpc-linux-amd64', 'frpc-linux-arm', 'frpc-linux-arm64']);
+    for (const row of rows) {
+      expect(row.version).toBe(RELAY_HELPER_VERSION);
+      expect([row.sha256, row.packed!.sha256].every((sum) => /^[0-9a-f]{64}$/.test(sum)), row.asset).toBe(true);
+      expect(isHelperDownloadAddress(row.url), row.asset).toBe(true);
+      // The archive's own name is also the folder in it.
+      expect(row.packed!.member, row.asset).toBe(`${path.basename(row.url, '.tar.gz')}/frpc`);
+    }
+    expect(new Set(rows.flatMap((row) => [row.sha256, row.packed!.sha256])).size).toBe(rows.length * 2);
+    const dockerfile = readFileSync(path.join(process.cwd(), 'Dockerfile'), 'utf8');
+    const arg = (name: string) => new RegExp(`^ARG ${name}=(\\S+)$`, 'm').exec(dockerfile)?.[1];
+    expect(arg('FRP_VERSION')).toBe(RELAY_HELPER_VERSION);
+    expect(arg('FRPC_SHA256_AMD64')).toBe(rows.find((row) => row.asset === 'frpc-linux-amd64')?.sha256);
+    expect(arg('FRPC_SHA256_ARM64')).toBe(rows.find((row) => row.asset === 'frpc-linux-arm64')?.sha256);
+    const named = /HS_RELAY_HELPER_PATH=(\S+)/.exec(dockerfile)?.[1];
+    expect(dockerfile).toContain(`/relay-helper/frpc ${named}`);
+    expect(relayHelperFor('linux', 'x64', { HS_RELAY_HELPER_PATH: named })).toEqual({ kind: 'provided', path: named });
+    expect(relayHelperFor('linux', 'arm64', {})).toMatchObject({ kind: 'pinned', asset: 'frpc-linux-arm64' });
+    expect(relayHelperFor('darwin', 'arm64', {})).toBeNull();
+    expect(relayHelperFor('linux', 'arm64', { HS_RELAY_HELPER_PATH: 'frpc' })).toBeNull();
   });
 
   it('picks the row for the computer', () => {

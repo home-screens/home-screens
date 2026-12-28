@@ -18,6 +18,7 @@
 import { Resolver } from 'node:dns/promises';
 import https from 'node:https';
 import { isPrivateAddressLiteral } from './private-address';
+import { whyItFailed } from './remote-access-history';
 
 /** The public lookup asked when the home's own says no: Cloudflare's, which already carries the address. */
 const PUBLIC_LOOKUPS = ['1.1.1.1', '1.0.0.1'];
@@ -25,11 +26,11 @@ const LOOKUP_TIMEOUT_MS = 3_000;
 
 export interface AddressTryDeps {
   /** Asks by name. Rejects when it could not ask. */
-  ask(url: string, headers: Record<string, string>, timeoutMs: number): Promise<void>;
+  ask(url: string, headers: Record<string, string>, timeoutMs: number): Promise<number | void>;
   /** Where a public lookup says the name is, or null. */
   lookUpElsewhere(host: string): Promise<string | null>;
   /** Asks the computer at `ip`, as `host`. Rejects when it could not ask. */
-  askAt(ip: string, host: string, path: string, headers: Record<string, string>, timeoutMs: number): Promise<void>;
+  askAt(ip: string, host: string, path: string, headers: Record<string, string>, timeoutMs: number): Promise<number | void>;
 }
 
 /** Whether a failed ask failed because the name could not be found, as opposed to the far end not answering. */
@@ -43,40 +44,45 @@ function nameWasNotFound(error: unknown): boolean {
 }
 
 /**
- * One try of the address. Never rejects, and says nothing of how it went:
- * the door knows whether the request arrived.
+ * One try of the address. Never rejects. What it answers is for the hub's
+ * record of what happened: whether the request arrived is the door's to know.
  */
 export async function tryFamilyAddress(
   address: string, path: string, headers: Record<string, string>, timeoutMs: number, parts: Partial<AddressTryDeps> = {},
-): Promise<void> {
+): Promise<string> {
   const deps = { ...REAL, ...parts };
   let url: URL;
   try {
     url = new URL(path, address);
   } catch {
-    return;
+    return 'not an address';
   }
+  let first: string;
   try {
-    await deps.ask(url.href, headers, timeoutMs);
-    return;
+    return answered(await deps.ask(url.href, headers, timeoutMs));
   } catch (error) {
+    first = whyItFailed(error);
     // Only an address out on the internet has a public lookup to ask.
-    if (url.protocol !== 'https:' || !nameWasNotFound(error)) return;
+    if (url.protocol !== 'https:' || !nameWasNotFound(error)) return first;
   }
   try {
     const ip = await deps.lookUpElsewhere(url.hostname);
     // A public name that points into a home is not the family's address.
-    if (!ip || isPrivateAddressLiteral(ip)) return;
-    await deps.askAt(ip, url.hostname, `${url.pathname}${url.search}`, headers, timeoutMs);
-  } catch {
-    // Not answering yet.
+    if (!ip) return `${first} here, and not found by a public name server either`;
+    if (isPrivateAddressLiteral(ip)) return `${first} here, and a public name server says it is inside a home`;
+    return `${first} here; past this home's name server, ${answered(await deps.askAt(ip, url.hostname, `${url.pathname}${url.search}`, headers, timeoutMs))}`;
+  } catch (error) {
+    return `${first} here; past this home's name server, ${whyItFailed(error)}`;
   }
 }
+
+const answered = (status: number | void) => `answered ${status ?? ''}`.trim();
 
 const REAL: AddressTryDeps = {
   async ask(url, headers, timeoutMs) {
     const res = await fetch(url, { headers, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) });
     await res.body?.cancel().catch(() => {});
+    return res.status;
   },
 
   async lookUpElsewhere(host) {
@@ -87,12 +93,12 @@ const REAL: AddressTryDeps = {
   },
 
   askAt(ip, host, path, headers, timeoutMs) {
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<number>((resolve, reject) => {
       const req = https.request({
         host: ip, port: 443, servername: host, path, method: 'GET', headers: { ...headers, host }, timeout: timeoutMs, agent: false,
       }, (res) => {
         res.resume();
-        res.once('end', resolve);
+        res.once('end', () => resolve(res.statusCode ?? 0));
         res.once('error', reject);
       });
       req.once('timeout', () => req.destroy(new Error('timed out')));

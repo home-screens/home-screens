@@ -7,7 +7,7 @@
  * expect. `src/__tests__/service-calls-guard.test.ts` holds
  * every caller to it.
  */
-import { REMOTE_HELPER_VERSION, remoteHelperFor } from './remote-helper-release';
+import { RELAY_HELPER_VERSION, relayHelperFor, REMOTE_HELPER_VERSION, remoteHelperFor } from './remote-helper-release';
 import { serviceUserAgent } from './remote-service-agent';
 import { getPackageVersion } from './version';
 
@@ -77,7 +77,7 @@ function hubUserAgent(): Promise<string> {
   agent ??= getPackageVersion().catch(() => '').then((version) => {
     const helper = remoteHelperFor();
     // A helper that came with the install is the one this release pins: the image is built from the same table.
-    return serviceUserAgent(version, helper ? REMOTE_HELPER_VERSION : null);
+    return serviceUserAgent(version, helper ? REMOTE_HELPER_VERSION : null, relayHelperFor() ? RELAY_HELPER_VERSION : null);
   });
   return agent;
 }

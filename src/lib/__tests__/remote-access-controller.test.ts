@@ -17,7 +17,7 @@ const NEVER_ON = {
   link: 'notConnected', starting: false, retrying: false, linkSince: 0, lastConnectedAt: null, lastOpenedAt: null,
 };
 /** Linked, with the family's address still to be chosen on the website. */
-const NO_ADDRESS = { ok: true, subscribed: true, address: null, next: 'chooseAddress', setUp: false, website: 'https://account.example', nextUrl: null, helper: null } as const;
+const NO_ADDRESS = { ok: true, subscribed: true, address: null, next: 'chooseAddress', setUp: false, website: 'https://account.example', nextUrl: null, helper: null, renewCertificateAt: null } as const;
 const TOO_MANY: ServiceFailure = { ok: false, reason: 'refused', status: 429, code: 'request.tooMany' };
 
 /**
@@ -33,10 +33,10 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     start: null as ServiceFailure | null,
     website: 'https://account.example' as string | null,
     polls: [{ ok: true, status: 'pending', interval: 5 }] as Array<LinkPoll | ServiceFailure>,
-    standing: { ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null } as
+    standing: { ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null, renewCertificateAt: null } as
       Awaited<ReturnType<RemoteService['hubStanding']>>,
     unlink: { ok: true } as Awaited<ReturnType<RemoteService['unlink']>>,
-    setUp: { ok: true, address: 'https://smith.example', secret: SECRET } as Awaited<ReturnType<RemoteService['setUp']>>,
+    setUp: { ok: true, address: 'https://smith.example', connector: { kind: 'cloudflared', token: SECRET } } as Awaited<ReturnType<RemoteService['setUp']>>,
     asked: [] as number[],
     started: [] as string[],
     standingAsks: 0,
@@ -78,7 +78,7 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
       return state.setUp;
     },
     async rotate() {
-      return { ok: true, secret: SECRET };
+      return { ok: true, connector: { kind: 'cloudflared', token: SECRET } };
     },
     async cutOff(hubKey) {
       state.cutOffs.push(hubKey);
@@ -88,6 +88,8 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
       return state.cutOff;
     },
     checkPass: async () => ({ ok: false, reason: 'unreachable' }),
+    certificate: async () => ({ ok: false, reason: 'unreachable' }),
+    relayPass: async () => ({ ok: false, reason: 'unreachable' }),
     endedSignIns: async () => ({ ok: false, reason: 'unreachable' }),
   };
   const made = madeUpLine();
@@ -354,7 +356,7 @@ describe('a linked hub', () => {
     const { controller, state, pass } = await linkedRig();
     const steps = [['subscribe', 'subscribe'], ['chooseAddress', 'chooseAddress'], ['setUp', 'ready'], [null, 'ready']] as const;
     for (const [next, step] of steps) {
-      state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, nextUrl: null, helper: null };
+      state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, nextUrl: null, helper: null, renewCertificateAt: null };
       await pass(11);
       expect((await controller.facts()).linked).toEqual({ label: 'Kitchen', reachable: true, keyRefused: false, step, address: null, website: 'https://fallback.example', nextUrl: null, helperStopsOn: null, access: NEVER_ON });
     }
@@ -363,17 +365,17 @@ describe('a linked hub', () => {
   it('says the day its helper stops only when the service names a newer one than this release carries', async () => {
     const { controller, state, pass } = await linkedRig();
     const standing = { ok: true, subscribed: true, address: null, next: null, setUp: false, website: null, nextUrl: null } as const;
-    state.standing = { ...standing, helper: { oldest: '9999.1.0', until: '2027-02-02' } };
+    state.standing = { ...standing, helper: { oldest: '9999.1.0', until: '2027-02-02' }, renewCertificateAt: null };
     await pass(11);
     expect((await controller.facts()).linked?.helperStopsOn).toBe('2027-02-02');
     // The service cannot be asked: what it said last still stands.
     state.standing = { ok: false, reason: 'unreachable' };
     await pass(11);
     expect((await controller.facts()).linked).toMatchObject({ reachable: false, helperStopsOn: '2027-02-02' });
-    state.standing = { ...standing, helper: { oldest: REMOTE_HELPER_VERSION, until: '2027-02-02' } };
+    state.standing = { ...standing, helper: { oldest: REMOTE_HELPER_VERSION, until: '2027-02-02' }, renewCertificateAt: null };
     await pass(11);
     expect((await controller.facts()).linked?.helperStopsOn).toBeNull();
-    state.standing = { ...standing, helper: null };
+    state.standing = { ...standing, helper: null, renewCertificateAt: null };
     await pass(11);
     expect((await controller.facts()).linked?.helperStopsOn).toBeNull();
   });
@@ -399,7 +401,7 @@ describe('a linked hub', () => {
 
   it('reads a step it has never heard of as needing an update, and will not turn on for it', async () => {
     const { controller, state } = await linkedRig();
-    state.standing = { ok: true, subscribed: true, address: 'https://smith.example', next: 'other', setUp: false, website: null, nextUrl: null, helper: null };
+    state.standing = { ok: true, subscribed: true, address: 'https://smith.example', next: 'other', setUp: false, website: null, nextUrl: null, helper: null, renewCertificateAt: null };
     expect((await controller.facts()).linked).toMatchObject({ reachable: true, step: 'updateNeeded' });
     expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'updateNeeded' });
   });
@@ -694,7 +696,7 @@ describe('opening a linked hub\'s address', () => {
       await after.pass(60);
       expect((await after.controller.facts()).linked?.access).toMatchObject({ state: 'settingUp', problem: null });
       expect((await readRemoteAccess()).access).toMatchObject({ wanted: true, failed: null });
-      after.state.setUp = { ok: true, address: 'https://smith.example', secret: SECRET };
+      after.state.setUp = { ok: true, address: 'https://smith.example', connector: { kind: 'cloudflared', token: SECRET } };
       await after.pass(5 * 60);
       await until(isOpen(after));
     });
@@ -747,7 +749,7 @@ describe('opening a linked hub\'s address', () => {
 
   it.each(['subscribe', 'chooseAddress'] as const)('is refused while the website still wants something (%s)', async (next) => {
     const { controller, state, world } = await linkedRig();
-    state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, nextUrl: null, helper: null };
+    state.standing = { ok: true, subscribed: next !== 'subscribe', address: null, next, setUp: false, website: null, nextUrl: null, helper: null, renewCertificateAt: null };
     expect(await controller.turnOn()).toEqual({ ok: false, refusal: 'notReady' });
     expect(world.did).toEqual([]);
   });
@@ -907,7 +909,7 @@ describe('opening a linked hub\'s address', () => {
     const { controller, state, world, pass } = await linkedRig();
     await controller.turnOn();
     await until(async () => await stateOf(controller) === 'on');
-    state.standing = { ok: true, subscribed: false, address: 'https://smith.example', next: 'subscribe', setUp: false, website: null, nextUrl: null, helper: null };
+    state.standing = { ok: true, subscribed: false, address: 'https://smith.example', next: 'subscribe', setUp: false, website: null, nextUrl: null, helper: null, renewCertificateAt: null };
     await pass(11);
     expect((await controller.facts()).linked).toMatchObject({ step: 'subscribe', access: { state: 'off', stopped: 'subscription' } });
     expect(world.process.running).toBe(false);

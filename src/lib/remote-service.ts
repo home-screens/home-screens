@@ -9,9 +9,11 @@
  * that pass through (the long code and the hub key) leave only as return
  * values.
  *
- * No imports, and the fetch is handed in, so tests stand a made-up service
+ * The fetch is handed in, so tests stand a made-up service
  * behind it and the real one adds its own deadline.
  */
+
+import { isHostName, readConnector, type Connector, type ConnectorKind } from './remote-connector';
 
 /**
  * `timeoutMs` is how long this one ask may take when it is not the usual
@@ -22,9 +24,6 @@ export type ServiceFetch = (url: string, init: { method: string; headers: Record
 
 /** How long the hub waits for the service to make a line, hand over a new secret for it, or close it. */
 const LINE_CALL_TIMEOUT_MS = 30_000;
-
-/** The helpers this release can run, as the service is told when it is asked to make a line. */
-const CONNECTORS = ['cloudflared'] as const;
 
 /** The service could not be asked, or answered something that is not an answer. */
 export interface ServiceUnreachable {
@@ -95,20 +94,27 @@ export interface HubStanding {
    * ones stop (`2027-02-02`), or null when it names none.
    */
   helper: { oldest: string; until: string } | null;
+  /** When a hub on relays should ask for its certificate again. Null for any other. */
+  renewCertificateAt: number | null;
 }
 
-/** The line is made. `secret` is what the helper signs in with, handed over once. */
+/** The line is made. `connector` is what the helper connects with, handed over once. */
 export interface LineSetUp {
   ok: true;
   /** The family's address, `https://smith.example`. */
   address: string | null;
-  secret: string;
+  connector: Connector;
 }
 
-/** A new secret for the line the service already holds. The old one stops working. */
+/** How a certificate asked for is coming on. */
+export type CertificateAnswer =
+  | { ok: true; state: 'working'; askAgainInMs: number }
+  | { ok: true; state: 'ready'; host: string; chain: string };
+
+/** Something new to connect with for the line the service already holds. */
 export interface LineRotated {
   ok: true;
-  secret: string;
+  connector: Connector;
 }
 
 export interface RemoteService {
@@ -118,9 +124,18 @@ export interface RemoteService {
   cancelLink(deviceCode: string): Promise<{ ok: true; cancelled: boolean } | ServiceFailure>;
   hubStanding(hubKey: string): Promise<HubStanding | ServiceFailure>;
   unlink(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
-  /** Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`. */
-  setUp(hubKey: string): Promise<LineSetUp | ServiceFailure | ServiceNeedsNewerHub>;
+  /**
+   * Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`.
+   * `certificateFor` is the address this hub holds a certificate for. Refused with `hub.certificateNeeded` when it is to
+   * go to the relays and has none.
+   */
+  setUp(hubKey: string, certificateFor?: string | null): Promise<LineSetUp | ServiceFailure | ServiceNeedsNewerHub>;
+  /** The old secret stops working. */
   rotate(hubKey: string): Promise<LineRotated | ServiceFailure | ServiceNeedsNewerHub>;
+  /** Asks for the certificate of this hub's address, or how it is coming on. `csr` is DER in base64url. */
+  certificate(hubKey: string, csr: string): Promise<CertificateAnswer | ServiceFailure>;
+  /** The next pass for the relays. The one this hub has goes on working until it runs out. */
+  relayPass(hubKey: string): Promise<LineRotated | ServiceFailure | ServiceNeedsNewerHub>;
   /**
    * Tells the service this hub closed its address itself, so the line is taken down. The hub stays linked. Safe to repeat.
    * `giveUp` ends the ask early: the line stops waiting on it when the address is turned on again or removed.
@@ -146,20 +161,8 @@ const HUB_KEY = /^hsk_[A-Za-z0-9_-]{20,200}$/;
 const SIGN_IN_ID = /^[\w.:-]{8,200}$/;
 /** Two groups of four from the service's alphabet, as it is shown. */
 const USER_CODE = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/;
-/** What the helper signs in with: one run of base64, with nothing that could be read as anything else. */
-const HELPER_SECRET = /^[A-Za-z0-9+/_=-]{16,4096}$/;
-
-/**
- * The secret out of `{ connector: { kind: 'cloudflared', token } }`. A
- * connector of a kind this release cannot run is a service that is ahead of
- * it; any other shape is no answer at all.
- */
-function helperSecret(connector: unknown): string | ServiceNeedsNewerHub | ServiceUnreachable {
-  if (!connector || typeof connector !== 'object') return UNREACHABLE;
-  const { kind, token } = connector as Json;
-  if (typeof kind === 'string' && !(CONNECTORS as readonly string[]).includes(kind)) return UPDATE_NEEDED;
-  return kind === 'cloudflared' && typeof token === 'string' && HELPER_SECRET.test(token) ? token : UNREACHABLE;
-}
+/** Certificates one after the other and nothing else, since it goes into a file another program reads. */
+const CHAIN = /^(?:-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]{100,8000}-----END CERTIFICATE-----\n*){1,6}$/;
 
 /** The shortest and longest wait between asks the hub will take from the service, in seconds. */
 const MIN_INTERVAL = 1;
@@ -218,7 +221,22 @@ async function readObject(res: Response): Promise<Json | null> {
   }
 }
 
-export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): RemoteService {
+/** `connectors` is the kinds of helper this computer can run, as the service is told when it is asked to make a line. */
+export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch, connectors: readonly ConnectorKind[] = ['cloudflared']): RemoteService {
+  /** What to connect with, out of `{ connector }`. A kind this computer was not said to run is a service ahead of this release. */
+  function connectorIn(json: Json): Connector | ServiceNeedsNewerHub | ServiceUnreachable {
+    const connector = readConnector(json.connector);
+    if (connector === null) return UNREACHABLE;
+    return connector === 'newer' || !connectors.includes(connector.kind) ? UPDATE_NEEDED : connector;
+  }
+
+  async function lineAnswer(path: string, hubKey: string): Promise<LineRotated | ServiceFailure | ServiceNeedsNewerHub> {
+    const answer = await ask('POST', path, { hubKey, timeoutMs: LINE_CALL_TIMEOUT_MS });
+    if (!answer.ok) return answer;
+    const connector = connectorIn(answer.json);
+    return 'ok' in connector ? connector : { ok: true, connector };
+  }
+
   async function ask(method: 'GET' | 'POST', path: string, options: { body?: Json; hubKey?: string; timeoutMs?: number; signal?: AbortSignal } = {}): Promise<{ ok: true; json: Json } | ServiceFailure> {
     let res: Response;
     try {
@@ -298,6 +316,7 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
         website: webOrigin(website),
         nextUrl: pageOn(webOrigin(website), answer.json.nextUrl),
         helper: helperFloor(answer.json.helper),
+        renewCertificateAt: typeof answer.json.renewCertificateAt === 'number' ? answer.json.renewCertificateAt : null,
       };
     },
 
@@ -306,20 +325,27 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch): R
       return answer.ok ? { ok: true } : answer;
     },
 
-    async setUp(hubKey) {
+    async setUp(hubKey, certificateFor) {
       // Says which helpers this release can run, so a service with none of them to offer can say so.
-      const answer = await ask('POST', '/v1/hub/set-up', { hubKey, body: { connectors: [...CONNECTORS] }, timeoutMs: LINE_CALL_TIMEOUT_MS });
+      const answer = await ask('POST', '/v1/hub/set-up', { hubKey, body: { connectors: [...connectors], ...(certificateFor ? { certificateFor } : {}) }, timeoutMs: LINE_CALL_TIMEOUT_MS });
       if (!answer.ok) return answer;
-      const secret = helperSecret(answer.json.connector);
-      if (typeof secret !== 'string') return secret;
-      return { ok: true, address: webOrigin(answer.json.address), secret };
+      const connector = connectorIn(answer.json);
+      if ('ok' in connector) return connector;
+      return { ok: true, address: webOrigin(answer.json.address), connector };
     },
 
-    async rotate(hubKey) {
-      const answer = await ask('POST', '/v1/hub/rotate', { hubKey, timeoutMs: LINE_CALL_TIMEOUT_MS });
+    rotate: (hubKey) => lineAnswer('/v1/hub/rotate', hubKey),
+    relayPass: (hubKey) => lineAnswer('/v1/hub/relay-pass', hubKey),
+
+    async certificate(hubKey, csr) {
+      const answer = await ask('POST', '/v1/hub/certificate', { hubKey, body: { csr }, timeoutMs: LINE_CALL_TIMEOUT_MS });
       if (!answer.ok) return answer;
-      const secret = helperSecret(answer.json.connector);
-      return typeof secret === 'string' ? { ok: true, secret } : secret;
+      const { state, host, chain } = answer.json;
+      if (state === 'working') {
+        const seconds = wholeSeconds(Number(answer.json.askAgainInMs) / 1000, MIN_INTERVAL, MAX_INTERVAL);
+        return seconds === null ? UNREACHABLE : { ok: true, state, askAgainInMs: seconds * 1000 };
+      }
+      return state === 'ready' && isHostName(host) && typeof chain === 'string' && CHAIN.test(chain) ? { ok: true, state, host, chain } : UNREACHABLE;
     },
 
     async cutOff(hubKey, giveUp) {

@@ -31,6 +31,7 @@
  * process and a clock they turn by hand.
  */
 
+import { helperWords } from './remote-access-history';
 import { routingIsSafe } from './remote-helper-routing';
 
 export interface HelperStream { on(event: 'data', listener: (chunk: Buffer | string) => void): unknown }
@@ -51,6 +52,19 @@ export interface HelperSpawnOptions {
 }
 
 export type HelperSpawn = (command: string, args: string[], options: HelperSpawnOptions) => HelperChild;
+
+/** What differs from one helper program to another. Everything else about keeping it running is the same. */
+export interface HelperProgram {
+  /** For the hub's log. */
+  name: string;
+  arguments(run: Pick<HelperRun, 'secretFile' | 'statusPort'>): string[];
+  /** Its words for "this line no longer exists". A hint only. */
+  lineGone: RegExp;
+  /** A line of its output that tells of trouble, for the hub's log. */
+  trouble: RegExp;
+  /** It takes its routing from the service, so that is read and checked. One whose settings the hub writes has none to read. */
+  routed: boolean;
+}
 
 /** One start of the helper: the program, checked just now, and what it is handed. */
 export interface HelperRun {
@@ -122,6 +136,8 @@ function messageOnly(line: string): string {
 
 /** The service's own words for "this line no longer exists". The helper prints them and keeps trying for ever. */
 const LINE_GONE = /unauthorized|tunnel not found|invalid tunnel secret/i;
+/** Cloudflare's helper, for a tunnel there. */
+const CLOUDFLARED: HelperProgram = { name: 'helper', arguments: helperArguments, lineGone: LINE_GONE, trouble: /\b(ERR|WRN)\s+\S/, routed: true };
 /** A line about one visitor's request. It carries the address they asked for, which they chose. */
 const ABOUT_A_VISITOR = /\bdest=/;
 /** What the helper says at every start because it is handed no settings file. Expected, not a problem. */
@@ -154,9 +170,13 @@ export interface HelperState {
   problem: 'notReal' | 'wontRun' | 'badRouting' | null;
   /** Starts in a row that ended without ever connecting. */
   failedStarts: number;
+  /** The last trouble it told of since it was last connected, in its own words. */
+  trouble: string | null;
 }
 
 export interface HelperSupervisorDeps {
+  /** Cloudflare's helper when left out. */
+  program?: HelperProgram;
   spawn: HelperSpawn;
   now(): number;
   later(ms: number, run: () => Promise<void>): () => void;
@@ -170,6 +190,8 @@ export interface HelperSupervisorDeps {
   path?: string;
   /** A line for the hub's log, already made safe. */
   log(line: string): void;
+  /** Told each line of trouble the helper prints, already made safe. One that never stops tells of it nowhere else. */
+  said?(line: string): void;
   /** Told the process id of each helper started, and null when it has stopped. */
   started?(pid: number | null): void;
 }
@@ -187,6 +209,7 @@ export interface HelperSupervisor {
 }
 
 export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSupervisor {
+  const program = deps.program ?? CLOUDFLARED;
   let wanted = false;
   let child: HelperChild | null = null;
   let gone: Promise<void> | null = null;
@@ -199,7 +222,7 @@ export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSuperv
   let connectedThisRun = false;
   let lastLine = '';
   const state: HelperState = {
-    running: false, link: 'notConnected', since: deps.now(), lastConnectedAt: null, lineGone: false, problem: null, failedStarts: 0,
+    running: false, link: 'notConnected', since: deps.now(), lastConnectedAt: null, lineGone: false, problem: null, failedStarts: 0, trouble: null,
   };
 
   function setLink(link: HelperLink): void {
@@ -217,11 +240,14 @@ export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSuperv
   function read(chunk: Buffer | string): void {
     for (const raw of String(chunk).split('\n')) {
       if (!raw.trim() || ABOUT_A_VISITOR.test(raw) || NO_SETTINGS_FILE.test(raw)) continue;
-      if (LINE_GONE.test(raw)) state.lineGone = true;
-      if (!/\b(ERR|WRN)\b/.test(raw)) continue;
+      if (program.lineGone.test(raw)) state.lineGone = true;
+      if (!program.trouble.test(raw.replace(COLOUR_CODES, ''))) continue;
       const said = scrubHelperLine(messageOnly(raw.replace(COLOUR_CODES, '')));
       // A line that is only names and values has no words of the helper's own to keep.
-      if (/\b(ERR|WRN)\s+\S/.test(said)) lastLine = said;
+      if (!program.trouble.test(said)) continue;
+      lastLine = said;
+      state.trouble = helperWords(said);
+      deps.said?.(said);
     }
   }
 
@@ -259,15 +285,17 @@ export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSuperv
       const connections = await deps.ready(statusPort).catch(() => null);
       if (mine !== generation || !child) return;
       if (connections !== null && connections > 0) {
-        const safe = await routingSafe(mine);
+        const safe = program.routed ? await routingSafe(mine) : true;
         if (safe === null) return;
         if (!safe) return stopForRouting();
-        if (state.link !== 'connected') deps.log('The remote access helper is connected.');
+        if (state.link !== 'connected') deps.log(`The remote access ${program.name} is connected.`);
         connectedThisRun = true;
         state.failedStarts = 0;
         state.lineGone = false;
+        state.trouble = null;
         setLink('connected');
       } else {
+        if (state.link === 'connected') deps.log(`The remote access ${program.name} lost its connection.`);
         setLink('reconnecting');
       }
       askLater(mine, state.link === 'connected' ? ASK_CONNECTED_MS : ASK_STARTING_MS);
@@ -286,8 +314,14 @@ export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSuperv
     let run: HelperRun | null;
     try {
       run = await deps.prepare();
-    } catch {
-      run = null;
+    } catch (error) {
+      if (!wanted || mine !== generation) return;
+      // A full disk or no free port says nothing about the file. It may pass, so it is tried again.
+      state.failedStarts += 1;
+      state.problem = 'wontRun';
+      deps.log(`The remote access ${program.name} could not be made ready to start (${scrubHelperLine(String((error as NodeJS.ErrnoException)?.code ?? error))}).`);
+      restartLater();
+      return;
     }
     if (!wanted || mine !== generation) return;
     if (!run) {
@@ -304,7 +338,7 @@ export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSuperv
     lastLine = '';
     let started: HelperChild;
     try {
-      started = deps.spawn(run.path, helperArguments(run), { cwd: run.home, env: helperEnvironment(run, deps.path), stdio: ['ignore', 'pipe', 'pipe'] });
+      started = deps.spawn(run.path, program.arguments(run), { cwd: run.home, env: helperEnvironment(run, deps.path), stdio: ['ignore', 'pipe', 'pipe'] });
     } catch {
       ended(mine, null, null, true);
       return;
@@ -342,7 +376,7 @@ export function createHelperSupervisor(deps: HelperSupervisorDeps): HelperSuperv
     if (!wanted) return;
     if (!connectedThisRun) state.failedStarts += 1;
     if (failedToStart) state.problem = 'wontRun';
-    deps.log(`The remote access helper stopped (${failedToStart ? 'it could not be started' : signal ?? `code ${code ?? 'unknown'}`}).${lastLine ? ` Last it said: ${lastLine}` : ''}`);
+    deps.log(`The remote access ${program.name} stopped (${failedToStart ? 'it could not be started' : signal ?? `code ${code ?? 'unknown'}`}).${lastLine ? ` Last it said: ${lastLine}` : ''}`);
     restartLater();
   }
 

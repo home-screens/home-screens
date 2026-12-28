@@ -63,10 +63,11 @@ describe('trying the family address from outside', () => {
 
   it('never rejects, whatever goes wrong', async () => {
     const boom = async () => { throw new Error('boom'); };
-    await expect(tryFamilyAddress(ADDRESS, '/x', HEADERS, 1000, parts({ ask: async () => { throw notFound(); }, askAt: boom }).deps)).resolves.toBeUndefined();
-    await expect(tryFamilyAddress('not an address', '/x', HEADERS, 1000, parts().deps)).resolves.toBeUndefined();
+    await expect(tryFamilyAddress(ADDRESS, '/x', HEADERS, 1000, parts({ ask: async () => { throw notFound(); }, askAt: boom }).deps)).resolves.toBe('ENOTFOUND here; past this home\'s name server, Error');
+    await expect(tryFamilyAddress('not an address', '/x', HEADERS, 1000, parts().deps)).resolves.toBe('not an address');
     const { deps } = parts({ ask: async () => { throw notFound(); } });
-    await expect(tryFamilyAddress(ADDRESS, '/x', HEADERS, 1000, { ...deps, lookUpElsewhere: boom as never })).resolves.toBeUndefined();
+    await expect(tryFamilyAddress(ADDRESS, '/x', HEADERS, 1000, { ...deps, lookUpElsewhere: boom as never })).resolves.toContain('ENOTFOUND here');
+    await expect(tryFamilyAddress(ADDRESS, '/x', HEADERS, 1000, parts({ ask: async () => { throw refused(); } }).deps)).resolves.toBe('ECONNREFUSED');
   });
 });
 

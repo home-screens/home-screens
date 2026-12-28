@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { spawn, type ChildProcess } from 'child_process';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { remoteAccess, stopHelperAsHubExits, stopStrayHelper } from '../remote-access-runtime';
+import { remoteAccess, stopHelpersAsHubExits, stopStrayHelper } from '../remote-access-runtime';
 import { helperSecretPath, remoteHelperDir } from '../remote-helper-file';
 import { silenceConsole } from '@/test-utils';
 
@@ -16,7 +16,7 @@ import { silenceConsole } from '@/test-utils';
 silenceConsole();
 
 const PID_FILE = () => path.join(remoteHelperDir(), 'helper.pid');
-const runtime = () => (globalThis as Record<symbol, { controller?: unknown; helper?: unknown; helperPid?: number } | undefined>)[Symbol.for('home-screens.remote-access.v1')]!;
+const runtime = () => (globalThis as Record<symbol, { controller?: unknown; helper?: unknown; running?: Map<string, number>; } | undefined>)[Symbol.for('home-screens.remote-access.v1')]!;
 const started: ChildProcess[] = [];
 
 /** A process that waits, started with these words after it, as a helper is started with its secret file. */
@@ -46,14 +46,14 @@ const noteThere = () => fs.stat(PID_FILE()).then(() => true, () => false);
 
 beforeEach(async () => {
   await fs.rm(remoteHelperDir(), { recursive: true, force: true });
-  delete runtime().helperPid;
+  delete runtime().running;
 });
 
 afterEach(async () => {
   for (const child of started.splice(0)) child.kill('SIGKILL');
   delete runtime().controller;
   delete runtime().helper;
-  delete runtime().helperPid;
+  delete runtime().running;
   vi.unstubAllEnvs();
 });
 
@@ -64,6 +64,16 @@ describe('a helper left running by a hub that stopped without stopping it', () =
     await stopStrayHelper();
     expect(await ended(stray)).toBe('SIGTERM');
     expect(await noteThere()).toBe(false);
+  });
+
+  it('is told to stop when it holds a line to a relay, by that line\'s own settings', async () => {
+    const settings = path.join(remoteHelperDir(), 'relay-line-203.0.113.1.json');
+    const stray = waiting('-c', settings);
+    await fs.mkdir(remoteHelperDir(), { recursive: true });
+    await fs.writeFile(settings.replace('.json', '.pid'), String(stray.pid));
+    await stopStrayHelper();
+    expect(await ended(stray)).toBe('SIGTERM');
+    expect(await fs.readdir(remoteHelperDir())).toEqual([]);
   });
 
   it('leaves alone a process that was not started with this hub\'s own secret file, whatever the note says', async () => {
@@ -78,7 +88,7 @@ describe('a helper left running by a hub that stopped without stopping it', () =
   it('leaves alone the helper this hub is running now, and keeps the note of it', async () => {
     const mine = waiting('tunnel', 'run', '--token-file', helperSecretPath());
     await noteOf(mine.pid);
-    runtime().helperPid = mine.pid;
+    runtime().running = new Map([[path.join(remoteHelperDir(), 'helper.pid'), mine.pid!]]);
     await stopStrayHelper();
     expect(await stillRunning(mine)).toBe(true);
     expect(await noteThere()).toBe(true);
@@ -112,7 +122,7 @@ describe('the hub going away', () => {
   it('tells the helper to stop and waits a moment for it, without waiting for ever', async () => {
     const helper = waiting('tunnel', 'run');
     const began = Date.now();
-    stopHelperAsHubExits({
+    stopHelpersAsHubExits({
       stopNow() {
         helper.kill('SIGTERM');
         return helper.pid;
@@ -124,8 +134,8 @@ describe('the hub going away', () => {
 
   it('has nothing to wait for when no helper is running, or none was ever made', () => {
     const began = Date.now();
-    stopHelperAsHubExits({ stopNow: () => null });
-    stopHelperAsHubExits(undefined);
+    stopHelpersAsHubExits({ stopNow: () => null });
+    stopHelpersAsHubExits(undefined);
     expect(Date.now() - began).toBeLessThan(100);
   });
 
