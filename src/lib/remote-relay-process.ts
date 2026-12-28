@@ -12,10 +12,12 @@
  * (`remote-helper-process.ts`), and to the rest of the hub all of them
  * together look like one helper: connected while any of them is.
  *
- * A new pass or certificate is taken up by starting each line again, one
- * after the other. A line that worked and does not come back holds up the
- * others that work, and a new pass nobody has taken yet is given back for
- * the old one: relays that refuse it must not cost a hub its working lines.
+ * A new certificate is taken up by each line as it runs, and visits that are
+ * open stay open. A new pass, or a certificate a line did not take, is taken
+ * up by starting each line again, one after the other. A line that worked and
+ * does not come back holds up the others that work, and a new pass nobody has
+ * taken yet is given back for the old one: relays that refuse it must not
+ * cost a hub its working lines.
  *
  * Everything outside is handed in, so the tests turn the clock by hand.
  */
@@ -50,17 +52,23 @@ export interface RelayLinesDeps {
   later(ms: number, run: () => Promise<void>): () => void;
   /** The relays listed now. Rejects when nobody could say. */
   relays(): Promise<string[]>;
-  /** The supervisor of the line to one relay, not yet started. */
-  line(relay: string): HelperSupervisor;
+  /** The line to one relay, not yet started. */
+  line(relay: string): RelayLine;
   /**
    * Sees to a pass or certificate that is running out, or a pass every relay
-   * has `refused`. Answers when the lines have to start again with a new one.
+   * has `refused`. Answers when there is a new one for the lines to take up.
    */
   upkeep(refused: boolean): Promise<Renewed | null>;
 }
 
+/** The supervisor of one line, which can also have the helper read its certificate again without stopping. */
+export interface RelayLine extends HelperSupervisor {
+  /** False, or a failure, when the helper did not take it. */
+  takeCertificate(): Promise<boolean>;
+}
+
 interface Line {
-  supervisor: HelperSupervisor;
+  supervisor: RelayLine;
   offListSince: number | null;
   /** It still runs on the pass or certificate from before. */
   outdated: boolean;
@@ -151,7 +159,12 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
       const states = [...lines.values()].map(({ supervisor }) => supervisor.state());
       const renewed = await deps.upkeep(states.length > 0 && states.every((one) => one.lineGone));
       if (!live()) return;
-      if (renewed) {
+      if (renewed?.what === 'certificate') {
+        // One that is to start again anyway takes it up then.
+        await Promise.all([...lines.values()].filter((line) => !line.outdated).map(async (line) => {
+          line.outdated = !isConnected(line) || !(await line.supervisor.takeCertificate().catch(() => false));
+        }));
+      } else if (renewed) {
         takeBack = renewed.takeBack;
         for (const line of lines.values()) line.outdated = true;
       }

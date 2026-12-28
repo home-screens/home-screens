@@ -25,8 +25,8 @@ import {
 import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSpawnOptions, type HelperSupervisor } from './remote-helper-process';
 import { relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
 import { certificateHeldFor, obtainCertificate, relayAuthorityPath, relayChainPath, relayKeyPath } from './remote-relay-certificate';
-import { createRelayLines, MAX_RELAY_LINES, RELAY_PROGRAM, type RelayLines } from './remote-relay-process';
-import { listedRelays, nobodyListed, relayIsServing, relaySettings, STATUS_USER } from './remote-relay-settings';
+import { createRelayLines, MAX_RELAY_LINES, RELAY_PROGRAM, type RelayLine, type RelayLines } from './remote-relay-process';
+import { listedRelays, nobodyListed, relayIsServing, relaySettings, relayTookIt, STATUS_USER } from './remote-relay-settings';
 import { createRelayUpkeep } from './remote-relay-upkeep';
 import { createRemoteService, type RemoteService, type ServiceFetch } from './remote-service';
 import { askService } from './remote-service-fetch';
@@ -191,11 +191,16 @@ function helperSupervisor(): HelperSupervisor {
 }
 
 /** The line to one relay: the same supervisor, running the relay helper on settings written afresh at each start. */
-function relayLine(relay: string): HelperSupervisor {
+function relayLine(relay: string): RelayLine {
   // It guards how the helper is doing on this computer, and is made up again each time.
   let statusPassword = '';
   let hub = '';
-  return createHelperSupervisor({
+  let port = 0;
+  const askHelper = (statusPort: number, what: 'status' | 'reload') => fetch(`http://127.0.0.1:${statusPort}/api/${what}`, {
+    signal: AbortSignal.timeout(READY_TIMEOUT_MS), cache: 'no-store',
+    headers: { Authorization: `Basic ${Buffer.from(`${STATUS_USER}:${statusPassword}`).toString('base64')}` },
+  });
+  const supervisor = createHelperSupervisor({
     ...childDeps,
     log(line) {
       log.info(`${line} (relay ${relay})`);
@@ -211,6 +216,7 @@ function relayLine(relay: string): HelperSupervisor {
       const home = await ensureRemoteHelperDir();
       await stopStray(relayPidFile(relay));
       const statusPort = await freeLocalPort();
+      port = statusPort;
       statusPassword = randomBytes(24).toString('hex');
       hub = connector.hub;
       await writeHelperFile(relayAuthorityPath(), connector.relayAuthority);
@@ -220,16 +226,21 @@ function relayLine(relay: string): HelperSupervisor {
       return { path: program, secretFile: relayLinePath(relay), statusPort, home, doorPort };
     },
     async ready(statusPort) {
-      const res = await fetch(`http://127.0.0.1:${statusPort}/api/status`, {
-        signal: AbortSignal.timeout(READY_TIMEOUT_MS), cache: 'no-store',
-        headers: { Authorization: `Basic ${Buffer.from(`${STATUS_USER}:${statusPassword}`).toString('base64')}` },
-      });
-      const serving = relayIsServing(await res.json(), hub);
+      const serving = relayIsServing(await (await askHelper(statusPort, 'status')).json(), hub);
       return serving === null ? null : Number(serving);
     },
     routing: async () => null,
     started: (pid) => noteStarted(relayPidFile(relay), pid),
   });
+  return {
+    ...supervisor,
+    async takeCertificate() {
+      // It reads its settings again, which are as they were, and the certificate they name.
+      const took = (await askHelper(port, 'reload')).ok && relayTookIt(await (await askHelper(port, 'status')).json(), hub);
+      noteRemote(`relay ${relay}`, took ? 'took up the new certificate' : 'did not take up the new certificate, so it is started again');
+      return took;
+    },
+  };
 }
 
 function relayLines(): RelayLines {

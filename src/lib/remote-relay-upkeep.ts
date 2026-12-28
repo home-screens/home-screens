@@ -31,8 +31,9 @@ export interface UpkeepDeps {
   renewCertificate(hubKey: string, host: string): Promise<{ ok: true; changed: boolean } | { ok: false }>;
 }
 
-/** Something new was kept, for the lines to start again with. */
+/** Something new was kept, for the lines to take up. */
 export interface Renewed {
+  what: 'pass' | 'certificate';
   /** Puts the old pass back, for when no relay takes the new one. Null when it is not a pass that is new. */
   takeBack: (() => Promise<void>) | null;
 }
@@ -56,6 +57,7 @@ export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean) => Promi
         const newer = answer.connector;
         await deps.save(newer);
         return {
+          what: 'pass',
           async takeBack() {
             if ((await deps.connector())?.pass === newer.pass) await deps.save(connector);
           },
@@ -67,7 +69,7 @@ export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean) => Promi
     if (mayAsk(certificateAskedAt) && ((due !== null && deps.now() >= due) || !(await deps.holdsCertificate(connector.host)))) {
       certificateAskedAt = deps.now();
       const answer = await deps.renewCertificate(hubKey, connector.host);
-      if (answer.ok && answer.changed) return { takeBack: null };
+      if (answer.ok && answer.changed) return { what: 'certificate', takeBack: null };
     }
     return null;
   };

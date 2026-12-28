@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { HelperState, HelperSupervisor } from '../remote-helper-process';
-import { createRelayLines, MAX_RELAY_LINES, RELAY_PROGRAM } from '../remote-relay-process';
-import { listedRelays, nobodyListed, relayIsServing, relaySettings } from '../remote-relay-settings';
+import type { HelperState } from '../remote-helper-process';
+import { createRelayLines, MAX_RELAY_LINES, RELAY_PROGRAM, type RelayLine } from '../remote-relay-process';
+import { listedRelays, nobodyListed, relayIsServing, relaySettings, relayTookIt } from '../remote-relay-settings';
 import { createRelayUpkeep, PASS_LEFT_MS } from '../remote-relay-upkeep';
 import type { RelayConnector } from '../remote-connector';
 import { handClock, RELAY_AUTHORITY } from './helpers/remote-access-rig';
@@ -17,7 +17,7 @@ function rig(listed: string[] = [A, B]) {
   const did: string[] = [];
   const states = new Map<string, HelperState>();
   const world = {
-    listed: listed as string[] | null, due: false, comesBack: true, notBack: new Set<string>(), stopping: null as Promise<void> | null, refused: [] as boolean[],
+    listed: listed as string[] | null, due: false as false | 'pass' | 'certificate', takes: async (_relay: string) => true, comesBack: true, notBack: new Set<string>(), stopping: null as Promise<void> | null, refused: [] as boolean[],
   };
   const lines = createRelayLines({
     now: clock.now,
@@ -35,13 +35,15 @@ function rig(listed: string[] = [A, B]) {
         stopNow: () => 7,
         state: () => ({ ...state }),
         whenUnsafe() {},
-      } satisfies HelperSupervisor;
+        takeCertificate() { did.push(`certificate ${relay}`); return world.takes(relay); },
+      } satisfies RelayLine;
     },
     async upkeep(refused) {
       world.refused.push(refused);
       const due = world.due;
       world.due = false;
-      return due ? { async takeBack() { did.push('take back'); world.notBack.clear(); } } : null;
+      if (due === 'certificate') return { what: due, takeBack: null };
+      return due ? { what: due, async takeBack() { did.push('take back'); world.notBack.clear(); } } : null;
     },
   });
   return { lines, did, states, world, clock };
@@ -162,7 +164,7 @@ describe('the lines to the relays', () => {
     lines.start();
     await clock.pass(1);
     did.length = 0;
-    world.due = true;
+    world.due = 'pass';
     world.comesBack = false;
     await clock.pass(61);
     // The first is not back yet, so the second is left alone.
@@ -173,12 +175,37 @@ describe('the lines to the relays', () => {
     expect(did).toEqual([`stop ${A}`, `start ${A}`, `stop ${B}`, `start ${B}`]);
   });
 
+  it('take up a new certificate as they run, so an open visit is not cut off', async () => {
+    const { lines, did, world, clock } = rig();
+    lines.start();
+    await clock.pass(1);
+    did.length = 0;
+    world.due = 'certificate';
+    await clock.pass(5 * 60);
+    expect(did).toEqual([`certificate ${A}`, `certificate ${B}`]);
+  });
+
+  it('are started again for a certificate only where the helper did not take it, or is not connected', async () => {
+    const { lines, did, states, world, clock } = rig([A, B, C]);
+    lines.start();
+    await clock.pass(1);
+    did.length = 0;
+    states.get(C)!.link = 'reconnecting';
+    world.takes = async (relay) => {
+      if (relay === A) throw new Error('no answer');
+      return true;
+    };
+    world.due = 'certificate';
+    await clock.pass(5 * 60);
+    expect(did).toEqual([`certificate ${A}`, `certificate ${B}`, `stop ${A}`, `start ${A}`, `stop ${C}`, `start ${C}`]);
+  });
+
   it('go back to the old pass when no relay takes the new one, and leave the other lines alone', async () => {
     const { lines, did, world, clock } = rig();
     lines.start();
     await clock.pass(1);
     did.length = 0;
-    world.due = true;
+    world.due = 'pass';
     world.notBack = new Set([A, B]);
     await clock.pass(10 * 60);
     expect(did).toEqual([`stop ${A}`, `start ${A}`, 'take back', `stop ${A}`, `start ${A}`]);
@@ -190,7 +217,7 @@ describe('the lines to the relays', () => {
     lines.start();
     await clock.pass(1);
     did.length = 0;
-    world.due = true;
+    world.due = 'pass';
     world.notBack = new Set([B]);
     await clock.pass(5 * 60);
     expect(did).toEqual([`stop ${A}`, `start ${A}`, `stop ${B}`, `start ${B}`]);
@@ -207,7 +234,7 @@ describe('the lines to the relays', () => {
     world.listed = [A, B, C];
     await clock.pass(14 * 60 + 30);
     // Each of these takes its half minute, and the last has been off the list for long enough before its turn comes.
-    world.due = true;
+    world.due = 'pass';
     await clock.pass(5 * 60);
     expect(did.filter((what) => what.endsWith(C))).toEqual([`start ${C}`, `stop ${C}`, `start ${C}`]);
     expect(did.filter((what) => what.endsWith(D))).toEqual([`start ${D}`, `stop ${D}`]);
@@ -219,7 +246,7 @@ describe('the lines to the relays', () => {
     const { lines, did, world, clock } = rig();
     lines.start();
     await clock.pass(1);
-    world.due = true;
+    world.due = 'pass';
     world.comesBack = false;
     await clock.pass(61);
     await lines.stop();
@@ -235,7 +262,7 @@ describe('the lines to the relays', () => {
     await clock.pass(1);
     let stopped = () => {};
     world.stopping = new Promise((resolve) => { stopped = resolve; });
-    world.due = true;
+    world.due = 'pass';
     await clock.pass(61);
     const off = lines.stop();
     did.length = 0;
@@ -297,7 +324,7 @@ describe('what the relay helper is told', () => {
 
   it('answers how it is doing on the hub itself only, behind a password, and shows the pass to the relay', () => {
     expect(settings.webServer).toEqual({ addr: '127.0.0.1', port: 40_000, user: 'hub', password: 'pw' });
-    expect(settings).toMatchObject({ serverAddr: A, serverPort: 7000, loginFailExit: false, transport: { tcpMux: false, tls: { trustedCaFile: '/d/authority', serverName: CONNECTOR.join } }, metadatas: { pass: CONNECTOR.pass } });
+    expect(settings).toMatchObject({ serverAddr: A, serverPort: 7000, loginFailExit: false, transport: { tcpMux: false, wireProtocol: 'v2', tls: { trustedCaFile: '/d/authority', serverName: CONNECTOR.join } }, metadatas: { pass: CONNECTOR.pass } });
   });
 
   // Copied from a real frpc 0.72.1.
@@ -309,6 +336,16 @@ describe('what the relay helper is told', () => {
     ['nonsense', 'nonsense', null],
   ])('reads its answer: %s', (_name, answer, serving) => {
     expect(relayIsServing(answer, 'hub-12345')).toBe(serving);
+  });
+
+  it.each([
+    ['took it', { https: [{ name: 'hub-12345', status: 'running', err: '' }] }, true],
+    ['could not read it', { https: [{ name: 'hub-12345', status: 'running', err: 'reload plugin https2http: parse certificate pair: tls: failed to find any PEM data in certificate input' }] }, false],
+    ['does not serve', { https: [{ name: 'hub-12345', status: 'start error', err: '' }] }, false],
+    ['is not there', {}, false],
+    ['nonsense', 'nonsense', false],
+  ])('knows whether the helper took a new certificate: %s', (_name, answer, took) => {
+    expect(relayTookIt(answer, 'hub-12345')).toBe(took);
   });
 
   it.each([['ENOTFOUND', true], ['ENODATA', true], ['ETIMEOUT', false], ['ECONNREFUSED', false], ['ESERVFAIL', false]])('a list that fails with %s is empty: %s', (code, empty) => {
@@ -425,7 +462,7 @@ describe('keeping the pass and the certificate fresh', () => {
     expect(world.certificates).toBe(1);
     world.now = 60 * 60_000;
     world.reachable = true;
-    expect(await upkeep(false)).toEqual({ takeBack: null });
+    expect(await upkeep(false)).toEqual({ what: 'certificate', takeBack: null });
     world.holds = true;
     world.now = 3 * 60 * 60_000;
     expect(await upkeep(false)).toBeNull();

@@ -38,6 +38,8 @@ export function relaySettings({ connector, relay, doorPort, statusPort, statusPa
     // The relays have this off too, and both sides have to agree.
     transport: {
       tcpMux: false,
+      // frp's newer way of talking. The one it uses when nothing is said here is on its way out, and a hub that is never updated would be shut out with it.
+      wireProtocol: 'v2',
       // A relay that is not the service's, or not of this hub's group, is hung up on before it is shown the pass.
       tls: { trustedCaFile: authorityPath, serverName: connector.join },
     },
@@ -69,16 +71,25 @@ export async function listedRelays(join: string, publicly: (name: string) => Pro
 /** Whether a look at the list of relays that failed means nobody is on it. A name server that could not say means no such thing. */
 export const nobodyListed = (error: unknown): boolean => ['ENOTFOUND', 'ENODATA'].includes((error as NodeJS.ErrnoException | null)?.code ?? '');
 
-/** Whether the helper's own answer (`GET /api/status`) says visitors can come through. Null when it makes no sense. */
-export function relayIsServing(answer: unknown, hub: string): boolean | null {
+/** What the helper's own answer (`GET /api/status`) says of this hub's address. Null when the answer makes no sense, undefined when it is not in it. */
+function lineOf(answer: unknown, hub: string): { status?: unknown; err?: unknown } | null | undefined {
   if (!answer || typeof answer !== 'object') return null;
   const lines = (answer as { https?: unknown }).https;
   // Nothing listed is a helper that has not signed in to its relay.
-  if (lines === undefined) return false;
-  return Array.isArray(lines) && lines.some((line: unknown) => {
-    const { name, status } = (line ?? {}) as { name?: unknown; status?: unknown };
-    return name === hub && status === 'running';
-  });
+  if (!Array.isArray(lines)) return undefined;
+  return lines.find((line: unknown) => (line as { name?: unknown } | null)?.name === hub) as { status?: unknown; err?: unknown } | undefined;
+}
+
+/** Whether the helper says visitors can come through. Null when its answer makes no sense. */
+export function relayIsServing(answer: unknown, hub: string): boolean | null {
+  const line = lineOf(answer, hub);
+  return line === null ? null : line?.status === 'running';
+}
+
+/** Whether the helper took up what it was told to read again. One that could not goes on with what it had, and says so here. */
+export function relayTookIt(answer: unknown, hub: string): boolean {
+  const line = lineOf(answer, hub);
+  return line?.status === 'running' && !line.err;
 }
 
 /** The relay's own words for a pass that does not open anything any more (`relay/helper` in the service). */
