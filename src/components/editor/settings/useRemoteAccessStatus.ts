@@ -151,6 +151,12 @@ export function usePlusActive(): boolean {
   return offered && linked !== null && linked.reachable && linked.step !== 'subscribe';
 }
 
+/** Whether this hub is linked to an account, whatever its subscription says: the sidebar has asked by the time a page shows. */
+export function useLinkedToPlus(): boolean {
+  const offered = useEditorStore((s) => s.remoteAccessOffered);
+  return useRemoteAccessStore((s) => s.status?.linked != null) && offered;
+}
+
 /** Reads the status again after something elsewhere in Settings may have changed it. */
 export function refreshRemoteAccessStatus(): void {
   if (useEditorStore.getState().remoteAccessOffered) void refresh();

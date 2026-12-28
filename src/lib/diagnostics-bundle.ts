@@ -17,6 +17,7 @@ import type { BuildInfo } from '@/lib/build-info';
 import type { AutoUpdateState } from '@/lib/auto-update-policy';
 import type { AutoBackupState } from './auto-backup-state';
 import type { FailedUpdate } from '@/lib/upgrade-failed-state';
+import { hideFromBundle } from '@/lib/remote-access-report';
 
 export interface BundleMeta {
   version: string;
@@ -60,6 +61,13 @@ export interface BundlePlugin {
 }
 
 export interface BundleInput {
+  /**
+   * Set for a bundle that is sent to Home Screens support, which people there
+   * read: the family's setup (config, which services are connected, telemetry
+   * id, screen names) is left out, and each of `hide` is taken out of every file, in this order: the longest first,
+   * so one inside another is not left half there.
+   */
+  forSupport?: { hide: string[] };
   meta: BundleMeta;
   redactedConfig: ScreenConfiguration;
   secretsStatus: Record<string, boolean>;
@@ -91,6 +99,24 @@ const REMOTE_ACCESS_FILES = `- \`remote-access.json\`: how remote access is doin
 - \`logs/remote-access-history.log\`: what happened to remote access, across restarts
 `;
 
+const SETUP_FILES = `- \`config-redacted.json\`: user's configuration with secrets removed
+- \`secrets-status.json\`: which integration keys are configured (booleans only)
+`;
+
+/** The stats with what describes the family's setup taken out: what is on their screens, and the id telemetry knows them by. */
+function statsForSupport(stats: unknown): unknown {
+  if (!stats || typeof stats !== 'object') return stats;
+  const { app: _app, telemetry: _telemetry, ...running } = stats as Record<string, unknown>;
+  return running;
+}
+
+/** A display's status without the names the family gave its screens and profiles. */
+function statusForSupport(status: DisplayStatus | null): unknown {
+  if (!status) return null;
+  const { activeProfile: _profile, currentScreen, ...running } = status;
+  return { ...running, currentScreen: { index: currentScreen?.index } };
+}
+
 function renderReadme(input: BundleInput): string {
   const displays = input.displays.map((d) => `- **${d.id}**`).join('\n');
   const { buildChannel, updateChannel } = input.meta;
@@ -110,16 +136,13 @@ Platform:  ${input.meta.platform} (node ${input.meta.node}${input.meta.timeZoneD
 ## Contents
 
 - \`meta.json\`: bundle version, timestamp, truncation notes
-- \`config-redacted.json\`: user's configuration with secrets removed
-- \`secrets-status.json\`: which integration keys are configured (booleans only)
-- \`system-stats.json\`: snapshot from GET /api/system/stats
+${input.forSupport ? '' : SETUP_FILES}- \`system-stats.json\`: snapshot from GET /api/system/stats
 - \`displays/<id>/\`: per-display status, hw stats, browser stats, console log
 - \`logs/journalctl-home-screens.log\`: ${appLog}
 - \`logs/kiosk-check.txt\`: whether this computer's own screen is showing Home Screens, and which part is missing when it is not. Read this first for a black screen: the service can be healthy while the screen shows nothing
 - \`logs/journalctl-kiosk.log\`: what the screen's own scripts logged (screen settings, panel power, display updates, the kiosk check)
 - \`plugins.json\`: installed plugin manifests
-- \`telemetry-recent.json\`: recent anonymous telemetry
-- \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
+${input.forSupport ? '' : '- `telemetry-recent.json`: recent anonymous telemetry\n'}- \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
 ${input.remoteAccess ? REMOTE_ACCESS_FILES : ''}- \`errors-summary.txt\`: how remote access is doing and what stands out, when it is used, then any storage problem first (a data folder that refuses, a full disk, a password file that will not open), then the ERROR/WARN lines and refused saves from \`logs/journalctl-home-screens.log\`
 
 Displays included:
@@ -145,38 +168,45 @@ export function composeDiagnosticsBundle(input: BundleInput): Readable {
   // but we don't want an unhandled listener either.
   archive.on('warning', () => {});
 
-  archive.append(JSON.stringify(input.meta, null, 2),        { name: 'meta.json' });
-  archive.append(JSON.stringify(input.redactedConfig, null, 2), { name: 'config-redacted.json' });
-  archive.append(JSON.stringify(input.secretsStatus, null, 2), { name: 'secrets-status.json' });
-  archive.append(JSON.stringify(input.systemStats, null, 2), { name: 'system-stats.json' });
+  const { forSupport } = input;
+  const add = (text: string, name: string) => {
+    archive.append(forSupport ? hideFromBundle(text, { hosts: [], secrets: forSupport.hide }) : text, { name });
+  };
+
+  add(JSON.stringify(input.meta, null, 2), 'meta.json');
+  if (!forSupport) {
+    add(JSON.stringify(input.redactedConfig, null, 2), 'config-redacted.json');
+    add(JSON.stringify(input.secretsStatus, null, 2), 'secrets-status.json');
+    add(JSON.stringify(input.telemetryRecent, null, 2), 'telemetry-recent.json');
+  }
+  add(JSON.stringify(forSupport ? statsForSupport(input.systemStats) : input.systemStats, null, 2), 'system-stats.json');
 
   for (const d of input.displays) {
     // Render missing values as an empty object rather than the literal
     // string "null": easier to scan when triaging a bundle and preserves
     // a valid JSON shape if a recipient parses the files programmatically.
-    archive.append(JSON.stringify(d.status ?? {}, null, 2), { name: `displays/${d.id}/status.json` });
-    archive.append(JSON.stringify(d.hwStats ?? {}, null, 2), { name: `displays/${d.id}/hw-stats.json` });
-    archive.append(JSON.stringify(d.browserStats ?? {}, null, 2), { name: `displays/${d.id}/browser-stats.json` });
+    add(JSON.stringify((forSupport ? statusForSupport(d.status) : d.status) ?? {}, null, 2), `displays/${d.id}/status.json`);
+    add(JSON.stringify(d.hwStats ?? {}, null, 2), `displays/${d.id}/hw-stats.json`);
+    add(JSON.stringify(d.browserStats ?? {}, null, 2), `displays/${d.id}/browser-stats.json`);
     const consoleText = d.consoleLog
       ? d.consoleLog.map((e) =>
           `${new Date(e.timestamp).toISOString()} [${e.level}] ${e.message}`,
         ).join('\n')
       : d.consoleLogNote ?? '[no console data]';
-    archive.append(consoleText, { name: `displays/${d.id}/console.log` });
+    add(consoleText, `displays/${d.id}/console.log`);
   }
 
-  archive.append(input.journalctlText, { name: 'logs/journalctl-home-screens.log' });
-  archive.append(input.kioskCheckText, { name: 'logs/kiosk-check.txt' });
-  archive.append(input.kioskJournalText, { name: 'logs/journalctl-kiosk.log' });
-  archive.append(JSON.stringify(input.plugins, null, 2), { name: 'plugins.json' });
-  archive.append(JSON.stringify(input.telemetryRecent, null, 2), { name: 'telemetry-recent.json' });
-  archive.append(JSON.stringify(input.updates, null, 2), { name: 'updates.json' });
-  archive.append(input.errorsSummary, { name: 'errors-summary.txt' });
+  add(input.journalctlText, 'logs/journalctl-home-screens.log');
+  add(input.kioskCheckText, 'logs/kiosk-check.txt');
+  add(input.kioskJournalText, 'logs/journalctl-kiosk.log');
+  add(JSON.stringify(input.plugins, null, 2), 'plugins.json');
+  add(JSON.stringify(input.updates, null, 2), 'updates.json');
+  add(input.errorsSummary, 'errors-summary.txt');
   if (input.remoteAccess) {
-    archive.append(input.remoteAccess.report, { name: 'remote-access.json' });
-    archive.append(input.remoteAccess.history, { name: 'logs/remote-access-history.log' });
+    add(input.remoteAccess.report, 'remote-access.json');
+    add(input.remoteAccess.history, 'logs/remote-access-history.log');
   }
-  archive.append(renderReadme(input), { name: 'README.md' });
+  add(renderReadme(input), 'README.md');
 
   archive.finalize();
   return archive as unknown as Readable;

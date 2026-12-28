@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Najpierw połącz ten Home Screens z kontem Home Screens Plus.",
+      "tooMany": "Dzisiaj wysłano już kilka plików. Spróbuj ponownie jutro.",
+      "unreachable": "Nie udało się wysłać. Spróbuj ponownie za kilka minut.",
+      "notTaken": "Home Screens Plus nie przyjął pliku. Zapisz zamiast tego pakiet diagnostyczny i wyślij go nam e-mailem."
+    },
     "timetables": {
       "member": "Jeden z planów lekcji należy do kogoś, kogo nie ma już w rodzinie. Otwórz stronę jeszcze raz i ponownie wybierz osobę.",
       "corrupt": "Nie udało się odczytać zapisanych planów lekcji. Zanim coś zmienisz, przywróć albo napraw plik.",
@@ -3775,6 +3781,15 @@
       "lastSeenAway": "Ostatni kontakt: {age} temu, ekran: {screen}. Sprawdź, czy ściana jest włączona i połączona z domową siecią Wi-Fi.",
       "helpTitle": "Jak uzyskać pomoc",
       "bundleDescription": "Jeśli ktoś, kto ci pomaga, poprosi o pakiet diagnostyczny, ta opcja zapisze dzienniki i ustawienia w jednym pliku, który możesz wysłać. Hasła i klucze są pomijane.",
+      "support": {
+        "button": "Wyślij do pomocy",
+        "sending": "Wysyłanie…",
+        "hint": "Pomaga ci pomoc techniczna Home Screens? Ten przycisk wysyła nam dzienniki bezpośrednio, bez twojej konfiguracji.",
+        "confirmTitle": "Wysłać do pomocy?",
+        "confirmMessage": "Pomoc techniczna Home Screens dostanie plik o tym, jak działa twój Home Screens: wersję, dzienniki i stan działania. Twoja konfiguracja, hasła i klucze są pomijane. Dzienniki mogą zawierać nazwy, na przykład nazwę kalendarza lub ekranu. Przechowujemy plik przez 14 dni.",
+        "confirm": "Wyślij",
+        "sent": "Wysłano. Napisz teraz na {email}, co poszło nie tak, żebyśmy wiedzieli, czego szukać. Plik zostanie usunięty po 14 dniach."
+      },
       "notHeardYet": "Ten wyświetlacz jeszcze się nie zgłosił. Sprawdź, czy ściana jest włączona i pokazuje Home Screens.",
       "lastSeenAwayNoScreen": "Ostatni kontakt: {age} temu. Sprawdź, czy ściana jest włączona i połączona z domową siecią Wi-Fi.",
       "noScreensYet": "Jeszcze żadnego",

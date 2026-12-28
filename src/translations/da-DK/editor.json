@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Knyt først dette Home Screens til din Home Screens Plus-konto.",
+      "tooMany": "Der er allerede sendt flere filer i dag. Prøv igen i morgen.",
+      "unreachable": "Det blev ikke sendt. Prøv igen om et par minutter.",
+      "notTaken": "Home Screens Plus tog ikke imod filen. Gem i stedet fejlsøgningspakken, og send den til os på e-mail."
+    },
     "timetables": {
       "member": "Et skema tilhører en, der ikke længere er i familien. Åbn siden igen, og vælg en person på ny.",
       "corrupt": "De gemte skemaer kunne ikke læses. Gendan eller reparer filen, før du ændrer noget.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Sidst set for {age} siden, på {screen}. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme.",
       "helpTitle": "Få hjælp",
       "bundleDescription": "Hvis en, der hjælper dig, beder om en fejlsøgningspakke, gemmer du her logfiler og indstillinger i én fil, du kan sende. Adgangskoder og nøgler er ikke med.",
+      "support": {
+        "button": "Send til support",
+        "sending": "Sender…",
+        "hint": "Får du hjælp af Home Screens' support? Her sender du logfilerne direkte til os, uden din opsætning.",
+        "confirmTitle": "Send til support?",
+        "confirmMessage": "Home Screens' support får en fil om, hvordan dit Home Screens kører: version, logfiler og hvordan tingene fungerer. Din opsætning, adgangskoder og nøgler er ikke med. Logfiler kan indeholde navne, for eksempel navnet på en kalender eller en skærm. Vi gemmer filen i 14 dage.",
+        "confirm": "Send filen",
+        "sent": "Sendt. Skriv nu til {email}, og fortæl, hvad der gik galt, så vi ved, hvad vi skal lede efter. Filen slettes efter 14 dage."
+      },
       "notHeardYet": "Dette display har ikke meldt sig endnu. Tjek, at væggen er tændt og viser Home Screens.",
       "lastSeenAwayNoScreen": "Sidst set for {age} siden. Tjek, at væggen er tændt og på jeres Wi-Fi derhjemme.",
       "noScreensYet": "Ingen endnu",

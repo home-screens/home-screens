@@ -1,5 +1,6 @@
 import { editorFetch } from '@/lib/editor-fetch';
 import { withDisplayParam } from '@/lib/fetch-keys';
+import { readJson, refusalError } from '@/lib/hub-request';
 import { downloadBlob } from '@/lib/download';
 import { timestampInTZ } from '@/lib/timezone';
 import type { DisplayStatus } from '@/lib/display-commands';
@@ -45,6 +46,13 @@ export async function fetchDisplayStatus(
 export function diagnosticsFileName(timezone: string | undefined, now: Date = new Date()): string {
   const stamp = timestampInTZ(now, timezone);
   return `home-screens-diagnostics-${stamp.slice(0, 10)}-${stamp.slice(11, 13)}${stamp.slice(14, 16)}.zip`;
+}
+
+/** Sends the logs to Home Screens support. Throws the hub's refusal, whose code names the sentence to show. */
+export async function sendToSupport(): Promise<void> {
+  // As with the download, and then the hub sends it on.
+  const res = await editorFetch('/api/remote-access/support', { method: 'POST', timeoutMs: null });
+  if (!res.ok) throw refusalError(await readJson(res), res.status, 'Sending to support failed');
 }
 
 export async function generateBundle(timezone: string | undefined): Promise<void> {

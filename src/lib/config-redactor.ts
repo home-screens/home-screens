@@ -91,6 +91,29 @@ function walk(
   return out;
 }
 
+/** Shorter than this, taking a value out of a log would take out ordinary words and numbers with it. */
+const SHORTEST_HIDDEN = 5;
+
+/**
+ * Every value in the config that `redactConfig` takes out (a calendar's
+ * private address, a password), for taking the same ones out of a log that
+ * repeats them.
+ */
+export function privateValuesIn(config: ScreenConfiguration): string[] {
+  const found = new Set<string>();
+  const look = (node: unknown, key: string): void => {
+    if (typeof node === 'string') {
+      if (node.length >= SHORTEST_HIDDEN && shouldRedactKey(key)) found.add(node);
+    } else if (Array.isArray(node)) {
+      for (const one of node) look(one, key);
+    } else if (node && typeof node === 'object') {
+      for (const [name, value] of Object.entries(node)) look(value, name);
+    }
+  };
+  look(config, 'root');
+  return [...found];
+}
+
 export function redactConfig(
   config: ScreenConfiguration,
   options: RedactOptions = {},

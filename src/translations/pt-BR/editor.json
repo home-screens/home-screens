@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Primeiro vincule este Home Screens à sua conta do Home Screens Plus.",
+      "tooMany": "Vários arquivos já foram enviados hoje. Tente de novo amanhã.",
+      "unreachable": "Não foi enviado. Tente de novo em alguns minutos.",
+      "notTaken": "O Home Screens Plus não aceitou o arquivo. Salve o pacote de diagnóstico e envie para nós por e-mail."
+    },
     "timetables": {
       "member": "Um horário pertence a alguém que não está mais na família. Reabra a página e escolha uma pessoa de novo.",
       "corrupt": "Os horários salvos não puderam ser lidos. Restaure ou conserte o arquivo antes de fazer alterações.",
@@ -3696,6 +3702,15 @@
       "lastSeenAway": "Visto por último há {age}, na tela {screen}. Confira se o painel está ligado e na rede Wi-Fi de casa.",
       "helpTitle": "Pedir ajuda",
       "bundleDescription": "Se alguém que está ajudando você pedir um pacote de diagnóstico, aqui você salva os registros e as configurações em um arquivo para enviar. Senhas e chaves ficam de fora.",
+      "support": {
+        "button": "Enviar ao suporte",
+        "sending": "Enviando…",
+        "hint": "O suporte do Home Screens está ajudando você? Isto nos envia os registros direto, sem a sua configuração.",
+        "confirmTitle": "Enviar ao suporte?",
+        "confirmMessage": "O suporte do Home Screens recebe um arquivo sobre como o seu Home Screens está funcionando: a versão, os registros e o estado geral. Sua configuração, senhas e chaves ficam de fora. Os registros podem conter nomes, como o de um calendário ou de uma tela. Guardamos o arquivo por 14 dias.",
+        "confirm": "Enviar",
+        "sent": "Enviado. Agora escreva para {email} contando o que deu errado, para sabermos o que procurar. O arquivo é excluído depois de 14 dias."
+      },
       "notHeardYet": "Este display ainda não se comunicou. Confira se o painel está ligado e mostrando o Home Screens.",
       "lastSeenAwayNoScreen": "Visto por último há {age}. Confira se o painel está ligado e na rede Wi-Fi de casa.",
       "noScreensYet": "Nenhuma ainda",

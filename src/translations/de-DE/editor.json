@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Verknüpfe dieses Home Screens zuerst mit deinem Home Screens Plus-Konto.",
+      "tooMany": "Heute wurden schon mehrere Dateien gesendet. Versuch es morgen noch einmal.",
+      "unreachable": "Das wurde nicht gesendet. Versuch es in ein paar Minuten noch einmal.",
+      "notTaken": "Home Screens Plus hat die Datei nicht angenommen. Speichere stattdessen das Diagnose-Bundle und schick es uns per E-Mail."
+    },
     "timetables": {
       "member": "Ein Stundenplan gehört jemandem, der nicht mehr in der Familie ist. Öffne die Seite neu und wähle noch einmal eine Person.",
       "corrupt": "Die gespeicherten Stundenpläne konnten nicht gelesen werden. Stelle die Datei wieder her oder repariere sie, bevor du etwas änderst.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Zuletzt vor {age} gesehen, auf dem Bildschirm „{screen}“. Prüf, ob das Display eingeschaltet und mit dem WLAN zu Hause verbunden ist.",
       "helpTitle": "Hilfe holen",
       "bundleDescription": "Wenn jemand, der dir hilft, nach einem Diagnose-Bundle fragt, speicherst du hier Protokolle und Einstellungen in einer Datei, die du weitergeben kannst. Passwörter und Schlüssel sind nicht dabei.",
+      "support": {
+        "button": "An den Support senden",
+        "sending": "Wird gesendet…",
+        "hint": "Hilft dir der Support von Home Screens? Damit bekommen wir die Protokolle direkt, ohne deine Einrichtung.",
+        "confirmTitle": "An den Support senden?",
+        "confirmMessage": "Der Support von Home Screens bekommt eine Datei darüber, wie dein Home Screens läuft: Version, Protokolle und wie alles funktioniert. Deine Einrichtung, Passwörter und Schlüssel sind nicht dabei. Protokolle können Namen enthalten, zum Beispiel den Namen eines Kalenders oder eines Bildschirms. Wir behalten die Datei 14 Tage.",
+        "confirm": "Senden",
+        "sent": "Gesendet. Schreib jetzt an {email}, was nicht geklappt hat, damit wir wissen, wonach wir suchen. Die Datei wird nach 14 Tagen gelöscht."
+      },
       "notHeardYet": "Dieses Display hat sich noch nicht gemeldet. Prüf, ob das Display eingeschaltet ist und Home Screens zeigt.",
       "lastSeenAwayNoScreen": "Zuletzt vor {age} gesehen. Prüf, ob das Display eingeschaltet und mit dem WLAN zu Hause verbunden ist.",
       "noScreensYet": "Noch keine",

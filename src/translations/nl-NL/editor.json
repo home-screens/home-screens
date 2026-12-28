@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Koppel deze Home Screens eerst aan je Home Screens Plus-account.",
+      "tooMany": "Er zijn vandaag al meerdere bestanden verstuurd. Probeer het morgen opnieuw.",
+      "unreachable": "Dat is niet verstuurd. Probeer het over een paar minuten opnieuw.",
+      "notTaken": "Home Screens Plus nam het bestand niet aan. Bewaar in plaats daarvan de diagnostiekbundel en mail die naar ons."
+    },
     "timetables": {
       "member": "Een rooster hoort bij iemand die niet meer in het gezin zit. Open de pagina opnieuw en kies weer een persoon.",
       "corrupt": "De opgeslagen roosters konden niet worden gelezen. Zet het bestand terug of herstel het voordat je iets wijzigt.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Laatst gezien {age} geleden, op {screen}. Controleer of de muur aanstaat en op de wifi thuis zit.",
       "helpTitle": "Hulp krijgen",
       "bundleDescription": "Vraagt iemand die je helpt om een diagnostiekbundel? Hiermee bewaar je de logboeken en instellingen in één bestand dat je kunt doorsturen. Wachtwoorden en sleutels zitten er niet in.",
+      "support": {
+        "button": "Naar support sturen",
+        "sending": "Versturen…",
+        "hint": "Helpt de support van Home Screens je? Hiermee stuur je ons de logboeken rechtstreeks, zonder je instellingen.",
+        "confirmTitle": "Naar support sturen?",
+        "confirmMessage": "De support van Home Screens krijgt een bestand over hoe je Home Screens draait: de versie, de logboeken en hoe alles werkt. Je instellingen, wachtwoorden en sleutels zitten er niet in. In logboeken kunnen namen staan, zoals de naam van een agenda of een scherm. We bewaren het bestand 14 dagen.",
+        "confirm": "Versturen",
+        "sent": "Verstuurd. Schrijf nu naar {email} wat er misging, zodat we weten waar we naar moeten zoeken. Het bestand wordt na 14 dagen verwijderd."
+      },
       "notHeardYet": "Dit display heeft zich nog niet gemeld. Controleer of de muur aanstaat en Home Screens laat zien.",
       "lastSeenAwayNoScreen": "Laatst gezien {age} geleden. Controleer of de muur aanstaat en op de wifi thuis zit.",
       "noScreensYet": "Nog geen",

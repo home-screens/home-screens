@@ -5,6 +5,7 @@ import { useTranslate } from '@/i18n';
 import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import { SectionHeading } from './shared/SectionHeading';
+import { SendToSupport } from './SendToSupport';
 
 /** Where a notice elsewhere on the page sends someone for the diagnostics download. */
 export const DIAGNOSTICS_CARD_ID = 'stats-diagnostics';
@@ -46,6 +47,7 @@ export function DiagnosticsCard({
           {t('settings.statsSection.bundleFailed', { error: bundleError })}
         </p>
       )}
+      <SendToSupport />
     </section>
   );
 }

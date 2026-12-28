@@ -110,6 +110,8 @@ type AuditEvent =
    * told to send visitors somewhere other than this hub's door.
    */
   | { action: 'remote_access_on' | 'remote_access_off' }
+  /** A grown-up pressed "Send to support" and the service took the file. */
+  | { action: 'support_file_sent' }
   | { action: 'remote_access_stopped'; why: 'password' | 'networks' | 'subscription' | 'closedByService' | 'badRouting' };
 
 /**

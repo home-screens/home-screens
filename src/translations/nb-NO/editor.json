@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Koble først dette Home Screens til Home Screens Plus-kontoen din.",
+      "tooMany": "Det er allerede sendt flere filer i dag. Prøv igjen i morgen.",
+      "unreachable": "Det ble ikke sendt. Prøv igjen om noen minutter.",
+      "notTaken": "Home Screens Plus tok ikke imot filen. Lagre diagnosepakken i stedet, og send den til oss på e-post."
+    },
     "timetables": {
       "member": "En timeplan tilhører noen som ikke er i familien lenger. Åpne siden på nytt, og velg en person igjen.",
       "corrupt": "De lagrede timeplanene kunne ikke leses. Gjenopprett eller reparer filen før du gjør endringer.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Sist sett for {age} siden, på {screen}. Sjekk at veggen er slått på og er på Wi-Fi-nettverket hjemme.",
       "helpTitle": "Få hjelp",
       "bundleDescription": "Hvis noen som hjelper deg, ber om en diagnosepakke, lagrer dette loggene og innstillingene i én fil du kan sende dem. Passord og nøkler er utelatt.",
+      "support": {
+        "button": "Send til brukerstøtte",
+        "sending": "Sender…",
+        "hint": "Får du hjelp av brukerstøtten til Home Screens? Dette sender loggene rett til oss, uten oppsettet ditt.",
+        "confirmTitle": "Send til brukerstøtte?",
+        "confirmMessage": "Brukerstøtten til Home Screens får en fil om hvordan Home Screens kjører hos deg: versjon, logger og hvordan ting fungerer. Oppsettet ditt, passord og nøkler er utelatt. Logger kan inneholde navn, for eksempel navnet på en kalender eller en skjerm. Vi beholder filen i 14 dager.",
+        "confirm": "Send filen",
+        "sent": "Sendt. Skriv nå til {email} og fortell hva som gikk galt, så vi vet hva vi skal se etter. Filen slettes etter 14 dager."
+      },
       "notHeardYet": "Dette displayet har ikke meldt seg ennå. Sjekk at veggen er slått på og viser Home Screens.",
       "lastSeenAwayNoScreen": "Sist sett for {age} siden. Sjekk at veggen er slått på og er på Wi-Fi-nettverket hjemme.",
       "noScreensYet": "Ingen ennå",

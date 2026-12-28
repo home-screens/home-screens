@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Associez d'abord ce Home Screens à votre compte Home Screens Plus.",
+      "tooMany": "Plusieurs fichiers ont déjà été envoyés aujourd'hui. Réessayez demain.",
+      "unreachable": "L'envoi n'a pas abouti. Réessayez dans quelques minutes.",
+      "notTaken": "Home Screens Plus n'a pas accepté le fichier. Enregistrez plutôt le lot de diagnostic et envoyez-le-nous par e-mail."
+    },
     "timetables": {
       "member": "Un emploi du temps appartient à quelqu'un qui n'est plus dans la famille. Rouvrez la page et choisissez à nouveau une personne.",
       "corrupt": "Les emplois du temps enregistrés n'ont pas pu être lus. Restaurez ou réparez le fichier avant de faire des modifications.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Vu pour la dernière fois il y a {age}, sur l'écran {screen}. Vérifiez que le mur est allumé et connecté au Wi-Fi de la maison.",
       "helpTitle": "Obtenir de l'aide",
       "bundleDescription": "Si la personne qui vous aide vous demande un lot de diagnostic, ce bouton enregistre les journaux et les réglages dans un seul fichier à lui envoyer. Les mots de passe et les clés n'y figurent pas.",
+      "support": {
+        "button": "Envoyer à l'assistance",
+        "sending": "Envoi…",
+        "hint": "L'assistance Home Screens vous aide ? Ce bouton nous envoie directement les journaux, sans votre configuration.",
+        "confirmTitle": "Envoyer à l'assistance ?",
+        "confirmMessage": "L'assistance Home Screens reçoit un fichier sur le fonctionnement de votre Home Screens : sa version, ses journaux et l'état des services. Votre configuration, vos mots de passe et vos clés n'y figurent pas. Les journaux peuvent contenir des noms, comme celui d'un calendrier ou d'un écran. Nous gardons le fichier 14 jours.",
+        "confirm": "Envoyer",
+        "sent": "Envoyé. Écrivez maintenant à {email} pour nous dire ce qui n'a pas marché, afin que nous sachions quoi chercher. Le fichier est supprimé après 14 jours."
+      },
       "notHeardYet": "Cet affichage ne s'est pas encore signalé. Vérifiez que le mur est allumé et affiche Home Screens.",
       "lastSeenAwayNoScreen": "Vu pour la dernière fois il y a {age}. Vérifiez que le mur est allumé et connecté au Wi-Fi de la maison.",
       "noScreensYet": "Aucun pour l'instant",

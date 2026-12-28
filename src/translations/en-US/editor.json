@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Link this Home Screens to your Home Screens Plus account first.",
+      "tooMany": "A few files were sent today already. Try again tomorrow.",
+      "unreachable": "That didn't send. Try again in a few minutes.",
+      "notTaken": "Home Screens Plus didn't take the file. Save the diagnostics bundle instead and email it to us."
+    },
     "timetables": {
       "member": "A timetable belongs to somebody who is no longer in the family. Reopen the page and pick a person again.",
       "corrupt": "The saved timetables could not be read. Restore or repair the file before making changes.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Last seen {age} ago, on {screen}. Check that the wall is switched on and on the home Wi-Fi.",
       "helpTitle": "Getting help",
       "bundleDescription": "If someone helping you asks for a diagnostics bundle, this saves the logs and settings in one file you can send them. Passwords and keys are left out.",
+      "support": {
+        "button": "Send to support",
+        "sending": "Sending…",
+        "hint": "Getting help from Home Screens support? This sends us the logs directly, without your setup.",
+        "confirmTitle": "Send to support?",
+        "confirmMessage": "This sends Home Screens support a file about how your Home Screens is running: its version, its logs and how things are working. Your setup, passwords and keys are left out. Logs can contain names, such as the name of a calendar or a screen. We keep the file for 14 days.",
+        "confirm": "Send the file",
+        "sent": "Sent. Now write to {email} and tell us what went wrong, so we know what to look for. The file is deleted after 14 days."
+      },
       "notHeardYet": "This display hasn't checked in yet. Check that the wall is switched on and showing Home Screens.",
       "lastSeenAwayNoScreen": "Last seen {age} ago. Check that the wall is switched on and on the home Wi-Fi.",
       "noScreensYet": "None yet",

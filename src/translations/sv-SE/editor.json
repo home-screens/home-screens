@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Länka först det här Home Screens till ditt Home Screens Plus-konto.",
+      "tooMany": "Flera filer har redan skickats i dag. Försök igen i morgon.",
+      "unreachable": "Det skickades inte. Försök igen om några minuter.",
+      "notTaken": "Home Screens Plus tog inte emot filen. Spara felsökningspaketet i stället och mejla det till oss."
+    },
     "timetables": {
       "member": "Ett skolschema tillhör någon som inte längre är med i familjen. Öppna sidan igen och välj person på nytt.",
       "corrupt": "De sparade skolschemana gick inte att läsa. Återställ eller reparera filen innan du ändrar något.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Sågs senast för {age} sedan, på {screen}. Kontrollera att väggen är påslagen och ansluten till Wi-Fi hemma.",
       "helpTitle": "Få hjälp",
       "bundleDescription": "Om någon som hjälper dig ber om ett felsökningspaket sparar det här loggarna och inställningarna i en fil som du kan skicka. Lösenord och nycklar kommer inte med.",
+      "support": {
+        "button": "Skicka till supporten",
+        "sending": "Skickar…",
+        "hint": "Får du hjälp av Home Screens support? Det här skickar loggarna direkt till oss, utan din konfiguration.",
+        "confirmTitle": "Skicka till supporten?",
+        "confirmMessage": "Home Screens support får en fil om hur ditt Home Screens fungerar: version, loggar och hur allt går. Din konfiguration, lösenord och nycklar kommer inte med. Loggar kan innehålla namn, till exempel namnet på en kalender eller en skärm. Vi sparar filen i 14 dagar.",
+        "confirm": "Skicka",
+        "sent": "Skickat. Skriv nu till {email} och berätta vad som gick fel, så att vi vet vad vi ska leta efter. Filen raderas efter 14 dagar."
+      },
       "notHeardYet": "Den här displayen har inte hört av sig än. Kontrollera att väggen är påslagen och visar Home Screens.",
       "lastSeenAwayNoScreen": "Sågs senast för {age} sedan. Kontrollera att väggen är påslagen och ansluten till Wi-Fi hemma.",
       "noScreensYet": "Inga än",

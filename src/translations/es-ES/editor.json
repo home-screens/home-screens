@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Primero vincula este Home Screens a tu cuenta de Home Screens Plus.",
+      "tooMany": "Hoy ya se han enviado varios archivos. Inténtalo de nuevo mañana.",
+      "unreachable": "No se ha enviado. Inténtalo de nuevo en unos minutos.",
+      "notTaken": "Home Screens Plus no ha aceptado el archivo. Guarda el paquete de diagnóstico y envíanoslo por correo."
+    },
     "timetables": {
       "member": "Un horario pertenece a alguien que ya no está en la familia. Vuelve a abrir la página y elige una persona de nuevo.",
       "corrupt": "No se pudieron leer los horarios guardados. Restaura o repara el archivo antes de hacer cambios.",
@@ -3714,6 +3720,15 @@
       "lastSeenAway": "Visto por última vez hace {age}, en {screen}. Comprueba que el monitor esté encendido y conectado a la Wi-Fi de casa.",
       "helpTitle": "Pedir ayuda",
       "bundleDescription": "Si alguien que te ayuda te pide un paquete de diagnóstico, aquí guardas los registros y los ajustes en un archivo que puedes enviarle. Las contraseñas y las claves no se incluyen.",
+      "support": {
+        "button": "Enviar a soporte",
+        "sending": "Enviando…",
+        "hint": "¿Te está ayudando el soporte de Home Screens? Esto nos envía los registros directamente, sin tu configuración.",
+        "confirmTitle": "¿Enviar a soporte?",
+        "confirmMessage": "El soporte de Home Screens recibe un archivo sobre cómo funciona tu Home Screens: su versión, sus registros y cómo va todo. Tu configuración, las contraseñas y las claves no se incluyen. Los registros pueden contener nombres, como el de un calendario o una pantalla. Guardamos el archivo 14 días.",
+        "confirm": "Enviar",
+        "sent": "Enviado. Ahora escribe a {email} y cuéntanos qué ha fallado, para que sepamos qué buscar. El archivo se elimina a los 14 días."
+      },
       "notHeardYet": "Este display aún no se ha comunicado. Comprueba que el monitor esté encendido y mostrando Home Screens.",
       "lastSeenAwayNoScreen": "Visto por última vez hace {age}. Comprueba que el monitor esté encendido y conectado a la Wi-Fi de casa.",
       "noScreensYet": "Ninguna todavía",

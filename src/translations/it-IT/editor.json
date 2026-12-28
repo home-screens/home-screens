@@ -1,5 +1,11 @@
 {
   "refusals": {
+    "supportFile": {
+      "notLinked": "Collega prima questo Home Screens al tuo account Home Screens Plus.",
+      "tooMany": "Oggi sono già stati inviati diversi file. Riprova domani.",
+      "unreachable": "Invio non riuscito. Riprova tra qualche minuto.",
+      "notTaken": "Home Screens Plus non ha accettato il file. Salva invece il pacchetto di diagnostica e inviacelo per e-mail."
+    },
     "timetables": {
       "member": "Un orario scolastico appartiene a qualcuno che non fa più parte della famiglia. Riapri la pagina e scegli di nuovo una persona.",
       "corrupt": "Impossibile leggere gli orari scolastici salvati. Ripristina o ripara il file prima di fare modifiche.",
@@ -3693,6 +3699,15 @@
       "lastSeenAway": "Ultimo contatto {age} fa, sulla schermata {screen}. Controlla che la parete sia accesa e collegata al Wi-Fi di casa.",
       "helpTitle": "Ricevere aiuto",
       "bundleDescription": "Se chi ti sta aiutando chiede un pacchetto di diagnostica, questo pulsante salva i registri e le impostazioni in un unico file da inviare. Password e chiavi restano fuori.",
+      "support": {
+        "button": "Invia all'assistenza",
+        "sending": "Invio…",
+        "hint": "Ti sta aiutando l'assistenza di Home Screens? Questo pulsante ci invia direttamente i registri, senza la tua configurazione.",
+        "confirmTitle": "Inviare all'assistenza?",
+        "confirmMessage": "L'assistenza di Home Screens riceve un file su come funziona il tuo Home Screens: la versione, i registri e lo stato generale. La tua configurazione, le password e le chiavi restano fuori. I registri possono contenere nomi, come quello di un calendario o di una schermata. Conserviamo il file per 14 giorni.",
+        "confirm": "Invia",
+        "sent": "Inviato. Ora scrivi a {email} e raccontaci che cosa non ha funzionato, così sappiamo che cosa cercare. Il file viene eliminato dopo 14 giorni."
+      },
       "notHeardYet": "Questo display non si è ancora fatto sentire. Controlla che la parete sia accesa e che mostri Home Screens.",
       "lastSeenAwayNoScreen": "Ultimo contatto {age} fa. Controlla che la parete sia accesa e collegata al Wi-Fi di casa.",
       "noScreensYet": "Ancora nessuna",
