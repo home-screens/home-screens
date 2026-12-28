@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "L'accesso da remoto non può funzionare su questo computer",
-          "body": "L'accesso da remoto non è compatibile con il computer su cui gira Home Screens. L'archiviazione dei backup qui funziona comunque. Per usare anche qui l'accesso da remoto, chi ha installato Home Screens può installare cloudflared e avviare Home Screens con HS_REMOTE_HELPER_PATH impostato sul percorso in cui si trova."
+          "body": "L'accesso da remoto non è compatibile con il computer su cui gira Home Screens. L'archiviazione dei backup qui funziona comunque. Per usare anche qui l'accesso da remoto, chi ha installato Home Screens può installare due programmi, cloudflared e frpc, e avviare Home Screens con HS_REMOTE_HELPER_PATH impostato sul percorso di cloudflared e HS_RELAY_HELPER_PATH su quello di frpc."
         },
         "settingUp": {
           "title": "Configurazione dell'accesso da remoto…",

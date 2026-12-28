@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "Toegang op afstand kan op deze computer niet draaien",
-          "body": "Toegang op afstand werkt niet op de computer waarop Home Screens draait. Back-upopslag werkt hier wel gewoon. Wil je hier ook toegang op afstand gebruiken, dan kan degene die Home Screens heeft ingesteld cloudflared installeren en Home Screens starten met HS_REMOTE_HELPER_PATH ingesteld op de plek waar het staat."
+          "body": "Toegang op afstand werkt niet op de computer waarop Home Screens draait. Back-upopslag werkt hier wel gewoon. Wil je hier ook toegang op afstand gebruiken, dan kan degene die Home Screens heeft ingesteld twee programma’s installeren, cloudflared en frpc, en Home Screens starten met HS_REMOTE_HELPER_PATH ingesteld op de plek waar cloudflared staat en HS_RELAY_HELPER_PATH op de plek waar frpc staat."
         },
         "settingUp": {
           "title": "Toegang op afstand wordt ingesteld…",

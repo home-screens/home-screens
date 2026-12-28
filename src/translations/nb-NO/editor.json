@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "Fjerntilgang kan ikke kjøre på denne datamaskinen",
-          "body": "Fjerntilgang støtter ikke datamaskinen Home Screens kjører på. Lagring av sikkerhetskopier virker fortsatt her. Vil du bruke fjerntilgang her også, kan den som satte opp Home Screens, installere cloudflared og starte Home Screens med HS_REMOTE_HELPER_PATH satt til stedet der det ligger."
+          "body": "Fjerntilgang støtter ikke datamaskinen Home Screens kjører på. Lagring av sikkerhetskopier virker fortsatt her. Vil du bruke fjerntilgang her også, kan den som satte opp Home Screens, installere to programmer, cloudflared og frpc, og starte Home Screens med HS_REMOTE_HELPER_PATH satt til stedet der cloudflared ligger, og HS_RELAY_HELPER_PATH satt til stedet der frpc ligger."
         },
         "settingUp": {
           "title": "Setter opp fjerntilgang…",

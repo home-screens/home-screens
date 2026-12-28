@@ -38,7 +38,7 @@ export interface ProvidedHelper {
 export type RemoteHelper = PinnedHelper | ProvidedHelper;
 
 /** The release every file below is from: https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2 */
-export const REMOTE_HELPER_VERSION = '2026.12.2';
+const REMOTE_HELPER_VERSION = '2026.12.2';
 
 const RELEASE_URL = `https://github.com/cloudflare/cloudflared/releases/download/${REMOTE_HELPER_VERSION}`;
 
@@ -50,7 +50,7 @@ const RELEASE_URL = `https://github.com/cloudflare/cloudflared/releases/download
  *
  * Not here on purpose: macOS (its release is an archive to unpack and sign,
  * and no hub is installed on one) and Windows. A hub on either says it
- * cannot run the helper.
+ * cannot run remote access until it is told where both helpers are.
  */
 const PINNED: Record<string, { asset: string; size: number; sha256: string }> = {
   'linux-arm64': { asset: 'cloudflared-linux-arm64', size: 38_129_246, sha256: '4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947' },
@@ -61,13 +61,13 @@ const PINNED: Record<string, { asset: string; size: number; sha256: string }> = 
 const VERSION = /^\d{4}\.\d{1,2}\.\d{1,4}$/;
 
 /**
- * Whether the helper this release carries is older than `oldest`, the
+ * Whether the helper this computer has is older than `oldest`, the
  * oldest one the service says will keep working. Versions are a year, a
  * month and a count, compared as numbers. A version that does not read as
- * one is never called too old: a mangled answer must not alarm a family.
+ * one, or that nobody could find out, is never called too old: a mangled answer must not alarm a family.
  */
-export function helperIsOlderThan(oldest: string, version: string = REMOTE_HELPER_VERSION): boolean {
-  if (!VERSION.test(oldest) || !VERSION.test(version)) return false;
+export function helperIsOlderThan(oldest: string, version: string | null): boolean {
+  if (version === null || !VERSION.test(oldest) || !VERSION.test(version)) return false;
   const ours = version.split('.').map(Number);
   const theirs = oldest.split('.').map(Number);
   for (let i = 0; i < 3; i += 1) {
@@ -103,7 +103,7 @@ export function remoteHelperFor(
  * relays' own (`relay/frp-version` in the service), and `HS_RELAY_HELPER_PATH`
  * names one that is already on the computer.
  */
-export const RELAY_HELPER_VERSION = '0.72.1';
+const RELAY_HELPER_VERSION = '0.72.1';
 
 const PINNED_RELAY: Record<string, { name: string; size: number; sha256: string; packedSize: number; packedSha256: string }> = {
   'linux-arm64': {
@@ -132,7 +132,7 @@ function pinnedRelayHelper({ name, size, sha256, packedSize, packedSha256 }: (ty
 /** Every pinned relay helper, for the tests that hold the table to its shape. */
 export const pinnedRelayHelpers = (): PinnedHelper[] => Object.values(PINNED_RELAY).map(pinnedRelayHelper);
 
-/** The relay helper this computer runs, or null when there is none for it: the service then keeps the hub on Cloudflare. */
+/** The relay helper this computer runs, or null when there is none for it. */
 export function relayHelperFor(
   platform: string = process.platform,
   arch: string = process.arch,
@@ -142,6 +142,19 @@ export function relayHelperFor(
   if (provided) return provided.startsWith('/') ? { kind: 'provided', path: provided } : null;
   const row = PINNED_RELAY[`${platform}-${arch}`];
   return row ? pinnedRelayHelper(row) : null;
+}
+
+/**
+ * Whether this computer can run remote access: only with both helpers, since
+ * the service may send any hub to Cloudflare or to its own relays, and move it
+ * from one to the other later.
+ */
+export function hasBothHelpers(
+  platform: string = process.platform,
+  arch: string = process.arch,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return remoteHelperFor(platform, arch, env) !== null && relayHelperFor(platform, arch, env) !== null;
 }
 
 /**

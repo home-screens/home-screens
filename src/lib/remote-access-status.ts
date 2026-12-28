@@ -46,7 +46,7 @@ const REFUSALS: Record<Exclude<RemoteAccessOutcome, { ok: true }>['refusal'], { 
   notReady: { status: 409, message: 'Remote access needs a subscription and an address chosen on the website first.' },
   updateNeeded: { status: 409, message: 'This Home Screens needs an update before remote access can be turned on.' },
   doorMoved: { status: 409, message: `Remote access only works with the door for outside on port ${SERVICE_DOOR_PORT}. Take HS_REMOTE_PORT out of this Home Screens' settings file and restart it.` },
-  cannotRun: { status: 409, message: 'The remote access helper has no version for this computer.' },
+  cannotRun: { status: 409, message: 'This computer does not have both of the remote access helpers.' },
   blocked: { status: 409, message: 'Remote access cannot be turned on yet: the password or "Only allow these networks" is in the way.' },
 };
 

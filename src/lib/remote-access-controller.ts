@@ -58,7 +58,7 @@ export type RemoteAccessRefusal =
   | 'updateNeeded'
   /** The door for outside was moved off the port the service sends visitors to. */
   | 'doorMoved'
-  /** This computer has no remote access helper. */
+  /** This computer is missing one of the two remote access helpers, or both. */
   | 'cannotRun'
   /** The password or "Only allow these networks" is in the way. */
   | 'blocked';
@@ -345,6 +345,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       const last = standing?.hubKey === hubKey ? standing : null;
       const answer = deps.service ? await deps.service.hubStanding(hubKey) : null;
       if (answer?.ok) {
+        const helperVersion = answer.helper ? await deps.line.helperVersion() : null;
         const knownAgain = refused?.hubKey === hubKey || last?.keyRefused === true;
         if (knownAgain) {
           stopAskingAgain();
@@ -353,8 +354,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
         standing = {
           hubKey, at: deps.now(), reachable: true, keyRefused: false,
           step: linkedStepFrom(answer.next), address: answer.address, website: answer.website, nextUrl: answer.nextUrl,
-          // A helper that came with the install is the one this release pins: the image is built from the same table.
-          helperStopsOn: answer.helper && helperIsOlderThan(answer.helper.oldest) ? answer.helper.until : null,
+          helperStopsOn: answer.helper && helperIsOlderThan(answer.helper.oldest, helperVersion) ? answer.helper.until : null,
         };
         const step = linkedStepFrom(answer.next);
         await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp, ready: step === 'ready', address: answer.address });

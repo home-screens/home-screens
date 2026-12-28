@@ -46,6 +46,7 @@ beforeEach(async () => {
   vi.stubEnv('HS_REMOTE_ACCESS', '1');
   vi.stubEnv('HS_REMOTE_SERVICE_URL', 'https://service.example');
   vi.stubEnv('HS_REMOTE_HELPER_PATH', '/nowhere/helper');
+  vi.stubEnv('HS_RELAY_HELPER_PATH', '/nowhere/relay-helper');
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
     subscribed: false, address: `https://${HOST}`, setUp: false, next: 'subscribe', website: 'https://account.example',
   }), { headers: { date: new Date(Date.now() + 10 * 60_000).toUTCString() } })));

@@ -3114,7 +3114,7 @@
         },
         "cannotRun": {
           "title": "Na tym komputerze dostęp zdalny nie może działać",
-          "body": "Dostęp zdalny nie obsługuje komputera, na którym działa Home Screens. Przechowywanie kopii zapasowych nadal tu działa. Aby korzystać tu także z dostępu zdalnego, osoba, która instalowała Home Screens, może zainstalować cloudflared i uruchomić Home Screens ze zmienną HS_REMOTE_HELPER_PATH wskazującą miejsce, w którym jest cloudflared."
+          "body": "Dostęp zdalny nie obsługuje komputera, na którym działa Home Screens. Przechowywanie kopii zapasowych nadal tu działa. Aby korzystać tu także z dostępu zdalnego, osoba, która instalowała Home Screens, może zainstalować dwa programy, cloudflared i frpc, i uruchomić Home Screens ze zmienną HS_REMOTE_HELPER_PATH wskazującą miejsce, w którym jest cloudflared, i zmienną HS_RELAY_HELPER_PATH wskazującą miejsce, w którym jest frpc."
         },
         "settingUp": {
           "title": "Konfigurowanie dostępu zdalnego…",

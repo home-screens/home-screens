@@ -118,6 +118,7 @@ beforeEach(async () => {
   vi.stubEnv('HS_REMOTE_ACCESS', '1');
   vi.stubEnv('HS_REMOTE_SERVICE_URL', SERVICE);
   vi.stubEnv('HS_REMOTE_HELPER_PATH', STAND_IN);
+  vi.stubEnv('HS_RELAY_HELPER_PATH', STAND_IN);
   vi.stubEnv('HS_REMOTE_PORT', String(doorPort));
   // The made-up service sends visitors to this hub's door, wherever the test put it.
   vi.stubEnv('HS_REMOTE_SERVICE_PORT', String(doorPort));
@@ -218,13 +219,16 @@ describe('POST /api/remote-access/on', () => {
     expect([blocked.status, (await blocked.json()).code]).toEqual([409, 'remoteAccess.blocked']);
     await setPassword(GOOD_PASSWORD);
 
-    vi.stubEnv('HS_REMOTE_HELPER_PATH', 'not-a-whole-path');
-    freshRuntime();
-    const none = await TURN_ON(await request('POST', '/api/remote-access/on'));
-    expect([none.status, (await none.json()).code]).toEqual([409, 'remoteAccess.cannotRun']);
-    expect((await status()).helper).toBe('none');
+    // Either one missing is enough: the service may send this hub to Cloudflare or to its relays.
+    for (const missing of ['HS_REMOTE_HELPER_PATH', 'HS_RELAY_HELPER_PATH']) {
+      vi.stubEnv(missing, 'not-a-whole-path');
+      freshRuntime();
+      const none = await TURN_ON(await request('POST', '/api/remote-access/on'));
+      expect([none.status, (await none.json()).code], missing).toEqual([409, 'remoteAccess.cannotRun']);
+      expect((await status()).helper, missing).toBe('none');
+      vi.stubEnv(missing, STAND_IN);
+    }
 
-    vi.stubEnv('HS_REMOTE_HELPER_PATH', STAND_IN);
     freshRuntime();
     await fs.rm(FILE(), { force: true });
     const unlinked = await TURN_ON(await request('POST', '/api/remote-access/on'));

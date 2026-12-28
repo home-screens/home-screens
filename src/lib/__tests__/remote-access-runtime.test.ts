@@ -110,6 +110,7 @@ describe('a helper left running by a hub that stopped without stopping it', () =
     await noteOf(stray.pid);
     vi.stubEnv('HS_REMOTE_ACCESS', '1');
     vi.stubEnv('HS_REMOTE_HELPER_PATH', '/opt/home-screens/remote-helper');
+    vi.stubEnv('HS_RELAY_HELPER_PATH', '/opt/home-screens/relay-helper');
     delete runtime().controller;
     delete runtime().helper;
     // The hub's start: the controller is made, and nothing is turned on.
@@ -142,6 +143,7 @@ describe('the hub going away', () => {
   it('is hooked to the hub\'s own exit once, however many times the controller is made', () => {
     vi.stubEnv('HS_REMOTE_ACCESS', '1');
     vi.stubEnv('HS_REMOTE_HELPER_PATH', '/opt/home-screens/remote-helper');
+    vi.stubEnv('HS_RELAY_HELPER_PATH', '/opt/home-screens/relay-helper');
     remoteAccess();
     const hooked = process.listenerCount('exit');
     delete runtime().controller;

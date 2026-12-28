@@ -1,3 +1,4 @@
+import path from 'path';
 import type { Page } from '@playwright/test';
 import { test as base, expect } from '../fixtures';
 import { launchServer, type HsServer } from '../helpers/server';
@@ -5,9 +6,9 @@ import { baseConfig } from '../helpers/config-fixtures';
 import { startFakeRemoteService, type FakeRemoteService } from '../helpers/fake-remote-service';
 
 /**
- * Settings > Home Screens Plus on a computer the helper does not exist for. The
- * hub is told so by a helper path that is no path, which is read the same
- * way on every computer the tests run on.
+ * Settings > Home Screens Plus on a computer that has only one of the two
+ * helpers. The hub is told so by a relay helper path that is no path, which is
+ * read the same way on every computer the tests run on.
  */
 
 const PASSWORD = 'the kettle is blue';
@@ -21,7 +22,7 @@ const test = base.extend<object, { service: FakeRemoteService; bareServer: HsSer
   bareServer: [async ({ service }, use) => {
     const server = await launchServer(
       { 'config.json': baseConfig() },
-      { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: 'none' },
+      { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: path.join(__dirname, '..', 'helpers', 'stand-in-remote-helper.mjs'), HS_RELAY_HELPER_PATH: 'none' },
     );
     await use(server);
     await server.stop();
@@ -46,6 +47,7 @@ test('the page says remote access cannot run here, and the hub still links for b
   const lead = page.getByTestId('remote-access-lead');
   await expect(lead).toContainText('Remote access can\'t run on this computer');
   await expect(lead).toContainText('Backup storage still works here');
+  await expect(lead).toContainText('HS_REMOTE_HELPER_PATH set to where cloudflared is and HS_RELAY_HELPER_PATH set to where frpc is');
   // What works from outside is not this computer's to offer.
   await expect(page.getByText('Works from anywhere')).toHaveCount(0);
   expect((await page.request.post('/api/remote-access/on')).status()).toBe(409);

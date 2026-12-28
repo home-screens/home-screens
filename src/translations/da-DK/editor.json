@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "Fjernadgang kan ikke køre på denne computer",
-          "body": "Fjernadgang kan ikke bruges på den computer, Home Screens kører på. Lager til sikkerhedskopier virker stadig her. Vil I også bruge fjernadgang her, kan den, der satte Home Screens op, installere cloudflared og starte Home Screens med HS_REMOTE_HELPER_PATH sat til det sted, hvor den ligger."
+          "body": "Fjernadgang kan ikke bruges på den computer, Home Screens kører på. Lager til sikkerhedskopier virker stadig her. Vil I også bruge fjernadgang her, kan den, der satte Home Screens op, installere to programmer, cloudflared og frpc, og starte Home Screens med HS_REMOTE_HELPER_PATH sat til det sted, hvor cloudflared ligger, og HS_RELAY_HELPER_PATH sat til det sted, hvor frpc ligger."
         },
         "settingUp": {
           "title": "Sætter fjernadgang op…",

@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "L’accès à distance ne peut pas fonctionner sur cet ordinateur",
-          "body": "L’accès à distance n’est pas compatible avec l’ordinateur sur lequel Home Screens fonctionne. Le stockage des sauvegardes fonctionne quand même ici. Pour utiliser aussi l’accès à distance ici, la personne qui a installé Home Screens peut installer cloudflared et démarrer Home Screens avec HS_REMOTE_HELPER_PATH indiquant son emplacement."
+          "body": "L’accès à distance n’est pas compatible avec l’ordinateur sur lequel Home Screens fonctionne. Le stockage des sauvegardes fonctionne quand même ici. Pour utiliser aussi l’accès à distance ici, la personne qui a installé Home Screens peut installer deux programmes, cloudflared et frpc, et démarrer Home Screens avec HS_REMOTE_HELPER_PATH indiquant l’emplacement de cloudflared et HS_RELAY_HELPER_PATH celui de frpc."
         },
         "settingUp": {
           "title": "Mise en place de l’accès à distance…",

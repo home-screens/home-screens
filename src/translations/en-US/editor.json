@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "Remote access can't run on this computer",
-          "body": "Remote access doesn't support the computer Home Screens is running on. Backup storage still works here. To use remote access here too, whoever set up Home Screens can install cloudflared and start Home Screens with HS_REMOTE_HELPER_PATH set to where it is."
+          "body": "Remote access doesn't support the computer Home Screens is running on. Backup storage still works here. To use remote access here too, whoever set up Home Screens can install two programs, cloudflared and frpc, and start Home Screens with HS_REMOTE_HELPER_PATH set to where cloudflared is and HS_RELAY_HELPER_PATH set to where frpc is."
         },
         "settingUp": {
           "title": "Setting up remote access…",

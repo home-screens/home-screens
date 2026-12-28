@@ -77,6 +77,7 @@ beforeEach(async () => {
   vi.stubEnv('HS_REMOTE_SERVICE_URL', SERVICE);
   // The same answer on every computer the tests run on: a helper that came with the install.
   vi.stubEnv('HS_REMOTE_HELPER_PATH', '/opt/home-screens/remote-helper');
+  vi.stubEnv('HS_RELAY_HELPER_PATH', '/opt/home-screens/relay-helper');
   vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
     if (url.origin !== SERVICE) throw new Error(`unexpected request to ${url.origin}`);

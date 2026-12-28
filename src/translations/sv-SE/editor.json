@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "Fjärråtkomsten kan inte köras på den här datorn",
-          "body": "Fjärråtkomst stöds inte på datorn som Home Screens körs på. Lagring av säkerhetskopior fungerar här ändå. Vill du använda fjärråtkomst här också kan den som installerade Home Screens installera cloudflared och starta Home Screens med HS_REMOTE_HELPER_PATH satt till platsen där det ligger."
+          "body": "Fjärråtkomst stöds inte på datorn som Home Screens körs på. Lagring av säkerhetskopior fungerar här ändå. Vill du använda fjärråtkomst här också kan den som installerade Home Screens installera två program, cloudflared och frpc, och starta Home Screens med HS_REMOTE_HELPER_PATH satt till platsen där cloudflared ligger och HS_RELAY_HELPER_PATH satt till platsen där frpc ligger."
         },
         "settingUp": {
           "title": "Ställer in fjärråtkomsten…",

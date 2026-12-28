@@ -39,7 +39,7 @@ const note = (event, more = {}) => {
 const say = (level, words) => process.stderr.write(`${new Date().toISOString().replace(/\.\d+Z$/, 'Z')} ${level} ${words}\n`);
 
 if (args.includes('--version')) {
-  process.stdout.write('stand-in remote helper version 0.0.0\n');
+  process.stdout.write('cloudflared version 2026.12.2 (stand-in)\n');
   process.exit(0);
 }
 

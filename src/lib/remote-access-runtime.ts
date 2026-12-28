@@ -23,8 +23,9 @@ import {
   removeRemoteHelperDir, saveConnector, savedConnectorKind, savedRelayConnector, writeHelperFile, type HelperFetch,
 } from './remote-helper-file';
 import { createHelperSupervisor, HELPER_STOP_MS, type HelperRun, type HelperSpawnOptions, type HelperSupervisor } from './remote-helper-process';
-import { relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
+import { hasBothHelpers, relayHelperFor, remoteHelperFor, type RemoteHelper } from './remote-helper-release';
 import { certificateHeldFor, obtainCertificate, relayAuthorityPath, relayChainPath, relayKeyPath } from './remote-relay-certificate';
+import { remoteHelperVersion } from './remote-helper-version';
 import { createRelayLines, MAX_RELAY_LINES, RELAY_PROGRAM, type RelayLine, type RelayLines } from './remote-relay-process';
 import { listedRelays, nobodyListed, relayIsServing, relaySettings, relayTookIt, STATUS_USER } from './remote-relay-settings';
 import { createRelayUpkeep } from './remote-relay-upkeep';
@@ -394,8 +395,7 @@ const fetchAndNote: HelperFetch = async (url, init) => {
 export function remoteAccess(): RemoteAccessController {
   if (state.controller) return state.controller;
   const serviceUrl = remoteServiceUrl();
-  const helper = remoteHelperFor();
-  const relayHelper = relayHelperFor();
+  const helper = hasBothHelpers() ? remoteHelperFor() : null;
   if (!state.exitHook) {
     state.exitHook = true;
     process.once('exit', () => stopHelpersAsHubExits(state.helper, state.relays));
@@ -410,7 +410,7 @@ export function remoteAccess(): RemoteAccessController {
     ? createRemoteService(
       serviceUrl,
       askServiceAndNote,
-      relayHelper ? ['cloudflared', 'frp'] : ['cloudflared'],
+      ['cloudflared', 'frp'],
     )
     : null;
   state.service = service && {
@@ -433,6 +433,7 @@ export function remoteAccess(): RemoteAccessController {
     },
     line: {
       helper,
+      helperVersion: remoteHelperVersion,
       files: {
         async check() {
           const needed = await helperFor();

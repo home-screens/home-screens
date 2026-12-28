@@ -56,8 +56,10 @@ export interface RemoteLineDeps {
   service: RemoteService | null;
   now(): number;
   later(ms: number, run: () => Promise<void>): () => void;
-  /** The helper this computer runs, or null when there is none for it. */
+  /** The helper this computer runs, or null when it cannot run remote access: it takes both helpers (`hasBothHelpers`). */
   helper: RemoteHelper | null;
+  /** Which version that is, or null when it would not say. */
+  helperVersion(): Promise<string | null>;
   files: {
     /** Whether the fetched helper on the hub is the real one. Only asked for a helper the hub fetches. */
     check(): Promise<'real' | 'absent' | 'notReal'>;

@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { BACKUP_SECTIONS } from '../backup-sections';
-import { helperIsOlderThan, isHelperDownloadAddress, pinnedHelpers, pinnedRelayHelpers, relayHelperFor, RELAY_HELPER_VERSION, remoteHelperFor, REMOTE_HELPER_VERSION } from '../remote-helper-release';
+import { hasBothHelpers, helperIsOlderThan, isHelperDownloadAddress, pinnedHelpers, pinnedRelayHelpers, relayHelperFor, remoteHelperFor } from '../remote-helper-release';
+
+const REMOTE_HELPER_VERSION = pinnedHelpers()[0].version;
+const RELAY_HELPER_VERSION = pinnedRelayHelpers()[0].version;
 
 describe('the pinned remote access helper', () => {
   it('has one whole row for each computer a hub runs on', () => {
@@ -81,6 +84,17 @@ describe('the pinned remote access helper', () => {
     expect(remoteHelperFor('linux', 'arm64', { HS_REMOTE_HELPER_PATH: './cloudflared' })).toBeNull();
   });
 
+  it('can run remote access only with both, however each one got there', () => {
+    const [remote, relay] = [{ HS_REMOTE_HELPER_PATH: '/opt/cloudflared' }, { HS_RELAY_HELPER_PATH: '/opt/frpc' }];
+    expect(hasBothHelpers('darwin', 'arm64', {})).toBe(false);
+    expect(hasBothHelpers('darwin', 'arm64', remote)).toBe(false);
+    expect(hasBothHelpers('darwin', 'arm64', relay)).toBe(false);
+    expect(hasBothHelpers('darwin', 'arm64', { ...remote, ...relay })).toBe(true);
+    // The hub fetches the one that was not named.
+    for (const env of [{}, remote, relay]) expect(hasBothHelpers('linux', 'arm64', env)).toBe(true);
+    expect(hasBothHelpers('linux', 'arm64', { ...remote, HS_RELAY_HELPER_PATH: 'frpc' })).toBe(false);
+  });
+
   it('takes a download from GitHub\'s release addresses and nowhere else', () => {
     for (const good of [
       'https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-linux-arm64',
@@ -115,12 +129,13 @@ describe('a helper the service says is too old', () => {
   });
 
   it('measures the helper this release carries when not told another', () => {
-    expect(helperIsOlderThan(REMOTE_HELPER_VERSION)).toBe(false);
-    expect(helperIsOlderThan('9999.1.0')).toBe(true);
+    expect(helperIsOlderThan(REMOTE_HELPER_VERSION, REMOTE_HELPER_VERSION)).toBe(false);
+    expect(helperIsOlderThan('9999.1.0', REMOTE_HELPER_VERSION)).toBe(true);
   });
 
   it('never calls a helper too old on a version it cannot read', () => {
     for (const oldest of ['', 'newest', '2027', '2027.1', 'v2027.1.0', '2027.1.0-rc1']) expect(helperIsOlderThan(oldest, '2026.12.2'), oldest).toBe(false);
     expect(helperIsOlderThan('2027.1.0', 'unknown')).toBe(false);
+    expect(helperIsOlderThan('2027.1.0', null)).toBe(false);
   });
 });

@@ -91,10 +91,12 @@ export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
     /** The door is on the port the service sends visitors to. */
     doorWhereServiceSends: true,
     notes: [] as string[],
+    helperVersion: '2026.12.2' as string | null,
   };
   let nonces = 0;
   const line: Omit<RemoteLineDeps, 'service' | 'now' | 'later'> = {
     helper: over.helper === undefined ? PINNED_HELPER : over.helper,
+    helperVersion: async () => world.helperVersion,
     files: {
       async check() {
         did.push('check');

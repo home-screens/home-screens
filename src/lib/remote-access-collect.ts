@@ -5,11 +5,9 @@
  * a hub that never used remote access.
  */
 
-import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import { randomBytes, X509Certificate } from 'node:crypto';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import { ACCESS_OFF, readRemoteAccess } from './remote-access-data';
 import { readRemoteHistory, whyItFailed } from './remote-access-history';
 import type { AccessFacts } from './remote-access-line';
@@ -21,12 +19,10 @@ import { tryFamilyAddress } from './remote-address-try';
 import { checkCertificate, checkName, checkPort, networkHere } from './remote-connection-checks';
 import { doorIsWhereServiceSends, expectReachCheck, reachCheckArrived, REACH_CHECK_HEADER, remoteDoorFacts, remoteDoorTally } from './remote-door';
 import { checkPinnedHelper, helperSecretPath, pinnedHelperPath, remoteHelperDir, savedConnectorKind, savedRelayConnector } from './remote-helper-file';
-import { helperEnvironment } from './remote-helper-process';
-import { RELAY_HELPER_VERSION, relayHelperFor, REMOTE_HELPER_VERSION, remoteHelperFor } from './remote-helper-release';
+import { helperVersionWords, relayHelperVersion, remoteHelperVersion } from './remote-helper-version';
 import { certificateHeldFor, relayChainPath } from './remote-relay-certificate';
 
 const ADDRESS_MS = 8_000;
-const VERSION_MS = 3_000;
 /** Where Cloudflare's helper connects to. */
 const CLOUDFLARE_EDGES = ['region1.v2.argotunnel.com', 'region2.v2.argotunnel.com'];
 const DOWNLOADS = 'github.com';
@@ -87,11 +83,9 @@ async function helperHere(): Promise<{ file: string; version: string | null }> {
   const file = helper.kind === 'pinned' ? await checkPinnedHelper(helper) : 'came with the install';
   if (file === 'absent' || file === 'notReal') return { file, version: null };
   const program = helper.kind === 'pinned' ? pinnedHelperPath(helper) : helper.path;
-  const env = helperEnvironment({ home: remoteHelperDir() }, process.env.PATH) as NodeJS.ProcessEnv;
   try {
     // A file for another kind of computer does not call back: it throws here.
-    const { stdout } = await promisify(execFile)(program, ['--version'], { timeout: VERSION_MS, killSignal: 'SIGKILL', env });
-    return { file, version: stdout.trim().slice(0, 120) };
+    return { file, version: (await helperVersionWords(program)).slice(0, 120) };
   } catch (error) {
     return { file, version: `did not run: ${whyItFailed(error)}` };
   }
@@ -153,7 +147,7 @@ export async function collectRemoteAccess(): Promise<CollectedRemoteAccess | nul
   const report: RemoteAccessReport = {
     generatedAt: new Date().toISOString(),
     release: {
-      helper: remoteHelperFor() ? REMOTE_HELPER_VERSION : null, relayHelper: relayHelperFor() ? RELAY_HELPER_VERSION : null, computer: `${process.platform}-${process.arch}`,
+      helper: await remoteHelperVersion(), relayHelper: await relayHelperVersion(), computer: `${process.platform}-${process.arch}`,
     },
     linked: file.linked && { since: when(file.linked.linkedAt) ?? 'unknown', keyRefusedSince: when(file.linked.refusedSince) },
     linkEnded: file.ended,

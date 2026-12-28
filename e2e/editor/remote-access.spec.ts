@@ -18,6 +18,8 @@ import { startFakeRemoteService, type FakeRemoteService } from '../helpers/fake-
 const PAGE_URL = '/editor/settings?section=defaults&page=remoteAccess';
 const PASSWORD = 'the kettle is blue';
 
+const STAND_IN = path.join(__dirname, '..', 'helpers', 'stand-in-remote-helper.mjs');
+
 const test = base.extend<object, { service: FakeRemoteService; offeringServer: HsServer }>({
   service: [async ({}, use) => {
     const service = await startFakeRemoteService();
@@ -27,9 +29,9 @@ const test = base.extend<object, { service: FakeRemoteService; offeringServer: H
   offeringServer: [async ({ service }, use) => {
     const server = await launchServer(
       { 'config.json': baseConfig() },
-      // A helper named by hand, as an install that ships its own does: without one a Mac, which
-      // has no helper of its own, would say it cannot run remote access and offer nothing.
-      { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: path.join(__dirname, '..', 'helpers', 'stand-in-remote-helper.mjs') },
+      // Both helpers named by hand, as an install that ships its own does: without them a Mac, which
+      // has none of its own, would say it cannot run remote access and offer nothing.
+      { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: STAND_IN, HS_RELAY_HELPER_PATH: STAND_IN },
     );
     await use(server);
     await server.stop();

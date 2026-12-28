@@ -21,6 +21,7 @@ beforeEach(async () => {
   vi.stubEnv('HS_REMOTE_ACCESS', '1');
   vi.stubEnv('HS_REMOTE_SERVICE_URL', 'https://api.remote.test');
   vi.stubEnv('HS_REMOTE_HELPER_PATH', '/opt/home-screens/remote-helper');
+  vi.stubEnv('HS_RELAY_HELPER_PATH', '/opt/home-screens/relay-helper');
 });
 
 /** A hub whose password was set before it kept a note of whether the password is fit for remote access. */

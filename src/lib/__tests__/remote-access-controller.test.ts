@@ -5,7 +5,7 @@ import { createRemoteAccessController, type RemoteAccessDeps } from '../remote-a
 import { readRemoteAccess, saveHubLink } from '../remote-access-data';
 import type { LinkPoll, RemoteService, ServiceFailure } from '../remote-service';
 import { madeUpLine } from './helpers/remote-access-rig';
-import { REMOTE_HELPER_VERSION } from '../remote-helper-release';
+import { pinnedHelpers } from '../remote-helper-release';
 
 const FILE = () => path.join(process.cwd(), 'data', 'remote-access.json');
 const HUB_KEY = `hsk_${'k'.repeat(40)}`;
@@ -362,8 +362,9 @@ describe('a linked hub', () => {
     }
   });
 
-  it('says the day its helper stops only when the service names a newer one than this release carries', async () => {
-    const { controller, state, pass } = await linkedRig();
+  it('says the day its helper stops only when the service names a newer one than this computer has', async () => {
+    const made = madeUpLine();
+    const { controller, state, pass } = await linkedRig({ line: made.line });
     const standing = { ok: true, subscribed: true, address: null, next: null, setUp: false, website: null, nextUrl: null } as const;
     state.standing = { ...standing, helper: { oldest: '9999.1.0', until: '2027-02-02' }, renewCertificateAt: null };
     await pass(11);
@@ -372,7 +373,17 @@ describe('a linked hub', () => {
     state.standing = { ok: false, reason: 'unreachable' };
     await pass(11);
     expect((await controller.facts()).linked).toMatchObject({ reachable: false, helperStopsOn: '2027-02-02' });
-    state.standing = { ...standing, helper: { oldest: REMOTE_HELPER_VERSION, until: '2027-02-02' }, renewCertificateAt: null };
+    const { version } = pinnedHelpers()[0];
+    made.world.helperVersion = version;
+    state.standing = { ...standing, helper: { oldest: version, until: '2027-02-02' }, renewCertificateAt: null };
+    await pass(11);
+    expect((await controller.facts()).linked?.helperStopsOn).toBeNull();
+    // One that came with the install can be older than the one this release carries.
+    made.world.helperVersion = '2024.1.0';
+    await pass(11);
+    expect((await controller.facts()).linked?.helperStopsOn).toBe('2027-02-02');
+    // One that will not say is not called too old.
+    made.world.helperVersion = null;
     await pass(11);
     expect((await controller.facts()).linked?.helperStopsOn).toBeNull();
     state.standing = { ...standing, helper: null, renewCertificateAt: null };

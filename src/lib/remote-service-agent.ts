@@ -8,7 +8,7 @@
 /** Only what a version is made of, so nothing odd in a version file ends up in a header. */
 const clean = (value: string) => value.replaceAll(/[^0-9A-Za-z.+-]/g, '').slice(0, 40);
 
-/** A helper there is none of for this computer is null, and left out. */
+/** A helper this computer has none of, or that would not say its version, is null, and left out. */
 export function serviceUserAgent(hubVersion: string, helperVersion: string | null, relayHelperVersion: string | null = null): string {
   const hub = `HomeScreensHub/${clean(hubVersion) || '0.0.0'}`;
   const helpers = [['cloudflared', helperVersion], ['frpc', relayHelperVersion]] as const;

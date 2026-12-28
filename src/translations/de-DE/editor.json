@@ -3040,7 +3040,7 @@
         },
         "cannotRun": {
           "title": "Der Fernzugriff kann auf diesem Computer nicht laufen",
-          "body": "Der Fernzugriff unterstützt den Computer nicht, auf dem Home Screens läuft. Der Backup-Speicher funktioniert hier trotzdem. Wer Home Screens eingerichtet hat, kann den Fernzugriff auch hier nutzbar machen: cloudflared installieren und Home Screens mit HS_REMOTE_HELPER_PATH starten, das auf dessen Speicherort zeigt."
+          "body": "Der Fernzugriff unterstützt den Computer nicht, auf dem Home Screens läuft. Der Backup-Speicher funktioniert hier trotzdem. Wer Home Screens eingerichtet hat, kann den Fernzugriff auch hier nutzbar machen: die zwei Programme cloudflared und frpc installieren und Home Screens so starten, dass HS_REMOTE_HELPER_PATH auf den Speicherort von cloudflared zeigt und HS_RELAY_HELPER_PATH auf den von frpc."
         },
         "settingUp": {
           "title": "Fernzugriff wird eingerichtet…",
