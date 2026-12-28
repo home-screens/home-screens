@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo } from 'react';
-import { AlertTriangle, Check, Circle, ExternalLink } from 'lucide-react';
+import { useId, useMemo, type ReactNode } from 'react';
+import clsx from 'clsx';
+import { AlertTriangle, Check, Circle, Copy, ExternalLink, Lock } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import Spinner from '@/components/ui/Spinner';
-import Toggle from '@/components/ui/Toggle';
+import { Switch } from '@/components/ui/Toggle';
 import { useEditorHouseholdTimezone } from '@/components/editor/useEditorHouseholdClock';
 import { useCopyFlash } from '@/hooks/useCopyFlash';
 import { useHouseholdTimeFormat } from '@/hooks/useHouseholdTimeFormat';
@@ -13,6 +14,7 @@ import { useFormattingLocale, type TranslateFn } from '@/i18n';
 import { addressWords, turnOnSteps, type RemoteAccessStatus, type RemoteAccessView } from '@/lib/remote-access-view';
 import { formatDateInTZ, formatTimeInTZ, isoDateInTZ } from '@/lib/timezone';
 import { useEditorStore } from '@/stores/editor-store';
+import { HeroRows } from './PlusPageParts';
 import { SettingsPanel, SettingsPanelPart } from './shared/SettingsPanel';
 
 const PAGE = 'settings.remoteAccessPage';
@@ -92,35 +94,92 @@ export function TurnOnStepsPanel({ status, linked, view, t, tCore, busy, onCance
   );
 }
 
-function CopyButton({ text, t, tCore, testId }: { text: string; t: TranslateFn; tCore: TranslateFn; testId: string }) {
+function CopyButton({ text, t, tCore, testId, lead = false }: { text: string; t: TranslateFn; tCore: TranslateFn; testId: string; /** The page's first button. */ lead?: boolean }) {
   const { copied, copy } = useCopyFlash();
   return (
-    <Button size="sm" onClick={() => void copy(text)} data-testid={testId}>
+    <Button size={lead ? 'md' : 'sm'} variant={lead ? 'primary' : 'secondary'} onClick={() => void copy(text)} data-testid={testId} className="inline-flex items-center gap-1.5">
+      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       {copied ? tCore('status.copied') : t(`${PAGE}.address.copy`)}
     </Button>
   );
 }
 
 /**
- * The page once the address has been open: the address itself, how the line
- * is doing right now, and the switch that closes it for a while.
+ * The family's address, drawn large in the page's top card with what can be
+ * done with it on its right. `closed` greys an address that is not open, and
+ * `struck` also crosses it out, for one that somebody turned off.
  */
-export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, pausedHint, blockedHint, onSwitch }: {
+export function HeroAddress({ address, closed = false, struck = false, children }: { address: string; closed?: boolean; struck?: boolean; children?: ReactNode }) {
+  const words = addressWords(address);
+  const dot = words.indexOf('.');
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <p
+        className={clsx(
+          'break-all text-[21px] font-semibold leading-tight tracking-tight sm:text-[26px]',
+          closed ? 'text-hs-text-muted' : 'text-hs-text-primary',
+          struck && 'line-through decoration-hs-warning/60 decoration-[1.5px]',
+        )}
+        data-testid="remote-access-address"
+      >
+        {dot > 0 ? <>{words.slice(0, dot)}<span className="font-medium text-hs-text-muted">{words.slice(dot)}</span></> : words}
+      </p>
+      {children && <div className="flex items-center gap-2">{children}</div>}
+    </div>
+  );
+}
+
+/** Copy and Open, beside an address that is open. */
+export function AddressActions({ address, t, tCore }: { address: string; t: TranslateFn; tCore: TranslateFn }) {
+  return (
+    <>
+      <CopyButton lead t={t} text={address} tCore={tCore} testId="remote-access-copy-address" />
+      <Button onClick={() => window.open(address, '_blank', 'noopener,noreferrer')} data-testid="remote-access-open-address" className="inline-flex items-center gap-1.5">
+        {t(`${PAGE}.address.open`)}
+        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+      </Button>
+    </>
+  );
+}
+
+/** How the line is doing right now, said beside "Remote access is on". */
+export function RightNow({ access, t }: { access: Linked['access']; t: TranslateFn }) {
+  const when = useWhen(t);
+  const words = access.link === 'connected'
+    ? t(`${PAGE}.rows.connected`, { when: when(access.linkSince) })
+    : access.lastConnectedAt !== null
+      ? t(`${PAGE}.rows.tryingAgain`, { when: when(access.lastConnectedAt) })
+      : t(`${PAGE}.rows.connecting`);
+  return (
+    <span className="text-xs font-normal text-hs-text-muted before:mr-2 before:content-['·']" data-testid="remote-access-right-now" data-link={access.link}>
+      {words}
+    </span>
+  );
+}
+
+/**
+ * Under the address in the page's top card. While the address is open: the
+ * family remote's address, when it was last opened from outside, and the
+ * switch that closes it for a while. While it is off: what turning it on
+ * again does, or why that cannot be done.
+ */
+export function AddressRows({ linked, view, t, tCore, busy, fromOutside, pausedHint, blockedHint, onSwitch }: {
   linked: Linked;
   view: RemoteAccessView;
   t: TranslateFn;
   tCore: TranslateFn;
   busy: boolean;
-  /** Said under the switch for somebody outside the home, who can read it and not change it. */
-  homeOnlyHint: string | null;
-  /** Said beside how the line is doing while signing in from outside is paused. */
+  /** Somebody outside the home can read the page and change nothing; the page says why at its top. */
+  fromOutside: boolean;
+  /** Said while signing in from outside is paused. */
   pausedHint: string | null;
-  /** Why the switch cannot be turned on, when something is in the way. */
+  /** Why remote access cannot be turned on, when something is in the way. */
   blockedHint: string | null;
   onSwitch: (on: boolean) => void;
 }) {
   const when = useWhen(t);
   const locale = useFormattingLocale();
+  const hintId = useId();
   const { access } = linked;
   const on = view.body === 'on';
   const address = linked.address;
@@ -128,69 +187,58 @@ export function AddressPanel({ linked, view, t, tCore, busy, homeOnlyHint, pause
 
   // The day words are written to sit inside a sentence; here they start a line.
   const startOfLine = (words: string) => words.charAt(0).toLocaleUpperCase(locale) + words.slice(1);
-  const rightNow = access.link === 'connected'
-    ? t(`${PAGE}.rows.connected`, { when: when(access.linkSince) })
-    : access.lastConnectedAt !== null
-      ? t(`${PAGE}.rows.tryingAgain`, { when: when(access.lastConnectedAt) })
-      : t(`${PAGE}.rows.connecting`);
+  const label = 'text-[13px] font-medium text-hs-text-primary';
+  const lastOpened = (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 text-[13px]">
+      <span className={label}>{t(`${PAGE}.rows.lastOpenedLabel`)}</span>
+      <span className="text-hs-text-body" data-testid="remote-access-last-opened">
+        {access.lastOpenedAt !== null ? startOfLine(when(access.lastOpenedAt)) : t(`${PAGE}.rows.notOpenedYet`)}
+      </span>
+    </div>
+  );
+  const locked = (
+    <span className="inline-flex items-center gap-1.5">
+      <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+      {t(`${PAGE}.away.locked`)}
+    </span>
+  );
+
+  if (!on) {
+    return (
+      <>
+        <FieldHint className="mt-1.5 max-w-[62ch]" data-testid="remote-access-switch-hint">
+          {fromOutside ? locked : blockedHint ?? t(`${PAGE}.switch.off`, { address: words })}
+        </FieldHint>
+        {access.lastOpenedAt !== null && <HeroRows>{lastOpened}</HeroRows>}
+      </>
+    );
+  }
 
   return (
-    <SettingsPanel title={t(`${PAGE}.ready.title`)} data-testid="remote-access-address-panel">
-      {address && (
-        <SettingsPanelPart>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={`font-mono text-sm ${on ? 'text-hs-text-primary' : 'text-hs-text-muted'}`} data-testid="remote-access-address">
-              {words}
-              {!on && <span className="ml-2 font-sans text-xs text-hs-text-faint">{t(`${PAGE}.ended.closed`)}</span>}
-            </p>
-            <div className="flex items-center gap-2">
-              <CopyButton t={t} text={address} tCore={tCore} testId="remote-access-copy-address" />
-              {on && (
-                <Button size="sm" onClick={() => window.open(address, '_blank', 'noopener,noreferrer')} data-testid="remote-access-open-address" className="inline-flex items-center gap-1.5">
-                  {t(`${PAGE}.address.open`)}
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              )}
+    <>
+      {pausedHint && <p className="mt-1 text-xs text-hs-text-faint" data-testid="remote-access-sign-in-paused">{pausedHint}</p>}
+      <HeroRows>
+        {address && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px]">
+                <span className={label}>{t(`${PAGE}.address.remoteLabel`)}</span>{' '}
+                <span className="break-all font-mono text-xs text-hs-text-secondary" data-testid="remote-access-remote-address">{words}/remote</span>
+              </p>
+              <FieldHint>{t(`${PAGE}.address.sameEverywhere`)}</FieldHint>
             </div>
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[13px] text-hs-text-body">
-              <span className="text-hs-text-muted">{t(`${PAGE}.address.remoteLabel`)}</span>{' '}
-              <span className="font-mono text-xs" data-testid="remote-access-remote-address">{words}/remote</span>
-            </p>
             <CopyButton t={t} text={`${address.replace(/\/+$/, '')}/remote`} tCore={tCore} testId="remote-access-copy-remote" />
           </div>
-          <FieldHint className="mt-2">{t(`${PAGE}.address.sameEverywhere`)}</FieldHint>
-        </SettingsPanelPart>
-      )}
-      <SettingsPanelPart>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
-          {on && (
-            <>
-              <dt className="text-hs-text-muted">{t(`${PAGE}.rows.rightNowLabel`)}</dt>
-              <dd className="text-hs-text-body" data-testid="remote-access-right-now" data-link={access.link}>
-                {rightNow}
-                {pausedHint && <span className="block text-xs text-hs-text-faint" data-testid="remote-access-sign-in-paused">{pausedHint}</span>}
-              </dd>
-              <dt className="text-hs-text-muted">{t(`${PAGE}.rows.lastOpenedLabel`)}</dt>
-              <dd className="text-hs-text-body" data-testid="remote-access-last-opened">
-                {access.lastOpenedAt !== null ? startOfLine(when(access.lastOpenedAt)) : t(`${PAGE}.rows.notOpenedYet`)}
-              </dd>
-            </>
-          )}
-        </dl>
-      </SettingsPanelPart>
-      <SettingsPanelPart data-field-id="remoteAccess.switch">
-        <Toggle
-          id="remote-access-switch"
-          label={t(`${PAGE}.switch.label`)}
-          checked={on}
-          disabled={busy || (on ? !view.canTurnOff : !view.canTurnOn)}
-          onChange={onSwitch}
-          description={homeOnlyHint ?? (on ? t(`${PAGE}.switch.on`) : blockedHint ?? t(`${PAGE}.switch.off`, { address: words }))}
-          descriptionTestId="remote-access-switch-hint"
-        />
-      </SettingsPanelPart>
-    </SettingsPanel>
+        )}
+        {lastOpened}
+        <div className="flex items-center justify-between gap-3" data-field-id="remoteAccess.switch">
+          <div className="min-w-0">
+            <label htmlFor="remote-access-switch" className={label}>{t(`${PAGE}.switch.label`)}</label>
+            <FieldHint id={hintId} data-testid="remote-access-switch-hint">{fromOutside ? locked : t(`${PAGE}.switch.on`)}</FieldHint>
+          </div>
+          <Switch id="remote-access-switch" checked disabled={busy || !view.canTurnOff} onChange={onSwitch} describedBy={hintId} />
+        </div>
+      </HeroRows>
+    </>
   );
 }

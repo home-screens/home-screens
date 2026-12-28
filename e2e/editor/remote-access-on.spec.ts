@@ -173,7 +173,9 @@ test('the switch closes the address and tells the service, and opens it again on
   await expect(page.getByTestId('remote-access-lead')).toContainText('Remote access is off');
   await expect(page.getByTestId('remote-access-lead')).toContainText('Your address is off until you turn remote access back on. It is still yours.');
   await expect(page.getByTestId('remote-access-switch-hint')).toContainText('works again a few seconds after you turn this on');
-  await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
+  // Off, the switch gives way to one button that turns it back on.
+  await expect(page.getByRole('switch', { name: 'Remote access' })).toHaveCount(0);
+  await expect(page.locator(SWITCH_PART)).toContainText('Turn on remote access');
   expect(await doorIsOpen(hub)).toBe(false);
   expect(helpersRunning(hub)).toEqual([]);
   expect(helperNotes(hub).at(-1)).toMatchObject({ event: 'stopped', signal: 'SIGTERM' });
@@ -192,7 +194,7 @@ test('the switch closes the address and tells the service, and opens it again on
       if (access?.state === 'on' && access.link !== 'connected' && !access.starting) warned.push(response.url());
     }, () => {});
   });
-  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await page.getByTestId('remote-access-turn-on').click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
   await expect(page.getByTestId('remote-access-right-now')).toHaveAttribute('data-link', 'connected', { timeout: 15_000 });
   expect(warned, 'answers that said "on, not connected, and not just starting"').toEqual([]);
@@ -272,8 +274,8 @@ test('a password changed to a short one asks first, then turns remote access off
     await page.reload();
     await expect(pageState(page)).toHaveAttribute('data-state', 'off');
     await expect(page.getByTestId('remote-access-lead')).toContainText('the password is no longer strong enough for remote access');
-    // While the password is in the way the switch is too.
-    await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+    // While the password is in the way the button that turns it on is too.
+    await expect(page.getByTestId('remote-access-turn-on')).toBeDisabled();
     expect((await page.request.post('/api/remote-access/on')).status()).toBe(409);
   } finally {
     const back = await page.request.post('/api/auth/password', { data: { currentPassword: shorter, newPassword: PASSWORD } });
@@ -293,7 +295,7 @@ test('a password changed to a short one asks first, then turns remote access off
   // The link was never touched.
   expect((await readStatus(page.request)).linked?.step).toBe('ready');
 
-  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await page.getByTestId('remote-access-turn-on').click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
   await expect(notice).toHaveCount(0);
 });
@@ -365,7 +367,9 @@ test('a save made from outside that closes the address still gets its answer', a
   await awayPage.goto(PAGE_URL);
   await expect(awayPage.getByTestId('remote-access-page')).toHaveAttribute('data-state', 'on');
   await expect(awayPage.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
-  await expect(awayPage.getByTestId('remote-access-switch-hint')).toContainText('You are away from home right now, so this switch is locked.');
+  await expect(awayPage.getByTestId('remote-access-away')).toContainText('You are away from home');
+  await expect(awayPage.getByTestId('remote-access-away')).toContainText('can only be turned on or off at home, on your own Wi-Fi');
+  await expect(awayPage.getByTestId('remote-access-switch-hint')).toContainText('Can only be changed at home.');
   await away.close();
 
   const shorter = 'mypassword8';
@@ -417,7 +421,7 @@ test('Security asks when a save would close the address, whichever of the switch
     await page.goto(PAGE_URL);
     await expect(pageState(page)).toHaveAttribute('data-state', 'off');
     await expect(page.getByTestId('remote-access-lead')).toContainText('“Only allow these networks” was turned on, and it can\'t be on at the same time as remote access.');
-    await expect(page.getByRole('switch', { name: 'Remote access' })).toBeDisabled();
+    await expect(page.getByTestId('remote-access-turn-on')).toBeDisabled();
     // Nothing was unlinked.
     expect((await readStatus(page.request)).linked?.step).toBe('ready');
   } finally {
@@ -427,7 +431,7 @@ test('Security asks when a save would close the address, whichever of the switch
   // With the switch off again the page says what happened and how to go on.
   await page.reload();
   await expect(page.getByTestId('remote-access-notice-stopped-networks')).toContainText('Remote access was turned off by “Only allow these networks”');
-  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await page.getByTestId('remote-access-turn-on').click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
 
   // The switch already on over an empty list closes nothing. Adding a network later is the save that asks.
@@ -520,7 +524,7 @@ test('an address taken away on the website, and a subscription that ends, each s
   expect(setUps(service)).toBe(1);
 
   // Turning it on again gets a new line from the service.
-  await page.getByRole('switch', { name: 'Remote access' }).click();
+  await page.getByTestId('remote-access-turn-on').click();
   await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
   expect(setUps(service)).toBe(2);
 

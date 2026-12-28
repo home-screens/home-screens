@@ -3404,7 +3404,9 @@
         "signInPaused": "Logowanie przez twój adres jest wstrzymane do {time}"
       },
       "away": {
-        "switch": "Jesteś teraz poza domem, więc ten przełącznik jest zablokowany. Dostęp zdalny można wyłączyć lub włączyć tylko w domu, w swojej sieci Wi-Fi, żeby adresu, z którego korzystasz, nie dało się wyłączyć przez pomyłkę.",
+        "title": "Jesteś teraz poza domem",
+        "body": "Dostęp zdalny i przechowywanie kopii zapasowych można włączać i wyłączać tylko w domu, w swojej sieci Wi-Fi. Kod odzyskiwania też można zobaczyć tylko tam.",
+        "locked": "Można zmienić tylko w domu.",
         "turnOn": "Jesteś teraz poza domem, więc ten przycisk jest zablokowany. Dostęp zdalny można włączyć tylko w domu, w swojej sieci Wi-Fi.",
         "cancel": "Jesteś teraz poza domem, więc ten przycisk jest zablokowany. Konfigurowanie można zatrzymać tylko w domu, w swojej sieci Wi-Fi.",
         "remove": "Jesteś teraz poza domem, więc ten przycisk jest zablokowany. Dostęp zdalny można usunąć tylko w domu, w swojej sieci Wi-Fi."
@@ -3429,15 +3431,17 @@
         "stoppedBody": "Nic nie jest wysyłane, bo twoja subskrypcja się skończyła. Odnów ją, a kopie zapasowe znowu będą wysyłane.",
         "lastSent": "Ostatnio wysłano",
         "notYet": "Jeszcze nie. Wyśle się z następną kopią zapasową.",
-        "space": "Miejsce",
-        "spaceValue": {
-          "one": "Zajęte {used} z {limit} · {count} kopia zapasowa",
-          "few": "Zajęte {used} z {limit} · {count} kopie zapasowe",
-          "many": "Zajęte {used} z {limit} · {count} kopii zapasowych",
-          "other": "Zajęte {used} z {limit} · {count} kopii zapasowej"
-        },
         "open": "Otwórz sekcję {place}",
-        "needsSchedule": "Wysyłane są twoje automatyczne kopie zapasowe. Najpierw włącz je w sekcji {place}."
+        "needsSchedule": "Wysyłane są twoje automatyczne kopie zapasowe. Najpierw włącz je w sekcji {place}.",
+        "used": "Zajęte {used} z {limit}",
+        "free": "Wolne: {free}",
+        "kept": "Przechowywane",
+        "keptValue": {
+          "one": "{count} kopia zapasowa",
+          "few": "{count} kopie zapasowe",
+          "many": "{count} kopii zapasowych",
+          "other": "{count} kopii zapasowej"
+        }
       },
       "passwordCheck": {
         "label": "Twoje hasło do Home Screens",

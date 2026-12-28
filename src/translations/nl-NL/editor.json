@@ -3328,7 +3328,9 @@
         "signInPaused": "Aanmelden via je adres is gepauzeerd tot {time}"
       },
       "away": {
-        "switch": "Je bent nu niet thuis, dus deze schakelaar is vergrendeld. Toegang op afstand kan alleen thuis worden uit- of aangezet, op je eigen wifi, zodat het adres dat je nu gebruikt niet per ongeluk kan worden uitgezet.",
+        "title": "Je bent nu niet thuis",
+        "body": "Toegang op afstand en back-upopslag kun je alleen thuis aan- en uitzetten, op je eigen wifi. Ook de herstelcode is alleen daar te zien.",
+        "locked": "Kan alleen thuis worden gewijzigd.",
         "turnOn": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden aangezet, op je eigen wifi.",
         "cancel": "Je bent nu niet thuis, dus deze knop is vergrendeld. Het instellen kan alleen thuis worden gestopt, op je eigen wifi.",
         "remove": "Je bent nu niet thuis, dus deze knop is vergrendeld. Toegang op afstand kan alleen thuis worden verwijderd, op je eigen wifi."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Er wordt niets verstuurd, omdat je abonnement is afgelopen. Verleng het en je back-ups worden weer verstuurd.",
         "lastSent": "Laatst verstuurd",
         "notYet": "Nog niet. Hij wordt met de volgende back-up meegestuurd.",
-        "space": "Ruimte",
-        "spaceValue": {
-          "one": "{used} van {limit} gebruikt · {count} back-up",
-          "other": "{used} van {limit} gebruikt · {count} back-ups"
-        },
         "open": "{place} openen",
-        "needsSchedule": "Back-upopslag verstuurt je automatische back-ups. Zet die eerst aan bij {place}."
+        "needsSchedule": "Back-upopslag verstuurt je automatische back-ups. Zet die eerst aan bij {place}.",
+        "used": "{used} van {limit} gebruikt",
+        "free": "{free} vrij",
+        "kept": "Bewaard",
+        "keptValue": {
+          "one": "{count} back-up",
+          "other": "{count} back-ups"
+        }
       },
       "passwordCheck": {
         "label": "Je wachtwoord voor Home Screens",

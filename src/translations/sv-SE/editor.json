@@ -3328,7 +3328,9 @@
         "signInPaused": "Inloggning via din adress är pausad till {time}"
       },
       "away": {
-        "switch": "Du är inte hemma just nu, så det här reglaget är låst. Fjärråtkomsten går bara att stänga av eller slå på hemma, på ditt eget Wi-Fi, så att du inte råkar stänga av adressen du använder.",
+        "title": "Du är inte hemma just nu",
+        "body": "Fjärråtkomst och lagring av säkerhetskopior går bara att slå på och av hemma, på ditt eget Wi-Fi. Även återställningskoden går bara att se där.",
+        "locked": "Går bara att ändra hemma.",
         "turnOn": "Du är inte hemma just nu, så den här knappen är låst. Fjärråtkomsten går bara att slå på hemma, på ditt eget Wi-Fi.",
         "cancel": "Du är inte hemma just nu, så den här knappen är låst. Inställningen går bara att avbryta hemma, på ditt eget Wi-Fi.",
         "remove": "Du är inte hemma just nu, så den här knappen är låst. Fjärråtkomsten går bara att ta bort hemma, på ditt eget Wi-Fi."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Inget skickas, eftersom ditt abonnemang har gått ut. Förnya det så skickas säkerhetskopiorna igen.",
         "lastSent": "Skickades senast",
         "notYet": "Inte än. Den skickas med nästa säkerhetskopia.",
-        "space": "Utrymme",
-        "spaceValue": {
-          "one": "{used} av {limit} används · {count} säkerhetskopia",
-          "other": "{used} av {limit} används · {count} säkerhetskopior"
-        },
         "open": "Öppna {place}",
-        "needsSchedule": "Det är dina automatiska säkerhetskopior som skickas till Home Screens Plus. Slå på dem först, i {place}."
+        "needsSchedule": "Det är dina automatiska säkerhetskopior som skickas till Home Screens Plus. Slå på dem först, i {place}.",
+        "used": "{used} av {limit} används",
+        "free": "{free} ledigt",
+        "kept": "Sparade",
+        "keptValue": {
+          "one": "{count} säkerhetskopia",
+          "other": "{count} säkerhetskopior"
+        }
       },
       "passwordCheck": {
         "label": "Ditt lösenord till Home Screens",

@@ -3328,7 +3328,9 @@
         "signInPaused": "Connexion via votre adresse en pause jusqu’à {time}"
       },
       "away": {
-        "switch": "Vous n’êtes pas à la maison en ce moment, donc ce réglage est verrouillé. L’accès à distance ne peut être désactivé ou activé qu’à la maison, sur votre propre Wi-Fi, pour que l’adresse que vous utilisez ne puisse pas être désactivée par erreur.",
+        "title": "Vous n’êtes pas à la maison en ce moment",
+        "body": "L’accès à distance et le stockage des sauvegardes ne peuvent être activés ou désactivés qu’à la maison, sur votre propre Wi-Fi. C’est aussi le seul endroit où vous pouvez voir le code de récupération.",
+        "locked": "Modifiable uniquement à la maison.",
         "turnOn": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être activé qu’à la maison, sur votre propre Wi-Fi.",
         "cancel": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. La mise en place ne peut être arrêtée qu’à la maison, sur votre propre Wi-Fi.",
         "remove": "Vous n’êtes pas à la maison en ce moment, donc ce bouton est verrouillé. L’accès à distance ne peut être retiré qu’à la maison, sur votre propre Wi-Fi."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Rien n’est envoyé, car votre abonnement est terminé. Renouvelez-le et les sauvegardes seront de nouveau envoyées.",
         "lastSent": "Dernier envoi",
         "notYet": "Pas encore. Elle sera envoyée avec la prochaine sauvegarde.",
-        "space": "Espace",
-        "spaceValue": {
-          "one": "{used} sur {limit} utilisés · {count} sauvegarde",
-          "other": "{used} sur {limit} utilisés · {count} sauvegardes"
-        },
         "open": "Ouvrir {place}",
-        "needsSchedule": "Le stockage des sauvegardes envoie vos sauvegardes automatiques. Activez-les d’abord dans {place}."
+        "needsSchedule": "Le stockage des sauvegardes envoie vos sauvegardes automatiques. Activez-les d’abord dans {place}.",
+        "used": "{used} sur {limit} utilisés",
+        "free": "{free} libres",
+        "kept": "Conservées",
+        "keptValue": {
+          "one": "{count} sauvegarde",
+          "other": "{count} sauvegardes"
+        }
       },
       "passwordCheck": {
         "label": "Votre mot de passe Home Screens",

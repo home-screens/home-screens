@@ -80,6 +80,11 @@
   --hs-group-accent-3: #10b981; /* green */
   --hs-group-accent-4: #a78bfa; /* violet */
 
+  /* Home Screens Plus: the second colour of its mark and glow (the first is
+     the accent), and the ground its top card is painted on. */
+  --hs-plus:           #a78bfa;
+  --hs-plus-hero:      #11131a;
+
   --hs-logo-wordmark:    rgba(103, 232, 249, 0.9);
 
   /* Google's "Sign in with Google" button, dark theme. The values are
@@ -153,6 +158,11 @@
   --hs-group-accent-2: #b45309; /* amber */
   --hs-group-accent-3: #047857; /* green */
   --hs-group-accent-4: #7c3aed; /* violet */
+
+  /* Home Screens Plus: the second colour of its mark and glow (the first is
+     the accent), and the ground its top card is painted on. */
+  --hs-plus:           #7c3aed;
+  --hs-plus-hero:      #fbfcff;
 
   --hs-logo-wordmark:    #0e7490;
 
@@ -234,6 +244,10 @@
   --color-hs-group-accent-2:    var(--hs-group-accent-2);
   --color-hs-group-accent-3:    var(--hs-group-accent-3);
   --color-hs-group-accent-4:    var(--hs-group-accent-4);
+
+  /* Home Screens Plus */
+  --color-hs-plus:      var(--hs-plus);
+  --color-hs-plus-hero: var(--hs-plus-hero);
 }
 
 body {
@@ -800,3 +814,45 @@ html[data-pinned-apart] [data-pinned-layer] {
 @container (orientation: landscape) {
   [data-day-art-image][data-day-art-scaled] { background-size: calc(var(--day-art-scale) * 1%) auto; }
 }
+
+/* ── Home Screens Plus (Settings) ─────────────────────────────────────────
+   The top card of the Plus page and the mark that says a thing is part of
+   the subscription. `data-tone` says how remote access stands: `live` is the
+   accent and Plus glow, `paused` is amber (off, or on and in trouble) and
+   `muted` is a plain panel once the subscription has ended. */
+.plus-mark {
+  background: linear-gradient(120deg, var(--hs-accent), var(--hs-plus));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 14px -4px color-mix(in srgb, var(--hs-plus) 70%, transparent);
+}
+.plus-hero {
+  border-color: color-mix(in srgb, var(--hs-accent) 28%, var(--hs-border));
+  background:
+    radial-gradient(90% 130% at 0% 0%, color-mix(in srgb, var(--hs-accent) 26%, transparent), transparent 62%),
+    radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--hs-plus) 22%, transparent), transparent 60%),
+    var(--hs-plus-hero);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.55);
+}
+.plus-hero[data-tone="paused"] {
+  border-color: color-mix(in srgb, var(--hs-warning) 38%, var(--hs-border));
+  background:
+    radial-gradient(90% 130% at 0% 0%, color-mix(in srgb, var(--hs-warning) 20%, transparent), transparent 62%),
+    radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--hs-warning) 9%, transparent), transparent 60%),
+    var(--hs-plus-hero);
+}
+.plus-hero[data-tone="muted"] {
+  border-color: var(--hs-border-strong);
+  background: var(--hs-bg-panel);
+}
+/* A faint dot grid that fades out down the card. */
+.plus-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(color-mix(in srgb, var(--hs-text-primary) 10%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
+}
+.plus-hero[data-tone="muted"]::before { display: none; }

@@ -3328,7 +3328,9 @@
         "signInPaused": "Innlogging via adressen din er satt på pause til {time}"
       },
       "away": {
-        "switch": "Du er ikke hjemme akkurat nå, så denne bryteren er låst. Fjerntilgang kan bare slås av eller på hjemme, på ditt eget Wi-Fi, slik at adressen du bruker, ikke kan slås av ved en feil.",
+        "title": "Du er ikke hjemme akkurat nå",
+        "body": "Fjerntilgang og lagring av sikkerhetskopier kan bare slås av eller på hjemme, på ditt eget Wi-Fi. Det er også bare der du kan se gjenopprettingskoden.",
+        "locked": "Kan bare endres hjemme.",
         "turnOn": "Du er ikke hjemme akkurat nå, så denne knappen er låst. Fjerntilgang kan bare slås på hjemme, på ditt eget Wi-Fi.",
         "cancel": "Du er ikke hjemme akkurat nå, så denne knappen er låst. Oppsettet kan bare stoppes hjemme, på ditt eget Wi-Fi.",
         "remove": "Du er ikke hjemme akkurat nå, så denne knappen er låst. Fjerntilgang kan bare fjernes hjemme, på ditt eget Wi-Fi."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Ingenting sendes, fordi abonnementet ditt er avsluttet. Forny det, så sendes sikkerhetskopiene igjen.",
         "lastSent": "Sist sendt",
         "notYet": "Ikke ennå. Den sendes med neste sikkerhetskopi.",
-        "space": "Plass",
-        "spaceValue": {
-          "one": "{used} av {limit} brukt · {count} sikkerhetskopi",
-          "other": "{used} av {limit} brukt · {count} sikkerhetskopier"
-        },
         "open": "Åpne {place}",
-        "needsSchedule": "Lagring av sikkerhetskopier sender de automatiske sikkerhetskopiene dine. Slå dem på først, under {place}."
+        "needsSchedule": "Lagring av sikkerhetskopier sender de automatiske sikkerhetskopiene dine. Slå dem på først, under {place}.",
+        "used": "{used} av {limit} brukt",
+        "free": "{free} ledig",
+        "kept": "Lagret",
+        "keptValue": {
+          "one": "{count} sikkerhetskopi",
+          "other": "{count} sikkerhetskopier"
+        }
       },
       "passwordCheck": {
         "label": "Passordet ditt til Home Screens",

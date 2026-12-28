@@ -1104,6 +1104,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|photoSources.nasa.ideas.jupiter',
   ]),
   'pt-BR': new Set([
+    // "1 backup": the word this language uses for one, as in every other line about backups.
+    'editor|settings.remoteAccessPage.storage.keptValue',
     // "Animal" is the same word in this language (what a camera alert says it saw).
     'core|alerts.seen.animal',
     // System Health's "Normal" is the Portuguese word too.

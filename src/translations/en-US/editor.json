@@ -3328,7 +3328,9 @@
         "signInPaused": "Signing in through your address is paused until {time}"
       },
       "away": {
-        "switch": "You are away from home right now, so this switch is locked. Remote access can only be turned off or on at home, on your own Wi-Fi, so the address you are using can't be turned off by mistake.",
+        "title": "You are away from home",
+        "body": "Remote access and backup storage can only be turned on or off at home, on your own Wi-Fi. The recovery code can only be seen there too.",
+        "locked": "Can only be changed at home.",
         "turnOn": "You are away from home right now, so this button is locked. Remote access can only be turned on at home, on your own Wi-Fi.",
         "cancel": "You are away from home right now, so this button is locked. Setting up can only be stopped at home, on your own Wi-Fi.",
         "remove": "You are away from home right now, so this button is locked. Remote access can only be removed at home, on your own Wi-Fi."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Nothing is being sent, because your subscription has ended. Renew it and backups are sent again.",
         "lastSent": "Last sent",
         "notYet": "Not yet. It is sent with the next backup.",
-        "space": "Space",
-        "spaceValue": {
-          "one": "{used} of {limit} used · {count} backup",
-          "other": "{used} of {limit} used · {count} backups"
-        },
         "open": "Open {place}",
-        "needsSchedule": "Backup storage sends your automatic backups. Turn those on first, on {place}."
+        "needsSchedule": "Backup storage sends your automatic backups. Turn those on first, on {place}.",
+        "used": "{used} of {limit} used",
+        "free": "{free} free",
+        "kept": "Kept",
+        "keptValue": {
+          "one": "{count} backup",
+          "other": "{count} backups"
+        }
       },
       "passwordCheck": {
         "label": "Your Home Screens password",

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { CloudUpload, Printer } from 'lucide-react';
+import { CloudUpload, KeyRound, Lock, Printer } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import FieldHint from '@/components/ui/FieldHint';
 import ModalFrame, { ModalBody, ModalFooter, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
@@ -262,20 +262,33 @@ export function TurnOnWindow({ away, needsPassword: hasNone, editorPasswordSet, 
 }
 
 /** "Recovery code", and the window that shows it again once the sign-in password has been typed. */
-export function SeeCodeButton({ className = '', disabled = false }: { className?: string; disabled?: boolean }) {
+export function SeeCodeButton({ className = '', disabled = false, asButton = false }: {
+  className?: string;
+  disabled?: boolean;
+  /** Drawn as a button beside other buttons, with a lock on it while it cannot be pressed, in place of the quiet link. */
+  asButton?: boolean;
+}) {
   const t = useTranslate('editor');
   const [open, setOpen] = useState(false);
+  const Icon = disabled ? Lock : KeyRound;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        disabled={disabled}
-        className={`block text-xs text-hs-text-muted underline-offset-2 transition-colors hover:text-hs-accent-hover hover:underline disabled:pointer-events-none disabled:opacity-50 ${className}`}
-        data-testid="plus-see-code"
-      >
-        {t(`${P}.seeCode.button`)}
-      </button>
+      {asButton ? (
+        <Button size="sm" variant="ghost" onClick={() => setOpen(true)} disabled={disabled} className={`inline-flex items-center gap-1.5 border border-hs-border-strong ${className}`} data-testid="plus-see-code">
+          <Icon className="h-3.5 w-3.5" aria-hidden />
+          {t(`${P}.seeCode.button`)}
+        </Button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          disabled={disabled}
+          className={`block text-xs text-hs-text-muted underline-offset-2 transition-colors hover:text-hs-accent-hover hover:underline disabled:pointer-events-none disabled:opacity-50 ${className}`}
+          data-testid="plus-see-code"
+        >
+          {t(`${P}.seeCode.button`)}
+        </button>
+      )}
       {open && <SeeCodeWindow onClose={() => setOpen(false)} />}
     </>
   );

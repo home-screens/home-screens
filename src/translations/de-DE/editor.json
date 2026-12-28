@@ -3328,7 +3328,9 @@
         "signInPaused": "Anmelden über eure Adresse pausiert bis {time}"
       },
       "away": {
-        "switch": "Du bist gerade nicht zu Hause, deshalb ist dieser Schalter gesperrt. Der Fernzugriff lässt sich nur zu Hause aus- oder einschalten, im eigenen WLAN, damit die Adresse, die du gerade benutzt, nicht versehentlich abgeschaltet wird.",
+        "title": "Du bist gerade nicht zu Hause",
+        "body": "Fernzugriff und Backup-Speicher lassen sich nur zu Hause ein- und ausschalten, im eigenen WLAN. Auch der Wiederherstellungscode ist nur dort zu sehen.",
+        "locked": "Lässt sich nur zu Hause ändern.",
         "turnOn": "Du bist gerade nicht zu Hause, deshalb ist dieser Button gesperrt. Der Fernzugriff lässt sich nur zu Hause einschalten, im eigenen WLAN.",
         "cancel": "Du bist gerade nicht zu Hause, deshalb ist dieser Button gesperrt. Das Einrichten lässt sich nur zu Hause abbrechen, im eigenen WLAN.",
         "remove": "Du bist gerade nicht zu Hause, deshalb ist dieser Button gesperrt. Der Fernzugriff lässt sich nur zu Hause entfernen, im eigenen WLAN."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Es wird nichts geschickt, weil dein Abo abgelaufen ist. Verlängere es, dann werden wieder Backups geschickt.",
         "lastSent": "Zuletzt gesendet",
         "notYet": "Noch nicht. Es wird mit dem nächsten Backup verschickt.",
-        "space": "Platz",
-        "spaceValue": {
-          "one": "{used} von {limit} belegt · {count} Backup",
-          "other": "{used} von {limit} belegt · {count} Backups"
-        },
         "open": "{place} öffnen",
-        "needsSchedule": "Der Backup-Speicher schickt deine automatischen Backups. Schalte sie zuerst unter {place} ein."
+        "needsSchedule": "Der Backup-Speicher schickt deine automatischen Backups. Schalte sie zuerst unter {place} ein.",
+        "used": "{used} von {limit} belegt",
+        "free": "{free} frei",
+        "kept": "Aufbewahrt",
+        "keptValue": {
+          "one": "{count} Backup",
+          "other": "{count} Backups"
+        }
       },
       "passwordCheck": {
         "label": "Dein Passwort für Home Screens",

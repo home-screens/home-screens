@@ -3331,7 +3331,9 @@
         "signInPaused": "O login pelo seu endereço está em pausa até {time}"
       },
       "away": {
-        "switch": "Você não está em casa agora, então esta opção está bloqueada. O acesso remoto só pode ser desligado ou ligado em casa, no seu próprio Wi-Fi, para que o endereço que você está usando não seja desligado por engano.",
+        "title": "Você não está em casa agora",
+        "body": "O acesso remoto e o armazenamento de backups só podem ser ativados ou desativados em casa, no seu próprio Wi-Fi. O código de recuperação também só pode ser visto lá.",
+        "locked": "Só pode ser alterado em casa.",
         "turnOn": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser ligado em casa, no seu próprio Wi-Fi.",
         "cancel": "Você não está em casa agora, então este botão está bloqueado. A configuração só pode ser interrompida em casa, no seu próprio Wi-Fi.",
         "remove": "Você não está em casa agora, então este botão está bloqueado. O acesso remoto só pode ser removido em casa, no seu próprio Wi-Fi."
@@ -3356,13 +3358,15 @@
         "stoppedBody": "Nada está sendo enviado, porque sua assinatura terminou. Renove e os backups voltam a ser enviados.",
         "lastSent": "Último envio",
         "notYet": "Ainda não. O envio acontece com o próximo backup.",
-        "space": "Espaço",
-        "spaceValue": {
-          "one": "{used} de {limit} em uso · {count} backup",
-          "other": "{used} de {limit} em uso · {count} backups"
-        },
         "open": "Abrir {place}",
-        "needsSchedule": "O armazenamento de backups envia seus backups automáticos. Ative-os primeiro em {place}."
+        "needsSchedule": "O armazenamento de backups envia seus backups automáticos. Ative-os primeiro em {place}.",
+        "used": "{used} de {limit} em uso",
+        "free": "{free} livres",
+        "kept": "Guardados",
+        "keptValue": {
+          "one": "{count} backup",
+          "other": "{count} backups"
+        }
       },
       "passwordCheck": {
         "label": "Sua senha do Home Screens",

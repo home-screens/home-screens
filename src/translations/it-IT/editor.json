@@ -3328,7 +3328,9 @@
         "signInPaused": "L'accesso con password tramite il tuo indirizzo è in pausa fino alle ore {time}"
       },
       "away": {
-        "switch": "In questo momento sei fuori casa, quindi questo interruttore è bloccato. L'accesso da remoto si può attivare o disattivare solo da casa, sul tuo Wi-Fi, così l'indirizzo che stai usando non può essere disattivato per sbaglio.",
+        "title": "In questo momento sei fuori casa",
+        "body": "L'accesso da remoto e l'archiviazione dei backup si possono attivare e disattivare solo da casa, sul tuo Wi-Fi. Anche il codice di recupero si può vedere solo da lì.",
+        "locked": "Si può cambiare solo da casa.",
         "turnOn": "In questo momento sei fuori casa, quindi questo pulsante è bloccato. L'accesso da remoto si può attivare solo da casa, sul tuo Wi-Fi.",
         "cancel": "In questo momento sei fuori casa, quindi questo pulsante è bloccato. La configurazione si può fermare solo da casa, sul tuo Wi-Fi.",
         "remove": "In questo momento sei fuori casa, quindi questo pulsante è bloccato. L'accesso da remoto si può rimuovere solo da casa, sul tuo Wi-Fi."
@@ -3353,13 +3355,15 @@
         "stoppedBody": "Non viene inviato niente, perché il tuo abbonamento è terminato. Rinnovalo e i backup verranno inviati di nuovo.",
         "lastSent": "Ultimo invio",
         "notYet": "Ancora nessuno. La prima copia viene inviata con il prossimo backup.",
-        "space": "Spazio usato",
-        "spaceValue": {
-          "one": "{used} su {limit} · {count} backup",
-          "other": "{used} su {limit} · {count} backup"
-        },
         "open": "Apri {place}",
-        "needsSchedule": "L'archiviazione dei backup invia i tuoi backup automatici. Prima attivali nella pagina {place}."
+        "needsSchedule": "L'archiviazione dei backup invia i tuoi backup automatici. Prima attivali nella pagina {place}.",
+        "used": "{used} su {limit}",
+        "free": "{free} liberi",
+        "kept": "Conservati",
+        "keptValue": {
+          "one": "{count} backup",
+          "other": "{count} backup"
+        }
       },
       "passwordCheck": {
         "label": "La tua password di Home Screens",

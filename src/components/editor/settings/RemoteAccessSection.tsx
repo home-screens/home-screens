@@ -26,9 +26,8 @@ import { useEditorStore } from '@/stores/editor-store';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { DeviceCodeButton } from '../DeviceCodeParts';
 import { SettingsPanel, SettingsPanelPart, SettingsSectionHeading } from './shared/SettingsPanel';
-import StatusLead from './shared/StatusLead';
-import { AddressPanel, TurnOnStepsPanel } from './RemoteAccessOnParts';
-import { BackupStoragePanel, PlanStrip, PlusMark } from './PlusPageParts';
+import { AddressActions, AddressRows, HeroAddress, RightNow, TurnOnStepsPanel } from './RemoteAccessOnParts';
+import { AwayNotice, BackupStoragePanel, HeroLead, HeroPlan, PlusHero, PlusIcon, type HeroTone } from './PlusPageParts';
 import { plusTileShown } from './PlusBackupTile';
 import { useAwayBackups } from './useAwayBackups';
 import { keepRemoteAccessStatus, useRemoteAccessStatus } from './useRemoteAccessStatus';
@@ -283,55 +282,92 @@ export default function RemoteAccessSection() {
     }
   }
 
-  const removePanel = (
-    <SettingsPanel title={t(`${PAGE}.remove.title`)} description={`${t(`${PAGE}.remove.body`)} ${t(`${PAGE}.remove.does.${helperWords}`)} ${t(`${PAGE}.remove.backups`)} ${t(`${PAGE}.remove.keeps`)}`}>
-      <SettingsPanelPart>
-        <Button size="sm" disabled={!view.canRemove || busy !== null} onClick={() => void remove()} data-testid="remote-access-remove">
-          {busy === 'remove' ? t(`${PAGE}.remove.removing`) : t(`${PAGE}.remove.button`)}
-        </Button>
-        {status.fromOutside && <FieldHint className="mt-2">{t(`${PAGE}.away.remove`)}</FieldHint>}
-      </SettingsPanelPart>
-    </SettingsPanel>
+  const removeRow = (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-hs-border-subtle px-1 pt-3">
+      <div className="min-w-[16rem] flex-1">
+        <h2 className="text-[13px] font-medium text-hs-text-secondary">{t(`${PAGE}.remove.title`)}</h2>
+        <p className="mt-0.5 text-xs text-hs-text-faint">{`${t(`${PAGE}.remove.body`)} ${t(`${PAGE}.remove.does.${helperWords}`)} ${t(`${PAGE}.remove.backups`)} ${t(`${PAGE}.remove.keeps`)}`}</p>
+        {status.fromOutside && <FieldHint className="mt-1">{t(`${PAGE}.away.remove`)}</FieldHint>}
+      </div>
+      <Button size="sm" disabled={!view.canRemove || busy !== null} onClick={() => void remove()} data-testid="remote-access-remove">
+        {busy === 'remove' ? t(`${PAGE}.remove.removing`) : t(`${PAGE}.remove.button`)}
+      </Button>
+    </div>
   );
+
+  const linked = status.linked;
+  // Whether it is still running is the service's to say, and it has to be reached to say it.
+  const planActive = Boolean(linked?.reachable) && view.body !== 'ended' && view.body !== 'waiting';
+  const withAddress = view.body === 'on' || view.body === 'off';
+  const heroTone: HeroTone = view.body === 'ended' ? 'muted'
+    : view.body !== 'intro' && (view.body === 'off' || view.lead.tone === 'warning') ? 'paused' : 'live';
+  const renewButton = linked?.website
+    ? <WebsiteButton url={linked.nextUrl ?? linked.website} label={t(`${PAGE}.ended.renew`)} testId="remote-access-renew" />
+    : null;
 
   return (
     <section className="space-y-3" data-testid="remote-access-page" data-state={view.body}>
-      {/* Whether it is still running is the service's to say, and it has to be reached to say it. */}
-      {status.linked?.reachable && view.body !== 'ended' && view.body !== 'waiting' && <PlanStrip website={status.linked.website} />}
+      {status.fromOutside && linked && <AwayNotice />}
 
-      <StatusLead tone={view.lead.tone} title={t(view.lead.titleKey, words)} data-field-id="remoteAccess.status" data-testid="remote-access-lead">
-        {t(view.lead.bodyKey, words)}
-      </StatusLead>
-
-      {view.notices.map((notice) => (
-        <Notice
-          key={notice.id}
-          tone={notice.tone}
-          icon={NOTICE_ICONS[notice.tone]}
-          title={t(notice.titleKey, words)}
-          action={notice.action ? noticeAction(notice.action, notice.actionStrong) : undefined}
-          testId={`remote-access-notice-${notice.id}`}
+      <PlusHero tone={heroTone}>
+        <HeroPlan active={planActive} ended={view.body === 'ended'} website={linked?.website ?? null} />
+        <HeroLead
+          // An address turned off at home, or stopped with the subscription, is nothing broken, but in this card it is said in amber, so it is never mistaken for one that is open.
+          tone={(view.body === 'off' || view.body === 'ended') && view.lead.tone === 'neutral' ? 'warning' : view.lead.tone}
+          title={t(view.lead.titleKey, words)}
+          detail={view.body === 'on' && linked ? <RightNow access={linked.access} t={t} /> : undefined}
+          body={t(view.lead.bodyKey, words)}
+          data-field-id="remoteAccess.status"
+          data-testid="remote-access-lead"
         >
-          {t(notice.bodyKey, words)}
-          {notice.action === 'checkPassword' && <PasswordCheck onPassed={() => setPasswordPassed(true)} />}
-        </Notice>
-      ))}
+          {withAddress && linked?.address && (
+            <HeroAddress address={linked.address} closed={view.body === 'off'} struck={view.body === 'off'}>
+              {view.body === 'on' ? <AddressActions address={linked.address} t={t} tCore={tCore} /> : (
+                <span className="flex items-center gap-2" data-field-id="remoteAccess.switch">
+                  {busy === 'on' && <Spinner className="text-hs-text-muted" />}
+                  <Button variant="primary" disabled={!view.canTurnOn || busy !== null} onClick={() => void run('on', actions.turnOn)} data-testid="remote-access-turn-on">
+                    {t(`${PAGE}.ready.turnOn`)}
+                  </Button>
+                </span>
+              )}
+            </HeroAddress>
+          )}
+          {view.body === 'ended' && linked?.address && <HeroAddress address={linked.address} closed>{renewButton}</HeroAddress>}
+        </HeroLead>
 
-      {passwordPassed && status.password === 'ok' && (
-        <Notice tone="success" icon={CheckCircle2} role="status" testId="remote-access-password-passed">{t(`${PAGE}.passwordCheck.passed`)}</Notice>
-      )}
+        {withAddress && linked && (
+          <AddressRows
+            linked={linked}
+            view={view}
+            t={t}
+            tCore={tCore}
+            busy={busy !== null}
+            fromOutside={status.fromOutside}
+            pausedHint={status.signInPausedUntil === null ? null : t(`${PAGE}.rows.signInPaused`, words)}
+            blockedHint={view.canTurnOn ? null : t(`${PAGE}.switch.blocked`)}
+            onSwitch={(on) => void run(on ? 'on' : 'off', on ? actions.turnOn : actions.turnOff)}
+          />
+        )}
 
-      {failure && (failure.during === null || failure.during === view.body) && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
+        {view.body === 'ended' && linked && (
+          <div className="mt-3 max-w-[62ch] space-y-2 text-[13px] leading-relaxed text-hs-text-muted">
+            <div>
+              <h2 className="font-medium text-hs-text-primary">{t(`${PAGE}.ended.title`)}</h2>
+              <p>{t(`${PAGE}.ended.body`)}</p>
+            </div>
+            {away.overview?.on && <p data-testid="remote-access-ended-backups">{t(`${PAGE}.ended.backups`)}</p>}
+            <p>{t(`${PAGE}.ended.renewBody`)}</p>
+            {!linked.address && renewButton}
+          </div>
+        )}
 
-      {view.body === 'intro' && (
-        <SettingsPanel title={<span className="flex items-center gap-2"><PlusMark />{t(`${PAGE}.intro.title`)}</span>}>
-          <SettingsPanelPart>
-            <ul className="space-y-2.5">
+        {view.body === 'intro' && (
+          <>
+            <h2 className="mt-5 max-w-[22ch] text-2xl font-semibold leading-tight tracking-tight text-hs-text-primary">{t(`${PAGE}.intro.title`)}</h2>
+            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {([['remote', Globe], ['backups', CloudUpload]] as const).map(([key, Icon]) => (
-                <li key={key} className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hs-border bg-hs-card text-hs-text-secondary">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
+                <li key={key} className="flex items-start gap-2.5 rounded-xl border border-hs-text-primary/10 bg-hs-body/30 p-3">
+                  <PlusIcon icon={Icon} />
                   <span className="min-w-0">
                     <span className="block text-[13px] font-medium text-hs-text-primary">{t(`${PAGE}.intro.gives.${key}Title`)}</span>
                     <span className="block text-xs text-hs-text-muted">{t(`${PAGE}.intro.gives.${key}Body`)}</span>
@@ -355,12 +391,36 @@ export default function RemoteAccessSection() {
               </Button>
               {busy === 'start' && <Spinner className="text-hs-text-muted" />}
             </div>
-            <FieldHint className="mt-2.5">{t(`${PAGE}.intro.paidNote`)}</FieldHint>
+            <FieldHint className="mt-3 max-w-[70ch]">{t(`${PAGE}.intro.paidNote`)}</FieldHint>
             {status.fromOutside && <FieldHint className="mt-1.5">{t(`${PAGE}.homeOnly`)}</FieldHint>}
-          </SettingsPanelPart>
-          {/* What works from outside is about remote access, which a computer with no helper never has. */}
-          {status.helper !== 'none' && (<>
-          <SettingsPanelPart className="grid gap-5 sm:grid-cols-2">
+          </>
+        )}
+      </PlusHero>
+
+      {view.notices.map((notice) => (
+        <Notice
+          key={notice.id}
+          tone={notice.tone}
+          icon={NOTICE_ICONS[notice.tone]}
+          title={t(notice.titleKey, words)}
+          action={notice.action ? noticeAction(notice.action, notice.actionStrong) : undefined}
+          testId={`remote-access-notice-${notice.id}`}
+        >
+          {t(notice.bodyKey, words)}
+          {notice.action === 'checkPassword' && <PasswordCheck onPassed={() => setPasswordPassed(true)} />}
+        </Notice>
+      ))}
+
+      {passwordPassed && status.password === 'ok' && (
+        <Notice tone="success" icon={CheckCircle2} role="status" testId="remote-access-password-passed">{t(`${PAGE}.passwordCheck.passed`)}</Notice>
+      )}
+
+      {failure && (failure.during === null || failure.during === view.body) && <Notice tone="danger" role="alert" testId="remote-access-failure">{failure.words}</Notice>}
+
+      {/* What works from outside is about remote access, which a computer with no helper never has. */}
+      {view.body === 'intro' && status.helper !== 'none' && (
+        <div className="rounded-xl border border-hs-border bg-hs-panel p-5">
+          <div className="grid gap-5 sm:grid-cols-2">
             <OutsideList
               heading={t(`${PAGE}.intro.worksHeading`)}
               icon={Check}
@@ -383,14 +443,11 @@ export default function RemoteAccessSection() {
                 { text: t(`${PAGE}.intro.stays.slow`), detail: t(`${PAGE}.intro.stays.slowDetail`) },
               ]}
             />
-          </SettingsPanelPart>
-          <SettingsPanelPart>
-            <FieldHint>
-              <b className="font-semibold text-hs-text-muted">{t(`${PAGE}.intro.howLabel`)}</b> {t(`${PAGE}.intro.howBody`)}
-            </FieldHint>
-          </SettingsPanelPart>
-          </>)}
-        </SettingsPanel>
+          </div>
+          <FieldHint className="mt-4 border-t border-hs-border-subtle pt-3.5">
+            <b className="font-semibold text-hs-text-muted">{t(`${PAGE}.intro.howLabel`)}</b> {t(`${PAGE}.intro.howBody`)}
+          </FieldHint>
+        </div>
       )}
 
       {view.body === 'waiting' && status.linked?.keyRefused && view.canTurnOff && (
@@ -461,49 +518,9 @@ export default function RemoteAccessSection() {
         />
       )}
 
-      {(view.body === 'on' || view.body === 'off') && status.linked && (
-        <AddressPanel
-          linked={status.linked}
-          view={view}
-          t={t}
-          tCore={tCore}
-          busy={busy !== null}
-          homeOnlyHint={status.fromOutside ? t(`${PAGE}.away.switch`) : null}
-          pausedHint={status.signInPausedUntil === null ? null : t(`${PAGE}.rows.signInPaused`, words)}
-          blockedHint={view.canTurnOn ? null : t(`${PAGE}.switch.blocked`)}
-          onSwitch={(on) => void run(on ? 'on' : 'off', on ? actions.turnOn : actions.turnOff)}
-        />
-      )}
-
-      {view.body === 'ended' && status.linked && (
-        <SettingsPanel title={t(`${PAGE}.ended.title`)} description={t(`${PAGE}.ended.body`)}>
-          {status.linked.address && (
-            <SettingsPanelPart>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 text-[13px]">
-                <dt className="text-hs-text-muted">{t(`${PAGE}.ended.addressLabel`)}</dt>
-                <dd className="text-hs-text-body" data-testid="remote-access-address">
-                  {addressWords(status.linked.address)} <span className="text-xs text-hs-text-faint">{t(`${PAGE}.ended.closed`)}</span>
-                </dd>
-              </dl>
-            </SettingsPanelPart>
-          )}
-          <SettingsPanelPart>
-            {away.overview?.on && (
-              <p className="mb-2 text-[13px] leading-relaxed text-hs-text-body" data-testid="remote-access-ended-backups">{t(`${PAGE}.ended.backups`)}</p>
-            )}
-            <p className="text-[13px] leading-relaxed text-hs-text-body">{t(`${PAGE}.ended.renewBody`)}</p>
-            {status.linked.website && (
-              <div className="mt-3">
-                <WebsiteButton url={status.linked.nextUrl ?? status.linked.website} label={t(`${PAGE}.ended.renew`)} testId="remote-access-renew" />
-              </div>
-            )}
-          </SettingsPanelPart>
-        </SettingsPanel>
-      )}
-
       {status.linked && plusTileShown(away) && <BackupStoragePanel away={away} />}
 
-      {status.linked && removePanel}
+      {status.linked && removeRow}
     </section>
   );
 }
