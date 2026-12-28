@@ -210,6 +210,7 @@ jobs:
           path: |
             image-creation/out/*.img.xz
             image-creation/out/*.img.xz.sha256
+            image-creation/out/*.packages.txt
           retention-days: 30
           if-no-files-found: error
 
@@ -224,6 +225,7 @@ jobs:
           gh release upload "${GITHUB_REF_NAME}" \
             image-creation/out/*.img.xz \
             image-creation/out/*.img.xz.sha256 \
+            image-creation/out/*.packages.txt \
             --repo "${{ github.repository }}" --clobber
 
       # A green build proves the filesystem, not the device: two images shipped
@@ -269,4 +271,5 @@ jobs:
           gh release upload "${{ inputs.rebuild_from_tag }}" \
             image-creation/out/*.img.xz \
             image-creation/out/*.img.xz.sha256 \
+            image-creation/out/*.packages.txt \
             --repo "${{ github.repository }}" --clobber

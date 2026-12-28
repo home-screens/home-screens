@@ -312,6 +312,14 @@ chroot "$ROOT_MNT" /usr/bin/env -i \
     LC_ALL=C \
     bash /tmp/hs-build/image-creation/build-image.sh --img --target "$TARGET"
 
+# What is in this image: "name version" per installed package, sorted. Each
+# build takes whatever the archives hold that day, so two images can only be
+# told apart by comparing their lists.
+PACKAGE_LIST="${OUT_DIR}/home-screens-${VERSION}.packages.txt"
+chroot "$ROOT_MNT" /usr/bin/dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' \
+    | awk '$1 == "ii" { print $2, $3 }' | LC_ALL=C sort > "$PACKAGE_LIST"
+[ -s "$PACKAGE_LIST" ] || { err "The package list came out empty"; exit 1; }
+
 # ---------------------------------------------------------------------------
 # 7. Remove build inputs and host artifacts from the image
 # ---------------------------------------------------------------------------
@@ -364,5 +372,6 @@ log "Done"
 echo ""
 echo "  Image:    ${FINAL}"
 echo "  Checksum: ${FINAL}.sha256"
+echo "  Packages: ${PACKAGE_LIST}"
 echo "  Size:     $(du -h "$FINAL" | awk '{print $1}')"
 echo ""
