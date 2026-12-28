@@ -475,6 +475,6 @@ export async function connectFakeMealie(request: APIRequestContext, mealie: Pick
 
 /** Put the worker's hub back on its own plan with no Mealie saved, so later specs never see Mealie. */
 export async function disconnectFakeMealie(request: APIRequestContext): Promise<void> {
-  for (const key of ['mealie_url', 'mealie_api_key']) await request.delete('/api/secrets', { data: { key } });
+  for (const key of ['mealie_url', 'mealie_api_key', 'mealie_link_url']) await request.delete('/api/secrets', { data: { key } });
   await request.put('/api/meals/data', { data: { settings: { enabledSlots: ['breakfast', 'lunch', 'dinner'], weekStartDay: 'sunday', defaultSlotTimes: {} } } });
 }

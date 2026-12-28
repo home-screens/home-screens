@@ -153,6 +153,26 @@ export function mealieShoppingListUrl(baseUrl: string, listId: string): string {
 }
 
 /**
+ * The address as a base to put `/api/...` after: trailing slashes go, and so
+ * does a pasted `/api` or `/docs`, which is what people copy from Mealie's own
+ * help pages. Null when it is not an http(s) address at all.
+ */
+export function normalizeMealieUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  // Another scheme (ftp://) is refused, not read as a host called "ftp".
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  const path = parsed.pathname.replace(/\/+$/, '').replace(/\/(api|docs)$/i, '');
+  return `${parsed.protocol}//${parsed.host}${path}`;
+}
+
+/**
  * A link to Mealie that the device following it can open.
  *
  * Mealie running on the same Pi as the hub is saved as

@@ -273,7 +273,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/mealie.ts#MEALIE_WALL_READ',
   'src/lib/mealie.ts#mealieMajorVersion',
   'src/lib/mealie.ts#nameHoldsWords',
-  'src/lib/mealie.ts#normalizeMealieUrl',
   'src/lib/mealie.ts#searchWords',
   'src/lib/media-formats.ts#liveCompanionsFor',
   'src/lib/media-paths.ts#DISPLAY_SIZE_STEPS',

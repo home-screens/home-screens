@@ -3,6 +3,7 @@ import {
   MealieError,
   getMealieRecipe,
   mealieConnectionKey,
+  mealieLinkBase,
   mealieFetch,
   mealieJson,
   requireMealieConfig,
@@ -110,7 +111,7 @@ async function loadShopping(cfg: MealieConfig): Promise<ShoppingRead> {
   const recipeNames = await nameRecipes(cfg, lists);
   // Somebody may have changed it in Mealie itself.
   todayMayHaveChanged();
-  return { lists, recipeNames, fetchedAt: Date.now(), baseUrl: cfg.url };
+  return { lists, recipeNames, fetchedAt: Date.now(), baseUrl: mealieLinkBase(cfg) };
 }
 
 function readShopping(cfg: MealieConfig, fresh: boolean): Promise<ShoppingRead> {
@@ -136,7 +137,7 @@ export interface MealieShoppingAnswer {
   baseUrl: string;
 }
 
-/** No copy at all; `baseUrl` (the saved address, when there is one) still lets a surface offer Open Mealie. */
+/** No copy at all; `baseUrl` (the address for links, when one is saved) still lets a surface offer Open Mealie. */
 export type MealieShoppingResult = MealieShoppingAnswer | { status: 'failed'; failure: MealieFailure; baseUrl?: string };
 
 /**
@@ -180,7 +181,7 @@ export async function readMealieShopping(listId: string | undefined, { fresh = f
   } catch (err) {
     const failure = err instanceof MealieError ? err.failure : 'upstream';
     const stale = shoppingCache.getStale(mealieConnectionKey(cfg));
-    return stale ? answer(stale, listId, failure) : { status: 'failed', failure, baseUrl: cfg.url };
+    return stale ? answer(stale, listId, failure) : { status: 'failed', failure, baseUrl: mealieLinkBase(cfg) };
   }
 }
 

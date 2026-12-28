@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { MealiePlanEntry, MealieRecipeSummary } from '../mealie';
-import { normalizeMealieUrl, mealieMajorVersion, searchWords } from '../mealie';
+import { mealieMajorVersion, searchWords } from '../mealie';
+import { normalizeMealieUrl } from '../meal-sources';
 import {
   cellToMealieOps,
   groupMealieEntries,
