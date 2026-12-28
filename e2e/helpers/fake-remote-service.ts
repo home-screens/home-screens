@@ -42,7 +42,7 @@ export interface FakeRemoteService {
   standing: FakeStanding;
   /** While true every call fails the way an unreachable service does. */
   down: boolean;
-  /** The service holds a line for the hub: set by set-up, cleared by `closeAddress`, unlink and `reset`. */
+  /** The service holds a line for the hub: set by set-up, cleared by `moveHub`, `takeAddressAway`, unlink and `reset`. */
   setUp: boolean;
   /** What the service says about old helpers: the oldest that keeps working and the day older ones stop. */
   helperFloor: { oldest: string; until: string } | null;
@@ -71,8 +71,10 @@ export interface FakeRemoteService {
   endedSignIns: Set<string>;
   /** Makes a pass for that account sign-in. */
   givePass(signIn: string): string;
-  /** The address was closed from the website. */
-  closeAddress(): void;
+  /** The service takes the line down to move the hub: the address stays the family's, and set-up is asked for again. */
+  moveHub(): void;
+  /** The hub's address is not its own any more, and its line went with it. */
+  takeAddressAway(): void;
   /** The grown-up said yes on the website to the newest code. */
   approve(): void;
   /** The grown-up said no. */
@@ -140,7 +142,14 @@ export async function startFakeRemoteService(): Promise<FakeRemoteService> {
       fake.passes.set(pass, signIn);
       return pass;
     },
-    closeAddress: () => { fake.setUp = false; },
+    moveHub: () => {
+      fake.setUp = false;
+      fake.standing = { ...fake.standing, next: 'setUp' };
+    },
+    takeAddressAway: () => {
+      fake.setUp = false;
+      fake.standing = { ...fake.standing, address: null, next: 'chooseAddress' };
+    },
     approve: () => { newest().state = 'approved'; },
     refuse: () => { newest().state = 'refused'; },
     expire: () => { newest().state = 'expired'; },

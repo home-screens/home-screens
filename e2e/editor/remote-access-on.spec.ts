@@ -483,18 +483,41 @@ test('routing that changes while remote access is on closes the address within s
   await expect(page.getByTestId('remote-access-notice-stopped-badRouting')).toBeVisible();
 });
 
-test('an address closed on the website, and a subscription that ends, each stop the helper and say why', async ({ page, service, hub }) => {
+test('a hub the service moves under the same address opens again by itself', async ({ page, service, hub }) => {
+  await linkedAndOn(page.request, hub, service);
+  await page.goto(PAGE_URL);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on');
+  const starts = () => helperNotes(hub).filter((note) => note.event === 'started').length;
+  const before = starts();
+
+  service.moveHub();
+  // Nothing is pressed: the hub asks for a new line and starts a helper on it.
+  await expect.poll(() => setUps(service), { timeout: 40_000 }).toBe(2);
+  await expect.poll(starts, { timeout: 30_000 }).toBe(before + 1);
+  await expect.poll(async () => (await readStatus(page.request)).linked?.access).toMatchObject({ state: 'on', link: 'connected', stopped: null });
+  expect(helpersRunning(hub)).toHaveLength(1);
+  expect(await doorIsOpen(hub)).toBe(true);
+  await expect(pageState(page)).toHaveAttribute('data-state', 'on', { timeout: 30_000 });
+});
+
+test('an address taken away on the website, and a subscription that ends, each stop the helper and say why', async ({ page, service, hub }) => {
   // The page asks the hub, and the hub the service, at a walk: each change takes up to half a minute to show.
   test.setTimeout(240_000);
   await linkedAndOn(page.request, hub, service);
   await page.goto(PAGE_URL);
   await expect(pageState(page)).toHaveAttribute('data-state', 'on');
 
-  service.closeAddress();
+  service.takeAddressAway();
+  await expect(pageState(page)).toHaveAttribute('data-state', 'chooseAddress', { timeout: 40_000 });
+  expect(helpersRunning(hub)).toEqual([]);
+  expect(await doorIsOpen(hub)).toBe(false);
+
+  // With an address again it stays off until a grown-up turns it on, and the page says why.
+  service.standing = { subscribed: true, address: hub.door, next: 'setUp' };
   await expect(pageState(page)).toHaveAttribute('data-state', 'off', { timeout: 40_000 });
   await expect(page.getByTestId('remote-access-notice-stopped-closedByService')).toContainText('Your address was turned off on the website');
   expect(helpersRunning(hub)).toEqual([]);
-  expect(await doorIsOpen(hub)).toBe(false);
+  expect(setUps(service)).toBe(1);
 
   // Turning it on again gets a new line from the service.
   await page.getByRole('switch', { name: 'Remote access' }).click();
