@@ -23,6 +23,7 @@ import RecipeShowOverlay from './RecipeShowOverlay';
 import { settingsTimeFormat } from '@/lib/clock-time';
 import NetworkIndicator from './NetworkIndicator';
 import PaginationDots from './PaginationDots';
+import { useWallTouch } from '@/hooks/useWallTouch';
 import { useOpenedScreenState, useOpenedScreenBack } from './useOpenedScreenState';
 import { useWallTapGuards, startScreenChangeGuard } from './useWallTapGuards';
 import { useSetupHintMemory } from './useSetupHintMemory';
@@ -55,7 +56,7 @@ import { useWallClock } from '@/hooks/useTZClock';
 import { resolveProfile, isScreenInRotation, collectScreenConditionSourceKeys } from '@/lib/schedule';
 import { artModeActive, artModeHidesDots } from '@/lib/screen-hours';
 import { useSharedStateKeys } from '@/hooks/useSharedStateKeys';
-import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT } from '@/lib/constants';
+import { DEFAULT_DISPLAY_WIDTH, DEFAULT_DISPLAY_HEIGHT, PAGINATION_CLEAR_PX } from '@/lib/constants';
 import { getLocation } from '@/lib/location';
 import { useIdleCursor } from '@/hooks/useIdleCursor';
 import { useWallWakeLock } from '@/hooks/useWallWakeLock';
@@ -71,7 +72,7 @@ import { BurnInProtectionProvider } from '@/components/display/burn-in-context';
 import { WallCalendarEntryProvider, WallHideEventsProvider } from '@/components/display/wall-calendar-entry-context';
 import { toDockScreen } from '@/lib/screen-dock';
 import { installConsoleBuffer } from '@/lib/console-buffer';
-import { paginationDotsWidth, showsPaginationDots } from '@/lib/pagination-dots';
+import { paginationDotsWidth, paginationScale, showsPaginationDots } from '@/lib/pagination-dots';
 import { DISPLAY_LAYERS } from '@/lib/display-layers';
 import { usePixelShift } from '@/hooks/usePixelShift';
 import { pixelShiftTransform } from '@/lib/pixel-shift';
@@ -389,6 +390,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
   // dots went away, which would otherwise freeze rotation with no pill and no
   // gesture left to resume it.
   const showDots = showsPaginationDots(settings);
+  const dotsScale = paginationScale(displayW, displayH, useWallTouch());
 
   // All pause state and the double-tap gesture. Must run above
   // useDisplayControl, which consumes `clearPause` for its remote next/prev.
@@ -570,9 +572,9 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
       activeScreenId: renderedScreenId,
       showScreen,
       swipeChangesScreen,
-      ...(showDots ? { dotsWidth: paginationDotsWidth(dockScreens.length) } : {}),
+      ...(showDots ? { dotsWidth: paginationDotsWidth(dockScreens.length) * dotsScale, dotsClear: PAGINATION_CLEAR_PX * dotsScale } : {}),
     }),
-    [dockScreens, dockAllScreens, renderedScreenId, showScreen, swipeChangesScreen, showDots],
+    [dockScreens, dockAllScreens, renderedScreenId, showScreen, swipeChangesScreen, showDots, dotsScale],
   );
 
   // Status reports name the takeover screen when one is pinned, so the
@@ -1088,6 +1090,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
           progress={preview ? null : rotationProgress}
           hidden={canvasAsleep || (!!shownScreen && artModeHidesDots(shownScreen, now.minuteOfDay))}
           showPausePill={!preview}
+          scale={dotsScale}
         />
       )}
 

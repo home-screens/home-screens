@@ -108,11 +108,11 @@ function PhotoSlides({ config, style, timezone, fullscreenTheme, timeFormat, scr
           // it, because that layer is what keeps asking for the picture; with
           // it unmounted nothing was left to notice the picture had arrived.
           <div className="absolute inset-0 flex items-center justify-center" style={{ ...themeGround, color: theme.textSecondary, zIndex: 2 }}>
-            <NoPhotosYet theme={theme} t={t} title={t('image.unavailable')} hint={t('fullscreen-photo.noPhotoSelectedHint')} />
+            <NoPhotosYet theme={theme} t={t} box={boxSize ?? DEFAULT_CANVAS} title={t('image.unavailable')} hint={t('fullscreen-photo.noPhotoSelectedHint')} />
           </div>
         )}
         {showClock && !failed && (
-          <ClockOverlay theme={theme} backdrop={config} timezone={timezone} timeFormat={timeFormat} />
+          <ClockOverlay theme={theme} box={boxSize ?? DEFAULT_CANVAS} backdrop={config} timezone={timezone} timeFormat={timeFormat} />
         )}
       </div>
     );
@@ -164,7 +164,7 @@ function PhotoSlides({ config, style, timezone, fullscreenTheme, timeFormat, scr
 
       {/* Clock overlay */}
       {showClock && (
-        <ClockOverlay theme={theme} backdrop={config} timezone={timezone} timeFormat={timeFormat} />
+        <ClockOverlay theme={theme} box={boxSize ?? DEFAULT_CANVAS} backdrop={config} timezone={timezone} timeFormat={timeFormat} />
       )}
 
       {/* Back, pause and next for a finger, over the clock while they are up.

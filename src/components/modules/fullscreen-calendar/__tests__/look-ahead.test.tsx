@@ -205,7 +205,7 @@ describe('selectVisibleEvents from a stepped agenda day', () => {
 describe('view traits with an anchor', () => {
   const t = (k: string) => k;
   const ctx = (config: Partial<FullscreenCalendarConfig>, anchor?: Date) => ({
-    today, anchor, t, locale: 'en-US', config: { ...defaults, ...config } as FullscreenCalendarConfig, scaleWidth: 1080, weekStartsOn: 0 as const,
+    today, anchor, t, locale: 'en-US', config: { ...defaults, ...config } as FullscreenCalendarConfig, scaleWidth: 1080, scaleHeight: 1920, weekStartsOn: 0 as const,
   });
 
   it('titles and windows the stepped week, month and day', () => {

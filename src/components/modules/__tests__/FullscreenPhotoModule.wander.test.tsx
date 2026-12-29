@@ -32,13 +32,13 @@ const config: FullscreenPhotoConfig = {
   shuffle: false, showClock: true, kenBurns: false,
 };
 
-function renderClock(protect: boolean) {
+function renderClock(protect: boolean, boxSize?: { w: number; h: number }) {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <I18nProvider locale="en-US" blob={{ modules: enUSModules }}>
       <BurnInProtectionProvider value={protect}>{children}</BurnInProtectionProvider>
     </I18nProvider>
   );
-  return render(<FullscreenPhotoModule config={config} style={style} screenId="s1" moduleId="m1" timezone="UTC" />, { wrapper: Wrapper });
+  return render(<FullscreenPhotoModule config={config} style={style} screenId="s1" moduleId="m1" timezone="UTC" boxSize={boxSize} />, { wrapper: Wrapper });
 }
 
 const textBlock = (c: HTMLElement) => c.querySelector<HTMLElement>('[data-testid="fullscreen-photo-clock-text"]')!;
@@ -51,7 +51,7 @@ describe('FullscreenPhotoModule clock wander', () => {
   it('holds still with no protection', () => {
     const { container } = renderClock(false);
     expect(textBlock(container).style.transform).toBe('');
-    expect(band(container).style.paddingBottom).toBe('');
+    expect(band(container).style.paddingBottom).toBe('40px');
   });
 
   it('drifts inside the band, a pixel a minute on the boundary, with room below', () => {
@@ -73,5 +73,17 @@ describe('FullscreenPhotoModule clock wander', () => {
     act(() => { vi.advanceTimersByTime(1_100); });
     expect(textBlock(container).style.transform).toBe(at(m0 + 1));
     expect(at(m0 + 1)).not.toBe(at(m0));
+  });
+
+  it('is drawn to the size of the wall, and no bigger on a very large one', () => {
+    const digits = (w: number, h: number) => {
+      const { container, unmount } = renderClock(false, { w, h });
+      const size = textBlock(container).querySelector('span')!.style.fontSize;
+      unmount();
+      return size;
+    };
+    expect(digits(1080, 1920)).toBe('96px');
+    expect(digits(960, 540)).toBe('48px');
+    expect(digits(3840, 2160)).toBe('96px');
   });
 });

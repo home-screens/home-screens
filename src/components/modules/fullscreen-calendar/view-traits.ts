@@ -25,6 +25,7 @@ export interface ViewTitleCtx {
   config: FullscreenCalendarConfig;
   /** Module pixel width: the schedule view auto-fits its column count from it. */
   scaleWidth: number;
+  scaleHeight: number;
 }
 
 export interface ViewWindowCtx {
@@ -34,6 +35,7 @@ export interface ViewWindowCtx {
   weekStartsOn: 0 | 1;
   config: FullscreenCalendarConfig;
   scaleWidth: number;
+  scaleHeight: number;
 }
 
 export interface ViewTraits {
@@ -115,10 +117,10 @@ export function multiWeekRangeTitle(today: Date, weeks: number, weekStartsOn: 0 
 
 /** The schedule view's resolved first column and column count: the same
  *  numbers the view itself derives, shared by its title and legend window. */
-function scheduleGeometry(today: Date, anchor: Date, config: FullscreenCalendarConfig, scaleWidth: number): { start: Date; count: number } {
+function scheduleGeometry(today: Date, anchor: Date, config: FullscreenCalendarConfig, scaleWidth: number, scaleHeight: number): { start: Date; count: number } {
   return {
     start: scheduleFirstDay(today, anchor, config),
-    count: scheduleColumnCount(config, scaleWidth),
+    count: scheduleColumnCount(config, scaleWidth, scaleHeight),
   };
 }
 
@@ -129,10 +131,10 @@ export const VIEW_TRAITS: Record<FullscreenCalendarView, ViewTraits> = {
     emptyKey: 'fullscreen-calendar.noEventsThisWeek',
     isTimeGrid: true, isListView: false, isPersonView: false, isSingleDay: false,
     weather: { days: true, events: false },
-    headerTitle({ today, anchor = today, t, locale, config, scaleWidth }) {
+    headerTitle({ today, anchor = today, t, locale, config, scaleWidth, scaleHeight }) {
       // The range starts at the anchor-resolved first column, which is only
       // `today` for the default anchor.
-      const { start, count } = scheduleGeometry(today, anchor, config, scaleWidth);
+      const { start, count } = scheduleGeometry(today, anchor, config, scaleWidth, scaleHeight);
       const title = formatDayRange(start, addDays(start, count - 1), locale);
       // A board that starts on the week's first day is a week (or the first
       // days of one); one that starts on today or the weekend is not. Stepped
@@ -140,8 +142,8 @@ export const VIEW_TRAITS: Record<FullscreenCalendarView, ViewTraits> = {
       const startsWeek = titleShowsWeekNumber(config) && start.getDay() === weekStartsOnFor(config.startDay);
       return startsWeek ? withWeekNumber(title, start, { config, t }) : title;
     },
-    legendWindow({ today, anchor = today, weekStartsOn, config, scaleWidth }) {
-      const { start, count } = scheduleGeometry(today, anchor, config, scaleWidth);
+    legendWindow({ today, anchor = today, weekStartsOn, config, scaleWidth, scaleHeight }) {
+      const { start, count } = scheduleGeometry(today, anchor, config, scaleWidth, scaleHeight);
       return viewDayWindow({ kind: 'days', today, weekStartsOn, start, count });
     },
   },

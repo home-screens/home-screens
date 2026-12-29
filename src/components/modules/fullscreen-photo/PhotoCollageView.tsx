@@ -397,7 +397,7 @@ export default function PhotoCollageView({ config, style, timezone, fullscreenTh
         return item ? <PictureAhead key={picture.id} src={collagePictureUrl(plan, picture.slot, item.url)} /> : null;
       })}
 
-      {showClock && <ClockOverlay theme={theme} backdrop={clockBackdrop} timezone={timezone} timeFormat={timeFormat} />}
+      {showClock && <ClockOverlay theme={theme} box={box} backdrop={clockBackdrop} timezone={timezone} timeFormat={timeFormat} />}
 
       {/* Back, pause and next for a finger: next deals a new collage now, pause holds this one. */}
       <PhotoControls

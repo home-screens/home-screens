@@ -22,9 +22,9 @@ import { formatTimeOfDay } from '@/lib/timezone';
 
 // ── Empty state ──────────────────────────────
 
-function PhotoFrameIcon({ color }: { color: string }) {
+function PhotoFrameIcon({ color, size }: { color: string; size: number }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke={color} style={{ width: 110, height: 110 }} aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke={color} style={{ width: size, height: size }} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Z" />
     </svg>
   );
@@ -32,44 +32,47 @@ function PhotoFrameIcon({ color }: { color: string }) {
 
 /**
  * The wall's "no photos yet" screen, in the words the slideshow card uses
- * (`PHOTO_EMPTY_KEYS`). Sized for the 1080x1920 canvas in plain px (the
- * canvas is scaled as a whole in the editor, so vw would lie there): readable
- * from the couch. A hint that names the phone (`{url}`) gets the hub's real
- * /remote address in a pill and a QR code a phone can scan; any other hint is
- * a fix in the editor, said as written.
+ * (`PHOTO_EMPTY_KEYS`). Sizes are written for a wall whose short side is 1080
+ * and follow the canvas from there, so the whole of it fits a small or
+ * sideways screen. They come from the module's box, not vw: the editor scales
+ * the canvas as a whole, so vw would lie there. A hint that names the phone
+ * (`{url}`) gets the hub's real /remote address in a pill and a QR code a
+ * phone can scan; any other hint is a fix in the editor, said as written.
  */
-export function NoPhotosYet({ theme, t, title, hint, footer }: { theme: FullscreenThemeTokens; t: TranslateFn; title: string; hint: string; footer?: string }) {
+export function NoPhotosYet({ theme, t, box, title, hint, footer }: { theme: FullscreenThemeTokens; t: TranslateFn; box: PictureBox; title: string; hint: string; footer?: string }) {
   const origin = useOrigin();
   const url = phoneSurfaceUrl('remote', origin);
   const [before, after] = hint.split('{url}');
+  const scale = Math.min(box.w, box.h) / 1080;
+  const px = (size: number) => Math.round(size * scale);
   return (
-    <div className="flex flex-col items-center text-center" style={{ gap: 24, padding: '0 80px', color: theme.textMuted }}>
-      <PhotoFrameIcon color={theme.textMuted} />
-      <p style={{ fontSize: 52, fontWeight: 600, lineHeight: 1.15, color: theme.text }}>{title}</p>
+    <div className="flex flex-col items-center text-center" style={{ gap: px(24), padding: `0 ${px(80)}px`, color: theme.textMuted }}>
+      <PhotoFrameIcon color={theme.textMuted} size={px(110)} />
+      <p style={{ fontSize: px(52), fontWeight: 600, lineHeight: 1.15, color: theme.text }}>{title}</p>
       {after === undefined ? (
         <>
-          <p style={{ fontSize: 30, lineHeight: 1.35, maxWidth: 760 }}>{hint}</p>
-          {footer && <p style={{ fontSize: 24, marginTop: 8 }}>{footer}</p>}
+          <p style={{ fontSize: px(30), lineHeight: 1.35, maxWidth: px(760) }}>{hint}</p>
+          {footer && <p style={{ fontSize: px(24), marginTop: px(8) }}>{footer}</p>}
         </>
       ) : (
         <>
-          {before.trim() && <p style={{ fontSize: 30, lineHeight: 1.35 }}>{before.trim()}</p>}
+          {before.trim() && <p style={{ fontSize: px(30), lineHeight: 1.35 }}>{before.trim()}</p>}
           <code
             data-testid="fullscreen-photo-remote-url"
             className="font-mono break-all"
-            style={{ fontSize: 34, padding: '14px 30px', borderRadius: 999, background: theme.surface, color: theme.text, maxWidth: '100%' }}
+            style={{ fontSize: px(34), padding: `${px(14)}px ${px(30)}px`, borderRadius: 999, background: theme.surface, color: theme.text, maxWidth: '100%' }}
           >
             {phoneSurfaceLabel('remote', origin)}
           </code>
-          {after.trim() && <p style={{ fontSize: 30, lineHeight: 1.35 }}>{after.trim()}</p>}
+          {after.trim() && <p style={{ fontSize: px(30), lineHeight: 1.35 }}>{after.trim()}</p>}
           {/* A QR of a bare path is useless, so it waits for the origin. Always
               dark on white: that scans under every theme. */}
           {origin && (
-            <div style={{ background: '#fff', padding: 16, borderRadius: 16, marginTop: 10, lineHeight: 0 }}>
-              <QRCodeSVG value={url} size={260} fgColor="#111111" bgColor="#ffffff" />
+            <div style={{ background: '#fff', padding: px(16), borderRadius: px(16), marginTop: px(10), lineHeight: 0 }}>
+              <QRCodeSVG value={url} size={px(260)} fgColor="#111111" bgColor="#ffffff" />
             </div>
           )}
-          <p style={{ fontSize: 24, marginTop: 8 }}>{t('fullscreen-photo.noPhotosYetFolderHint')}</p>
+          <p style={{ fontSize: px(24), marginTop: px(8) }}>{t('fullscreen-photo.noPhotosYetFolderHint')}</p>
         </>
       )}
     </div>
@@ -78,7 +81,8 @@ export function NoPhotosYet({ theme, t, title, hint, footer }: { theme: Fullscre
 
 // ── Clock overlay ────────────────────────────
 
-export function ClockOverlay({ theme, backdrop, timezone, timeFormat }: { theme: FullscreenThemeTokens; backdrop: ClockBackdropSettings; timezone?: string; timeFormat?: TimeFormat }) {
+/** Drawn for a wall 1080 across its short side, smaller with a smaller one and no bigger on a larger one. */
+export function ClockOverlay({ theme, box, backdrop, timezone, timeFormat }: { theme: FullscreenThemeTokens; box: PictureBox; backdrop: ClockBackdropSettings; timezone?: string; timeFormat?: TimeFormat }) {
   // Display-timezone clock, not browser-local: the Pi's OS timezone may differ.
   // The overlay shows minutes only, so it ticks on the minute (aligned, see
   // useTZClock), not every second.
@@ -96,10 +100,13 @@ export function ClockOverlay({ theme, backdrop, timezone, timeFormat }: { theme:
   const protect = useBurnInProtection();
   const [bandRef, band] = useElementBox();
   const [textRef, text] = useElementBox();
+  const scale = Math.min(1, Math.min(box.w, box.h) / 1080);
+  const px = (size: number) => Math.round(size * scale);
+  const reachY = px(WANDER_REACH_Y_PX);
   const reachX = band.width > 0 && text.width > 0
-    ? Math.max(0, Math.min(WANDER_REACH_X_PX, Math.floor((band.width - text.width) / 2)))
-    : WANDER_REACH_X_PX;
-  const wander = useWander(protect, reachX, WANDER_REACH_Y_PX);
+    ? Math.max(0, Math.min(px(WANDER_REACH_X_PX), Math.floor((band.width - text.width) / 2)))
+    : px(WANDER_REACH_X_PX);
+  const wander = useWander(protect, reachX, reachY);
 
   // "9:41 AM" splits into the big digits and a small day period, the way
   // the news clock does; 24-hour time is the digits alone.
@@ -125,10 +132,10 @@ export function ClockOverlay({ theme, backdrop, timezone, timeFormat }: { theme:
     <div
       ref={bandRef}
       data-testid="fullscreen-photo-clock"
-      className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-start px-10 pb-10"
+      className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-start"
       // The extra bottom padding keeps the text on the solid part of the
       // backdrop when it drifts down; a step, never a glide.
-      style={{ background: paint.background, paddingBottom: wander ? 40 + WANDER_REACH_Y_PX : undefined }}
+      style={{ background: paint.background, padding: `0 ${px(40)}px ${px(40) + (wander ? reachY : 0)}px` }}
     >
       <div
         ref={textRef}
@@ -136,25 +143,25 @@ export function ClockOverlay({ theme, backdrop, timezone, timeFormat }: { theme:
         className="flex flex-col items-start"
         style={{ transform: wander ? `translate(${wander.x}px, ${wander.y}px)` : undefined }}
       >
-        <div className="flex items-baseline gap-2 pt-16">
+        <div className="flex items-baseline" style={{ gap: px(8), paddingTop: px(64) }}>
           <span
             className="font-light tracking-tight leading-none"
-            style={{ color: textColor, fontSize: 'min(12vw, 96px)' }}
+            style={{ color: textColor, fontSize: px(96) }}
           >
             {digits}
           </span>
           {ampm !== null && (
             <span
               className="font-medium leading-none"
-              style={{ color: textMuted, fontSize: 'min(3.5vw, 28px)' }}
+              style={{ color: textMuted, fontSize: px(28) }}
             >
               {ampm}
             </span>
           )}
         </div>
         <span
-          className="font-normal mt-1 leading-none"
-          style={{ color: textMuted, fontSize: 'min(3vw, 22px)' }}
+          className="font-normal leading-none"
+          style={{ color: textMuted, fontSize: px(22), marginTop: px(4) }}
         >
           {dateStr}
         </span>
@@ -203,6 +210,7 @@ export function photoListState({ data, error, empty, config, theme, style, box, 
         <NoPhotosYet
           theme={theme}
           t={t}
+          box={box}
           title={t(needsSetup ? 'common.photoEmpty.noPhotos' : keys.title)}
           hint={needsSetup ? setupSentence(error!) : t(keys.hint)}
           footer={needsSetup && surface !== 'editor' ? t('common.setup.finishInEditor') : undefined}

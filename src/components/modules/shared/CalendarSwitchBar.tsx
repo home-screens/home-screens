@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ChevronDown, X } from 'lucide-react';
 import { useTranslate } from '@/i18n';
+import { useWallTouch } from '@/hooks/useWallTouch';
 import { ink } from '@/lib/constants';
 import type { WallPeopleChoices, WallPersonPick } from '@/lib/calendar-wall-switch';
 import { FaceStack, PersonFace } from './WallPersonSheet';
@@ -19,17 +20,20 @@ export interface SwitchBarView<V extends string> {
 /**
  * Sizes: the full-screen calendar's are its wall units (`bu`, a hundredth of
  * the short side), the card's follow its type size like the look-ahead
- * arrows, never under a finger's 44 px.
+ * arrows, never under a finger's 44 px. On a wall nobody touches (`touch`
+ * false) the full-screen ones follow the wall all the way down.
  */
-function sizes(look: 'fullscreen' | 'card', bu: number) {
+function sizes(look: 'fullscreen' | 'card', bu: number, touch: boolean) {
   if (look === 'fullscreen') {
+    const least = (floor: number, px: number) => (touch ? Math.max(floor, px) : px);
     return {
-      bar: `${Math.max(56, bu * 7)}px`,
-      button: `${Math.max(44, bu * 5)}px`,
-      person: `${Math.max(46, bu * 5.75)}px`,
-      face: `${Math.max(32, bu * 4.25)}px`,
-      font: `${Math.max(14, bu * 1.95)}px`,
-      icon: `${Math.max(16, bu * 2.05)}px`,
+      bar: `${least(56, bu * 7)}px`,
+      button: `${least(44, bu * 5)}px`,
+      person: `${least(46, bu * 5.75)}px`,
+      face: `${least(32, bu * 4.25)}px`,
+      font: `${least(14, bu * 1.95)}px`,
+      icon: `${least(16, bu * 2.05)}px`,
+      clear: `${least(36, least(46, bu * 5.75) * 0.72)}px`,
       pad: `${bu * 1.5}px`,
       gap: `${bu * 0.9}px`,
     };
@@ -41,6 +45,7 @@ function sizes(look: 'fullscreen' | 'card', bu: number) {
     face: 'max(30px, 2.2em)',
     font: '0.9em',
     icon: '1.05em',
+    clear: 'max(36px, calc(max(44px, 2.9em) * 0.72))',
     pad: '0px',
     gap: '0.5em',
   };
@@ -98,7 +103,8 @@ export function CalendarSwitchBar<V extends string>({ look, bu = 10.8, views, cu
   style?: CSSProperties;
 }) {
   const t = useTranslate('modules');
-  const s = sizes(look, bu);
+  const touch = useWallTouch();
+  const s = sizes(look, bu, touch);
   const c = palette(look);
   const picked = pick && people
     ? pick.kind === 'member'
@@ -217,8 +223,8 @@ export function CalendarSwitchBar<V extends string>({ look, bu = 10.8, views, cu
               aria-label={t('calendar.wallSwitch.showEveryone')}
               onClick={onClearPerson}
               style={{
-                width: `max(36px, calc(${s.person} * 0.72))`,
-                height: `max(36px, calc(${s.person} * 0.72))`,
+                width: s.clear,
+                height: s.clear,
                 marginRight: `calc(${s.person} * 0.14)`,
                 borderRadius: '50%',
                 display: 'inline-flex',

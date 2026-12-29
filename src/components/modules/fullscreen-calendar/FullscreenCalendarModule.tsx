@@ -56,6 +56,7 @@ import { CALENDAR_COMMAND_MODULE, fullscreenCalendarLookAhead, lookAheadReach } 
 import { borrowedViewReach } from '@/lib/calendar-window';
 import { useLookAhead, useLookAheadCommands, type LookAhead } from '../shared/useLookAhead';
 import { useWallCalendarSwitch } from '../shared/useWallCalendarSwitch';
+import { fingerSize, useWallTouch } from '@/hooks/useWallTouch';
 import { CalendarSwitchBar } from '../shared/CalendarSwitchBar';
 import { WallPersonSheet } from '../shared/WallPersonSheet';
 import {
@@ -91,11 +92,11 @@ export type { CalendarEvent } from '@/types/config';
  * differing border. As the button that opens the Calendars sheet (`opens`)
  * the strip is finger-sized, with larger type.
  */
-function legendStripStyle(scale: CalendarScale, opens = false): React.CSSProperties {
+function legendStripStyle(scale: CalendarScale, touch: boolean, opens = false): React.CSSProperties {
   return {
     flexShrink: 0,
     fontSize: `${scale.bu * (opens ? 1.7 : 1.1) * scale.typoMul}px`,
-    ...(opens ? { minHeight: Math.max(44, scale.bu * 5.6) } : {}),
+    ...(opens ? { minHeight: fingerSize(scale.bu * 5.6, touch) } : {}),
     color: 'var(--cal-text-secondary)',
     background: 'var(--cal-header-bg)',
     padding: `${scale.bu * 0.6}px 1.5%`,
@@ -298,7 +299,7 @@ export default function FullscreenCalendarModule({
   // they always have. The look-ahead arrows show there too.
   const scroll = wallScrollOn(config.eventTapDetails === true, screenId, moduleId);
   // A step is the view's span; the schedule's depends on the columns it fits.
-  const scheduleColumns = scheduleColumnCount(config, scale.width);
+  const scheduleColumns = scheduleColumnCount(config, scale.width, scale.height);
   const lookStep = useMemo(
     () => fullscreenCalendarLookAhead({ view: config.view }, scheduleColumns),
     [config.view, scheduleColumns],
@@ -310,7 +311,7 @@ export default function FullscreenCalendarModule({
   );
   const look = useLookAhead({
     step: lookStep, enabled: scroll, remote: wallScrollOn(true, screenId, moduleId), today, moduleId,
-    reach: (step) => lookAheadReach(today, step, (at) => traits.legendWindow({ today, anchor: at, weekStartsOn, config, scaleWidth: scale.width })),
+    reach: (step) => lookAheadReach(today, step, (at) => traits.legendWindow({ today, anchor: at, weekStartsOn, config, scaleWidth: scale.width, scaleHeight: scale.height })),
     reachNow: borrowedReach,
   });
   // "calendar" moves every calendar on the screen; its own name only this kind.
@@ -335,7 +336,7 @@ export default function FullscreenCalendarModule({
     [rawEvents, config.view, config.sourceFilter, selectionNow, today, timezone, config.titleFilter, config.agendaShowFinishedToday, config.eventRules, selection, listFrom],
   );
 
-  const headerTitle = traits.headerTitle({ today, anchor, t, locale, config, scaleWidth: scale.width });
+  const headerTitle = traits.headerTitle({ today, anchor, t, locale, config, scaleWidth: scale.width, scaleHeight: scale.height });
 
   // Legend rows come from the events the current view actually draws: the
   // shared fetch window is wider than any single view, so scope to the
@@ -345,8 +346,8 @@ export default function FullscreenCalendarModule({
   const recolor = useCalendarRecolor(events);
   const legendPlacement = config.showLegend ?? 'off';
   const legendWindow = useMemo(
-    () => (legendPlacement === 'off' ? null : traits.legendWindow({ today, anchor, weekStartsOn, config, scaleWidth: scale.width })),
-    [legendPlacement, traits, today, anchor, weekStartsOn, config, scale.width],
+    () => (legendPlacement === 'off' ? null : traits.legendWindow({ today, anchor, weekStartsOn, config, scaleWidth: scale.width, scaleHeight: scale.height })),
+    [legendPlacement, traits, today, anchor, weekStartsOn, config, scale.width, scale.height],
   );
   const legend = useMemo(() => {
     if (legendPlacement === 'off') return [];
@@ -392,10 +393,10 @@ export default function FullscreenCalendarModule({
   // Whether a day this view draws has a note: such a view is drawn even with
   // no events in the feed. Up Next only ever shows today's and tomorrow's.
   const notesInView = useMemo(() => {
-    const window = traits.legendWindow({ today, anchor, weekStartsOn, config, scaleWidth: scale.width });
+    const window = traits.legendWindow({ today, anchor, weekStartsOn, config, scaleWidth: scale.width, scaleHeight: scale.height });
     const end = config.view === 'up-next' ? addDays(today, 2) : window.end;
     return hasDayNoteInWindow(dayNotes, window.start, end);
-  }, [dayNotes, traits, today, anchor, weekStartsOn, config, scale.width]);
+  }, [dayNotes, traits, today, anchor, weekStartsOn, config, scale.width, scale.height]);
 
   // The one-day views carry their day's notes beside the title, since the
   // title is their day heading; the header has room for one line, so they
@@ -455,11 +456,12 @@ export default function FullscreenCalendarModule({
   // takes two lines, the tag beside it goes (the title has the dates) and the
   // way back is set smaller. Nothing left of the arrows ever moves them off the
   // wall. A title that fits keeps the size the family chose.
+  const touch = useWallTouch();
   const titleSize = scale.bu * 3.5 * scale.typoMul;
   const headerRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const fontsReady = useFontsReady();
-  const fitKey = [headerTitle, titleNote, look.offset, look.on, look.limit, titleSize, scale.width, status.kind, currentTemp != null, switchShown, fontsReady].join('|');
+  const fitKey = [headerTitle, titleNote, look.offset, look.on, look.limit, titleSize, scale.width, status.kind, currentTemp != null, switchShown, fontsReady, touch].join('|');
   const [titleFit, setTitleFit] = useState({ key: '', scale: 1, tight: false });
   const titleScale = titleFit.key === fitKey ? titleFit.scale : 1;
   const tight = titleFit.key === fitKey && titleFit.tight;
@@ -506,9 +508,9 @@ export default function FullscreenCalendarModule({
       timezone, titleFilter: config.titleFilter, showFinishedToday: config.agendaShowFinishedToday === true,
       eventRules: config.eventRules, peopleSelection: editorSelection, from: listFrom,
     });
-    const window = traits.legendWindow({ today, anchor, weekStartsOn, config, scaleWidth: scale.width });
+    const window = traits.legendWindow({ today, anchor, weekStartsOn, config, scaleWidth: scale.width, scaleHeight: scale.height });
     return personEventCounts(everyone, peopleChoices.people, window, timezone);
-  }, [peopleOpen, rawEvents, config, selectionNow, today, timezone, editorSelection, listFrom, traits, anchor, weekStartsOn, scale.width, peopleChoices]);
+  }, [peopleOpen, rawEvents, config, selectionNow, today, timezone, editorSelection, listFrom, traits, anchor, weekStartsOn, scale.width, scale.height, peopleChoices]);
 
   return (
     <div
@@ -569,7 +571,7 @@ export default function FullscreenCalendarModule({
           5bu bar (the pills and badges in it don't shrink as far). */}
       {/* With the look-ahead arrows the bar is never shorter than a finger's
           button and its breathing room. */}
-      <header ref={headerRef} className="fsc-header" style={{ height: `${Math.max(scale.bu * 5 * Math.max(1, scale.typoMul), look.on ? LOOK_AHEAD_BAR_MIN : 0)}px`, flexShrink: 0 }} role="banner">
+      <header ref={headerRef} className="fsc-header" style={{ height: `${Math.max(scale.bu * 5 * Math.max(1, scale.typoMul), look.on && touch ? LOOK_AHEAD_BAR_MIN : 0)}px`, flexShrink: 0 }} role="banner">
         <h1
           ref={titleRef}
           className="fsc-header-title"
@@ -606,7 +608,7 @@ export default function FullscreenCalendarModule({
         <div style={{ flex: 1 }} />
         {/* On the right, before the weather and the view's name: the arrows
             stay put whatever the title says, so a second tap steps again. */}
-        {look.on && <HeaderLookAheadArrows look={look} scale={scale} tight={tight} />}
+        {look.on && <HeaderLookAheadArrows look={look} scale={scale} tight={tight} touch={touch} />}
         {status.kind === 'badge' ? (
           // The not-updating pill takes the weather pill's slot so the
           // header element count never changes; calm amber, no "error"
@@ -675,7 +677,7 @@ export default function FullscreenCalendarModule({
           {...wallKey.keyProps}
           rows={legend}
           label={t('fullscreen-calendar.ariaLabels.legend')}
-          style={{ ...legendStripStyle(scale, wallKey.active), borderBottom: '1px solid var(--cal-border-subtle)' }}
+          style={{ ...legendStripStyle(scale, touch, wallKey.active), borderBottom: '1px solid var(--cal-border-subtle)' }}
           failingIds={failingSourceIds}
         />
       )}
@@ -750,7 +752,7 @@ export default function FullscreenCalendarModule({
           rows={legend}
           label={t('fullscreen-calendar.ariaLabels.legend')}
           style={{
-            ...legendStripStyle(scale, wallKey.active),
+            ...legendStripStyle(scale, touch, wallKey.active),
             borderTop: '1px solid var(--cal-border-subtle)',
             // As a button at the foot of the screen its words and its pill sit
             // above the screen dots, which would otherwise take a tap meant for it.
@@ -856,7 +858,9 @@ function HeaderLookAheadTag({ look, scale, tagged, tight }: { look: LookAhead; s
 }
 
 /** The way back while away, then ‹ and ›, on the header's right. */
-function HeaderLookAheadArrows({ look, scale, tight }: { look: LookAhead; scale: CalendarScale; tight: boolean }) {
+function HeaderLookAheadArrows({ look, scale, tight, touch }: { look: LookAhead; scale: CalendarScale; tight: boolean; touch: boolean }) {
+  const type = scale.bu * 1.5 * scale.typoMul;
+  const fontSize = touch ? Math.max(14, type) : type;
   return (
     <div
       data-testid="look-ahead-bar"
@@ -864,11 +868,10 @@ function HeaderLookAheadArrows({ look, scale, tight }: { look: LookAhead; scale:
       style={{
         display: 'flex', alignItems: 'center', gap: scale.bu * 0.9, flexShrink: 0,
         marginLeft: scale.bu * 1.2, marginRight: scale.bu * 1.2,
-        // The buttons size themselves from this: 2.75em, never under 44 px.
-        fontSize: Math.max(14, scale.bu * 1.5 * scale.typoMul),
+        fontSize,
       }}
     >
-      <LookAheadButtons look={look} homeScale={tight ? TIGHT_SCALE : 1} tone="theme" accent="var(--cal-accent)" onAccent="var(--cal-on-accent, #fff)" />
+      <LookAheadButtons look={look} size={`${fingerSize(fontSize * 2.75, touch)}px`} homeScale={tight ? TIGHT_SCALE : 1} tone="theme" accent="var(--cal-accent)" onAccent="var(--cal-on-accent, #fff)" />
     </div>
   );
 }

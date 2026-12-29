@@ -88,6 +88,19 @@ describe('FullscreenPhotoModule when its list cannot be read', () => {
     expect(screen.getByText(enUSModules.common.photoEmpty.noPhotos)).toBeTruthy();
     expect(screen.getByTestId('fullscreen-photo-remote-url')).toBeTruthy();
   });
+
+  it('sizes the empty-library screen from the canvas, so it fits a small display', () => {
+    mockData = [];
+    const config = fullscreen({ photoSource: { kind: 'library', folder: '' } });
+    const titleSize = (boxSize: { w: number; h: number }) => {
+      const { unmount } = render(<FullscreenPhotoModule config={config} style={DEFAULT_MODULE_STYLE} boxSize={boxSize} />, { wrapper: Wrapper });
+      const size = screen.getByText(enUSModules.common.photoEmpty.noPhotos).style.fontSize;
+      unmount();
+      return size;
+    };
+    expect(titleSize({ w: 1080, h: 1920 })).toBe('52px');
+    expect(titleSize({ w: 960, h: 540 })).toBe('26px');
+  });
 });
 
 describe('a single picture that has gone', () => {

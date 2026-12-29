@@ -16,7 +16,7 @@ const RADAR_REFRESH_MS = FETCH_KEY_REGISTRY['rain-map']?.ttlMs ?? 600_000;
  * one here.
  */
 export default function MapCard({ p, land, style }: { p: WeatherViewProps; land?: boolean; style?: React.CSSProperties }) {
-  const { s, u } = p.scale;
+  const { bu, s, u } = p.scale;
   if (p.latitude == null || p.longitude == null) return null;
   const now = p.hourly[0];
   const animate = p.config.mapAnimate !== false;
@@ -56,6 +56,8 @@ export default function MapCard({ p, land, style }: { p: WeatherViewProps; land?
           latestOnly={!animate}
           refreshIntervalMs={RADAR_REFRESH_MS}
           marker={pin}
+          // `bu` is 10.8 on a 1080 px wall. Not under two thirds: the time has to stay readable.
+          chromeScale={Math.max(2 / 3, Math.min(1, bu / 10.8))}
         />
       </div>
     </Card>

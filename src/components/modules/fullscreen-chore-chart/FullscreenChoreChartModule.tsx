@@ -97,8 +97,8 @@ const HISTORY_VARIANTS: Partial<Record<FullscreenChoreChartConfig['view'], Rewar
 
 /** Chore name size at `medium` on the standard kiosk; `typographySize` multiplies it. */
 const NAME_REF = 30;
-/** A chore name is never drawn smaller than this, whatever the panel. */
-const MIN_NAME_PX = 20;
+/** A chore name is never drawn smaller than this on a 1080 px wall; a smaller panel scales it with everything else. */
+const MIN_NAME_REF = 20;
 /**
  * The header, chips and footer follow `typographySize` only this far: past
  * it the fixed blocks would eat the list, and the setting is about reading
@@ -453,7 +453,8 @@ export default function FullscreenChoreChartModule({
   // only up to MAX_CHROME_TYPO so the list keeps its room.
   const tx = k * typoMul;
   const tc = k * Math.min(typoMul, MAX_CHROME_TYPO);
-  const authoredName = Math.max(MIN_NAME_PX, NAME_REF * tx);
+  const minName = MIN_NAME_REF * Math.min(1, k);
+  const authoredName = Math.max(minName, NAME_REF * tx);
   const bandGap = 20 * k * d;
   const listWidth = dims.w - pad * 2;
   const hasChoresToday = totalChores > 0;
@@ -527,7 +528,7 @@ export default function FullscreenChoreChartModule({
       typoMul,
       densityMul: d,
     });
-    return { row, name: Math.max(MIN_NAME_PX, Math.min(authoredName, row * 0.55)), bandLabel, memberName, bandHeader, memberHeader, header };
+    return { row, name: Math.max(minName, Math.min(authoredName, row * 0.55)), bandLabel, memberName, bandHeader, memberHeader, header };
   };
   const first = fitFor(authoredName);
   const fit = first.name < authoredName ? fitFor(first.name) : first;
@@ -796,7 +797,7 @@ export default function FullscreenChoreChartModule({
       data-testid="fcc-footer"
       style={{
         flexShrink: 0,
-        padding: `${16 * k}px ${pad}px ${footerPlace.aboveDots ? PAGINATION_CLEAR_PX : 26 * k}px`,
+        padding: `${16 * k}px ${pad}px ${footerPlace.aboveDots ? rotation?.dotsClear ?? PAGINATION_CLEAR_PX : 26 * k}px`,
         borderTop: '1px solid var(--fcc-border-sub)',
         display: 'flex',
         justifyContent: 'space-between',

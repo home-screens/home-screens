@@ -48,7 +48,7 @@ export function ScheduleView({ events, timezone, config, scale, today, anchor = 
   const businessStart = 8;
   const businessEnd = 18;
 
-  const daysToShow = scheduleColumnCount(config, scale.width);
+  const daysToShow = scheduleColumnCount(config, scale.width, scale.height);
 
   // First column follows the start anchor: sliding today (default), the
   // calendar-stable week start, or the upcoming weekend, moved by the

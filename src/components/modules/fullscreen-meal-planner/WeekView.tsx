@@ -1,6 +1,7 @@
 import { FamilyMealStars, WallRateDinnerButton, rateDinnerWidth } from '@/components/modules/shared/MealRatingWall';
 import { useCallback, useMemo, useRef } from 'react';
 import { FIT_MEASURE_ATTR } from '@/hooks/useFitScale';
+import { fingerSize, useWallTouch } from '@/hooks/useWallTouch';
 import { SLOT_META, getLocalizedDayNames, getMealSlotLabelKey, resolveMealWithEntry, toISODate, formatMealTime, resolvePlannedMealTime, formatShortDayMonth, fromISODate, weekPlannedSlots } from '@/lib/meal-constants';
 import { useFormattingLocale, useTranslate, formatDayRange } from '@/i18n';
 import type { MealPlannerViewProps } from './meal-planner-utils';
@@ -57,6 +58,7 @@ export default function WeekView({
   // the end, how far the wall goes.
   const tagText = limitWords ?? (look.away ? lookWords : null);
   const P = (n: number) => px(s, n);
+  const touch = useWallTouch();
   const menuWords = useWallMenuWords(weekDates);
   const dayNamesShort = useMemo(() => getLocalizedDayNames(locale, 'short'), [locale]);
   const todayISO = toISODate(now);
@@ -225,9 +227,12 @@ export default function WeekView({
                         textAlign: 'center' as const,
                       }}
                     >
-                      <span style={{ opacity: 0.55 }}>{slotLabel}</span>
-                      <span style={{ ...(landscape ? {} : { flex: 1, display: 'flex', alignItems: 'center' }) }}>
-                        <MealPlanPlus size={Math.max(30, P(48))} />
+                      {/* Nothing here keeps a size of its own (the page's line height around a plain
+                          span, a least size on the plus): it would hold the rows apart on a small
+                          wall until the fit loop had shrunk all the words. The cell is the button. */}
+                      <span style={{ display: 'flex', opacity: 0.55 }}>{slotLabel}</span>
+                      <span style={{ display: 'flex', ...(landscape ? {} : { flex: 1, alignItems: 'center' }) }}>
+                        <MealPlanPlus size={P(48)} />
                       </span>
                     </button>
                   );
@@ -398,9 +403,9 @@ export default function WeekView({
               </div>
             )}
           </div>
-          {/* The way back is about a dish name's size, the arrows finger-sized at any scale. */}
+          {/* The way back is about a dish name's size, the arrows finger-sized at any scale on a wall that is touched. */}
           <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: P(12), fontSize: P(24) }}>
-            <LookAheadButtons look={look} tone="meal" accent="var(--fmp-accent)" onAccent="var(--fmp-on-accent)" size={`max(44px, ${P(60)}px)`} />
+            <LookAheadButtons look={look} tone="meal" accent="var(--fmp-accent)" onAccent="var(--fmp-on-accent)" size={`${fingerSize(P(60), touch)}px`} />
           </div>
         </div>
       ) : (

@@ -67,11 +67,11 @@ const DOT_GAP_PX = 16;
  * whose last line is centred always stands above them; one that only uses its
  * corners keeps its own padding while both corners end before the dots do.
  */
-export function footPadding(own: number, width: number, dotsWidth: number, corners?: FootCorners): number {
+export function footPadding(own: number, width: number, dotsWidth: number, corners?: FootCorners, clear = PAGINATION_CLEAR_PX): number {
   if (dotsWidth <= 0) return own;
   const room = (width - dotsWidth) / 2 - DOT_GAP_PX;
   if (corners?.widths.every((w) => corners.side + w <= room)) return own;
-  return Math.max(own, PAGINATION_CLEAR_PX);
+  return Math.max(own, clear);
 }
 
 /** Average glyph width of the views' body font, as a fraction of the font size, erring wide. */

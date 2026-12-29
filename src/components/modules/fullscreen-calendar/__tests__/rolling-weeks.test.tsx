@@ -90,7 +90,7 @@ describe('RollingWeeksView', () => {
 
 describe('rolling traits', () => {
   it('titles the header with the drawn range and windows the legend to it', () => {
-    const ctx = { today, t: (k: string) => k, locale: 'en-US', config: { ...config, rollingWeeksToShow: 6 }, scaleWidth: 800 };
+    const ctx = { today, t: (k: string) => k, locale: 'en-US', config: { ...config, rollingWeeksToShow: 6 }, scaleWidth: 800, scaleHeight: 1920 };
     expect(VIEW_TRAITS.rolling.headerTitle(ctx)).toBe('September 11 – October 22, 2026');
     const win = VIEW_TRAITS.rolling.legendWindow({ ...ctx, weekStartsOn: 0 });
     expect(win.start).toEqual(startOfDay(today));

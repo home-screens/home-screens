@@ -45,6 +45,8 @@ interface PaginationDotsProps {
    * pause glyph on the active dot still says so.
    */
   showPausePill?: boolean;
+  /** Drawn smaller on a small wall nobody touches (`paginationScale`). */
+  scale?: number;
 }
 
 /** How long the screen name stays up after a tap. */
@@ -80,6 +82,7 @@ export default function PaginationDots({
   progress = null,
   hidden = false,
   showPausePill = true,
+  scale = 1,
 }: PaginationDotsProps) {
   const t = useTranslate('core');
   const [flashedName, setFlashedName] = useState<string | null>(null);
@@ -186,9 +189,10 @@ export default function PaginationDots({
         data-pagination=""
         style={{
           position: 'absolute',
-          bottom: PAGINATION_BOTTOM_PX,
+          bottom: PAGINATION_BOTTOM_PX * scale,
           left: '50%',
-          transform: 'translateX(-50%)',
+          transform: scale === 1 ? 'translateX(-50%)' : `translateX(-50%) scale(${scale})`,
+          transformOrigin: 'bottom center',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',

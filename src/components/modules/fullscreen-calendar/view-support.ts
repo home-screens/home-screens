@@ -114,16 +114,17 @@ export interface RowCtx {
   owners?: ReadonlyMap<string, EventOwner>;
 }
 
-function autoScheduleDays(width: number, density: string): number {
+function autoScheduleDays(width: number, height: number, density: string): number {
   const minColWidth = density === 'cozy' ? 200 : 150;
-  const scaledMin = minColWidth * (Math.min(width, 1080) / 1080);
+  const scaledMin = minColWidth * (Math.min(width, height, 1080) / 1080);
   const gutterWidth = 50;
   return Math.min(7, Math.max(1, Math.floor((width - gutterWidth) / scaledMin)));
 }
 
-/** The schedule's column count: the configured days, or as many as fit the module's width. */
-export function scheduleColumnCount(config: Pick<FullscreenCalendarConfig, 'scheduleDaysToShow' | 'density'>, width: number): number {
-  return config.scheduleDaysToShow > 0 ? config.scheduleDaysToShow : autoScheduleDays(width, config.density);
+/** The schedule's column count: the configured days, or as many as fit the module's width. The least
+ *  width of a column follows the short side, as the type in it does, so a 960x540 wall shows the days a 1920x1080 one shows. */
+export function scheduleColumnCount(config: Pick<FullscreenCalendarConfig, 'scheduleDaysToShow' | 'density'>, width: number, height: number): number {
+  return config.scheduleDaysToShow > 0 ? config.scheduleDaysToShow : autoScheduleDays(width, height, config.density);
 }
 
 /**

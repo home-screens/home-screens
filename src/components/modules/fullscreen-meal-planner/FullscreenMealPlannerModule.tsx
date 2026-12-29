@@ -77,7 +77,8 @@ export default function FullscreenMealPlannerModule({
 
   // ── Scale system ──
   const { containerRef, dims } = useFullscreenDims();
-  const dotsWidth = useRotation()?.dotsWidth ?? 0;
+  const rotation = useRotation();
+  const dotsWidth = rotation?.dotsWidth ?? 0;
 
   // ── Theme ──
   const theme = getThemeTokens(config.theme ?? fullscreenTheme);
@@ -216,7 +217,7 @@ export default function FullscreenMealPlannerModule({
     photoBackdrop: !!backdropUrl,
     interactive,
     fitFloored: fitSettled && fit <= FIT_MIN_FACTOR,
-    footPad: (own, corners) => footPadding(own, dims.w, dotsWidth, corners),
+    footPad: (own, corners) => footPadding(own, dims.w, dotsWidth, corners, rotation?.dotsClear),
   };
 
   return (

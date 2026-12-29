@@ -25,6 +25,15 @@ export function paginationDotsWidth(screenCount: number): number {
   return Math.max(row, PAGINATION_PROGRESS_W_PX);
 }
 
+/**
+ * How large the dots are drawn. Finger-sized on every wall that is touched;
+ * on one nobody touches, a wall smaller than 1080 px across its short side
+ * scales them with the rest of the screen.
+ */
+export function paginationScale(displayW: number, displayH: number, touch: boolean): number {
+  return touch ? 1 : Math.min(1, Math.min(displayW, displayH) / 1080);
+}
+
 /** One display's effective value: its own override, else the shared default. */
 export function displayShowsPaginationDots(
   settings: Pick<GlobalSettings, 'showPaginationDots'>,

@@ -108,7 +108,7 @@ describe('MultiWeekGridView', () => {
 });
 
 describe('the multi-week grid in the view table', () => {
-  const ctx = { today, t: ((k: string) => k) as never, locale: 'en-US', scaleWidth: 1080 };
+  const ctx = { today, t: ((k: string) => k) as never, locale: 'en-US', scaleWidth: 1080, scaleHeight: 1920 };
 
   it('titles the weeks it draws and moves with the arrows', () => {
     const cfg = { ...config, weeksToShow: 2 };
@@ -117,7 +117,7 @@ describe('the multi-week grid in the view table', () => {
   });
 
   it('scopes its window to whole weeks from the week start', () => {
-    const win = VIEW_TRAITS['multi-week'].legendWindow({ today, weekStartsOn: 1, config: { ...config, weeksToShow: 3 }, scaleWidth: 1080 });
+    const win = VIEW_TRAITS['multi-week'].legendWindow({ today, weekStartsOn: 1, config: { ...config, weeksToShow: 3 }, scaleWidth: 1080, scaleHeight: 1920 });
     expect(win.start).toEqual(new Date(2026, 11, 21));
     expect(win.end).toEqual(new Date(2027, 0, 11));
   });

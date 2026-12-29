@@ -51,6 +51,8 @@ export interface RadarCanvasProps {
   latestOnly?: boolean;
   /** Replaces the white centre dot when given. */
   marker?: ReactNode;
+  /** Scale of the time label and the frame dots, for a map drawn on a small wall. Default 1. */
+  chromeScale?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -175,6 +177,7 @@ export default function RadarCanvas({
   refreshIntervalMs,
   latestOnly = false,
   marker,
+  chromeScale = 1,
   className,
   style,
 }: RadarCanvasProps) {
@@ -438,7 +441,11 @@ export default function RadarCanvas({
       {showTimestamp && currentFrame && (
         /* No font class on purpose: the chip takes the host's font (the module's Style font from ModuleWrapper). */
         <div
-          className="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded z-10 tabular-nums"
+          className="absolute bg-black/60 text-white z-10 tabular-nums"
+          style={{
+            top: 8 * chromeScale, left: 8 * chromeScale, padding: `${4 * chromeScale}px ${8 * chromeScale}px`,
+            borderRadius: 4 * chromeScale, fontSize: 12 * chromeScale, lineHeight: 4 / 3,
+          }}
           data-testid="rain-map-timestamp"
         >
           {formatFrameTime(currentFrame.time, nowMs, t, locale)}
@@ -453,19 +460,19 @@ export default function RadarCanvas({
       </div>
 
       {showTimeline && currentFrame && frames.length > 1 && (
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10" data-testid="rain-map-timeline">
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center z-10" style={{ bottom: 8 * chromeScale, gap: 4 * chromeScale }} data-testid="rain-map-timeline">
           {frames.map((frame, i) => {
             const isNowcast = i >= pastCount;
             const isCurrent = i === displayIndex;
             return (
-              // Every dot sits in a fixed 8px box so the active dot growing
+              // Every dot sits in a fixed box so the active dot growing
               // never shifts the row (the dots used to bounce on each frame).
-              <div key={frame.time} className="flex items-center justify-center" style={{ width: 8, height: 8 }}>
+              <div key={frame.time} className="flex items-center justify-center" style={{ width: 8 * chromeScale, height: 8 * chromeScale }}>
                 <div
                   className="rounded-full"
                   style={{
-                    width: isCurrent ? 8 : 5,
-                    height: isCurrent ? 8 : 5,
+                    width: (isCurrent ? 8 : 5) * chromeScale,
+                    height: (isCurrent ? 8 : 5) * chromeScale,
                     backgroundColor: isCurrent
                       ? '#ffffff'
                       : isNowcast

@@ -3,6 +3,7 @@ import {
   displayShowsPaginationDots,
   paginationDotDefaultsInUse,
   paginationDotsWidth,
+  paginationScale,
   showsPaginationDots,
 } from '@/lib/pagination-dots';
 
@@ -21,6 +22,15 @@ describe('paginationDotsWidth', () => {
     expect(paginationDotsWidth(8)).toBe(420);
     expect(paginationDotsWidth(10)).toBe(524);
     expect(paginationDotsWidth(11)).toBe(200);
+  });
+});
+
+describe('paginationScale', () => {
+  it('shrinks the dots only on a small wall nobody touches', () => {
+    expect(paginationScale(960, 540, false)).toBe(0.5);
+    expect(paginationScale(960, 540, true)).toBe(1);
+    expect(paginationScale(1080, 1920, false)).toBe(1);
+    expect(paginationScale(3840, 2160, false)).toBe(1);
   });
 });
 

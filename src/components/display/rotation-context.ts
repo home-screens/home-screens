@@ -29,6 +29,8 @@ export interface RotationState {
    * share the foot of the screen with them. Absent where none are drawn.
    */
   dotsWidth?: number;
+  /** The bottom padding that lifts words clear of the dots, where they are drawn smaller than `PAGINATION_CLEAR_PX` allows for. */
+  dotsClear?: number;
   /** A sideways swipe leads to another screen: swiping is on and there is one to go to. */
   swipeChangesScreen?: boolean;
 }
