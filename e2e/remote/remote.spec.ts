@@ -273,6 +273,22 @@ test('the brightness slider starts from what the display reports, or the no-valu
   await expect(page.getByRole('slider')).toBeDisabled();
 });
 
+test('the brightness slider is tall enough for a finger, and a touch beside the track still moves it', async ({ page, request }) => {
+  await putConfig(request, twoDisplays({ id: 'tkit', name: 'Touch Kitchen' }, { id: 'tmain', name: 'Touch Main' }));
+  await drainCommands(request, 'tkit');
+  await postHeartbeat(request, { display: 'tkit', brightness: 40 });
+  await page.goto('/remote');
+  await page.getByRole('button', { name: 'Touch Kitchen', exact: true }).click();
+
+  const slider = page.getByRole('slider');
+  await expect(slider).toHaveValue('40');
+  const box = (await slider.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // Near the top edge of the slider, well off the 8px track in its middle.
+  await page.mouse.click(box.x + box.width / 2, box.y + 4);
+  await expect(slider).toHaveValue('50');
+});
+
 test('a sleep that no display confirms reverts and says the display did not respond', async ({ page, request }) => {
   await putConfig(request, twoDisplays({ id: 'rvkit', name: 'Revert Kitchen' }, { id: 'rvmain', name: 'Revert Main' }));
   await drainCommands(request, 'rvkit');

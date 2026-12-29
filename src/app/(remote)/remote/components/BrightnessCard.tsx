@@ -75,26 +75,35 @@ export default function BrightnessCard({ reported, disabled, onSent, onNoConfirm
         </span>
       </div>
 
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={sliderValue}
-        disabled={disabled}
-        onChange={(e) => sendBrightness(Number(e.target.value))}
-        className="w-full h-2 rounded-full appearance-none cursor-pointer disabled:cursor-default
-          [&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-hs-border-strong
-          [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-[22px] [&::-webkit-slider-thumb]:h-[22px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.3)] [&::-webkit-slider-thumb]:-mt-[7px]
-          [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-hs-border-strong
-          [&::-moz-range-thumb]:w-[22px] [&::-moz-range-thumb]:h-[22px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
-        style={{
-          background: known
-            ? `linear-gradient(to right, ${REMOTE_ACCENT} ${sliderValue}%, var(--hs-border-strong) ${sliderValue}%)`
-            : 'var(--hs-border-strong)',
-        }}
-        aria-label={known ? t('brightnessCard.valueAriaLabel', { percent: shown }) : t('brightnessCard.unknownAriaLabel')}
-      />
+      {/* A finger needs more than the track's own height to land on, so the
+          slider is as tall as a button and the track is drawn inside it. The
+          margins give the card back its height. */}
+      <div className="relative h-11 -my-[18px]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full pointer-events-none"
+          style={{
+            background: known
+              ? `linear-gradient(to right, ${REMOTE_ACCENT} ${sliderValue}%, var(--hs-border-strong) ${sliderValue}%)`
+              : 'var(--hs-border-strong)',
+          }}
+        />
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={sliderValue}
+          disabled={disabled}
+          onChange={(e) => sendBrightness(Number(e.target.value))}
+          className="absolute inset-0 w-full h-11 m-0 bg-transparent appearance-none cursor-pointer disabled:cursor-default touch-pan-y
+            [&::-webkit-slider-runnable-track]:h-11 [&::-webkit-slider-runnable-track]:bg-transparent
+            [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.3)] [&::-webkit-slider-thumb]:mt-2
+            [&::-moz-range-track]:h-11 [&::-moz-range-track]:bg-transparent
+            [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
+          aria-label={known ? t('brightnessCard.valueAriaLabel', { percent: shown }) : t('brightnessCard.unknownAriaLabel')}
+        />
+      </div>
     </div>
   );
 }
