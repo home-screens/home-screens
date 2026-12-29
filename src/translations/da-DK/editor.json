@@ -3327,6 +3327,8 @@
         "connecting": "Prøver at få forbindelse…",
         "lastOpenedLabel": "Sidst åbnet uden for hjemmet",
         "notOpenedYet": "Ikke siden Home Screens sidst startede",
+        "privateLabel": "Privat forbindelse",
+        "privateBody": "Jeres forbindelse er krypteret, så fremmede ikke kan kigge med. Med en opdateret telefon eller browser er den også bygget til at modstå fremtidens kvantecomputere. Ingen udvikler hos Home Screens kan dekryptere eller læse jeres sikkerhedskopier eller notifikationer. Kun I har nøglerne.",
         "signInPaused": "Login via jeres adresse er sat på pause til kl. {time}"
       },
       "away": {

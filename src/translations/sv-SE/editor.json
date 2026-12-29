@@ -3327,6 +3327,8 @@
         "connecting": "Försöker ansluta…",
         "lastOpenedLabel": "Senast öppnad utanför hemmet",
         "notOpenedYet": "Inte sedan Home Screens senast startade",
+        "privateLabel": "Privat anslutning",
+        "privateBody": "Anslutningen är krypterad, så att främlingar inte kan snoka i den. Med en uppdaterad telefon eller webbläsare är den också byggd för att stå emot framtidens kvantdatorer. Ingen utvecklare av Home Screens kan dekryptera eller läsa era säkerhetskopior eller aviseringar. Bara ni har nycklarna.",
         "signInPaused": "Inloggning via din adress är pausad till {time}"
       },
       "away": {

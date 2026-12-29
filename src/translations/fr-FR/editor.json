@@ -3327,6 +3327,8 @@
         "connecting": "Connexion en cours…",
         "lastOpenedLabel": "Dernière ouverture hors de la maison",
         "notOpenedYet": "Aucune depuis le dernier démarrage de Home Screens",
+        "privateLabel": "Connexion privée",
+        "privateBody": "Votre connexion est chiffrée, pour que personne ne puisse l’espionner. Avec un téléphone ou un navigateur à jour, elle est aussi conçue pour résister aux futurs ordinateurs quantiques. Aucun développeur de Home Screens ne peut déchiffrer ni lire vos sauvegardes ou vos notifications. Vous seul avez les clés.",
         "signInPaused": "Connexion via votre adresse en pause jusqu’à {time}"
       },
       "away": {

@@ -3327,6 +3327,8 @@
         "connecting": "Tentativo di connessione…",
         "lastOpenedLabel": "Ultima apertura da fuori casa",
         "notOpenedYet": "Nessuna dall'ultimo avvio di Home Screens",
+        "privateLabel": "Connessione privata",
+        "privateBody": "La tua connessione è cifrata, così gli estranei non possono spiarla. Con un telefono o un browser aggiornato, è fatta per resistere anche ai futuri computer quantistici. Nessuno sviluppatore di Home Screens può decifrare o leggere i tuoi backup o le tue notifiche. Solo tu hai le chiavi.",
         "signInPaused": "L'accesso con password tramite il tuo indirizzo è in pausa fino alle ore {time}"
       },
       "away": {

@@ -3330,6 +3330,8 @@
         "connecting": "Tentando conectar…",
         "lastOpenedLabel": "Último acesso fora de casa",
         "notOpenedYet": "Nenhum desde que o Home Screens iniciou pela última vez",
+        "privateLabel": "Conexão privada",
+        "privateBody": "Sua conexão é criptografada, para que estranhos não consigam espionar. Com um celular ou navegador atualizado, ela também é feita para resistir aos computadores quânticos do futuro. Nenhum desenvolvedor do Home Screens consegue descriptografar ou ler seus backups ou notificações. Só você tem as chaves.",
         "signInPaused": "O login pelo seu endereço está em pausa até {time}"
       },
       "away": {

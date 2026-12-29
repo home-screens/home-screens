@@ -3327,6 +3327,8 @@
         "connecting": "Bezig met verbinden…",
         "lastOpenedLabel": "Laatst buitenshuis geopend",
         "notOpenedYet": "Niet sinds Home Screens voor het laatst is gestart",
+        "privateLabel": "Privéverbinding",
+        "privateBody": "Je verbinding is versleuteld, zodat vreemden niet kunnen meekijken. Met een bijgewerkte telefoon of browser is ze ook gemaakt om toekomstige kwantumcomputers te weerstaan. Geen enkele ontwikkelaar van Home Screens kan je back-ups of meldingen ontsleutelen of lezen. Alleen jij hebt de sleutels.",
         "signInPaused": "Aanmelden via je adres is gepauzeerd tot {time}"
       },
       "away": {

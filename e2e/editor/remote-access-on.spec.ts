@@ -107,6 +107,7 @@ test('turning on walks the real steps and ends at "on", with the address, and no
   await expect(page.getByTestId('remote-access-right-now')).toHaveAttribute('data-link', 'connected', { timeout: 15_000 });
   await expect(page.getByTestId('remote-access-right-now')).toContainText('Connected since today');
   await expect(page.getByTestId('remote-access-last-opened')).toContainText('Not since Home Screens last started');
+  await expect(page.getByTestId('remote-access-private')).toContainText('Private connection');
   await expect(page.getByRole('switch', { name: 'Remote access' })).toBeChecked();
   await expect(page.locator(SWITCH_PART).getByRole('switch')).toBeVisible();
 

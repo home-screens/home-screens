@@ -3327,6 +3327,8 @@
         "connecting": "Verbindung wird aufgebaut…",
         "lastOpenedLabel": "Zuletzt von unterwegs geöffnet",
         "notOpenedYet": "Noch nicht, seit Home Screens zuletzt gestartet wurde",
+        "privateLabel": "Private Verbindung",
+        "privateBody": "Eure Verbindung ist verschlüsselt, damit Fremde nicht mitlesen können. Mit einem aktuellen Handy oder Browser ist sie auch dafür gebaut, künftigen Quantencomputern standzuhalten. Niemand, der Home Screens entwickelt, kann eure Backups oder Mitteilungen entschlüsseln oder lesen. Nur ihr habt die Schlüssel.",
         "signInPaused": "Anmelden über eure Adresse pausiert bis {time}"
       },
       "away": {

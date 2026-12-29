@@ -3327,6 +3327,8 @@
         "connecting": "Trying to connect…",
         "lastOpenedLabel": "Last opened away from home",
         "notOpenedYet": "Not since Home Screens last started",
+        "privateLabel": "Private connection",
+        "privateBody": "Your connection is encrypted, so strangers can't snoop on it. With an up-to-date phone or browser, it's built to stand up to future quantum computers too. No Home Screens developer can decrypt or read your backups or notifications. Only you hold the keys.",
         "signInPaused": "Signing in through your address is paused until {time}"
       },
       "away": {

@@ -159,9 +159,9 @@ export function RightNow({ access, t }: { access: Linked['access']; t: Translate
 
 /**
  * Under the address in the page's top card. While the address is open: the
- * family remote's address, when it was last opened from outside, and the
- * switch that closes it for a while. While it is off: what turning it on
- * again does, or why that cannot be done.
+ * family remote's address, when it was last opened from outside, how what
+ * travels is protected, and the switch that closes it for a while. While it is
+ * off: what turning it on again does, or why that cannot be done.
  */
 export function AddressRows({ linked, view, t, tCore, busy, fromOutside, pausedHint, blockedHint, onSwitch }: {
   linked: Linked;
@@ -231,6 +231,10 @@ export function AddressRows({ linked, view, t, tCore, busy, fromOutside, pausedH
           </div>
         )}
         {lastOpened}
+        <div data-testid="remote-access-private">
+          <p className={label}>{t(`${PAGE}.rows.privateLabel`)}</p>
+          <FieldHint className="max-w-[62ch]">{t(`${PAGE}.rows.privateBody`)}</FieldHint>
+        </div>
         <div className="flex items-center justify-between gap-3" data-field-id="remoteAccess.switch">
           <div className="min-w-0">
             <label htmlFor="remote-access-switch" className={label}>{t(`${PAGE}.switch.label`)}</label>

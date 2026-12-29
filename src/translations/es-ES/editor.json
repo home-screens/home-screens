@@ -3345,6 +3345,8 @@
         "connecting": "Intentando conectar…",
         "lastOpenedLabel": "Última vez que se abrió fuera de casa",
         "notOpenedYet": "Ninguna desde que Home Screens arrancó por última vez",
+        "privateLabel": "Conexión privada",
+        "privateBody": "Tu conexión está cifrada para que ningún extraño pueda espiarla. Con un móvil o navegador actualizado, también está preparada para resistir a los ordenadores cuánticos del futuro. Ningún desarrollador de Home Screens puede descifrar ni leer tus copias de seguridad ni tus notificaciones. Solo tú tienes las claves.",
         "signInPaused": {
           "one": "El inicio de sesión a través de tu dirección está en pausa hasta la {time}",
           "other": "El inicio de sesión a través de tu dirección está en pausa hasta las {time}"

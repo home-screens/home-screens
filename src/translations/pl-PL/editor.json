@@ -3403,6 +3403,8 @@
         "connecting": "Próba połączenia…",
         "lastOpenedLabel": "Ostatnie otwarcie poza domem",
         "notOpenedYet": "Ani razu od ostatniego uruchomienia Home Screens",
+        "privateLabel": "Prywatne połączenie",
+        "privateBody": "Twoje połączenie jest szyfrowane, więc nikt obcy go nie podejrzy. Na aktualnym telefonie lub w aktualnej przeglądarce jest też zaprojektowane tak, by oprzeć się przyszłym komputerom kwantowym. Żaden twórca Home Screens nie może odszyfrować ani przeczytać twoich kopii zapasowych ani powiadomień. Tylko ty masz klucze.",
         "signInPaused": "Logowanie przez twój adres jest wstrzymane do {time}"
       },
       "away": {
