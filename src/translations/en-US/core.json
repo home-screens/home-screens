@@ -1187,5 +1187,9 @@
     "noteFrom": "New note from {name}",
     "drawing": "A drawing",
     "timerWaiting": "Waiting for a tap"
+  },
+  "hubName": {
+    "label": "Hub name",
+    "help": "What the hub is called on phones and the website. If your family has more than one hub, give each its own name so you can tell them apart."
   }
 }

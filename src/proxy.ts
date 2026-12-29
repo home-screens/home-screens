@@ -191,6 +191,8 @@ const PROTECTED_GET_ROUTES = [
   // What a wall is showing, for the phone's "On the wall now" card.
   '/api/art',
   '/api/system/backups',
+  // What the hub is called, for the phone's and the editor's box to show.
+  '/api/hub-name',
   // The earlier saves list: when the screens were saved and how much is in each.
   '/api/config/saves',
   '/api/system/changelog',

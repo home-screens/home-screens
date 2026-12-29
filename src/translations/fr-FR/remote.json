@@ -744,7 +744,6 @@
     "system": {
       "heading": "Système",
       "errorFailedToLoad": "Impossible de charger ces informations. Vérifie que Home Screens est allumé et réessaie.",
-      "hostLabel": "Nom sur le réseau",
       "uptimeLabel": "Temps de fonctionnement",
       "memoryLabel": "Mémoire",
       "diskLabel": "Disque"

@@ -1260,6 +1260,13 @@ export interface GlobalSettings {
    */
   artHidden?: string[];
   /**
+   * What the family calls this Home Screens
+   *
+   * Phones and the website show this name. Unset means the main display's name, or the computer's name on the
+   * network while there are no displays. Adding the first display writes down the name in use, so the home keeps it.
+   */
+  homeName?: string;
+  /**
    * How long each screen shows before the next one, in milliseconds. `0` turns automatic rotation
    * off: the display stays on a screen until someone taps, swipes or sends it somewhere
    *

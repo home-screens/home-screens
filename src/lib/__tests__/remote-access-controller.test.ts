@@ -42,6 +42,10 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     standingAsks: 0,
     unlinked: [] as string[],
     cutOffs: [] as string[],
+    renames: [] as string[],
+    rename: null as ServiceFailure | null,
+    /** How the made-up service tidies a name it is sent. */
+    keeps: (label: string) => label,
     cancelled: [] as string[],
     cutOff: { ok: true } as Awaited<ReturnType<RemoteService['cutOff']>>,
     notes: [] as string[],
@@ -71,6 +75,13 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
     async unlink(hubKey) {
       state.unlinked.push(hubKey);
       return state.unlink;
+    },
+    async rename(_hubKey, label) {
+      state.renames.push(label);
+      if (state.rename) return state.rename;
+      const kept = state.keeps(label);
+      if (state.standing.ok) state.standing = { ...state.standing, label: kept };
+      return { ok: true, label: kept };
     },
     async setUp() {
       // From here on the service says it holds a line for this hub.
@@ -124,6 +135,70 @@ function rig(over: Partial<RemoteAccessDeps> = {}) {
 
 beforeEach(async () => {
   await fs.rm(FILE(), { force: true });
+});
+
+describe('a home that is renamed after it was linked', () => {
+  const linkedAs = async (label: string) => {
+    await saveHubLink({ hubKey: HUB_KEY, label, linkedAt: 0 });
+  };
+  const called = (label: string) => ({ ...NO_ADDRESS, label });
+
+  it('tells the service its name when the service has another, and shows the name the website shows', async () => {
+    await linkedAs('home-screens');
+    const { controller, state } = rig({ label: async () => 'Main display' });
+    state.standing = called('home-screens');
+    expect((await controller.facts()).linked?.label).toBe('Main display');
+    expect(state.renames).toEqual(['Main display']);
+    expect((await readRemoteAccess()).linked?.label).toBe('Main display');
+  });
+
+  it('says nothing while the two agree, or while the service says no name at all', async () => {
+    await linkedAs('Kitchen');
+    const { controller, state, pass } = rig();
+    state.standing = called('Kitchen');
+    await controller.facts();
+    state.standing = NO_ADDRESS;
+    await pass(11);
+    expect((await controller.facts()).linked?.label).toBe('Kitchen');
+    expect(state.renames).toEqual([]);
+  });
+
+  it('does not say a name again that the service answered and keeps a little differently', async () => {
+    await linkedAs('home-screens');
+    const { controller, state, pass } = rig({ label: async () => 'The Smiths!' });
+    state.standing = called('home-screens');
+    state.keeps = (label) => label.replace('!', '');
+    for (let n = 0; n < 4; n++) {
+      expect((await controller.facts()).linked?.label).toBe('The Smiths');
+      await pass(11);
+    }
+    expect(state.renames).toEqual(['The Smiths!']);
+  });
+
+  it('goes on under the old name when the service does not take the new one, and says it again later', async () => {
+    await linkedAs('home-screens');
+    const { controller, state, pass } = rig({ label: async () => 'Main display' });
+    state.standing = called('home-screens');
+    state.rename = { ok: false, reason: 'refused', status: 404, code: 'request.notFound' };
+    for (let n = 0; n < 3; n++) {
+      const facts = await controller.facts();
+      expect(facts.linked).toMatchObject({ label: 'home-screens', reachable: true, step: 'chooseAddress' });
+      await pass(11);
+    }
+    expect(state.renames).toEqual(['Main display']);
+    state.rename = null;
+    await pass(15 * 60);
+    expect((await controller.facts()).linked?.label).toBe('Main display');
+    expect(state.renames).toEqual(['Main display', 'Main display']);
+  });
+
+  it('still hears where it stands when its own name cannot be read', async () => {
+    await linkedAs('home-screens');
+    const { controller, state } = rig({ label: async () => { throw new Error('no settings'); } });
+    state.standing = called('home-screens');
+    expect((await controller.facts()).linked).toMatchObject({ label: 'home-screens', reachable: true });
+    expect(state.renames).toEqual([]);
+  });
 });
 
 describe('linking a hub', () => {

@@ -146,21 +146,59 @@ describe('SettingsSheet: the grown-up code wait', () => {
 });
 
 
-describe('SettingsSheet: name on the network', () => {
-  const DOCKER = { install: 'docker', selfUpdate: false, restartApp: true, restartDevice: false, systemSettings: false, hubScreen: false };
-  const DEVICE = { install: 'device', selfUpdate: true, restartApp: true, restartDevice: true, systemSettings: true, hubScreen: true };
+describe('SettingsSheet: the hub name', () => {
+  const answering = (saved: { name: string }) => async (url: string, init?: RequestInit) => {
+    if (url === '/api/system/stats') return json(mocks.stats);
+    if (url === '/api/hub-name') {
+      if (init?.method === 'PUT') saved.name = JSON.parse(String(init.body)).name;
+      return json({ name: saved.name, unnamed: 'Main display' });
+    }
+    return json({ ok: true });
+  };
 
-  it("shows the computer's name where Home Screens owns it", async () => {
-    mocks.stats = { ...statsPayload(null), capabilities: DEVICE };
+  it('says what the hub is called, and no longer the name of the computer on the network', async () => {
+    mocks.editorFetch.mockImplementation(answering({ name: 'The Smiths' }));
     await renderSheet();
-    expect(screen.getByText(enUSRemote.settingsSheet.system.hostLabel)).toBeTruthy();
-    expect(screen.getByText('home-screens')).toBeTruthy();
+    const row = screen.getByTestId('hub-name-row');
+    expect(row.textContent).toContain(enUSCore.hubName.label);
+    expect(row.textContent).toContain('The Smiths');
+    expect(screen.queryByText('home-screens')).toBeNull();
   });
 
-  it("leaves out a container's own name, which is not what the home network calls the computer", async () => {
-    mocks.stats = { ...statsPayload(null), os: { ...statsPayload(null).os, hostname: '3ca1742baa04' }, capabilities: DOCKER };
+  it('opens a box with the name in it and saves what was typed', async () => {
+    const saved = { name: 'The Smiths' };
+    mocks.editorFetch.mockImplementation(answering(saved));
     await renderSheet();
-    expect(screen.queryByText(enUSRemote.settingsSheet.system.hostLabel)).toBeNull();
-    expect(screen.queryByText('3ca1742baa04')).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByTestId('hub-name-row')); });
+    const sheet = within(screen.getByTestId('hub-name-sheet'));
+    expect(sheet.getByText(enUSCore.hubName.help)).toBeTruthy();
+    const box = sheet.getByRole('textbox') as HTMLInputElement;
+    expect(box.value).toBe('The Smiths');
+    expect(box.maxLength).toBe(40);
+
+    fireEvent.change(box, { target: { value: 'Cabin' } });
+    await act(async () => { fireEvent.click(sheet.getByRole('button', { name: enUSCore.actions.save })); });
+    expect(saved.name).toBe('Cabin');
+    expect(screen.queryByTestId('hub-name-sheet')).toBeNull();
+    expect(screen.getByTestId('hub-name-row').textContent).toContain('Cabin');
+  });
+
+  it('keeps the box open and says so when the name did not save', async () => {
+    mocks.editorFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === '/api/system/stats') return json(mocks.stats);
+      if (url === '/api/hub-name') return init?.method === 'PUT' ? json({ error: 'no' }, 500) : json({ name: 'The Smiths', unnamed: 'Main display' });
+      return json({ ok: true });
+    });
+    await renderSheet();
+    await act(async () => { fireEvent.click(screen.getByTestId('hub-name-row')); });
+    const sheet = within(screen.getByTestId('hub-name-sheet'));
+    await act(async () => { fireEvent.click(sheet.getByRole('button', { name: enUSCore.actions.save })); });
+    expect(screen.getByTestId('hub-name-sheet')).toBeTruthy();
+    expect(screen.getByTestId('hub-name-row').textContent).toContain('The Smiths');
+  });
+
+  it('leaves the row out until the hub has said its name', async () => {
+    await renderSheet();
+    expect(screen.queryByTestId('hub-name-row')).toBeNull();
   });
 });

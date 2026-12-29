@@ -1,3 +1,4 @@
+import os from 'os';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { readConfig, updateConfigAtomic, configRevision } from '@/lib/config';
@@ -22,6 +23,7 @@ import { hasEditorSession } from '@/lib/auth';
 import { maybeSendBeacon } from '@/lib/telemetry';
 import { validateConfigForWrite } from '@/lib/config-validation';
 import { repairConfigShape } from '@/lib/config-repair';
+import { keepHomeName } from '@/lib/home-name';
 import { getLatestSchemaVersion, migrateUp } from '@/lib/migrations';
 import type { ScreenConfiguration } from '@/types/config';
 import { logger } from '@/lib/logger';
@@ -176,6 +178,9 @@ async function saveConfig(request: NextRequest, config: ScreenConfiguration): Pr
           seen.conflict = drawn;
           return latest;
         }
+        // The home keeps its name when its first display is added. The
+        // editor takes the answer in place of its own copy.
+        saved = keepHomeName(latest, saved, os.hostname());
         return saved;
       });
     }

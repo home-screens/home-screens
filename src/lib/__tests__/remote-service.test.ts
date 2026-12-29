@@ -129,12 +129,26 @@ describe('a linked hub', () => {
   it('asks where it stands with its key as the bearer', async () => {
     const { service, fetchImpl } = serviceAnswering(() => json(STANDING));
     expect(await service.hubStanding(HUB_KEY)).toEqual({
-      ok: true, subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null, renewCertificateAt: null,
+      ok: true, label: 'Kitchen', subscribed: true, address: 'https://smith.example', next: 'setUp', setUp: false, website: 'https://account.example', nextUrl: null, helper: null, renewCertificateAt: null,
     });
     expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub', {
       method: 'GET',
       headers: { Accept: 'application/json', Authorization: `Bearer ${HUB_KEY}` },
     });
+  });
+
+  it('says what the family calls it now, and hears the name the service keeps', async () => {
+    const { service, fetchImpl } = serviceAnswering(() => json({ label: 'The Smiths' }));
+    expect(await service.rename(HUB_KEY, 'The Smiths!')).toEqual({ ok: true, label: 'The Smiths' });
+    expect(fetchImpl).toHaveBeenCalledWith('https://api.example/v1/hub/label', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${HUB_KEY}` },
+      body: JSON.stringify({ label: 'The Smiths!' }),
+    });
+    for (const odd of [{}, { label: '' }, { label: 7 }]) {
+      expect(await serviceAnswering(() => json(odd)).service.rename(HUB_KEY, 'x')).toEqual({ ok: false, reason: 'unreachable' });
+    }
+    expect((await serviceAnswering(() => json({ ...STANDING, label: 7 })).service.hubStanding(HUB_KEY))).toMatchObject({ label: null });
   });
 
   it('keeps only where an address is, never a path or a question after it', async () => {

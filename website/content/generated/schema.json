@@ -8181,6 +8181,15 @@
           "description": "Paintings the household does not want to see again"
         },
         {
+          "name": "homeName",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "string"
+          },
+          "description": "What the family calls this Home Screens"
+        },
+        {
           "name": "rotationIntervalMs",
           "optional": false,
           "type": {
@@ -12673,6 +12682,19 @@
         {
           "method": "GET",
           "access": "display"
+        }
+      ]
+    },
+    {
+      "path": "/api/hub-name",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        },
+        {
+          "method": "PUT",
+          "access": "session"
         }
       ]
     },

@@ -490,18 +490,25 @@ export function addressWords(address: string): string {
   return address.replace(/^https?:\/\//, '').replace(/\/+$/, '');
 }
 
-const MAX_LABEL_LENGTH = 40;
+/** The most letters a Home Screens' name has, here and on the service. */
+export const MAX_LABEL_LENGTH = 40;
+
+/** A name as one short plain line, tidied the same way the service does, so the name the page says will appear is the name that appears. */
+export function tidyLabel(name: unknown): string {
+  if (typeof name !== 'string') return '';
+  return name.replaceAll(/[\p{Cc}\p{Cf}<>]/gu, ' ').replaceAll(/\s+/g, ' ').trim().slice(0, MAX_LABEL_LENGTH).trim();
+}
 
 /**
- * What this Home Screens calls itself on the website: its main display's
- * name, or the computer's name on the network when it has no displays, made
- * one short plain line the same way the service does, so the name the page
- * says will appear is the name that appears.
+ * What this Home Screens is called when the family has given it no name of
+ * its own (`homeNameOf` in `home-name.ts` asks that first): its main
+ * display's name, or the computer's name on the network when it has no
+ * displays.
  */
 export function hubLabel(displays: ReadonlyArray<{ id: string; name?: string }> | undefined, hostName: string): string {
   const main = displays?.find((display) => display.id === 'main') ?? displays?.[0];
   for (const candidate of [main?.name, hostName]) {
-    const label = (candidate ?? '').replaceAll(/[\p{Cc}\p{Cf}<>]/gu, ' ').replaceAll(/\s+/g, ' ').trim().slice(0, MAX_LABEL_LENGTH).trim();
+    const label = tidyLabel(candidate);
     if (label) return label;
   }
   return 'Home Screens';

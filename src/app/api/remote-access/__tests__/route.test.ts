@@ -186,8 +186,9 @@ describe('GET /api/remote-access', () => {
     });
     expect(text).not.toContain(HUB_KEY);
     expect(text).not.toContain('hsk_');
-    // The hub asked the service, with the key as the bearer.
-    expect(asked).toEqual([{ path: '/v1/hub', auth: `Bearer ${HUB_KEY}` }]);
+    // The hub asked the service, with the key as the bearer, and then told it
+    // its name: the service called it "Kitchen" and this computer is not called that.
+    expect(asked).toEqual([{ path: '/v1/hub', auth: `Bearer ${HUB_KEY}` }, { path: '/v1/hub/label', auth: `Bearer ${HUB_KEY}` }]);
   });
 
   it('can be read from outside the home, and says that is where it was read from', async () => {

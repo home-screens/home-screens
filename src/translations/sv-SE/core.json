@@ -1187,5 +1187,9 @@
     "noteFrom": "Ny lapp från {name}",
     "drawing": "En teckning",
     "timerWaiting": "Väntar på ett tryck"
+  },
+  "hubName": {
+    "label": "Hubbens namn",
+    "help": "Så heter hubben på telefoner och på webbplatsen. Om din familj har mer än en hubb, ge var och en ett eget namn så att du kan skilja dem åt."
   }
 }

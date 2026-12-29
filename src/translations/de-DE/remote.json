@@ -744,7 +744,6 @@
     "system": {
       "heading": "System",
       "errorFailedToLoad": "Das konnte nicht geladen werden. Prüf, ob Home Screens an ist, und versuch es noch einmal.",
-      "hostLabel": "Name im Netzwerk",
       "uptimeLabel": "Laufzeit",
       "memoryLabel": "Speicher",
       "diskLabel": "Festplatte"

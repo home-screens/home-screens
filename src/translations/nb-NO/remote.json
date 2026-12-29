@@ -744,7 +744,6 @@
     "system": {
       "heading": "System",
       "errorFailedToLoad": "Kunne ikke laste inn dette. Sjekk at Home Screens er på, og prøv igjen.",
-      "hostLabel": "Navn på nettverket",
       "uptimeLabel": "Oppetid",
       "memoryLabel": "Minne",
       "diskLabel": "Disk"

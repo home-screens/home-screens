@@ -79,6 +79,8 @@ export type HeardNextStep = ServiceNextStep | 'other';
 
 export interface HubStanding {
   ok: true;
+  /** What the service calls this hub, on the website and in its emails. Absent or null when it did not say. */
+  label?: string | null;
   subscribed: boolean;
   /** The family's address, `https://smith.example`, once they have chosen one. */
   address: string | null;
@@ -124,6 +126,8 @@ export interface RemoteService {
   cancelLink(deviceCode: string): Promise<{ ok: true; cancelled: boolean } | ServiceFailure>;
   hubStanding(hubKey: string): Promise<HubStanding | ServiceFailure>;
   unlink(hubKey: string): Promise<{ ok: true } | ServiceFailure>;
+  /** Tells the service what the family calls this hub now. Answers the name as the service keeps it. */
+  rename(hubKey: string, label: string): Promise<{ ok: true; label: string } | ServiceFailure>;
   /**
    * Asks the service to make this hub's line. Refused with `hub.alreadySetUp` when it holds one: ask `rotate`.
    * `certificateFor` is the address this hub holds a certificate for. Refused with `hub.certificateNeeded` when it is to
@@ -307,6 +311,7 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch, co
       if (next !== null && typeof next !== 'string') return UNREACHABLE;
       return {
         ok: true,
+        label: typeof answer.json.label === 'string' ? answer.json.label : null,
         subscribed,
         // Only where it is, never a path or a question after it: the hub shows it and later asks for it.
         address: webOrigin(address),
@@ -323,6 +328,12 @@ export function createRemoteService(baseUrl: string, fetchImpl: ServiceFetch, co
     async unlink(hubKey) {
       const answer = await ask('POST', '/v1/hub/unlink', { hubKey });
       return answer.ok ? { ok: true } : answer;
+    },
+
+    async rename(hubKey, label) {
+      const answer = await ask('POST', '/v1/hub/label', { hubKey, body: { label } });
+      if (!answer.ok) return answer;
+      return typeof answer.json.label === 'string' && answer.json.label ? { ok: true, label: answer.json.label } : UNREACHABLE;
     },
 
     async setUp(hubKey, certificateFor, withoutRelays = false) {

@@ -744,7 +744,6 @@
     "system": {
       "heading": "Systeem",
       "errorFailedToLoad": "Dit kon niet worden geladen. Kijk of Home Screens aanstaat en probeer het opnieuw.",
-      "hostLabel": "Naam op het netwerk",
       "uptimeLabel": "Uptime",
       "memoryLabel": "Geheugen",
       "diskLabel": "Schijf"

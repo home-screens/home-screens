@@ -1187,5 +1187,9 @@
     "noteFrom": "Ny note fra {name}",
     "drawing": "En tegning",
     "timerWaiting": "Venter på et tryk"
+  },
+  "hubName": {
+    "label": "Hubbens navn",
+    "help": "Det hedder hubben på telefoner og på hjemmesiden. Hvis din familie har mere end én hub, så giv hver sit eget navn, så du kan kende dem fra hinanden."
   }
 }

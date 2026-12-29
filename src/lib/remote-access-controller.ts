@@ -14,8 +14,8 @@
  */
 
 import {
-  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, OPENS_ITSELF_FOR_MS, readRemoteAccess, saveHubLink,
-  savePendingLink, stillToOpen,
+  cancelPendingLink, endPendingLink, forgetHubLink, keyRefusalNow, noteKeyStanding, OPENS_ITSELF_FOR_MS, readRemoteAccess, saveHubLabel,
+  saveHubLink, savePendingLink, stillToOpen,
 } from './remote-access-data';
 import { createRemoteLine, type RemoteLineDeps } from './remote-access-line';
 import { linkedStepFrom, type LinkedStep, type RemoteAccessStatus } from './remote-access-view';
@@ -92,6 +92,8 @@ const SLOWEST_POLL_SECONDS = 60;
 const COLLECT_GRACE_MS = 10 * 60_000;
 /** How long an answer about where a linked hub stands is good for. */
 const STANDING_FRESH_MS = 10_000;
+/** How long a hub whose new name the service did not take waits before saying it again. */
+const RENAME_AGAIN_MS = 15 * 60_000;
 /** How often a hub whose key the service did not know asks again, until the service knows it or a day is up. */
 const KEY_REFUSED_ASK_MS = 15 * 60_000;
 /**
@@ -146,6 +148,14 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
    * again.
    */
   let held: string | null = null;
+  /**
+   * The name last sent to the service and the name it kept for it. The two
+   * tidy a name a little differently (an emoji cut in half, say), and a name
+   * the service has answered is not sent again for that.
+   */
+  let renamed: { hubKey: string; sent: string; kept: string } | null = null;
+  /** When a name the service did not take may be said again. */
+  let renameNotBefore = 0;
   /** One change at a time: two presses of a button must not ask for two codes. */
   let turn: Promise<unknown> = Promise.resolve();
 
@@ -320,6 +330,34 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
     }
   }
 
+  /**
+   * Keeps the service's name for this hub the family's own. The name was
+   * said once, when the hub was linked, so a home renamed since went on
+   * under its old name on the website and in every email. Nothing that goes
+   * wrong here may stop the hub hearing where it stands.
+   */
+  async function tellName(hubKey: string, theirs: string | null | undefined): Promise<void> {
+    try {
+      if (typeof theirs !== 'string' || !deps.service) return;
+      const mine = await deps.label();
+      let kept = theirs;
+      const answered = renamed?.hubKey === hubKey && renamed.sent === mine && renamed.kept === theirs;
+      if (mine && mine !== theirs && !answered && deps.now() >= renameNotBefore) {
+        const answer = await deps.service.rename(hubKey, mine);
+        if (answer.ok) {
+          renamed = { hubKey, sent: mine, kept: answer.label };
+          kept = answer.label;
+        } else {
+          renameNotBefore = deps.now() + RENAME_AGAIN_MS;
+        }
+      }
+      // The page says the name the website says.
+      await saveHubLabel(hubKey, kept);
+    } catch {
+      // The file could not be written or the name could not be read this once. The next answer tries again.
+    }
+  }
+
   async function resume(): Promise<void> {
     const file = await readRemoteAccess();
     // Waiting on a code needs the service. A hub that was on needs only its helper.
@@ -356,6 +394,7 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
           step: linkedStepFrom(answer.next), address: answer.address, website: answer.website, nextUrl: answer.nextUrl,
           helperStopsOn: answer.helper && helperIsOlderThan(answer.helper.oldest, helperVersion) ? answer.helper.until : null,
         };
+        await tellName(hubKey, answer.label);
         const step = linkedStepFrom(answer.next);
         await line.heard(hubKey, { subscribed: answer.subscribed, setUp: answer.setUp, ready: step === 'ready', address: answer.address });
         // An address that was open when the service lost track of this hub opens again by itself.
@@ -399,15 +438,16 @@ export function createRemoteAccessController(deps: RemoteAccessDeps): RemoteAcce
       if (!now) return { serviceConfigured, helper, ended: (await readRemoteAccess()).ended, linking: null, linked: null };
       // An address chosen a moment ago opens now, so the page never offers a button for what happens by itself.
       if (now.step === 'ready' && now.reachable && stillToOpen(file, deps.now())) await openAfterLinking();
-      // What the service said may have turned remote access off: read that again.
-      const access = (await readRemoteAccess()).access;
+      // What the service said may have turned remote access off, or it keeps this hub under a new name: read again.
+      const after = await readRemoteAccess();
+      const access = after.access;
       return {
         serviceConfigured,
         helper,
         ended: null,
         linking: null,
         linked: {
-          label: file.linked.label,
+          label: after.linked?.hubKey === file.linked.hubKey ? after.linked.label : file.linked.label,
           reachable: now.reachable,
           keyRefused: now.keyRefused,
           step: now.step,

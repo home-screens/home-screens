@@ -299,6 +299,15 @@ export async function saveHubLink({ opensItself = false, ...linked }: Pick<HubLi
   await store.updateAtomic(() => ({ linking: null, linked: { ...linked, ...KEY_KNOWN, opensItself }, ended: null, access: null }));
 }
 
+/** The service keeps this hub under another name now. Nothing changes for any other key. */
+export async function saveHubLabel(hubKey: string, label: string): Promise<void> {
+  await store.updateAtomic((before) => {
+    const file = clean(before);
+    if (file.linked?.hubKey !== hubKey || file.linked.label === label) return before;
+    return { ...file, linked: { ...file.linked, label } };
+  });
+}
+
 /**
  * The link with this long code is over without a key. Answers false, and
  * changes nothing, when that code is no longer the one being waited on (a

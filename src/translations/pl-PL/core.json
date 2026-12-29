@@ -1277,5 +1277,9 @@
     "noteFrom": "Nowa notatka od: {name}",
     "drawing": "Rysunek",
     "timerWaiting": "Czeka na dotknięcie"
+  },
+  "hubName": {
+    "label": "Nazwa huba",
+    "help": "Tak hub nazywa się na telefonach i na stronie internetowej. Jeśli Twoja rodzina ma więcej niż jeden hub, nadaj każdemu własną nazwę, żeby łatwo je odróżnić."
   }
 }

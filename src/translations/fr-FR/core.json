@@ -1187,5 +1187,9 @@
     "noteFrom": "Nouvelle note de {name}",
     "drawing": "Un dessin",
     "timerWaiting": "En attente d'un appui"
+  },
+  "hubName": {
+    "label": "Nom du hub",
+    "help": "C'est le nom du hub sur les téléphones et sur le site web. Si votre famille a plusieurs hubs, donnez un nom différent à chacun pour les distinguer."
   }
 }

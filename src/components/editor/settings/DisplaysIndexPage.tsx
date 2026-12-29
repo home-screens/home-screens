@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Monitor, Plus, RefreshCw, X } from 'lucide-react';
 import { useLocale, useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
+import HubNameField from './HubNameField';
 import Button from '@/components/ui/Button';
 import {
   declaredCanvasDimensions,
@@ -648,6 +649,8 @@ export default function DisplaysIndexPage({ addAsked = false, onAddOpened }: {
           )}
         </div>
       </div>
+
+      <HubNameField />
 
       <WaitingWallsNotice walls={waitingForKnown} displayName={displayNameFor} onLetIn={letIn} />
       {wallsData && (

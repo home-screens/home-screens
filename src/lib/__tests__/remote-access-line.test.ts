@@ -76,6 +76,7 @@ function rig(over: { helper?: RemoteHelper | null; world?: World } = {}) {
       pollLink: async () => UNREACHABLE, cancelLink: async () => UNREACHABLE,
       async hubStanding() { service.asked.push('standing'); return service.standing; },
       unlink: async () => ({ ok: true }),
+      rename: async () => ({ ok: false, reason: 'unreachable' }),
       async setUp(_hubKey, certificateFor, withoutRelays) {
         service.asked.push(`setUp${certificateFor ? ` with a certificate for ${certificateFor}` : ''}${withoutRelays ? ' without relays' : ''}`);
         await service.setUpHold;

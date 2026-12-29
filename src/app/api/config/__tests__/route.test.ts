@@ -43,6 +43,7 @@ vi.mock('@/lib/telemetry', () => ({
 }));
 
 import { GET, PUT } from '@/app/api/config/route';
+import os from 'os';
 import { readConfig, writeConfig, updateConfigAtomic, configRevision } from '@/lib/config';
 import { hasEditorSession } from '@/lib/auth';
 import { readConfigCached } from '@/lib/config-cache';
@@ -332,6 +333,26 @@ describe('PUT /api/config', () => {
     expect(res.status).toBe(200);
     expect(writeConfig).toHaveBeenCalledWith(dummyConfig);
     expect(json.screens).toHaveLength(1);
+  });
+
+  it('keeps the name the home had when its first display is added, and answers what it stored', async () => {
+    const main = { id: 'main', name: 'Main display', screens: dummyConfig.screens, displayWidth: 1080, displayHeight: 1920 };
+    const hall = { id: 'hall', name: 'Hall', screens: [], displayWidth: 1080, displayHeight: 1920 };
+    const added = { ...dummyConfig, displays: [main, hall] };
+
+    const res = await PUT(makePutRequest(added, configRevision(dummyConfig as never)));
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.settings.homeName).toBe(os.hostname().slice(0, 40));
+    expect(writeConfig).toHaveBeenCalledWith(json);
+    // The editor's next save is checked against this revision.
+    expect(res.headers.get(CONFIG_REVISION_HEADER)).toBe(configRevision(json));
+
+    // A later save from a home with displays that has no name of its own writes none.
+    vi.mocked(readConfig).mockResolvedValue(added as never);
+    const again = await (await PUT(makePutRequest({ ...added, displays: [main] }))).json();
+    expect(again.settings.homeName).toBeUndefined();
   });
 
   it('re-applies the screen rotation when it changes on the main display', async () => {

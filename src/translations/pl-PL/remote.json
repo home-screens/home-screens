@@ -772,7 +772,6 @@
     "system": {
       "heading": "System",
       "errorFailedToLoad": "Nie udało się tego wczytać. Sprawdź, czy Home Screens działa, i spróbuj ponownie.",
-      "hostLabel": "Nazwa w sieci",
       "uptimeLabel": "Czas działania",
       "memoryLabel": "Pamięć RAM",
       "diskLabel": "Dysk"

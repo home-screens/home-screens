@@ -744,7 +744,6 @@
     "system": {
       "heading": "Sistema",
       "errorFailedToLoad": "No se pudo cargar. Comprueba que Home Screens está encendido e inténtalo de nuevo.",
-      "hostLabel": "Nombre en la red",
       "uptimeLabel": "Tiempo activo",
       "memoryLabel": "Memoria",
       "diskLabel": "Disco"

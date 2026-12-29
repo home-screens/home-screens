@@ -64,6 +64,7 @@ export const PHONE_SESSION_ROUTES: readonly SessionRoute[] = [
   { methods: POST, path: '/api/auth/logout' },
   { methods: GET, path: '/api/system/address' },
   { methods: GET, path: '/api/system/stats' },
+  { methods: ['GET', 'PUT'], path: '/api/hub-name', keeps: 'what the hub is called, one name in the config. A family with two hubs tells them apart by it, and typing another puts it back.' },
 
   // Control: the walls.
   { methods: GET, path: '/api/displays' },

@@ -1187,5 +1187,9 @@
     "noteFrom": "Neue Notiz von {name}",
     "drawing": "Eine Zeichnung",
     "timerWaiting": "Wartet auf einen Tipp"
+  },
+  "hubName": {
+    "label": "Name des Hubs",
+    "help": "So heißt der Hub auf Handys und auf der Website. Wenn deine Familie mehr als einen Hub hat, gib jedem einen eigenen Namen, damit du sie auseinanderhalten kannst."
   }
 }

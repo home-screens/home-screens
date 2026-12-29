@@ -26,6 +26,7 @@ import { segmentStyle } from './remote-styles';
 import { showToast } from '../remote-toast';
 import { useHouseholdTimezone } from '../household-clock';
 import { usePhoneSignIn } from '../phone-sign-in';
+import HubNameRow from './HubNameRow';
 import { fetchCustomIconBackupSummary, getIncludeCustomIcons, setIncludeCustomIcons } from '@/lib/custom-icon-backup';
 import { formatIconBytes } from '@/lib/custom-icons';
 import { NO_COPY_CODE } from '@/lib/backup-restore-flow';
@@ -738,15 +739,7 @@ export default function SettingsSheet({ open, onClose, onBackup, backupBusy, bac
             <p className="text-sm text-hs-danger text-center py-4">{error}</p>
           ) : stats ? (
             <div className="space-y-0">
-              {/* An install that does not own its computer's name (a container)
-                  sees only a name of its own, like a random container id,
-                  which is not what the home network calls the computer. */}
-              {stats.capabilities?.systemSettings !== false && (
-                <div className="flex justify-between text-[13px] py-1.5">
-                  <span className="text-hs-text-muted">{t('settingsSheet.system.hostLabel')}</span>
-                  <span className="text-hs-text-primary font-medium">{stats.os.hostname}</span>
-                </div>
-              )}
+              <HubNameRow open={open} />
               <div className="flex justify-between text-[13px] py-1.5 mb-2">
                 <span className="text-hs-text-muted">{t('settingsSheet.system.uptimeLabel')}</span>
                 <span className="text-hs-text-primary font-medium">{formatUptime(stats.os.uptime)}</span>

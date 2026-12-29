@@ -744,7 +744,6 @@
     "system": {
       "heading": "System",
       "errorFailedToLoad": "Det gick inte att läsa in det här. Kontrollera att Home Screens är igång och försök igen.",
-      "hostLabel": "Namn i nätverket",
       "uptimeLabel": "Tid igång",
       "memoryLabel": "Minne",
       "diskLabel": "Lagring"

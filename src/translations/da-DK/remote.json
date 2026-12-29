@@ -744,7 +744,6 @@
     "system": {
       "heading": "System",
       "errorFailedToLoad": "Kunne ikke hente det her. Tjek, at Home Screens er tændt, og prøv igen.",
-      "hostLabel": "Navn i netværket",
       "uptimeLabel": "Oppetid",
       "memoryLabel": "Hukommelse",
       "diskLabel": "Harddisk"

@@ -1187,5 +1187,9 @@
     "noteFrom": "Nieuwe notitie van {name}",
     "drawing": "Een tekening",
     "timerWaiting": "Wacht op een tik"
+  },
+  "hubName": {
+    "label": "Naam van de hub",
+    "help": "Zo heet de hub op telefoons en op de website. Heeft je gezin meer dan één hub, geef ze dan elk een eigen naam, zodat je ze uit elkaar kunt houden."
   }
 }

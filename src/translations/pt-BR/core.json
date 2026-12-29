@@ -1189,5 +1189,9 @@
     "noteFrom": "Novo recado de {name}",
     "drawing": "Um desenho",
     "timerWaiting": "Esperando um toque"
+  },
+  "hubName": {
+    "label": "Nome do hub",
+    "help": "É como o hub aparece nos celulares e no site. Se a sua família tem mais de um hub, dê um nome próprio a cada um para diferenciá-los."
   }
 }
