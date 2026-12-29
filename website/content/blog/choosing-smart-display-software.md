@@ -1,6 +1,6 @@
 ---
 title: How to Choose Smart Display Software for Your Raspberry Pi (2026)
-description: A plainspoken decision guide for picking between MagicMirror, Dakboard, and Home Screens, based on time, budget, and how much DIY you actually want.
+description: How MagicMirror, Dakboard, and Home Screens compare on cost, setup time, privacy, and running more than one display.
 date: '2026-04-29'
 category: Guides
 author: Bryan
@@ -10,28 +10,24 @@ layout: blog
 nextjs:
   metadata:
     title: How to Choose Smart Display Software for Raspberry Pi (2026)
-    description: A decision guide for MagicMirror vs Dakboard vs Home Screens. Pick the right smart display software based on cost, setup time, and self-hosting.
+    description: How MagicMirror, Dakboard, and Home Screens compare on cost, setup time, privacy, and running more than one display.
     alternates:
       canonical: /blog/choosing-smart-display-software
 ---
 
 ## Quick answer
 
-**Home Screens is the right choice for most households**: a polished visual editor, no monthly subscription, multi-display support built in, and your data stays on your Pi. Pick **MagicMirror** instead if you genuinely enjoy editing config files and want the largest community widget library. Pick **Dakboard** if you want managed cloud hosting and don't mind paying $6/month for two screens.
+For most households, we'd suggest **Home Screens**. We make it, so weigh that accordingly. It has a visual editor, costs nothing per month, runs several displays, and keeps your data on your Pi. Pick **MagicMirror** if you like editing config files and want the largest community widget library. Pick **Dakboard** if you want someone else to host it and don't mind paying $6/month for two screens.
 
-## Which question are you actually asking?
+## What matters most to you?
 
-Most people Googling "smart display for Raspberry Pi" are really asking one of three different questions. The right software depends on which one applies to you.
+- If it's cost, MagicMirror is free, but you'll spend hours in config files.
+- If it's getting something on the wall quickly, Dakboard only needs you to sign up and open a URL in a browser. You pay for it every month.
+- If you want a drag-and-drop editor without the monthly bill, Home Screens is free and runs on your own Pi.
 
-- **"How cheap can I make this?"** → MagicMirror. Free forever, but you'll spend hours in config files.
-- **"How fast can I get this on the wall?"** → Dakboard. Sign up, paste a URL into a browser, done. Costs money every month.
-- **"Can I have both?"** → Home Screens. Free, self-hosted, with a drag-and-drop editor.
+The rest of this post goes through cost, setup time, privacy, and adding more displays.
 
-If you're not sure which question you're asking, keep reading.
-
-## What does each option actually cost?
-
-Pricing is the cleanest filter, so start here.
+## What does each option cost?
 
 | Software   | Cost                                                  | Where data lives          | Subscription?      |
 |------------|-------------------------------------------------------|---------------------------|--------------------|
@@ -39,33 +35,29 @@ Pricing is the cleanest filter, so start here.
 | Dakboard    | Free (1 screen, branded) or $6/mo for 2 screens      | Dakboard cloud servers    | Yes (paid tiers)   |
 | Home Screens | Free (open source)                                  | Local on your Pi          | No                 |
 
-Dakboard's free tier exists, but it limits you to 1 screen, displays Dakboard branding, and refreshes calendars only every 60 minutes. The Essential tier at $6/month (or $5/month billed annually) unlocks 2 custom screens, all integrations, and custom CSS. Each additional screen costs extra. The Plus tier ($10/month, or $8/month annual) gets you 3 screens, unlimited calendars, and a 500 MB media library.
+Dakboard's free tier limits you to 1 screen, displays Dakboard branding, and refreshes calendars only every 60 minutes. The Essential tier at $6/month (or $5/month billed annually) includes 2 custom screens, all integrations, and custom CSS. Each additional screen costs extra. The Plus tier ($10/month, or $8/month annual) gets you 3 screens, unlimited calendars, and a 500 MB media library.
 
-MagicMirror and Home Screens have no paid tiers because both are free, open source projects. The only cost is the Pi itself (~$50–$80 for a Pi 4 or 5 with 2GB or more memory).
+MagicMirror and Home Screens are both open source and have no paid tiers. You only pay for the Pi itself (~$50–$80 for a Pi 4 or 5 with 2GB or more memory).
 
-## How much setup time does each one need?
+## How long does setup take?
 
-This is the second-biggest filter and the one most people underestimate.
+**MagicMirror** typically takes 2–6 hours the first time. You install the software, then set up each widget by editing a config file, and every widget has its own instructions and quirks. Expect to spend one evening on the layout and another on the widgets that don't behave. Later changes also mean editing config files from a terminal.
 
-**MagicMirror:** Typically 2–6 hours of first-time setup. You install the software, then configure widgets by editing a config file. Each widget has its own instructions and quirks. Expect to spend an evening getting the layout right, and another evening tweaking widgets that don't behave like you expected. Long-term maintenance means editing config files from a terminal.
+**Dakboard** typically takes 15–30 minutes. You sign up, drag widgets onto a canvas in their web editor, and load the URL on your Pi's display. It's a polished editor, and that's a lot of what you're paying for.
 
-**Dakboard:** Typically 15–30 minutes. You sign up, drag widgets onto a canvas in their web editor, and load the URL on your Pi's display. The UI is polished and the experience is smooth. This is what you're paying for.
+**Home Screens** typically takes 10–20 minutes of hands-on work, plus waiting for the download, SD card flash, and first boot. A one-line install script sets up the app and configures your Pi to show it full-screen. You then drag modules onto a canvas from any browser on your home network. The command is in the [installation guide](/docs/getting-started).
 
-**Home Screens:** Typically 10–20 minutes of hands-on work (the fastest of the three), though the download, SD card flash, and first boot add to that. A one-line install script does everything: sets up the app and configures your Pi to display it full-screen. The visual editor runs in any browser on your home network. Drag modules onto the canvas like Dakboard, but everything stays on your Pi. [See the installation guide](/docs/getting-started) for the full one-liner.
+## Where does my data go?
 
-## Where does my data actually go?
+This is worth checking before you connect family calendars and photos.
 
-This matters more than people realize, especially for family calendars and photos.
-
-- **MagicMirror** stores everything on your Pi. Calendar logins, account keys, and photos all stay in local files. Nothing leaves your home network unless a widget needs to fetch outside data, like a weather forecast or a sports score.
+- **MagicMirror** keeps everything on your Pi, including calendar logins, account keys, and photos. Nothing leaves your home network unless a widget needs to fetch outside data, like a weather forecast or a sports score.
 - **Dakboard** stores your screen layout, widget configuration, and (depending on tier) media in their cloud. Your displays talk to Dakboard's servers, which talk to your Google Calendar, weather provider, and so on. If Dakboard goes down or you stop paying, your displays stop working.
-- **Home Screens** stores everything locally on your Pi. Your displays talk to the Pi directly over your home network. No internet is required for normal use. Anonymous usage data is collected by default and can be turned off in settings.
+- **Home Screens** stores everything on your Pi, and your displays talk to the Pi over your home network. No internet is required for normal use. Anonymous usage data is collected by default and can be turned off in settings.
 
-If you care about privacy, vendor lock-in, or keeping your displays working without an internet connection, self-hosted (MagicMirror or Home Screens) is the right answer.
+If you want your data at home, or displays that keep working when the internet is out, choose MagicMirror or Home Screens.
 
 ## How much does adding more displays cost?
-
-This is where the pricing math diverges sharply.
 
 | Setup                | MagicMirror | Dakboard                                     | Home Screens |
 |----------------------|-------------|----------------------------------------------|--------------|
@@ -74,11 +66,11 @@ This is where the pricing math diverges sharply.
 | 3 displays           | $0          | $10/mo (Plus covers 3) or $11/mo (Essential + 1 add-on) | $0           |
 | 5 displays           | $0          | ~$20–$25/mo depending on tier and add-ons    | $0           |
 
-For a single display, the choice mostly comes down to setup style. For multi-display households (a kitchen hub, a hallway display, a kid-facing chore screen), Home Screens has a structural advantage: every additional display is free, and the multi-display hub is built in, not a paid upgrade.
+With one display, price probably won't decide it, so go by which setup you'd rather do. The gap grows if you want a kitchen hub, a hallway display, and a chore screen for the kids. Extra displays cost nothing with Home Screens, and you manage them all from the same editor.
 
 ## Can I extend it later?
 
-All three are extensible, but the bar to do so is different.
+Yes, all three can be extended. How much you need to know varies.
 
 | Software   | How you extend it                              | Skill required                       |
 |------------|------------------------------------------------|--------------------------------------|
@@ -86,44 +78,38 @@ All three are extensible, but the bar to do so is different.
 | Dakboard   | Custom styling, embedded web pages, Zapier integrations | A little CSS for visual tweaks |
 | Home Screens | Drop in a custom plugin                      | Basic JavaScript; a [starter template](https://github.com/home-screens/home-screens-plugin-template) is provided |
 
-MagicMirror has the largest community module library: hundreds of third-party modules, though quality varies. Home Screens ships with [{% $stats.moduleCount %} built-in modules](/docs/modules) covering most common needs (weather, calendars, news, sports, meal planning, chore charts) and a plugin system for the rest.
+MagicMirror has the largest community library, with hundreds of third-party modules of varying quality. Home Screens comes with [{% $stats.moduleCount %} built-in modules](/docs/modules), including weather, calendars, news, sports, meal planning, and chore charts. Plugins can add more.
 
-## What does each one do best?
+## What is each one best at?
 
-Strip the marketing copy and here's what each tool actually wins at:
-
-- **Home Screens wins at:** a polished visual editor without a subscription, running multiple displays from one Pi at no extra cost, and family-friendly features like chore charts, meal planning, and a kid-mode chore view.
-- **MagicMirror wins at:** rock-bottom cost, the largest community widget library, and being endlessly customizable for people who enjoy tinkering.
-- **Dakboard wins at:** zero-friction onboarding and managing displays in locations you'll never physically touch.
-
-If you enjoy tinkering and want the lowest price possible, MagicMirror is hard to beat. If you want fully managed cloud hosting and don't mind paying monthly, Dakboard is the easiest path. For most households, Home Screens is the practical pick.
+- **Home Screens** is best if you want a visual editor without a subscription, several displays at no extra cost, or family features like chore charts, meal planning, and a chore page for kids.
+- **MagicMirror** is best if you enjoy tinkering. It's free, you can change almost anything, and it has the most community widgets.
+- **Dakboard** is best if you want the easiest start, or need to manage displays in places you can't easily get to.
 
 ## Frequently asked questions
 
 ### Is MagicMirror still actively maintained?
 
-Yes. As of 2026, MagicMirror² (the current version) ships regular updates and has an active community of contributors. The project is free, open source, and run by volunteers.
+Yes. As of 2026, MagicMirror² (the current version) gets regular updates and has an active community of contributors. The project is free, open source, and run by volunteers.
 
 ### Why would I pay for Dakboard if free options exist?
 
-Convenience. Dakboard's setup is genuinely faster and the UI is more polished than MagicMirror's. If your time is worth more than $72/year (a single Essential plan) and you don't enjoy editing config files, the math works for one or two displays. For three or more displays, the monthly cost adds up.
+Convenience. It's faster to set up than MagicMirror and has a more polished UI. An Essential plan is $72/year, which may be worth it to you for one or two displays if you don't enjoy editing config files. The monthly cost adds up at three or more.
 
 ### What's the difference between Home Screens and Dakboard?
 
-Both have visual drag-and-drop editors and similar widget catalogs. The main differences: Home Screens is free and self-hosted (your data stays on your Pi); Dakboard is paid and cloud-hosted (your data and configuration live on Dakboard's servers). Home Screens also includes built-in chore charts, meal planning, and a kid-friendly remote control surface that Dakboard doesn't ship.
+Both have drag-and-drop editors and similar widgets. Home Screens is free and runs on your Pi, where your data stays. Dakboard is a paid cloud service, so your data and configuration live on its servers. Home Screens also includes chore charts, meal planning, and a kid-friendly phone remote, which Dakboard doesn't have.
 
 ### Can I switch between them later?
 
-Yes, but not painlessly. None of these tools share a config format, so switching means rebuilding your screen layout. The hardware (Raspberry Pi + monitor) is universal; the software is what locks you in.
+Yes, but you'll have to rebuild your screen layout, because none of them share a config format. You can keep using the same Raspberry Pi and monitor.
 
 ### Do I need a Raspberry Pi specifically?
 
-No, but it's the easiest option. The Raspberry Pi is the most common choice because it's cheap (~$50), low-power, silent, and stays on 24/7 without complaint. All three options also work on any always-on computer: a mini PC, an old laptop you're not using, or even a Mac or Windows desktop you leave running. Dakboard only needs a browser on the display side, so anything that opens a web page works.
+No. The Raspberry Pi is the most common choice because it's cheap (~$50), low-power, silent, and fine being left on all the time. All three also work on any always-on computer: a mini PC, an old laptop, or a Mac or Windows desktop you leave running. Dakboard only needs a browser on the display side, so anything that opens a web page works.
 
-## What to do next
+## Getting started
 
-If you've decided:
-
-- **Home Screens:** [the install script](/docs/getting-started) takes about 10 minutes. Or [see the full feature comparison](/vs) if you want a side-by-side first.
-- **MagicMirror:** start at [magicmirror.builders](https://magicmirror.builders/) and budget an evening for setup.
+- **Home Screens:** follow the [installation guide](/docs/getting-started), or look at the [full feature comparison](/vs) first.
+- **MagicMirror:** start at [magicmirror.builders](https://magicmirror.builders/) and set aside an evening.
 - **Dakboard:** start at [dakboard.com](https://dakboard.com/) and pick a tier based on screen count.

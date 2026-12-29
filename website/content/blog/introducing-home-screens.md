@@ -1,6 +1,6 @@
 ---
 title: Introducing Home Screens
-description: A free, open-source smart display system for Raspberry Pi, built to replace Dakboard and MagicMirror with a modern, self-hosted alternative.
+description: A free, open-source smart display for Raspberry Pi that we built for our own kitchen after trying MagicMirror and Dakboard.
 date: '2026-04-11'
 category: Updates
 author: Bryan
@@ -10,55 +10,55 @@ layout: blog
 nextjs:
   metadata:
     title: Introducing Home Screens
-    description: A free, open-source smart display system for Raspberry Pi, built to replace Dakboard and MagicMirror with a modern, self-hosted alternative.
+    description: A free, open-source smart display for Raspberry Pi that we built for our own kitchen after trying MagicMirror and Dakboard.
     alternates:
       canonical: /blog/introducing-home-screens
 ---
 
 ## Why we built it
 
-Our family wanted a central display in the kitchen. We wanted weather, a shared calendar, a meal planner, and a chore chart, all in one place. 
+Our family wanted a display in the kitchen with the weather, a shared calendar, a meal planner, and a chore chart all in one place.
 
-We built Home Screens because the existing options for smart home displays felt limiting. We started with MagicMirror which requires a lot of manual, time consuming, setup. Not everyone in the house was capable of doing this.  We switched to Dakboard which locks useful features behind limiting subscriptions that are not family friendly.  
+We started with MagicMirror, which took a lot of manual, time-consuming setup, and not everyone in the house could do it. Then we switched to Dakboard, which puts useful features behind subscriptions that aren't family friendly.
 
-So we built our own.  That's the image above.  The larger display is a Samsung Frame TV and flips through all the main screens.  The smaller display underneath is a touchscreen panel so the kids can interact and complete their chores and redeem rewards.
+So we built our own. That's the image above. The larger display is a Samsung Frame TV that flips through all the main screens. The smaller one underneath is a touchscreen, so the kids can check off their chores and redeem rewards.
 
-We believe Home Screens is different. It's a free, self-hosted web app that runs on a Raspberry Pi and turns any monitor into a smart display - with a drag-and-drop editor, {% $stats.moduleCount %} built-in modules, and beautiful full-screen dashboards.
+Home Screens is a free web app that runs on a Raspberry Pi and turns any monitor into a smart display. You lay out your screens in a drag-and-drop editor using {% $stats.moduleCount %} built-in modules, some of which can fill the whole screen.
 
-## What makes it different
+## What you get
 
-**A real visual editor.** Drag modules onto a canvas, resize them, rearrange them. No config files, no terminal. The editor runs in your browser and saves changes instantly.
+**A visual editor.** Drag modules onto a canvas, then move and resize them. It runs in your browser and saves changes instantly, so you don't have to touch a config file or a terminal to change a layout.
 
-**{% $stats.moduleCount %} built-in modules.** Weather (with {% $stats.weatherProviderCount %} providers), calendars, clocks, news, sports scores, stock tickers, meal planners, chore charts, photo slideshows, and more. Each module has multiple views. The clock alone has {% $stats.clockViewCount %} different styles.
+**{% $stats.moduleCount %} built-in modules.** These include weather (with {% $stats.weatherProviderCount %} providers), calendars, clocks, news, sports scores, stock tickers, meal planners, chore charts, and photo slideshows. Most come in several styles. The clock has {% $stats.clockViewCount %}.
 
-**Your data stays local.** No cloud accounts, no telemetry you can't disable, no subscriptions. Your configuration and data live in plain JSON files in one folder on your Pi, so backing everything up is a single copy. You own your data completely.
+**Your data stays on your Pi.** You don't need a cloud account or a subscription, and you can turn off the anonymous usage data. Your settings and data are plain JSON files in one folder, so you can back everything up by copying it.
 
-**Multi-display support.** Run one hub pi and connect multiple displays around your home. Each display gets its own layout, dimensions, and rotation but share data for consistency. Manage them all from one editor.
+**More than one display.** Run one Pi as the hub and connect other displays around your home. Each has its own layout, size, and rotation, they all share the same data, and you manage them from one editor.
 
-**A plugin system.** Extend Home Screens with custom modules. Plugins are simple JavaScript bundles that load at runtime, so there's no need to fork the project or rebuild.
+**Plugins.** You can add your own modules as JavaScript plugins. They load at runtime, so you don't need to fork or rebuild the project.
 
-## Control everything from your phone
+## Use it from your phone
 
-Home Screens includes a remote control panel at `/remote` that turns any phone or tablet into a command center for your displays. No app to install: just open the URL in your browser when on your home network.
+Open `/remote` in your phone or tablet's browser while you're on your home network. There's no app to install.
 
-**Display control.** Switch screens, change profiles, reload displays, and trigger commands from across the house. If you're running multiple displays, you can target individual ones or broadcast to all of them.
+**Displays.** Switch screens, change profiles, or reload a display from anywhere in the house. If you have several, you can pick one or control them all at once.
 
-**Chore management.** Create chores, assign them to family members, set daily or weekly schedules, and track completion. Kids get their own simplified view at `/chores` where they can check off today's tasks without needing a login. Parents manage everything (members, chores, rewards) from the remote panel.
+**Chores.** Create chores, assign them to family members, set daily or weekly schedules, and see what's done. Kids get a simpler page at `/chores` where they can check off today's chores without logging in. Parents manage members, chores, and rewards from the remote.
 
-**Meal planning.** Plan the week's meals, build a recipe library, and generate grocery lists. The meal planner syncs across all displays and the remote panel, so anyone in the family can update the plan from their phone while they're at the store.
+**Meals.** Plan the week's meals, save recipes, and make grocery lists. Changes made on a phone show up on every display.
 
-**Rewards.** Set up a points-based reward system tied to chores. Kids earn stars for completing tasks and can redeem them for rewards you define. It's a simple way to keep everyone motivated.
+**Rewards.** Kids earn stars for finishing chores and trade them for rewards you choose.
 
 ## Getting started
 
-Home Screens runs on any Raspberry Pi 4 or 5 with 2GB+ RAM. Installing takes about ten minutes of hands-on work, and you can one-shot the install like:
+Home Screens runs on any Raspberry Pi 4 or 5 with 2GB+ RAM. Installing takes about ten minutes of hands-on work with this command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/home-screens/home-screens/main/scripts/install.sh | bash
 
 ```
 
-Or clone the repo first if you prefer to inspect the script before running it:
+If you'd rather read the script before running it, clone the repo first:
 
 ```
 sudo apt install git
@@ -66,7 +66,7 @@ git clone https://github.com/home-screens/home-screens.git
 ~/home-screens/scripts/install.sh
 ```
 
-Or clone the repo and run it on any machine with Node.js:
+You can also run it on any machine with Node.js:
 
 ```bash
 git clone https://github.com/home-screens/home-screens.git
@@ -76,10 +76,10 @@ npm run build
 npm start
 ```
 
-Then open your browser to the editor and start building your display.
+Then open the editor in your browser and start building your display.
 
 ## What's next
 
-We're actively developing Home Screens and shipping updates regularly. Check the [changelog](/changelog) for the latest releases, or browse the [documentation](/docs) to learn more about what you can build.
+We release updates regularly. The [changelog](/changelog) lists what's new, and the [documentation](/docs) covers everything else.
 
-Home Screens is MIT-licensed and open source. We'd love your feedback: [open an issue](https://github.com/home-screens/home-screens/issues) or star the repo if you find it useful.
+Home Screens is open source under the MIT license. If something's broken or missing, please [open an issue](https://github.com/home-screens/home-screens/issues). If you find it useful, a star on the repo helps too.
