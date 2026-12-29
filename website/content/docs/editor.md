@@ -269,7 +269,7 @@ Open the **Settings Panel** to configure system-wide options. Pages are grouped 
 - **Screen**: Screen (rotation, appearance, sleep, and alerts) and Location & language
 - **Content**: Weather, Calendar, Family, Meals, On your phone, API keys, Pictures & videos, Your icons, and Saved notes
 - **Automation**: Profiles, Rules, and Live values (three tabs on one page)
-- **Maintenance**: Security, Network, System & updates, Backups & data, and Status
+- **Account & system**: Security, Network, System & updates, Backups & data, and Status
 
 {% screenshot name="settings-screen" caption="Settings, with the four groups in the sidebar. The search box at the top finds any field by name." /%}
 

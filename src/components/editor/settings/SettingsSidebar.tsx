@@ -151,11 +151,11 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
   calendar: { icon: Calendar, group: 'content' },
   family: { icon: Users, group: 'content' },
   meals: { icon: UtensilsCrossed, group: 'content' },
-  // Sits with the feature pages it points at, not down in Maintenance beside
+  // Sits with the feature pages it points at, not down in Account & system beside
   // the footer's external links: /chores and /remote are first-party surfaces,
   // and a named row here is what makes them turn up in the sidebar search.
   phone: { icon: Smartphone, group: 'content' },
-  // API keys sit with Content, not Maintenance: the keys exist to unlock
+  // API keys sit with Content, not Account & system: the keys exist to unlock
   // content sources (photos, todo lists, traffic), so users hunting for
   // "why is my photo module empty" find them next to the feature pages.
   integrations: { icon: KeyRound, group: 'content' },
@@ -167,10 +167,10 @@ const PAGE_META: Record<DefaultPageId, { icon: LucideIcon; group: SidebarGroup }
   // The notes and drawings the family keeps; the phone's Saved page shows the same ones.
   savedNotes: { icon: BookHeart, group: 'content' },
   automation: { icon: Zap, group: 'automation' },
-  security: { icon: Shield, group: 'admin' },
-  // Straight under Security: the two lean on each other (the password, and
-  // "Only allow these networks"). Only on a hub that offers it.
+  // First in its group, straight above Security: the two lean on each other
+  // (the password, and "Only allow these networks"). Only on a hub that offers it.
   remoteAccess: { icon: Globe, group: 'admin' },
+  security: { icon: Shield, group: 'admin' },
   network: { icon: Wifi, group: 'admin' },
   system: { icon: Server, group: 'admin' },
   data: { icon: Database, group: 'admin' },
@@ -536,7 +536,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
 
 /**
  * The Defaults page list, bucketed under small group headers (Screen /
- * Content / Automation / Admin) when `grouped` is true. While a search
+ * Content / Automation / Account & system) when `grouped` is true. While a search
  * filter is active the caller passes `grouped: false` and the matches
  * render as one flat list: a header over a partial group would suggest
  * the group only contains the matching rows.

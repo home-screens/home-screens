@@ -52,12 +52,12 @@ describe('parseSettingsRoute', () => {
     expect(offeredSettingsPageIds().length).toBe(DEFAULT_PAGE_IDS.length - 1);
   });
 
-  it('has the Remote access page, straight under Security, on a hub that offers it', () => {
+  it('has the Home Screens Plus page, straight above Security, on a hub that offers it', () => {
     const offers = { remoteAccess: true };
     expect(resolveSettingsRoute('section=defaults&page=remoteAccess', { offers }))
       .toEqual({ route: { kind: 'defaults', page: 'remoteAccess' } });
     const pages = offeredSettingsPageIds(offers);
-    expect(pages[pages.indexOf('security') + 1]).toBe('remoteAccess');
+    expect(pages[pages.indexOf('security') - 1]).toBe('remoteAccess');
     expect(offeredSettingsPageIds()).toContain('security');
   });
 
