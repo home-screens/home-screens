@@ -6,6 +6,7 @@ import {
   getActiveScreens,
   buildBootstrapMain,
   buildNewDisplay,
+  resizeFullScreenModules,
   takesOverHome,
 } from '@/lib/editor-multi-display';
 import { backToOneWall, canGoBackToOneWall } from '@/lib/one-wall-home';
@@ -58,12 +59,12 @@ export function createDisplaySlice(
 
     updateDisplay: (id, updates) => {
       mutateConfig((config) => ({
-        config: {
+        config: resizeFullScreenModules(config, {
           ...config,
           displays: (config.displays ?? []).map((d) =>
             d.id === id ? { ...d, ...updates } : d,
           ),
-        },
+        }),
       }), { coalesce: COALESCE_KEYS.updateDisplay(id) });
     },
 

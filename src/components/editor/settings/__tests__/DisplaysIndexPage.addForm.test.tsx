@@ -115,6 +115,16 @@ describe('the add form on the Displays page', () => {
     expect(view.getByText(/This looks like an iPad/).textContent).toContain(`${canvas[0]} × ${canvas[1]}`);
   });
 
+  it('starts a waiting TV that says half its size on the TV size, and says why', () => {
+    waiting(960, 540);
+    const view = render(<Settings />);
+    fireEvent.click(view.getByTestId('unadopted-display-hall').querySelector('button')!);
+    const boxes = [...view.container.querySelectorAll<HTMLInputElement>('input[type=number]')].map((i) => Number(i.value));
+    expect(boxes).toEqual([1920, 1080]);
+    expect(view.getByText(/This looks like a TV/).textContent).toContain('1920 × 1080');
+    expect(view.queryByText(/This looks like an iPad/)).toBeNull();
+  });
+
   it('says nothing about an iPad to a TV', () => {
     waiting(1920, 1080);
     const view = render(<Settings />);

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { startingCanvasForWindow } from '../display-canvas-size';
 
-const UPRIGHT = { width: 1080, height: 1440, iPadShaped: true };
-const ON_ITS_SIDE = { width: 1440, height: 1080, iPadShaped: true };
+const UPRIGHT = { width: 1080, height: 1440, looksLike: 'ipad' };
+const ON_ITS_SIDE = { width: 1440, height: 1080, looksLike: 'ipad' };
 
 describe('startingCanvasForWindow', () => {
   it.each([
@@ -43,17 +43,25 @@ describe('startingCanvasForWindow', () => {
     { name: 'a 4:3 monitor already as large as a wall', width: 1600, height: 1200 },
     { name: 'the iPad canvas itself', width: 1440, height: 1080 },
   ])('leaves $name with the size it reported', ({ width, height }) => {
-    expect(startingCanvasForWindow(width, height)).toEqual({ width, height, iPadShaped: false });
+    expect(startingCanvasForWindow(width, height)).toEqual({ width, height, looksLike: null });
+  });
+
+  it.each([
+    { name: 'an Android TV, which says half its size', width: 960, height: 540, canvas: [1920, 1080] },
+    { name: 'the same one standing up', width: 540, height: 960, canvas: [1080, 1920] },
+    { name: 'a TV that says a little less', width: 854, height: 480, canvas: [1920, 1080] },
+  ])('starts $name on the usual TV canvas', ({ width, height, canvas }) => {
+    expect(startingCanvasForWindow(width, height)).toEqual({ width: canvas[0], height: canvas[1], looksLike: 'tv' });
   });
 
   it('leaves a window with no size alone', () => {
-    expect(startingCanvasForWindow(0, 0)).toEqual({ width: 0, height: 0, iPadShaped: false });
-    expect(startingCanvasForWindow(0, 768).iPadShaped).toBe(false);
-    expect(startingCanvasForWindow(Number.NaN, 768).iPadShaped).toBe(false);
+    expect(startingCanvasForWindow(0, 0)).toEqual({ width: 0, height: 0, looksLike: null });
+    expect(startingCanvasForWindow(0, 768).looksLike).toBeNull();
+    expect(startingCanvasForWindow(Number.NaN, 768).looksLike).toBeNull();
   });
 
   it('keeps an iPad mini 6, which is narrower than 4:3, on what it reported', () => {
     // 744 x 1133 is 1.52: nearer a 3:2 laptop than an iPad, so the rule does not claim it.
-    expect(startingCanvasForWindow(744, 1133).iPadShaped).toBe(false);
+    expect(startingCanvasForWindow(744, 1133).looksLike).toBeNull();
   });
 });

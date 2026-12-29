@@ -1,15 +1,16 @@
-import { IPAD_CANVAS } from '@/lib/constants';
+import { IPAD_CANVAS, TV_CANVAS } from '@/lib/constants';
 
 /**
  * The size a display starts with when it is added from the size its browser
  * reported while it waited.
  *
- * A TV's browser reports the screen's own pixels, and those are the right
- * canvas. An iPad reports far fewer (1024 x 1366, 820 x 1180, 768 x 1024):
- * a canvas that small is scaled up to fill the screen, and every module's
- * text comes out large next to the other walls. So a small window shaped
- * like an iPad starts on the iPad canvas instead, the same shape with the
- * usual wall's short side. Every other window keeps the numbers it reported.
+ * Most screens report their own pixels, and those are the right canvas. An
+ * iPad reports far fewer (1024 x 1366, 820 x 1180, 768 x 1024), and so does an
+ * Android TV (960 x 540 on a 1080p screen): a canvas that small is scaled up
+ * to fill the screen, and every module's text comes out large next to the
+ * other walls. So a small window shaped like either starts on a canvas of the
+ * same shape with the usual wall's short side. Every other window keeps the
+ * numbers it reported.
  */
 
 /**
@@ -21,28 +22,36 @@ import { IPAD_CANVAS } from '@/lib/constants';
 const IPAD_SHAPE_MIN = 1.28;
 const IPAD_SHAPE_MAX = 1.46;
 
+/**
+ * How far from 16:9 (1.778) a TV's window may be, and the short side from
+ * which it is left alone: 1280 x 720 is a size TVs really have.
+ */
+const TV_SHAPE_MIN = 1.75;
+const TV_SHAPE_MAX = 1.8;
+const TV_SHORT_MAX = 720;
+
 export interface StartingCanvas {
   width: number;
   height: number;
-  /** True when the size is the iPad canvas and not what the window reported. */
-  iPadShaped: boolean;
+  /** What the window looks like when it starts on that one's canvas. Null when it keeps the size it reported. */
+  looksLike: 'ipad' | 'tv' | null;
 }
 
-/** Whether a reported window is a small 4:3 one: an iPad, or something that would fare the same. */
-function isSmallIPadShapedWindow(width: number, height: number): boolean {
-  if (!(width > 0) || !(height > 0)) return false;
+/** What a small window is by its shape: an iPad, a TV, or something that would fare the same. */
+function smallWindowKind(width: number, height: number): StartingCanvas['looksLike'] {
+  if (!(width > 0) || !(height > 0)) return null;
   const short = Math.min(width, height);
-  const long = Math.max(width, height);
+  const shape = Math.max(width, height) / short;
   // A 4:3 window already as large as the usual wall has nothing to gain.
-  if (short >= IPAD_CANVAS.short) return false;
-  const shape = long / short;
-  return shape >= IPAD_SHAPE_MIN && shape <= IPAD_SHAPE_MAX;
+  if (short < IPAD_CANVAS.short && shape >= IPAD_SHAPE_MIN && shape <= IPAD_SHAPE_MAX) return 'ipad';
+  if (short < TV_SHORT_MAX && shape >= TV_SHAPE_MIN && shape <= TV_SHAPE_MAX) return 'tv';
+  return null;
 }
 
 /** The canvas a display reporting this window starts with, standing the way it reported. */
 export function startingCanvasForWindow(width: number, height: number): StartingCanvas {
-  if (!isSmallIPadShapedWindow(width, height)) return { width, height, iPadShaped: false };
-  return height > width
-    ? { width: IPAD_CANVAS.short, height: IPAD_CANVAS.long, iPadShaped: true }
-    : { width: IPAD_CANVAS.long, height: IPAD_CANVAS.short, iPadShaped: true };
+  const looksLike = smallWindowKind(width, height);
+  if (!looksLike) return { width, height, looksLike };
+  const { short, long } = looksLike === 'ipad' ? IPAD_CANVAS : TV_CANVAS;
+  return height > width ? { width: short, height: long, looksLike } : { width: long, height: short, looksLike };
 }

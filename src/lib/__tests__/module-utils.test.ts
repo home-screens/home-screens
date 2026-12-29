@@ -106,6 +106,14 @@ describe('modulesCutOffByResize', () => {
     const screen = makeScreen([{ x: 0, y: 0, w: 400, h: 300 }]);
     expect(modulesCutOffByResize([screen], landscape, portrait)).toBe(0);
   });
+
+  it('never counts a full-screen module, which takes the new size', () => {
+    const screen = makeScreen([{ x: 0, y: 0, w: 1920, h: 1080 }, { x: 1200, y: 0, w: 400, h: 300 }]);
+    screen.modules[0].type = 'fullscreen-weather';
+    expect(modulesCutOffByResize([screen], landscape, portrait)).toBe(1);
+    screen.modules.pop();
+    expect(modulesCutOffByResize([screen], landscape, portrait)).toBe(0);
+  });
 });
 
 // ── totalModuleCount ─────────────────────────────────────────────────
@@ -177,6 +185,15 @@ describe('fitModuleToDisplay: a dock and the screen dots', () => {
 // ── scaleModulesToFit ────────────────────────────────────────────────
 
 describe('scaleModulesToFit', () => {
+  it('gives a full-screen module the whole canvas, whatever its shape', () => {
+    for (const [w, h] of [[1280, 800], [1080, 1920], [1366, 768], [3840, 2160]]) {
+      const screen = makeScreen([{ x: 0, y: 0, w: 1920, h: 1080 }]);
+      screen.modules[0].type = 'fullscreen-photo';
+      const [mod] = scaleModulesToFit([screen], 1920, 1080, w, h)[0].modules;
+      expect([mod.position, mod.size]).toEqual([{ x: 0, y: 0 }, { w, h }]);
+    }
+  });
+
   it('scales positions and sizes uniformly', () => {
     // Portrait 1080x1920 → Landscape 1920x1080
     // scale = min(1920/1080, 1080/1920) = min(1.78, 0.5625) = 0.5625

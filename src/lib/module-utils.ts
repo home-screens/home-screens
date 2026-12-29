@@ -1,7 +1,18 @@
 import type { ModuleInstance, Screen } from '@/types/config';
+import { getModuleDefinition } from '@/lib/module-registry';
 import { GRID_SIZE, PAGINATION_BOTTOM_PX, PAGINATION_HIT_PX, PAGINATION_PROGRESS_W_PX, snapToGrid } from '@/lib/constants';
 
 const MIN_SIZE = 60;
+
+/**
+ * A full-screen module made to fill a canvas of `dims`, its one place to be.
+ * Every other module, and one that fills it already, comes back as it is.
+ */
+export function fillCanvas(mod: ModuleInstance, dims: { width: number; height: number }): ModuleInstance {
+  if (!getModuleDefinition(mod.type)?.fillsCanvas) return mod;
+  const fills = mod.position.x === 0 && mod.position.y === 0 && mod.size.w === dims.width && mod.size.h === dims.height;
+  return fills ? mod : { ...mod, position: { x: 0, y: 0 }, size: { w: dims.width, h: dims.height } };
+}
 
 /**
  * Count how many modules across all screens would extend beyond the given
@@ -31,7 +42,8 @@ export function countOffCanvasModules(
  * How many modules a canvas resize from `from` to `to` would leave past its
  * edge. Zero unless the canvas shrinks along either side: a canvas that only
  * grows cuts off nothing that was not already off it. A rotation swaps width
- * and height, so it always shrinks one side.
+ * and height, so it always shrinks one side. Full-screen modules are never
+ * cut off: they take the new size with the canvas (`resizeFullScreenModules`).
  */
 export function modulesCutOffByResize(
   screens: Screen[],
@@ -39,7 +51,8 @@ export function modulesCutOffByResize(
   to: { width: number; height: number },
 ): number {
   if (to.width >= from.width && to.height >= from.height) return 0;
-  return countOffCanvasModules(screens, to.width, to.height);
+  const refilled = screens.map((s) => ({ ...s, modules: s.modules.map((m) => fillCanvas(m, to)) }));
+  return countOffCanvasModules(refilled, to.width, to.height);
 }
 
 /** Total module count across all screens. */
@@ -211,6 +224,7 @@ export function scaleModulesToFit(
   return screens.map((screen) => ({
     ...screen,
     modules: screen.modules.map((m) => {
+      if (getModuleDefinition(m.type)?.fillsCanvas) return fillCanvas(m, { width: newWidth, height: newHeight });
       let w = snapToGrid(Math.max(MIN_SIZE, Math.round(m.size.w * scale)));
       let h = snapToGrid(Math.max(MIN_SIZE, Math.round(m.size.h * scale)));
       const x = snapToGrid(Math.round(m.position.x * scale));

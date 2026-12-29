@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures';
 import { putConfig, getConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
+import { buildModuleInstance } from '../helpers/module-fixtures';
 import type { DisplayNode, ScreenConfiguration } from '@/types/config';
 
 /**
@@ -114,4 +115,32 @@ test('Overview subtab renders without error', async ({ page, request }) => {
   // proves the Overview body rendered, not just the shared header.
   await expect(page.getByText('Overrides for Kitchen')).toBeVisible();
   await expect(page.getByText('Resolution')).toBeVisible();
+});
+
+test('Overrides subtab: a full-screen module takes the size a display is given', async ({ page, request }) => {
+  const config = twoDisplayConfig();
+  const kitchen = config.displays![1];
+  Object.assign(kitchen, { displayWidth: 1280, displayHeight: 800, displayTransform: 'normal' });
+  const full = { ...buildModuleInstance('fullscreen-chore-chart'), position: { x: 0, y: 0 }, size: { w: 1280, h: 800 } };
+  kitchen.screens = [makeScreen('k1', 'K1', [full])];
+  await putConfig(request, config);
+  const now = async () => {
+    const d = kitchenDisplay(await getConfig(request))!;
+    return [d.displayWidth, d.displayHeight, d.screens[0].modules[0].size.w, d.screens[0].modules[0].size.h];
+  };
+
+  await page.goto('/editor/settings?section=display&id=kitchen&subtab=overrides');
+  const sizes = page.locator('input[type="number"]');
+  const resize = async (index: number, from: string, to: string) => {
+    await expect(sizes.nth(index)).toHaveValue(from);
+    await sizes.nth(index).fill(to);
+    await sizes.nth(index).blur();
+  };
+  // Bigger, then smaller: neither asks what to do with a module that always fits.
+  await resize(0, '1280', '1920');
+  await expect.poll(now).toEqual([1920, 800, 1920, 800]);
+  await resize(1, '800', '1080');
+  await expect.poll(now).toEqual([1920, 1080, 1920, 1080]);
+  await resize(0, '1920', '1366');
+  await expect.poll(now).toEqual([1366, 1080, 1366, 1080]);
 });

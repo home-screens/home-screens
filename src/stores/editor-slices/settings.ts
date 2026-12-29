@@ -3,6 +3,7 @@ import { COALESCE_KEYS } from '@/stores/editor-save';
 import { pruneCalendarSourceRefs } from '@/lib/calendar-source-refs';
 import { applyTouchChanges, type TouchChange } from '@/lib/touch-all';
 import { renameUntouchedFirstScreen } from '@/lib/first-screen-name';
+import { resizeFullScreenModules } from '@/lib/editor-multi-display';
 import type { MutateConfig, SettingsActions } from './types';
 
 /**
@@ -17,7 +18,7 @@ export function createSettingsSlice(mutateConfig: MutateConfig): SettingsActions
     // removed link) with it in the same edit.
     updateSettings: (settings) => {
       mutateConfig((config) => {
-        const next = { ...config, settings: { ...config.settings, ...settings } };
+        const next = resizeFullScreenModules(config, { ...config, settings: { ...config.settings, ...settings } });
         return { config: pruneCalendarSourceRefs(next, config.settings.calendar) };
       }, { coalesce: COALESCE_KEYS.settings });
     },

@@ -9,7 +9,7 @@ import {
   updateModuleInConfig,
   updateScreenModulesInConfig,
 } from '@/lib/editor-multi-display';
-import { scaleModulesToFit, reorderModuleZ, appendOnTop, stackOrder, modulesOverlap, clampToCanvas } from '@/lib/module-utils';
+import { fillCanvas, scaleModulesToFit, reorderModuleZ, appendOnTop, stackOrder, modulesOverlap, clampToCanvas } from '@/lib/module-utils';
 import { newCardsStartTouchOff, withTouchOff } from '@/lib/touch-all';
 import { findFreePosition } from '@/lib/free-position';
 import { copyLook } from '@/lib/module-style-copy';
@@ -47,14 +47,9 @@ function fillCanvasInstead(get: EditorGet, mutateConfig: MutateConfig, screenId:
     .find((s) => s.id === screenId)?.modules.find((m) => m.id === moduleId);
   if (!mod || !getModuleDefinition(mod.type)?.fillsCanvas) return false;
   const dims = getActiveDimensions(config, selectedDisplayId);
-  const fills = mod.position.x === 0 && mod.position.y === 0 && mod.size.w === dims.width && mod.size.h === dims.height;
-  if (!fills) {
+  if (fillCanvas(mod, dims) !== mod) {
     mutateConfig((current) => ({
-      config: updateModuleInConfig(current, selectedDisplayId, screenId, moduleId, (m) => ({
-        ...m,
-        position: { x: 0, y: 0 },
-        size: { w: dims.width, h: dims.height },
-      })),
+      config: updateModuleInConfig(current, selectedDisplayId, screenId, moduleId, (m) => fillCanvas(m, dims)),
     }));
   }
   return true;

@@ -43,6 +43,9 @@ export const RESOLUTION_PRESETS = [
  */
 export const IPAD_CANVAS = RESOLUTION_PRESETS[4];
 
+/** The canvas for a TV whose browser says it is smaller than its screen. */
+export const TV_CANVAS = RESOLUTION_PRESETS[1];
+
 /** Derive the wlr-randr transform value from orientation + flip. */
 export function deriveDisplayTransform(
   orientation: 'portrait' | 'landscape',

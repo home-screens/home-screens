@@ -13,6 +13,7 @@ import {
   getDisplayScreens,
   isMainDisplay,
 } from '@/lib/display-filter';
+import { fillCanvas } from '@/lib/module-utils';
 
 /**
  * Returns the screens the editor is currently operating on. In
@@ -128,6 +129,28 @@ export function getPatchedDisplayDimensions(
     },
     displayId,
   );
+}
+
+/**
+ * `after`, with the full-screen modules of every canvas whose size differs
+ * from `before` made to fill the new one. They have no size fields and no
+ * handle, so one left at the old size could not be put right by hand. A
+ * change to the shared size reaches every display that has none of its own.
+ */
+export function resizeFullScreenModules(before: ScreenConfiguration, after: ScreenConfiguration): ScreenConfiguration {
+  let next = after;
+  for (const id of [null, ...(after.displays ?? []).map((d) => d.id)]) {
+    const from = getActiveDimensions(before, id);
+    const to = getActiveDimensions(after, id);
+    if (from.width === to.width && from.height === to.height) continue;
+    const screens = getActiveScreens(next, id);
+    const resized = screens.map((s) => {
+      const modules = s.modules.map((m) => fillCanvas(m, to));
+      return modules.some((m, i) => m !== s.modules[i]) ? { ...s, modules } : s;
+    });
+    if (resized.some((s, i) => s !== screens[i])) next = withActiveScreens(next, id, resized);
+  }
+  return next;
 }
 
 /**

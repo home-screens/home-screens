@@ -1735,6 +1735,58 @@ describe('editor store', () => {
     });
   });
 
+  describe('full-screen modules and the size of their display', () => {
+    const view = (id: string, type: 'fullscreen-weather' | 'clock', w: number, h: number) => ({
+      id, name: id, backgroundImage: '',
+      modules: [{ id: `${id}-mod`, type, position: { x: 0, y: 0 }, size: { w, h }, zIndex: 1, config: {}, style: { ...DEFAULT_MODULE_STYLE } }],
+    });
+    const sizes = () => Object.fromEntries(
+      [...useEditorStore.getState().config!.screens, ...(useEditorStore.getState().config!.displays ?? []).flatMap((d) => d.screens)]
+        .flatMap((s) => s.modules).map((m) => [m.id, [m.size.w, m.size.h]]),
+    );
+
+    beforeEach(() => {
+      const config = makeConfig({
+        screens: [view('home', 'fullscreen-weather', 1080, 1920)],
+        displays: [
+          { id: 'tv', name: 'TV', displayWidth: 1280, displayHeight: 800, screens: [view('tv', 'fullscreen-weather', 1280, 800), view('small', 'clock', 400, 200)] },
+          { id: 'hall', name: 'Hall', screens: [view('hall', 'fullscreen-weather', 1080, 1920)] },
+        ],
+      });
+      config.settings = { ...config.settings, displayWidth: 1080, displayHeight: 1920, displayTransform: '90' };
+      useEditorStore.setState({ config, selectedDisplayId: 'hall' });
+    });
+
+    it('grow, shrink and turn with a display of its own size, and nothing else changes', () => {
+      const { updateDisplay } = useEditorStore.getState();
+      const others = { 'home-mod': [1080, 1920], 'hall-mod': [1080, 1920], 'small-mod': [400, 200] };
+      updateDisplay('tv', { displayWidth: 1920, displayHeight: 1080 });
+      expect(sizes()).toEqual({ ...others, 'tv-mod': [1920, 1080] });
+      updateDisplay('tv', { displayWidth: 1366, displayHeight: 768 });
+      expect(sizes()).toEqual({ ...others, 'tv-mod': [1366, 768] });
+      updateDisplay('tv', { displayTransform: '90' });
+      expect(sizes()).toEqual({ ...others, 'tv-mod': [768, 1366] });
+    });
+
+    it('follow the shared size on every display that has none of its own', () => {
+      useEditorStore.getState().updateSettings({ displayWidth: 1440, displayHeight: 2560 });
+      expect(sizes()).toEqual({ 'home-mod': [1440, 2560], 'hall-mod': [1440, 2560], 'tv-mod': [1280, 800], 'small-mod': [400, 200] });
+    });
+
+    it('come back at the old size with undo', () => {
+      useEditorStore.getState().updateDisplay('tv', { displayWidth: 1920, displayHeight: 1080 });
+      useEditorStore.getState().undo();
+      expect(sizes()['tv-mod']).toEqual([1280, 800]);
+      expect(useEditorStore.getState().config!.displays![0].displayWidth).toBe(1280);
+    });
+
+    it('are left alone by an edit that changes no size', () => {
+      const before = useEditorStore.getState().config!.displays![0].screens;
+      useEditorStore.getState().updateDisplay('tv', { name: 'Den' });
+      expect(useEditorStore.getState().config!.displays![0].screens).toBe(before);
+    });
+  });
+
   describe('updateDisplaySettings', () => {
     it('sets a new override on a display with no existing settings', () => {
       const store = useEditorStore;

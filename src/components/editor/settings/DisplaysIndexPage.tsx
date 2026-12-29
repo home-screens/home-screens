@@ -209,8 +209,8 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
   // rotation decides which side is the long one, so starting it lying down
   // would swap the size it just reported.
   const reportedUpright = viewportW !== undefined && viewportH !== undefined && viewportH > viewportW;
-  // An iPad reports far fewer pixels than a TV, and a canvas that small
-  // makes every module's text large: it starts on the iPad size instead.
+  // An iPad and many TVs report far fewer pixels than they have, and a canvas
+  // that small makes every module's text large: they start on a usual size.
   const starting =
     viewportW !== undefined && viewportH !== undefined ? startingCanvasForWindow(viewportW, viewportH) : undefined;
   const initialTransform: 'normal' | '90' | '180' | '270' =
@@ -393,9 +393,9 @@ function DisplayForm({ initial, prefilledId, prefilledViewport, onCancel, onSubm
         <FieldHint className="mt-2">
           {t('settings.displaysIndex.formResolutionHint')}
         </FieldHint>
-        {!initial && starting?.iPadShaped && (
+        {!initial && starting?.looksLike && (
           <FieldHint className="mt-1">
-            {t('settings.displaysIndex.formIPadSize', { width: starting.width, height: starting.height })}
+            {t(starting.looksLike === 'tv' ? 'settings.displaysIndex.formTvSize' : 'settings.displaysIndex.formIPadSize', { width: starting.width, height: starting.height })}
           </FieldHint>
         )}
       </div>
