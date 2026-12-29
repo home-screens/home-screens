@@ -122,7 +122,7 @@ export function madeUpLine(over: { helper?: RemoteHelper | null } = {}) {
       async saveSecret(connector) {
         did.push('saveSecret');
         world.held.kind = connector.kind;
-        world.disk.secret = connector.kind === 'frp' ? connector.pass : connector.token;
+        world.disk.secret = connector.kind === 'frp' ? JSON.stringify(connector.passes) : connector.token;
       },
       async removeSecret() {
         did.push('removeSecret');

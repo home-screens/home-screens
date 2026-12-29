@@ -14,7 +14,7 @@
  * Everything outside is handed in.
  */
 
-import type { RelayConnector } from './remote-connector';
+import { samePasses, type RelayConnector } from './remote-connector';
 import type { RemoteService } from './remote-service';
 
 /** A new pass is asked for with this long left on the one there is. */
@@ -71,13 +71,14 @@ export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean, relays: 
       const answer = await deps.service.relayPass(hubKey);
       // Set up again, or turned off, while the service was being asked: that one is not to be written over.
       const still = await deps.connector();
-      if (answer.ok && answer.connector.kind === 'frp' && still?.pass === connector.pass) {
+      if (answer.ok && answer.connector.kind === 'frp' && still && samePasses(still, connector)) {
         const newer = answer.connector;
         await deps.save(newer);
         return {
           what: 'pass',
           async takeBack() {
-            if ((await deps.connector())?.pass === newer.pass) await deps.save(connector);
+            const now = await deps.connector();
+            if (now && samePasses(now, newer)) await deps.save(connector);
           },
         };
       }

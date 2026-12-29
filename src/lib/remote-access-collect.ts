@@ -180,7 +180,7 @@ export async function collectRemoteAccess(): Promise<CollectedRemoteAccess | nul
   };
 
   const hosts = [home, relay?.host, said?.ok && said.address ? new URL(said.address).hostname : null].filter((host): host is string => Boolean(host));
-  const secrets = [file.linked?.hubKey, file.linking?.deviceCode, file.linking?.userCode, relay?.pass, ...Object.values(relay?.passes ?? {}), tunnel.secret].filter((secret): secret is string => Boolean(secret));
+  const secrets = [file.linked?.hubKey, file.linking?.deviceCode, file.linking?.userCode, ...Object.values(relay?.passes ?? {}), tunnel.secret].filter((secret): secret is string => Boolean(secret));
   const hide = (text: string) => hideFromBundle(text, { hosts, secrets });
   return {
     report: hide(JSON.stringify(report, null, 2)),

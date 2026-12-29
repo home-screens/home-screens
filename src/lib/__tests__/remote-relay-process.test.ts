@@ -10,7 +10,7 @@ const A = '203.0.113.1';
 const B = '203.0.113.2';
 const C = '203.0.113.3';
 const D = '203.0.113.4';
-const CONNECTOR: RelayConnector = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', passes: { [A]: 'v1.said-to-a.signed', [B]: 'v1.said-to-b.signed' }, pass: 'v1.said.signed', relayAuthority: RELAY_AUTHORITY, passUntil: 0 };
+const CONNECTOR: RelayConnector = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', passes: { [A]: 'v1.said-to-a.signed', [B]: 'v1.said-to-b.signed' }, relayAuthority: RELAY_AUTHORITY, passUntil: 0 };
 
 function rig(listed: string[] = [A, B]) {
   const clock = handClock();
@@ -336,8 +336,7 @@ describe('what the relay helper is told', () => {
   it('answers how it is doing on the hub itself only, behind a password, and shows the relay its own pass and no other', () => {
     expect(settings.webServer).toEqual({ addr: '127.0.0.1', port: 40_000, user: 'hub', password: 'pw' });
     expect(settings).toMatchObject({ serverAddr: A, serverPort: 7000, loginFailExit: false, transport: { tcpMux: false, wireProtocol: 'v2', tls: { trustedCaFile: '/d/authority', serverName: CONNECTOR.join } }, metadatas: { pass: 'v1.said-to-a.signed' } });
-    // The one every relay takes is in nothing a relay is shown.
-    expect(JSON.stringify(settings)).not.toContain(CONNECTOR.pass);
+    expect(JSON.stringify(settings)).not.toContain(CONNECTOR.passes[B]);
   });
 
   // Copied from a real frpc 0.72.1.
@@ -378,6 +377,7 @@ describe('what the relay helper is told', () => {
 });
 
 describe('keeping the pass and the certificate fresh', () => {
+  const NEWER = { [A]: 'v1.newer-to-a.signed', [B]: 'v1.newer-to-b.signed', [C]: 'v1.said-to-c.signed' };
   function upkeepRig(passUntil: number) {
     const world = {
       now: 0, saved: { ...CONNECTOR, passUntil } as RelayConnector | null, renewAt: null as number | null, holds: true, asks: 0, certificates: 0, reachable: true, turnedOff: false,
@@ -390,7 +390,7 @@ describe('keeping the pass and the certificate fresh', () => {
         async relayPass() {
           world.asks += 1;
           if (world.turnedOff) world.saved = null;
-          return world.reachable ? { ok: true, connector: { ...CONNECTOR, passes: { ...CONNECTOR.passes, [C]: 'v1.said-to-c.signed' }, pass: 'v1.newer.signed', passUntil: world.now + 3 * PASS_LEFT_MS } } : { ok: false, reason: 'unreachable' };
+          return world.reachable ? { ok: true, connector: { ...CONNECTOR, passes: NEWER, passUntil: world.now + 3 * PASS_LEFT_MS } } : { ok: false, reason: 'unreachable' };
         },
       },
       async save(connector) { world.saved = connector; },
@@ -406,7 +406,7 @@ describe('keeping the pass and the certificate fresh', () => {
     expect(await upkeep(false, [A, B])).toBeNull();
     world.now = 1001;
     expect(await upkeep(false, [A, B])).not.toBeNull();
-    expect(world.saved?.pass).toBe('v1.newer.signed');
+    expect(world.saved?.passes).toEqual(NEWER);
     expect(await upkeep(false, [A, B])).toBeNull();
     expect(world.asks).toBe(1);
   });
@@ -417,13 +417,13 @@ describe('keeping the pass and the certificate fresh', () => {
     world.renewAt = 0;
     for (; world.now < 2 * 60 * 60_000; world.now += 60_000) expect(await upkeep(false, [A, B])).toBeNull();
     expect([world.asks, world.certificates]).toEqual([2, 2]);
-    expect(world.saved?.pass).toBe(CONNECTOR.pass);
+    expect(world.saved?.passes).toEqual(CONNECTOR.passes);
   });
 
   it('asks at once for a new pass when every relay refuses the one it has, and then once an hour', async () => {
     const { upkeep, world } = upkeepRig(9e12);
     expect(await upkeep(true, [A, B])).not.toBeNull();
-    expect(world.saved?.pass).toBe('v1.newer.signed');
+    expect(world.saved?.passes).toEqual(NEWER);
     world.now = 59 * 60_000;
     expect(await upkeep(true, [A, B])).toBeNull();
     world.now = 60 * 60_000;
@@ -462,7 +462,7 @@ describe('keeping the pass and the certificate fresh', () => {
     expect(askedAt).toEqual([0, 1, 3, 7, 15, 30, 45, 60]);
     world.reachable = true;
     await lookEveryMinute(15);
-    expect(world.saved?.passes[A]).toBe(CONNECTOR.passes[A]);
+    expect(world.saved?.passes).toEqual(NEWER);
     // With passes again it is back to once an hour, and starts over at a minute the next time there is none.
     world.reachable = false;
     const asks = world.asks;
@@ -489,9 +489,9 @@ describe('keeping the pass and the certificate fresh', () => {
   it('puts the old pass back when told to, unless it was set up again meanwhile', async () => {
     const { upkeep, world } = upkeepRig(1000);
     const renewed = await upkeep(false, [A, B]);
-    expect(world.saved?.pass).toBe('v1.newer.signed');
+    expect(world.saved?.passes).toEqual(NEWER);
     await renewed!.takeBack!();
-    expect(world.saved).toMatchObject({ pass: CONNECTOR.pass, passUntil: 1000 });
+    expect(world.saved).toEqual({ ...CONNECTOR, passUntil: 1000 });
     world.saved = null;
     await renewed!.takeBack!();
     expect(world.saved).toBeNull();

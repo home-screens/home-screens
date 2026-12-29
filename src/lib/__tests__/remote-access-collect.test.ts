@@ -25,7 +25,6 @@ vi.mock('../remote-connection-checks', async (original) => ({
 }));
 
 const HUB_KEY = `hsk_${'k'.repeat(40)}`;
-const PASS = `v1.${'p'.repeat(30)}.${'s'.repeat(30)}`;
 const PASS_OF_ONE = `v1.${'q'.repeat(30)}.${'t'.repeat(30)}`;
 const HOST = 'smith.hubs.example';
 const key = Symbol.for('home-screens.remote-access.v1');
@@ -73,7 +72,7 @@ describe('what the diagnostics bundle says about remote access', () => {
 
   it('says how things stand, what was tried and who this hub is to the service', async () => {
     await link();
-    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', passes: { '203.0.113.1': PASS_OF_ONE }, pass: PASS, relayAuthority: RELAY_AUTHORITY, passUntil: 5 });
+    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', passes: { '203.0.113.1': PASS_OF_ONE }, relayAuthority: RELAY_AUTHORITY, passUntil: 5 });
     const made = await collectRemoteAccess();
     const report = JSON.parse(made!.report) as RemoteAccessReport;
     expect(report).toMatchObject({
@@ -110,12 +109,12 @@ describe('what the diagnostics bundle says about remote access', () => {
 
   it('holds no secret, and never the family\'s address, wherever they turn up', async () => {
     await link({ linking: { deviceCode: 'a-long-code-for-the-service', userCode: 'ABCD-2345', label: 'x', linkUrl: 'https://x.example', startedAt: 1, expiresAt: 2 } });
-    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', passes: { '203.0.113.1': PASS_OF_ONE }, pass: PASS, relayAuthority: RELAY_AUTHORITY, passUntil: 5 });
+    await saveConnector({ kind: 'frp', join: 'join.us-1.relay.example', host: HOST, hub: 'hub-12345678', passes: { '203.0.113.1': PASS_OF_ONE }, relayAuthority: RELAY_AUTHORITY, passUntil: 5 });
     noteRemote('helper said', `start proxy for ${HOST}`);
     const made = await collectRemoteAccess();
-    const log = made!.hide(`helper: ${HOST} ${HUB_KEY} ${PASS} ${PASS_OF_ONE} ABCD-2345 a-long-code-for-the-service`);
+    const log = made!.hide(`helper: ${HOST} ${HUB_KEY} ${PASS_OF_ONE} ABCD-2345 a-long-code-for-the-service`);
     const all = [made!.report, made!.history, made!.summary, log].join('\n');
-    for (const secret of [HUB_KEY, PASS, PASS_OF_ONE, HOST, 'smith', 'The Smiths', 'ABCD-2345', 'a-long-code-for-the-service']) expect(all).not.toContain(secret);
+    for (const secret of [HUB_KEY, PASS_OF_ONE, HOST, 'smith', 'The Smiths', 'ABCD-2345', 'a-long-code-for-the-service']) expect(all).not.toContain(secret);
     expect(log).toContain('[family address]');
   });
 
