@@ -446,6 +446,35 @@ describe('keeping the pass and the certificate fresh', () => {
     expect(world.asks).toBe(2);
   });
 
+  it('asks again within minutes while it holds no pass for any relay, and leaves room for the family\'s own changes', async () => {
+    const { upkeep, world } = upkeepRig(9e12);
+    world.saved!.passes = {};
+    world.reachable = false;
+    const askedAt: number[] = [];
+    const lookEveryMinute = async (minutes: number) => {
+      for (let minute = 0; minute < minutes; minute++, world.now += 60_000) {
+        const before = world.asks;
+        await upkeep(false, [A, B]);
+        if (world.asks > before) askedAt.push(world.now / 60_000);
+      }
+    };
+    await lookEveryMinute(61);
+    expect(askedAt).toEqual([0, 1, 3, 7, 15, 30, 45, 60]);
+    world.reachable = true;
+    await lookEveryMinute(15);
+    expect(world.saved?.passes[A]).toBe(CONNECTOR.passes[A]);
+    // With passes again it is back to once an hour, and starts over at a minute the next time there is none.
+    world.reachable = false;
+    const asks = world.asks;
+    await upkeep(false, [A, D]);
+    expect(world.asks).toBe(asks);
+    world.saved!.passes = {};
+    await upkeep(false, [A, B]);
+    world.now += 60_000;
+    await upkeep(false, [A, B]);
+    expect(world.asks).toBe(asks + 2);
+  });
+
   it('asks again when the clock turns out to have been ahead', async () => {
     const { upkeep, world } = upkeepRig(1000);
     world.reachable = false;
