@@ -346,6 +346,7 @@
       "after": "Home Screens s'ouvre ensuite sans mot de passe, et tu peux en définir un nouveau dans {place}.",
       "dockerBody": "La personne qui a installé Home Screens peut effacer le mot de passe. Sur l'ordinateur qui fait tourner Docker, dans le dossier où se trouve le fichier compose, lance :"
     },
+    "moreSettings": "Plus de réglages",
     "needsPassword": "Cette partie demande le mot de passe de Home Screens"
   },
   "dockerUpdate": {

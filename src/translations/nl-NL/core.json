@@ -346,6 +346,7 @@
       "after": "Home Screens opent daarna zonder wachtwoord en je kunt een nieuw wachtwoord kiezen bij {place}.",
       "dockerBody": "Wie Home Screens heeft ingesteld, kan het wachtwoord wissen. Voer dit uit op de computer waarop Docker draait, in de map met je compose-bestand:"
     },
+    "moreSettings": "Meer instellingen",
     "needsPassword": "Voor dit deel is het wachtwoord van Home Screens nodig"
   },
   "dockerUpdate": {

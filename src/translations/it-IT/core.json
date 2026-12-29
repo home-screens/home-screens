@@ -346,6 +346,7 @@
       "after": "A quel punto Home Screens si apre senza password, e puoi impostarne una nuova in {place}.",
       "dockerBody": "Chi ha configurato Home Screens può cancellare la password. Sul computer che esegue Docker, nella cartella con il tuo file compose, esegui:"
     },
+    "moreSettings": "Altre impostazioni",
     "needsPassword": "Per questa parte serve la password di Home Screens"
   },
   "dockerUpdate": {

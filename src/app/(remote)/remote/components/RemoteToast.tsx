@@ -1,6 +1,7 @@
 'use client';
 
 import { dismissToast, toastPlacement, useRemoteToast, useToastFloor, useToastHeldAtTop } from '../remote-toast';
+import { OVER_SHEETS } from '@/lib/hide-page-behind';
 import { REMOTE_LAYERS } from './remote-layers';
 
 /**
@@ -24,6 +25,7 @@ export default function RemoteToast({ raisedBy = 0 }: { raisedBy?: number }) {
   return (
     <div
       role="status"
+      {...{ [OVER_SHEETS]: '' }}
       aria-live="polite"
       className="pointer-events-none fixed left-0 right-0 flex justify-center px-5"
       style={{ ...place, zIndex: REMOTE_LAYERS.toast }}

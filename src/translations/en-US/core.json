@@ -346,6 +346,7 @@
       "after": "Home Screens then opens without a password, and you can set a new one in {place}.",
       "dockerBody": "Whoever set up Home Screens can clear the password. On the computer running Docker, in the folder with your compose file, run:"
     },
+    "moreSettings": "More settings",
     "needsPassword": "This part needs the Home Screens password"
   },
   "dockerUpdate": {

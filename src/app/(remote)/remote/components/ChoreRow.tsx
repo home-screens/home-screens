@@ -198,52 +198,56 @@ export default function ChoreRow({
       {/* The hold hint takes the name's place rather than adding a line: a row
           that grows and shrinks moves the rows under it, and a second tap
           then lands on the wrong chore. */}
-      <span style={{ flex: 1, minWidth: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span
-          style={{
-            fontSize: 15,
-            fontWeight: 500,
-            textDecoration: done ? 'line-through' : 'none',
-            color: done || skipped ? 'var(--hs-text-faint)' : 'var(--hs-text-body)',
-            visibility: hint ? 'hidden' : 'visible',
-          }}
-        >
-          {assignment.choreName}
-        </span>
-        {hint && (
+      {/* The tickets sit beside a short name and go under a long one, which
+          would otherwise be squeezed into a narrow column by the buttons. */}
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 4 }}>
+        <span style={{ flex: '1 1 auto', maxWidth: '100%', minWidth: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span
-            role="status"
             style={{
-              position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center',
-              fontSize: 13, color: checkedColor, fontWeight: 600, lineHeight: 1.25,
+              fontSize: 15,
+              fontWeight: 500,
+              textDecoration: done ? 'line-through' : 'none',
+              color: done || skipped ? 'var(--hs-text-faint)' : 'var(--hs-text-body)',
+              visibility: hint ? 'hidden' : 'visible',
             }}
           >
-            {tCore('chores.holdToUncheck')}
+            {assignment.choreName}
+          </span>
+          {hint && (
+            <span
+              role="status"
+              style={{
+                position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center',
+                fontSize: 13, color: checkedColor, fontWeight: 600, lineHeight: 1.25,
+              }}
+            >
+              {tCore('chores.holdToUncheck')}
+            </span>
+          )}
+        </span>
+
+        {skipped && (
+          <span style={{ fontSize: 11, flexShrink: 0, padding: '2px 8px', borderRadius: 999, border: '1px dashed var(--hs-border-strong)', color: 'var(--hs-text-faint)' }}>
+            {t('choresTab.notToday.chip')}
+          </span>
+        )}
+
+        {!skipped && showPoints && assignment.points > 0 && (
+          <span
+            style={{
+              fontSize: 11,
+              flexShrink: 0,
+              padding: '2px 8px',
+              borderRadius: 999,
+              background: 'var(--hs-bg-hover)',
+              color: 'var(--hs-text-faint)',
+              opacity: done ? 0.3 : 1,
+            }}
+          >
+            {ticketWords(t, assignment.points, 'choresTab')}
           </span>
         )}
       </span>
-
-      {skipped && (
-        <span style={{ fontSize: 11, flexShrink: 0, padding: '2px 8px', borderRadius: 999, border: '1px dashed var(--hs-border-strong)', color: 'var(--hs-text-faint)' }}>
-          {t('choresTab.notToday.chip')}
-        </span>
-      )}
-
-      {!skipped && showPoints && assignment.points > 0 && (
-        <span
-          style={{
-            fontSize: 11,
-            flexShrink: 0,
-            padding: '2px 8px',
-            borderRadius: 999,
-            background: 'var(--hs-bg-hover)',
-            color: 'var(--hs-text-faint)',
-            opacity: done ? 0.3 : 1,
-          }}
-        >
-          {ticketWords(t, assignment.points, 'choresTab')}
-        </span>
-      )}
     </>
   );
 

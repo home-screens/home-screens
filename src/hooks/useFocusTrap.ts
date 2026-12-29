@@ -103,7 +103,8 @@ export function useFocusTrap<T extends HTMLElement>({ focus = 'first', active = 
     return () => {
       el.removeEventListener('keydown', handleKeyDown);
       showPageToScreenReaders();
-      previouslyFocused?.focus();
+      // The page is where it was left: a form scrolled down must not jump back up to the box that had focus.
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [focus, active, keepAutoFocus, opener]);
 

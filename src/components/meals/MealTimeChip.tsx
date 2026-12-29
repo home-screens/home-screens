@@ -6,6 +6,7 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import type { MealSlotType, TimeFormat } from '@/types/config';
 import { formatMealTime, getSlotTimePresets } from '@/lib/meal-constants';
 import { withAlpha } from '@/lib/hex-color';
+import { useBackGesture } from '@/app/(remote)/remote/hooks/useBackGesture';
 import { REMOTE_ACCENT_INK } from '@/app/(remote)/remote/components/remote-styles';
 
 /**
@@ -139,6 +140,11 @@ export default function MealTimeChip({
   // The phone's chip is tapped, so its popover's presets, time box and clear
   // button are a full finger tall; the editor's stay compact for a mouse.
   const touch = variant === 'phone';
+  // On the phone, Back closes the open popover and leaves the sheet around it.
+  useBackGesture(() => {
+    setIsEditing(false);
+    return false;
+  }, { active: isEditing && touch });
 
   useEffect(() => {
     if (!isEditing) return;

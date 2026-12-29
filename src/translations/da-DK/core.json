@@ -346,6 +346,7 @@
       "after": "Derefter åbner Home Screens uden adgangskode, og du kan vælge en ny under {place}.",
       "dockerBody": "Den, der satte Home Screens op, kan fjerne adgangskoden. Kør denne kommando i mappen med din compose-fil på den computer, der kører Docker:"
     },
+    "moreSettings": "Flere indstillinger",
     "needsPassword": "Denne del kræver adgangskoden til Home Screens"
   },
   "dockerUpdate": {

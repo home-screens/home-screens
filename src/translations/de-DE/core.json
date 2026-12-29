@@ -346,6 +346,7 @@
       "after": "Home Screens öffnet sich danach ohne Passwort, und du kannst unter {place} ein neues festlegen.",
       "dockerBody": "Wer Home Screens eingerichtet hat, kann das Passwort löschen. Führe das auf dem Computer, auf dem Docker läuft, im Ordner mit deiner Compose-Datei aus:"
     },
+    "moreSettings": "Weitere Einstellungen",
     "needsPassword": "Dafür brauchst du das Home-Screens-Passwort"
   },
   "dockerUpdate": {

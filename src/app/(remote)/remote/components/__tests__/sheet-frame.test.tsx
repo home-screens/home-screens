@@ -210,8 +210,8 @@ describe('the phone’s layer scale', () => {
     let answer: Promise<boolean> | undefined;
     act(() => { answer = asker!('To remove Swim'); });
     const pad = screen.getByTestId('grown-up-sheet');
-    expect(layerOf(pad)).toBeGreaterThan(layerOf(screen.getByRole('dialog', { name: 'Remove Swim?' })));
-    expect(layerOf(pad)).toBeGreaterThan(layerOf(screen.getByRole('dialog', { name: 'Every time?' })));
+    expect(layerOf(pad)).toBeGreaterThan(layerOf(screen.getByRole('dialog', { name: 'Remove Swim?', hidden: true })));
+    expect(layerOf(pad)).toBeGreaterThan(layerOf(screen.getByRole('dialog', { name: 'Every time?', hidden: true })));
 
     // A real dialog now: Escape is Cancel.
     expect(pad.getAttribute('aria-modal')).toBe('true');
@@ -231,7 +231,7 @@ describe('the phone’s layer scale', () => {
     act(() => { void asker!('To rename it'); });
     act(() => showToast("Couldn't rename that folder.", 'error'));
     const toastLayer = Number(screen.getByTestId('remote-toast').parentElement!.style.zIndex);
-    expect(toastLayer).toBeGreaterThan(layerOf(screen.getByRole('dialog', { name: 'Rename folder' })));
+    expect(toastLayer).toBeGreaterThan(layerOf(screen.getByRole('dialog', { name: 'Rename folder', hidden: true })));
     expect(toastLayer).toBeGreaterThan(layerOf(screen.getByTestId('grown-up-sheet')));
   });
 });

@@ -123,7 +123,7 @@ function Frame({
   const up = open ?? true;
   const shown = up && !covered;
   useSheetTapGuard(guardTaps);
-  const dialog = useSheetDialog<HTMLDivElement>({ onClose, focus, active: shown, keepAutoFocus: true });
+  const dialog = useSheetDialog<HTMLDivElement>({ onClose, focus, active: shown, keepAutoFocus: true, hidesPage: dim });
   const settled = useSettledTap(settleMs);
   const fresh = useFreshPressesOnly();
   // Back is the sheet's way out, exactly as its close control. Under a page

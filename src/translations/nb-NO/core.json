@@ -346,6 +346,7 @@
       "after": "Home Screens åpnes da uten passord, og du kan velge et nytt under {place}.",
       "dockerBody": "Den som satte opp Home Screens, kan nullstille passordet. Kjør dette på datamaskinen som kjører Docker, i mappen med compose-filen din:"
     },
+    "moreSettings": "Flere innstillinger",
     "needsPassword": "Denne delen krever Home Screens-passordet"
   },
   "dockerUpdate": {

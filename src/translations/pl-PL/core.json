@@ -348,6 +348,7 @@
       "after": "Home Screens otworzy się wtedy bez hasła, a nowe ustawisz w sekcji {place}.",
       "dockerBody": "Osoba, która konfigurowała Home Screens, może wyczyścić hasło. Na komputerze, na którym działa Docker, w folderze z plikiem compose trzeba uruchomić:"
     },
+    "moreSettings": "Więcej ustawień",
     "needsPassword": "Ta część wymaga hasła Home Screens"
   },
   "dockerUpdate": {

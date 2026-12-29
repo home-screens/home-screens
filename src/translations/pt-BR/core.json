@@ -346,6 +346,7 @@
       "after": "Depois o Home Screens abre sem senha, e você pode definir uma nova em {place}.",
       "dockerBody": "Quem configurou o Home Screens pode apagar a senha. No computador que roda o Docker, na pasta do seu arquivo compose, rode:"
     },
+    "moreSettings": "Mais ajustes",
     "needsPassword": "Esta parte precisa da senha do Home Screens"
   },
   "dockerUpdate": {

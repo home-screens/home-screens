@@ -238,7 +238,7 @@ function LoginForm() {
           <HomeScreensLogo className="mb-4" />
           {fromRemote && !authUnreadable && !ipRestricted && (
             <h1 className="text-xl font-bold text-hs-text-primary mb-1.5" data-testid="login-remote-title">
-              {t('launcher.remote.title')}
+              {t(needsPassword ? 'login.moreSettings' : 'launcher.remote.title')}
             </h1>
           )}
           {!authUnreadable && (
