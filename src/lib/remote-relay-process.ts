@@ -55,10 +55,12 @@ export interface RelayLinesDeps {
   /** The line to one relay, not yet started. */
   line(relay: string): RelayLine;
   /**
-   * Sees to a pass or certificate that is running out, or a pass every relay
-   * has `refused`. Answers when there is a new one for the lines to take up.
+   * Sees to a pass or certificate that is running out, a pass every relay
+   * has `refused`, and a relay among `relays`, the ones there is a line to,
+   * that the hub holds no pass for. Answers when there is something new for
+   * the lines to take up.
    */
-  upkeep(refused: boolean): Promise<Renewed | null>;
+  upkeep(refused: boolean, relays: string[]): Promise<Renewed | null>;
 }
 
 /** The supervisor of one line, which can also have the helper read its certificate again without stopping. */
@@ -157,7 +159,7 @@ export function createRelayLines(deps: RelayLinesDeps): RelayLines {
     tending = true;
     try {
       const states = [...lines.values()].map(({ supervisor }) => supervisor.state());
-      const renewed = await deps.upkeep(states.length > 0 && states.every((one) => one.lineGone));
+      const renewed = await deps.upkeep(states.length > 0 && states.every((one) => one.lineGone), [...lines.keys()]);
       if (!live()) return;
       if (renewed?.what === 'certificate') {
         // One that is to start again anyway takes it up then.

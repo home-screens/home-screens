@@ -214,6 +214,9 @@ function relayLine(relay: string): RelayLine {
       if (!program) return null;
       // Being turned off this moment: stopped before anything is written.
       if (!connector || doorPort === null) throw new Error('nothing to connect with');
+      // Each relay is shown its own pass and no other. The upkeep asks the service for one, and this is tried again.
+      const pass = connector.passes[relay];
+      if (!pass) throw new Error('no pass for this relay yet');
       const home = await ensureRemoteHelperDir();
       await stopStray(relayPidFile(relay));
       const statusPort = await freeLocalPort();
@@ -222,7 +225,7 @@ function relayLine(relay: string): RelayLine {
       hub = connector.hub;
       await writeHelperFile(relayAuthorityPath(), connector.relayAuthority);
       await writeHelperFile(relayLinePath(relay), relaySettings({
-        connector, relay, doorPort, statusPort, statusPassword, keyPath: relayKeyPath(), chainPath: relayChainPath(), authorityPath: relayAuthorityPath(),
+        connector, pass, relay, doorPort, statusPort, statusPassword, keyPath: relayKeyPath(), chainPath: relayChainPath(), authorityPath: relayAuthorityPath(),
       }));
       return { path: program, secretFile: relayLinePath(relay), statusPort, home, doorPort };
     },

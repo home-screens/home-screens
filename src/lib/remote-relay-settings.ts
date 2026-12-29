@@ -13,6 +13,8 @@ const RELAY_PORT = 7000;
 
 export interface RelaySettings {
   connector: RelayConnector;
+  /** The pass for this relay and no other. */
+  pass: string;
   /** The relay's own address, as looked up. */
   relay: string;
   /** The hub's door for outside. */
@@ -29,7 +31,7 @@ export interface RelaySettings {
 export const STATUS_USER = 'hub';
 
 /** The settings file for one line to one relay. It holds the pass, so it is the hub's alone to read. */
-export function relaySettings({ connector, relay, doorPort, statusPort, statusPassword, keyPath, chainPath, authorityPath }: RelaySettings): string {
+export function relaySettings({ connector, pass, relay, doorPort, statusPort, statusPassword, keyPath, chainPath, authorityPath }: RelaySettings): string {
   return JSON.stringify({
     serverAddr: relay,
     serverPort: RELAY_PORT,
@@ -45,7 +47,7 @@ export function relaySettings({ connector, relay, doorPort, statusPort, statusPa
     },
     log: { to: 'console', level: 'info', disablePrintColor: true },
     webServer: { addr: '127.0.0.1', port: statusPort, user: STATUS_USER, password: statusPassword },
-    metadatas: { pass: connector.pass },
+    metadatas: { pass },
     proxies: [{
       name: connector.hub,
       type: 'https',
@@ -93,4 +95,4 @@ export function relayTookIt(answer: unknown, hub: string): boolean {
 }
 
 /** The relay's own words for a pass that does not open anything any more (`relay/helper` in the service). */
-export const RELAY_SAYS_GONE = /this home is not connected any more|this pass (?:is not valid|has run out|is for another address)/;
+export const RELAY_SAYS_GONE = /this home is not connected any more|this pass (?:is not valid|has run out|is for another address|is for another relay)/;

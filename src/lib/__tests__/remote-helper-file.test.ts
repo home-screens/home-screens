@@ -280,7 +280,7 @@ describe('a helper that comes in an archive', () => {
 });
 
 describe('what the hub was handed for the relays', () => {
-  const RELAY = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, relayAuthority: RELAY_AUTHORITY, passUntil: 9e12 } as const;
+  const RELAY = { kind: 'frp', join: 'join.us-1.relay.example', host: 'smith.example', hub: 'hub-12345', passes: { '203.0.113.1': `v1.${'c'.repeat(20)}.${'d'.repeat(20)}` }, pass: `v1.${'a'.repeat(20)}.${'b'.repeat(20)}`, relayAuthority: RELAY_AUTHORITY, passUntil: 9e12 } as const;
 
   it('takes the place of the other secret, and the other way round, in a file only the hub can read', async () => {
     await saveConnector({ kind: 'cloudflared', token: 'first-secret-first-secret' });

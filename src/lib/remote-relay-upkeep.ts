@@ -6,6 +6,9 @@
  * the key it was signed with may have been changed. So is a certificate that
  * is lost, damaged or run out, because no visit can be unlocked without one.
  *
+ * Each relay has a pass of its own, so a relay that has just joined is one
+ * the hub holds no pass for: it asks for its passes again then too.
+ *
  * Everything outside is handed in.
  */
 
@@ -38,17 +41,18 @@ export interface Renewed {
   takeBack: (() => Promise<void>) | null;
 }
 
-export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean) => Promise<Renewed | null> {
+export function createRelayUpkeep(deps: UpkeepDeps): (refused: boolean, relays: string[]) => Promise<Renewed | null> {
   let passAskedAt: number | null = null;
   let certificateAskedAt: number | null = null;
   // An ask that lies ahead was made by a clock that was wrong, and says nothing.
   const mayAsk = (askedAt: number | null) => askedAt === null || deps.now() < askedAt || deps.now() - askedAt >= ASK_AGAIN_MS;
-  return async (refused) => {
+  return async (refused, relays) => {
     const connector = await deps.connector();
     const hubKey = await deps.hubKey();
     if (!connector || !hubKey || !deps.service) return null;
 
-    if (mayAsk(passAskedAt) && (refused || connector.passUntil - deps.now() < PASS_LEFT_MS)) {
+    const without = relays.some((relay) => !connector.passes[relay]);
+    if (mayAsk(passAskedAt) && (refused || without || connector.passUntil - deps.now() < PASS_LEFT_MS)) {
       passAskedAt = deps.now();
       const answer = await deps.service.relayPass(hubKey);
       // Set up again, or turned off, while the service was being asked: that one is not to be written over.
