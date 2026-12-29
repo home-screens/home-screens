@@ -76,10 +76,10 @@ function watchForSecrets(page: Page): () => void {
   return () => expect(leaks, 'answers that held the hub key or the long code').toEqual([]);
 }
 
-test('the sidebar has the row straight under Security, and with no password the page says to set one', async ({ page, service, offeringServer }) => {
+test('the sidebar has the row straight above Security, and with no password the page says to set one', async ({ page, service, offeringServer }) => {
   await page.goto('/editor/settings?section=defaults&page=security');
   const rows = page.locator('nav').getByRole('button').filter({ hasText: /^(Security|Home Screens Plus|Network)$/ });
-  await expect(rows).toHaveText(['Security', 'Home Screens Plus', 'Network']);
+  await expect(rows).toHaveText(['Home Screens Plus', 'Security', 'Network']);
 
   await page.locator('nav').getByRole('button', { name: 'Home Screens Plus' }).click();
   await expect(page).toHaveURL(/page=remoteAccess/);
