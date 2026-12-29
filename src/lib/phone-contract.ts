@@ -139,7 +139,7 @@ export function phoneContract(sealVectors: unknown) {
       userAgent: `${WALL_APP_WORD}/<number>`,
       userAgentHow: 'A whole number with a space or the end after it, starting at 1. Only the display web view says it, and it does not say HomeScreensApp/<number>.',
       message: {
-        brightness: 'A number from 0 to 1, in hundredths. 1 is the brightness the tablet had when the wall opened, 0 is its lowest.',
+        brightness: 'A number from 0 to 1, in hundredths. 1 is as bright as the tablet\'s screen goes, 0 is its lowest.',
         state: ['active', 'dimmed', 'asleep'],
       },
       /** Exactly how the page sends it. The page uses the first of the two it finds. */
