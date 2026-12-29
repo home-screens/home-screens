@@ -1190,6 +1190,6 @@
   },
   "hubName": {
     "label": "Navn på huben",
-    "help": "Dette heter huben på telefoner og på nettsiden. Hvis familien din har mer enn én hub, gi hver av dem sitt eget navn, så du kan skille dem fra hverandre."
+    "help": "Det huben heter på telefoner og på nettstedet. Hvis familien din har mer enn én hub, gi hver av dem sitt eget navn, så du kan skille dem fra hverandre."
   }
 }

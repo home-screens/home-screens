@@ -1190,6 +1190,6 @@
   },
   "hubName": {
     "label": "Nombre del hub",
-    "help": "Así se llama el hub en los teléfonos y en el sitio web. Si tu familia tiene más de un hub, ponle a cada uno su propio nombre para distinguirlos."
+    "help": "Así se llama el hub en los móviles y en el sitio web. Si tu familia tiene más de un hub, ponle a cada uno su propio nombre para distinguirlos."
   }
 }
