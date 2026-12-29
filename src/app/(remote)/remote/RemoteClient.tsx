@@ -39,7 +39,7 @@ import UpdateAvailableBanner from './components/UpdateAvailableBanner';
 import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import BottomTabBar from './components/BottomTabBar';
 import SideTabBar from './components/SideTabBar';
-import { SIDE_TABS_WIDTH } from './components/remote-tab-layout';
+import { SIDE_TABS_WIDTH, aboveTabBar } from './components/remote-tab-layout';
 import RemoteToast from './components/RemoteToast';
 import ChoresTab from './components/ChoresTab';
 import KidViewRow from './components/KidViewRow';
@@ -100,6 +100,14 @@ interface RemoteInitialData {
     { profiles: Array<{ id: string; name: string }>; activeProfile?: string }
   >;
 }
+
+/**
+ * The room every tab leaves under its last card for the tab bar: the bar, the
+ * phone's own bottom edge inside the app, and a little air. A fixed 80px left
+ * the last card's lower edge under the bar on a phone with a home indicator,
+ * and under a bar grown taller by large text.
+ */
+const TAB_BAR_ROOM = aboveTabBar(16);
 
 /** Tabs `?tab=` may name, mirroring the bottom bar. */
 const TABS = ['control', 'timers', 'chores', 'lists', 'calendar', 'notes', 'meals', 'photos'];
@@ -518,7 +526,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
               )}
 
               {/* Bottom spacer for fixed tab bar */}
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
 
               <AlertSender
                 open={alertOpen}
@@ -546,7 +554,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
               <div className="px-4 pb-8 pt-4">
                 <TimersTab />
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : activeTab === 'chores' ? (
             <>
@@ -556,7 +564,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                   : <TabNotSetUp kind="chores" />}
                 {initialData.signIn.inApp && <div className="mt-8 border-t border-hs-border pt-2"><KidViewRow withPin={initialData.signIn.kidViewWithPin} /></div>}
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : activeTab === 'lists' ? (
             <>
@@ -564,14 +572,14 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 {/* Lists live on the hub, not on a card: the tab stays whether or not a wall shows one. */}
                 <ListsTab selectedListId={selectedListId} onSelectList={setSelectedListId} listsOnWall={initialData.listsOnWall} />
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : activeTab === 'calendar' ? (
             <>
               <div className="px-4 pb-8 pt-4">
                 <CalendarTab openAdd={calendarAdd} onOpenedAdd={openedCalendarAdd} />
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : activeTab === 'notes' ? (
             <>
@@ -579,7 +587,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                 {/* Always the tab itself: Saved needs no card on the wall, and each other page says what it is missing. */}
                 <NotesTab page={notesPage} onPageChange={setNotesPage} boardReady={hasNotes} calendarReady={hasDayNoteCalendar} />
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : activeTab === 'meals' ? (
             <>
@@ -588,7 +596,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                   {hasMeals ? <MealsTab onOpenList={(id) => { setSelectedListId(id); setActiveTab('lists'); }} /> : <TabNotSetUp kind="meals" />}
                 </ChoresManageContext.Provider>
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : activeTab === 'photos' ? (
             <>
@@ -600,7 +608,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
                   : <TabNotSetUp kind="photos" />}
                 <YourIconsPrompt />
               </div>
-              <div className="h-20" />
+              <div style={{ height: TAB_BAR_ROOM }} />
             </>
           ) : null}
         </div>
