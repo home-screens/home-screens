@@ -13,6 +13,8 @@ export type AwayTurnOn = { ok: true; recoveryCode: string | null } | { ok: false
 export interface AwayBackups {
   /** Null until the hub has answered, and on a hub that does not offer Home Screens Plus. */
   overview: AwayOverviewAnswer | null;
+  /** The first ask is over, answered or not, so a page can wait for it and draw once. */
+  settled: boolean;
   refresh: () => Promise<void>;
   /** Run the checks and fetch the recovery code to show. Switches nothing on. */
   prepare: () => Promise<AwayTurnOn>;
@@ -39,6 +41,7 @@ async function put(body: Record<string, boolean>): Promise<AwayTurnOn> {
 export function useAwayBackups(): AwayBackups {
   const offered = useEditorStore((s) => s.remoteAccessOffered);
   const [overview, setOverview] = useState<AwayOverviewAnswer | null>(null);
+  const [settled, setSettled] = useState(false);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -54,6 +57,8 @@ export function useAwayBackups(): AwayBackups {
       if (mounted.current) setOverview(next);
     } catch {
       // Left as it was: the tile says when Plus could not be reached, from the hub's own answer.
+    } finally {
+      if (mounted.current) setSettled(true);
     }
   }, [offered]);
 
@@ -71,5 +76,5 @@ export function useAwayBackups(): AwayBackups {
     return answer.ok ? null : answer.code;
   }, [refresh]);
 
-  return { overview: offered ? overview : null, refresh, prepare, turnOn, turnOff };
+  return { overview: offered ? overview : null, settled: settled || !offered, refresh, prepare, turnOn, turnOff };
 }

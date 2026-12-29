@@ -11,10 +11,9 @@ import { useFormattingLocale, useTranslate } from '@/i18n';
 import { formatBytes } from '@/lib/format-bytes';
 import { settingsHref } from '@/lib/settings-route';
 import { useEditorStore } from '@/stores/editor-store';
-import { useWhen } from './AutoBackupSection';
+import { useWhen, type Backup } from './AutoBackupSection';
 import { awaySendError, HomeOnlyHint, SeeCodeButton, TurnOnWindow } from './PlusBackupTile';
 import { SettingsPanel, SettingsPanelPart } from './shared/SettingsPanel';
-import { useAutoBackup } from './useAutoBackup';
 import type { AwayBackups } from './useAwayBackups';
 
 const PAGE = 'settings.remoteAccessPage';
@@ -131,14 +130,14 @@ export function AwayNotice() {
 /**
  * Backup storage on the Plus page: how it stands and a way to Backups &
  * data, where every other backup choice is made. Turning on works from here
- * too, through the same window.
+ * too, through the same window. The page asks for `backup` itself, so it
+ * can wait for it and draw this panel with everything else.
  */
-export function BackupStoragePanel({ away }: { away: AwayBackups }) {
+export function BackupStoragePanel({ away, backup }: { away: AwayBackups; backup: Backup }) {
   const t = useTranslate('editor');
   const place = useTranslate('core')('settingsPages.data');
   const locale = useFormattingLocale();
   const router = useRouter();
-  const backup = useAutoBackup();
   const when = useWhen(backup.status?.today);
   const scheduleOn = useEditorStore((s) => s.config?.settings?.autoBackup?.enabled === true);
   const [turningOn, setTurningOn] = useState(false);

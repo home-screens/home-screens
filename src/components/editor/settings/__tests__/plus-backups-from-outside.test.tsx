@@ -15,7 +15,6 @@ import type { AutoBackupStatus } from '@/lib/auto-backup-types';
 
 const mocks = vi.hoisted(() => ({ status: null as unknown }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('../useAutoBackup', () => ({ useAutoBackup: () => ({ status: mocks.status, saveSecrets: vi.fn() }) }));
 vi.mock('@/stores/editor-store', () => {
   const state = { config: { settings: { autoBackup: { enabled: true } } } };
   const useEditorStore = (selector?: (s: unknown) => unknown) => (selector ? selector(state) : state);
@@ -42,6 +41,7 @@ const awayWith = (overview: Partial<NonNullable<AwayBackups['overview']>>) => ({
 
 const show = (node: React.ReactNode) => render(<I18nProvider locale="en-US" blob={{ editor: enUSEditor, core: enUSCore }}>{node}</I18nProvider>);
 const tile = (away: AwayBackups, now = status) => <PlusBackupTile away={away} status={now} backup={{ saveSecrets: vi.fn() } as never} when={{ past: () => 'today' } as never} />;
+const backup = () => ({ status: mocks.status, saveSecrets: vi.fn() }) as never;
 const disabled = (id: string) => (screen.getByTestId(id) as HTMLButtonElement).disabled;
 
 afterEach(() => {
@@ -51,7 +51,7 @@ afterEach(() => {
 
 describe('from outside the home', () => {
   it('locks turning on, on both pages, and says where it is done', () => {
-    for (const [node, id] of [[tile(awayWith({ fromOutside: true })), 'plus-turn-on'], [<BackupStoragePanel key="p" away={awayWith({ fromOutside: true })} />, 'plus-storage-turn-on']] as const) {
+    for (const [node, id] of [[tile(awayWith({ fromOutside: true })), 'plus-turn-on'], [<BackupStoragePanel key="p" away={awayWith({ fromOutside: true })} backup={backup()} />, 'plus-storage-turn-on']] as const) {
       show(node);
       expect(disabled(id)).toBe(true);
       expect(screen.getByTestId('plus-home-only').textContent).toBe(plus.homeOnly);
@@ -81,7 +81,7 @@ describe('from outside the home', () => {
 
 describe('once the subscription has ended', () => {
   it('says sending has stopped, and never "On"', () => {
-    show(<BackupStoragePanel away={awayWith({ on: true, subscribed: false })} />);
+    show(<BackupStoragePanel away={awayWith({ on: true, subscribed: false })} backup={backup()} />);
     const panel = screen.getByTestId('plus-storage').textContent;
     expect(panel).toContain(storage.stopped);
     expect(panel).toContain(storage.stoppedBody);
@@ -90,7 +90,7 @@ describe('once the subscription has ended', () => {
   });
 
   it('says off, and promises nothing, where it was never on or was turned off', () => {
-    show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} />);
+    show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} backup={backup()} />);
     const panel = screen.getByTestId('plus-storage').textContent;
     expect(panel).toContain(storage.off);
     expect(panel).not.toContain(storage.stopped);
@@ -98,7 +98,7 @@ describe('once the subscription has ended', () => {
   });
 
   it('does not offer to turn on what would be refused', () => {
-    show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} />);
+    show(<BackupStoragePanel away={awayWith({ on: false, subscribed: false })} backup={backup()} />);
     expect(screen.queryByTestId('plus-storage-turn-on')).toBeNull();
     expect(screen.getByTestId('plus-storage-open')).toBeTruthy();
   });
@@ -110,7 +110,7 @@ describe('a backup that was not sent because the subscription had ended', () => 
   /** What the Plus page and the Backups page say about it. */
   const said = (overview: Parameters<typeof awayWith>[0], pending = true) => {
     mocks.status = notSent(pending);
-    show(<BackupStoragePanel away={awayWith({ on: true, ...overview })} />);
+    show(<BackupStoragePanel away={awayWith({ on: true, ...overview })} backup={backup()} />);
     const page = screen.getByTestId('plus-storage').textContent ?? '';
     cleanup();
     show(tile(awayWith({ on: true, ...overview }), notSent(pending)));
@@ -147,7 +147,7 @@ describe('a backup password too short to leave the home', () => {
 
   it('says why the last backup was not sent, on both pages, and offers a longer one', () => {
     mocks.status = notSent;
-    show(<BackupStoragePanel away={awayWith({ on: true, ...weak })} />);
+    show(<BackupStoragePanel away={awayWith({ on: true, ...weak })} backup={backup()} />);
     expect(screen.getByTestId('plus-storage').textContent).toContain(plus.tile.errors['weak-password']);
     cleanup();
     show(tile(awayWith({ on: true, ...weak }), notSent));

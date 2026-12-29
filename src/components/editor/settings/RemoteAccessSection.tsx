@@ -29,10 +29,14 @@ import { SettingsPanel, SettingsPanelPart, SettingsSectionHeading } from './shar
 import { AddressActions, AddressRows, HeroAddress, RightNow, TurnOnStepsPanel } from './RemoteAccessOnParts';
 import { AwayNotice, BackupStoragePanel, HeroLead, HeroPlan, PlusHero, PlusIcon, type HeroTone } from './PlusPageParts';
 import { plusTileShown } from './PlusBackupTile';
+import { useAutoBackup } from './useAutoBackup';
 import { useAwayBackups } from './useAwayBackups';
 import { keepRemoteAccessStatus, useRemoteAccessStatus } from './useRemoteAccessStatus';
 
 const PAGE = 'settings.remoteAccessPage';
+
+/** How long the page holds its first draw for backup storage, which the hub asks the service about. */
+const STORAGE_WAIT_MS = 2500;
 
 type Busy = 'start' | 'cancel' | 'remove' | 'on' | 'off';
 
@@ -157,6 +161,16 @@ export default function RemoteAccessSection() {
   const body = status ? remoteAccessView(status).body : null;
   const refreshAway = away.refresh;
   useEffect(() => { void refreshAway(); }, [body, refreshAway]);
+  const backup = useAutoBackup();
+  // Backup storage is asked of the service, which answers after the hub has.
+  // The page waits a moment for it so the panel is there from the first
+  // draw and nothing moves under the reader; a slow service is not waited on.
+  const [waitedEnough, setWaitedEnough] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaitedEnough(true), STORAGE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const storageStillComing = !waitedEnough && !!status?.linked && (!away.settled || (!backup.status && !backup.loadFailed));
   const locale = useFormattingLocale();
   const timezone = useEditorHouseholdTimezone();
   const timeFormat = useHouseholdTimeFormat(useEditorStore((s) => s.config?.settings?.timeFormat));
@@ -167,8 +181,8 @@ export default function RemoteAccessSection() {
   // The password was typed on this page a moment ago and is fine: said once, while the page stays open.
   const [passwordPassed, setPasswordPassed] = useState(false);
 
-  if (!status) {
-    return loadFailed
+  if (!status || storageStillComing) {
+    return !status && loadFailed
       ? <Notice tone="danger" role="alert" testId="remote-access-load-failed">{t(`${PAGE}.loadFailed`)}</Notice>
       : <LoadingLine />;
   }
@@ -518,7 +532,7 @@ export default function RemoteAccessSection() {
         />
       )}
 
-      {status.linked && plusTileShown(away) && <BackupStoragePanel away={away} />}
+      {status.linked && plusTileShown(away) && <BackupStoragePanel away={away} backup={backup} />}
 
       {status.linked && removeRow}
     </section>
