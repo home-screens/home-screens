@@ -396,8 +396,11 @@ const fetchAndNote: HelperFetch = async (url, init) => {
 };
 
 export function remoteAccess(): RemoteAccessController {
-  if (state.controller) return state.controller;
   const serviceUrl = remoteServiceUrl();
+  // One made before this hub knew where the service is can ask nobody. A grown-up may have turned the offer on
+  // since (remote-access-kept-offer.ts), so that one, which never asked or started anything, is made again.
+  const knowsNoService = state.service === null && serviceUrl !== null;
+  if (state.controller && !knowsNoService) return state.controller;
   const helper = hasBothHelpers() ? remoteHelperFor() : null;
   if (!state.exitHook) {
     state.exitHook = true;

@@ -7930,5 +7930,11 @@
     "undo": "Rückgängig",
     "dismiss": "Schließen",
     "canUndo": "Das lässt sich in einem Schritt rückgängig machen."
+  },
+  "plusLink": {
+    "title": "Home Screens Plus auf diesem Hub einschalten?",
+    "message": "Dadurch erscheint in den Einstellungen eine Seite für Home Screens Plus, auf der du diesen Hub mit deinem Konto verknüpfen kannst. Sonst ändert sich nichts.",
+    "confirm": "Einschalten",
+    "failed": "Home Screens Plus ließ sich nicht einschalten. Öffne den Link noch einmal, um es erneut zu versuchen."
   }
 }

@@ -7930,5 +7930,11 @@
     "undo": "Ångra",
     "dismiss": "Stäng",
     "canUndo": "Du kan ångra det här i ett steg."
+  },
+  "plusLink": {
+    "title": "Vill du slå på Home Screens Plus på den här hubben?",
+    "message": "Då kommer det en sida för Home Screens Plus i Inställningar, där du kan koppla hubben till ditt konto. Inget annat ändras.",
+    "confirm": "Slå på",
+    "failed": "Det gick inte att slå på Home Screens Plus. Öppna länken igen för att försöka en gång till."
   }
 }

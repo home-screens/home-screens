@@ -7937,5 +7937,11 @@
     "undo": "Annulla",
     "dismiss": "Ignora",
     "canUndo": "Puoi annullare tutto in un solo passaggio."
+  },
+  "plusLink": {
+    "title": "Attivare Home Screens Plus su questo hub?",
+    "message": "Nelle Impostazioni compare una pagina Home Screens Plus, dove puoi collegare questo hub al tuo account. Non cambia nient'altro.",
+    "confirm": "Attiva",
+    "failed": "Non è stato possibile attivare Home Screens Plus. Apri di nuovo il link per riprovare."
   }
 }

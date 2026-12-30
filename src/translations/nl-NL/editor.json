@@ -7931,5 +7931,11 @@
     "undo": "Ongedaan maken",
     "dismiss": "Sluiten",
     "canUndo": "Je kunt dit in één stap ongedaan maken."
+  },
+  "plusLink": {
+    "title": "Home Screens Plus aanzetten op deze hub?",
+    "message": "Er komt een pagina Home Screens Plus bij in Instellingen, waar je deze hub aan je account kunt koppelen. Verder verandert er niets.",
+    "confirm": "Aanzetten",
+    "failed": "Home Screens Plus kon niet worden aangezet. Open de link opnieuw om het nog een keer te proberen."
   }
 }

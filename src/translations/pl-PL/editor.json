@@ -8162,5 +8162,11 @@
     "undo": "Cofnij",
     "dismiss": "Odrzuć",
     "canUndo": "Możesz to cofnąć jednym krokiem."
+  },
+  "plusLink": {
+    "title": "Włączyć Home Screens Plus na tym hubie?",
+    "message": "W Ustawieniach pojawi się strona Home Screens Plus, na której można powiązać ten hub z kontem. Nic więcej się nie zmieni.",
+    "confirm": "Włącz",
+    "failed": "Nie udało się włączyć Home Screens Plus. Otwórz link jeszcze raz, żeby spróbować ponownie."
   }
 }

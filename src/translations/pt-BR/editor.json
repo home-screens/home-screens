@@ -7941,5 +7941,11 @@
     "undo": "Desfazer",
     "dismiss": "Fechar",
     "canUndo": "Você pode desfazer isso em um só passo."
+  },
+  "plusLink": {
+    "title": "Ativar o Home Screens Plus neste hub?",
+    "message": "Uma página do Home Screens Plus aparece em Configurações, onde você pode vincular este hub à sua conta. Nada mais muda.",
+    "confirm": "Ativar",
+    "failed": "Não foi possível ativar o Home Screens Plus. Abra o link de novo para tentar outra vez."
   }
 }

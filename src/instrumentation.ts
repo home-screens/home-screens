@@ -29,6 +29,10 @@ export async function register(): Promise<void> {
         if (error instanceof RemoteDoorPortClash) process.exit(1);
       });
     }
+    // A grown-up may have said yes to offering remote access on this hub
+    // (the link a family is sent). That counts from here on, as the setting does.
+    const { takeUpKeptOffer } = await import('./lib/remote-access-kept-offer');
+    await takeUpKeptOffer();
     // A hub that was waiting on the website when it restarted goes back to
     // waiting, whether or not anybody opens the Settings page again.
     const { remoteAccessOffered } = await import('./lib/remote-access-offer');

@@ -7930,5 +7930,11 @@
     "undo": "Undo",
     "dismiss": "Dismiss",
     "canUndo": "You can undo this in one step."
+  },
+  "plusLink": {
+    "title": "Turn on Home Screens Plus on this hub?",
+    "message": "This adds a Home Screens Plus page to Settings, where you can link this hub to your account. Nothing else changes.",
+    "confirm": "Turn on",
+    "failed": "Home Screens Plus couldn't be turned on. Open the link again to try once more."
   }
 }

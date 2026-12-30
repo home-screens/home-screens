@@ -8,6 +8,7 @@ import BackupReminderToast from '@/components/editor/BackupReminderToast';
 import UpdateAvailableToast from '@/components/editor/UpdateAvailableToast';
 import UpdateBadgeWatcher from '@/components/editor/UpdateBadgeWatcher';
 import StorageProblemToast from '@/components/editor/StorageProblemToast';
+import PlusLinkWatcher from '@/components/editor/PlusLinkWatcher';
 import { readConfig } from '@/lib/config';
 import { I18nProvider, resolveShippedLocale } from '@/i18n';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
@@ -76,6 +77,7 @@ export default async function EditorLayout({ children }: { children: React.React
         <UpdateAvailableToast />
         <UpdateBadgeWatcher />
         <StorageProblemToast />
+        <PlusLinkWatcher />
       </div>
     </I18nProvider>
   );

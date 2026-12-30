@@ -7931,5 +7931,11 @@
     "undo": "Fortryd",
     "dismiss": "Luk",
     "canUndo": "Du kan fortryde det i ét trin."
+  },
+  "plusLink": {
+    "title": "Vil du slå Home Screens Plus til på denne hub?",
+    "message": "Så kommer der en side med Home Screens Plus i Indstillinger, hvor du kan knytte hubben til jeres konto. Intet andet ændres.",
+    "confirm": "Slå til",
+    "failed": "Home Screens Plus kunne ikke slås til. Åbn linket igen for at prøve en gang til."
   }
 }

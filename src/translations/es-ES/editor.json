@@ -7958,5 +7958,11 @@
     "undo": "Deshacer",
     "dismiss": "Cerrar",
     "canUndo": "Puedes deshacerlo en un solo paso."
+  },
+  "plusLink": {
+    "title": "¿Activar Home Screens Plus en este hub?",
+    "message": "Se añade una página de Home Screens Plus en Ajustes, donde puedes vincular este hub a tu cuenta. No cambia nada más.",
+    "confirm": "Activar",
+    "failed": "No se pudo activar Home Screens Plus. Abre el enlace otra vez para volver a intentarlo."
   }
 }
