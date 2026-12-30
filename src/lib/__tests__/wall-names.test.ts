@@ -43,6 +43,18 @@ describe('wallBrowserName', () => {
     expect(wallBrowserName(t, { userAgent: '' })).toBe('A browser');
   });
 
+  it('knows a TV, which would pass for a phone or a computer', () => {
+    const inTheApp = 'Mozilla/5.0 (Linux; Android 14; onn. 4K Plus Streaming Build/URO4.260304.092; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.109 Mobile Safari/537.36 HomeScreensWall/1 (TV)';
+    expect(wallBrowserName(t, { userAgent: inTheApp })).toBe('Chrome on a TV');
+    for (const ua of [
+      'Mozilla/5.0 (Linux; Android 11; SHIELD Android TV Build/RQ1A.210105.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 HomeScreensWall/1',
+      'Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/6.0 TV Safari/537.36',
+      'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0.4280.88 Safari/537.36',
+    ]) expect(guessWallBrowser(ua).device).toBe('tv');
+    // The same app on a tablet.
+    expect(guessWallBrowser(`${UA.androidTablet} HomeScreensWall/1`).device).toBe('androidTablet');
+  });
+
   it('does not take an Android tablet for a Pi', () => {
     expect(guessWallBrowser(UA.androidTablet).device).toBe('androidTablet');
     expect(guessWallBrowser('Mozilla/5.0 (Linux; Android 13; aarch64) Chrome/125 Safari/537.36').device).toBe('androidTablet');

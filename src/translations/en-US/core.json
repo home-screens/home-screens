@@ -1053,6 +1053,7 @@
       "ipad": "an iPad",
       "androidPhone": "an Android phone",
       "androidTablet": "an Android tablet",
+      "tv": "a TV",
       "mac": "a Mac",
       "windows": "a Windows PC",
       "chromebook": "a Chromebook",

@@ -9,7 +9,7 @@
  */
 import type { TranslateFn } from '@/i18n/types';
 
-export type WallDevice = 'pi' | 'iphone' | 'ipad' | 'androidPhone' | 'androidTablet' | 'mac' | 'windows' | 'chromebook' | 'linux' | 'unknown';
+export type WallDevice = 'pi' | 'iphone' | 'ipad' | 'androidPhone' | 'androidTablet' | 'tv' | 'mac' | 'windows' | 'chromebook' | 'linux' | 'unknown';
 
 export interface WallBrowserGuess {
   device: WallDevice;
@@ -20,7 +20,10 @@ export interface WallBrowserGuess {
 export function guessWallBrowser(userAgent: string): WallBrowserGuess {
   const ua = userAgent;
   let device: WallDevice = 'unknown';
-  if (/iPhone|iPod/.test(ua)) device = 'iphone';
+  // First: an Android TV says "Mobile" like a phone. The Home Screens app says
+  // "(TV)" on one, since many a TV's own words do not.
+  if (/\bTV\b|SmartTV|Web0S/.test(ua)) device = 'tv';
+  else if (/iPhone|iPod/.test(ua)) device = 'iphone';
   else if (/iPad/.test(ua)) device = 'ipad';
   else if (/Android/.test(ua)) device = /Mobile/.test(ua) ? 'androidPhone' : 'androidTablet';
   else if (/CrOS/.test(ua)) device = 'chromebook';
