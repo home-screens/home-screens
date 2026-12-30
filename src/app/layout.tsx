@@ -305,7 +305,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         var resolved;
         if (stored === 'light' || stored === 'dark') {
           resolved = stored;
-        } else if (stored === 'system') {
+        } else if (stored === 'system' || key === 'hs-theme-remote') {
           resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         } else {
           resolved = 'dark';

@@ -88,6 +88,24 @@ test('a restart an update still needs is offered above Power and asks like Resta
   expect(powerPosts.length).toBe(0);
 });
 
+test('the remote goes along with the phone until somebody picks', async ({ page }) => {
+  const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/remote');
+  expect(await theme()).toBe('light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(theme).toBe('dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(theme).toBe('light');
+  // The editor still starts dark.
+  await page.goto('/editor');
+  expect(await theme()).toBe('dark');
+  // What somebody picked stays, whatever the phone does.
+  await page.evaluate(() => localStorage.setItem('hs-theme-remote', 'dark'));
+  await page.goto('/remote');
+  expect(await theme()).toBe('dark');
+});
+
 test('theme toggle applies data-theme and persists across reload', async ({ page }) => {
   await stubStats(page);
   await page.goto('/remote');

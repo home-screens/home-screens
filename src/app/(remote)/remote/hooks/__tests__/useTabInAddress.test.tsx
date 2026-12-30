@@ -10,12 +10,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 vi.mock('@/i18n', () => ({ useTranslate: () => (key: string) => key }));
 
 import SheetFrame from '../../components/SheetFrame';
-import { useTabInAddress } from '../useTabInAddress';
+import { useFirstTabWhenAsked, useTabInAddress } from '../useTabInAddress';
 
 /** The overlays standing on the entry the page is on, bottom first. */
 function stack(): string[] {
@@ -33,6 +33,7 @@ const address = () => window.location.pathname + window.location.search;
 function Remote({ card = false }: { card?: boolean }) {
   const [tab, setTab] = useState('chores');
   useTabInAddress(tab);
+  useFirstTabWhenAsked(useCallback(() => setTab('control'), []));
   return (
     <>
       {tab === 'chores' && card && (
@@ -114,6 +115,19 @@ describe('the tab in the address', () => {
     act(() => { window.history.back(); });
     settle();
     expect(address()).toBe('/before-the-remote');
+  });
+
+  it('goes to the first tab when the Android app asks, and leaves no step behind', () => {
+    render(<Remote />);
+    settle();
+    const entries = window.history.length;
+    let wasHeard = false;
+    act(() => { wasHeard = !window.dispatchEvent(new Event('homescreens:first-tab', { cancelable: true })); });
+    expect(wasHeard).toBe(true);
+    settle();
+    expect(screen.getByText('showing control')).toBeTruthy();
+    expect(address()).toBe('/remote');
+    expect(window.history.length).toBe(entries);
   });
 
   it('stops following Back once the page is gone', () => {

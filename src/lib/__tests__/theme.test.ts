@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { getThemeChoice, setThemeChoice, detectScope } from '@/lib/theme';
+import { getThemeChoice, setThemeChoice } from '@/lib/theme';
 
 /* -------------------------------------------------------------------------- */
 /*  Minimal browser stubs: the test environment is `node`, not `jsdom`.      */
@@ -42,34 +42,35 @@ afterEach(() => {
 
 /* -------------------------------------------------------------------------- */
 
-describe('detectScope', () => {
+describe('which of the two choices a page goes by', () => {
+  const scope = () => (getThemeChoice() === 'light' ? 'remote' : 'editor');
+  beforeEach(() => {
+    localStorage.setItem('hs-theme', 'dark');
+    localStorage.setItem('hs-theme-remote', 'light');
+  });
+
   it('takes the password page for the remote only on the way there', () => {
     stubWindow('/login', '?from=%2Fremote%3Fsettings%3D1&needs=password');
-    expect(detectScope()).toBe('remote');
+    expect(scope()).toBe('remote');
     stubWindow('/login', '?from=%2Feditor');
-    expect(detectScope()).toBe('editor');
+    expect(scope()).toBe('editor');
     stubWindow('/login');
-    expect(detectScope()).toBe('editor');
+    expect(scope()).toBe('editor');
   });
 
-  it('returns "editor" for /editor paths', () => {
+  it("is the editor's for /editor paths", () => {
     stubWindow('/editor/settings');
-    expect(detectScope()).toBe('editor');
+    expect(scope()).toBe('editor');
   });
 
-  it('returns "remote" for /remote paths', () => {
+  it("is the remote's for /remote paths", () => {
     stubWindow('/remote');
-    expect(detectScope()).toBe('remote');
+    expect(scope()).toBe('remote');
   });
 
-  it('returns "remote" for /chores paths', () => {
+  it("is the remote's for /chores paths", () => {
     stubWindow('/chores');
-    expect(detectScope()).toBe('remote');
-  });
-
-  it('returns "editor" when window is undefined (SSR)', () => {
-    vi.stubGlobal('window', undefined);
-    expect(detectScope()).toBe('editor');
+    expect(scope()).toBe('remote');
   });
 });
 
@@ -83,6 +84,14 @@ describe('getThemeChoice', () => {
   it('returns "dark" for an invalid stored value', () => {
     localStorage.setItem('hs-theme', 'purple');
     expect(getThemeChoice('editor')).toBe('dark');
+  });
+
+  it('goes along with the phone in the remote until somebody picks', () => {
+    expect(getThemeChoice('remote')).toBe('system');
+    localStorage.setItem('hs-theme-remote', 'purple');
+    expect(getThemeChoice('remote')).toBe('system');
+    localStorage.setItem('hs-theme-remote', 'dark');
+    expect(getThemeChoice('remote')).toBe('dark');
   });
 
   it('returns "light" when stored for editor', () => {

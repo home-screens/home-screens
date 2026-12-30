@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 
+/** What the Android app says when Back has nowhere left to go inside the pages (its `HubPages.goBack`). */
+const FIRST_TAB_EVENT = 'homescreens:first-tab';
+
 /**
  * Mirrors the tab that is showing into the address (`?tab=`), so a reload or
  * a shared link opens the same tab. The home tab is the bare address.
@@ -32,4 +35,21 @@ export function useTabInAddress(activeTab: string): void {
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, [activeTab]);
+}
+
+/**
+ * Back on another tab leads to the first one before it leaves the app, as
+ * Android apps do. Changing tabs leaves no step in the history, so the app
+ * asks for it. It only does while the address names another tab (`?tab=`).
+ */
+export function useFirstTabWhenAsked(showFirstTab: () => void): void {
+  useEffect(() => {
+    const asked = (event: Event) => {
+      // Tells the app that it was heard. It leaves when nobody does.
+      event.preventDefault();
+      showFirstTab();
+    };
+    window.addEventListener(FIRST_TAB_EVENT, asked);
+    return () => window.removeEventListener(FIRST_TAB_EVENT, asked);
+  }, [showFirstTab]);
 }

@@ -9,7 +9,7 @@ import { useTranslate } from '@/i18n';
 import { useRemoteStatus, useAllDisplayStatuses, usePendingCommand } from './hooks';
 import { PhoneSignInContext, type PhoneSignIn } from './phone-sign-in';
 import { ChoresManageContext } from './phone-family-place';
-import { useTabInAddress } from './hooks/useTabInAddress';
+import { useFirstTabWhenAsked, useTabInAddress } from './hooks/useTabInAddress';
 import {
   DisplayTargetContext,
   type DisplayLiveEntry,
@@ -193,6 +193,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     window.history.replaceState(window.history.state, '', url);
   }, []);
   useTabInAddress(activeTab);
+  useFirstTabWhenAsked(useCallback(() => setActiveTab('control'), []));
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Settings was opened by typing the password for the rest of it. */
   const [passwordTyped, setPasswordTyped] = useState(false);
