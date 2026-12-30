@@ -171,6 +171,26 @@ describe('the proof at home', () => {
     expect(JSON.stringify(outside)).not.toContain('Kitchen');
   });
 
+  it('says whether a display has the name that is asked for, and only at home', async () => {
+    const taken = async (name: string, init = {}) => {
+      const res = await hello.GET(ask(`/api/phone/hello?display=${encodeURIComponent(name)}`, init));
+      return (await res.json() as { displayTaken?: boolean }).displayTaken;
+    };
+    await seedDataFile('data/config.json', { version: 1, screens: [], settings: { calendar: {} }, displays: [{ id: 'main', name: 'Kitchen' }, { id: 'living-room-tv', name: 'Living room TV' }] });
+    __resetConfigReadCacheForTests();
+    expect(await taken('living-room-tv')).toBe(true);
+    expect(await taken('den')).toBe(false);
+    // No name a display can have.
+    for (const name of ['', 'all', 'Living room TV', '../x']) expect(await taken(name), name).toBeUndefined();
+    expect(await taken('living-room-tv', { headers: OUTSIDE })).toBeUndefined();
+    const all = await (await hello.GET(ask('/api/phone/hello?display=den'))).json();
+    expect(Object.keys(all).sort()).toEqual([...PHONE_HELLO.everywhere, ...PHONE_HELLO.atHomeOnly, ...PHONE_HELLO.whenAskedAtHome].sort());
+    // A home with one display has no list of them.
+    await seedDataFile('data/config.json', { version: 1, screens: [], settings: { calendar: {} } });
+    __resetConfigReadCacheForTests();
+    expect([await taken('main'), await taken('den')]).toEqual([true, false]);
+  });
+
   it('takes nothing but an id and 32 random bytes at home either', async () => {
     const { id } = await join();
     for (const body of [null, {}, { phone: id }, { phone: 7, nonce: NONCE }, { phone: id, nonce: 'AAEC' }]) {

@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { errorResponse, parseJsonBody, SMALL_BODY_BYTES, withoutDetail } from '@/lib/api-utils';
 import { currentSignInMark, isAuthEnabled, phoneUnknown } from '@/lib/auth';
 import { readConfig } from '@/lib/config';
+import { isValidDisplayId } from '@/lib/display-filter';
 import { hubName } from '@/lib/hub-name';
 import { PHONE_APP_VERSION } from '@/lib/phone-app';
 import { answerPhoneApp } from '@/lib/phone-answer';
@@ -12,6 +13,7 @@ import { PHONE_UNKNOWN } from '@/lib/phone-session-policy';
 import { RefusalError } from '@/lib/refusal';
 import { readRemoteAccess } from '@/lib/remote-access-data';
 import { cameStraightToDoor, isRemoteRequest } from '@/lib/remote-request';
+import { isDisplayAdopted } from '@/lib/wall-admission-facts';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,18 +31,29 @@ export const dynamic = 'force-dynamic';
  * says neither: a hub with no password lets nothing in there anyway, and a
  * stranger is not told what a household calls its home.
  *
+ * With `?display=<name>` it also says, at home, whether this hub has a display
+ * of that name (`displayTaken`), so a tablet or a TV about to become one can
+ * say that the name is taken. A wall's page (`WallGate`) tells anybody at home
+ * the same.
+ *
  * The other direction is checked here: an app too old for this hub is
  * refused `426 app.tooOld` on every `/api/phone/*` route (`phone-answer.ts`).
  */
 export async function GET(request: NextRequest): Promise<Response> {
   return answerPhoneApp(request, async () => {
     try {
-      const atHome = isRemoteRequest(request) ? {} : { password: await isAuthEnabled(), name: hubName(await readConfig()) };
+      const atHome = isRemoteRequest(request) ? {} : { password: await isAuthEnabled(), name: hubName(await readConfig()), ...(await displayAskedFor(request)) };
       return NextResponse.json({ app: PHONE_APP_VERSION, ...atHome }, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) {
       return withoutDetail(errorResponse(error, 'Failed to answer the phone'));
     }
   });
+}
+
+/** A name no display can have is not answered. */
+async function displayAskedFor(request: NextRequest): Promise<{ displayTaken?: boolean }> {
+  const name = request.nextUrl.searchParams.get('display');
+  return name !== null && isValidDisplayId(name) ? { displayTaken: await isDisplayAdopted(name) } : {};
 }
 
 /**

@@ -42,7 +42,7 @@ const HOME_EXAMPLES = [
 ];
 
 /** The parts of the answer to GET /api/phone/hello, by where they are said. The route's tests hold it to this. */
-export const PHONE_HELLO = { everywhere: ['app'], atHomeOnly: ['password', 'name'] } as const;
+export const PHONE_HELLO = { everywhere: ['app'], atHomeOnly: ['password', 'name'], whenAskedAtHome: ['displayTaken'] } as const;
 
 /** `sealVectors` is `src/lib/__tests__/fixtures/seal-vectors.json`, which the hub's own sealing is tested against. */
 export function phoneContract(sealVectors: unknown) {
@@ -55,7 +55,7 @@ export function phoneContract(sealVectors: unknown) {
       minApp: MIN_APP,
       userAgent: { app: 'HomeScreensApp/<number>', several: 'HomeScreensSeveral/1' },
     },
-    /** What GET /api/phone/hello answers with no key: `app` at both doors, the rest at a home address and never through the remote door. `name` is what the household calls this hub, as `hubName` beside a new key is. */
+    /** What GET /api/phone/hello answers with no key: `app` at both doors, the rest at a home address and never through the remote door. `name` is what the household calls this hub, as `hubName` beside a new key is. `displayTaken` comes only with `?display=<short form>`: whether this hub has a display of that name, for a tablet or a TV about to become one. */
     hello: { ...PHONE_HELLO },
     /** The sign-in cookie has a name for each way in to the hub (`session-cookie.ts`). */
     sessionCookie: {

@@ -15,6 +15,9 @@
     "atHomeOnly": [
       "password",
       "name"
+    ],
+    "whenAskedAtHome": [
+      "displayTaken"
     ]
   },
   "sessionCookie": {
