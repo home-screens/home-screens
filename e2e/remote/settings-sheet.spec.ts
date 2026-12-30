@@ -44,8 +44,8 @@ test('system stats render from GET /api/system/stats', async ({ page }) => {
   await page.goto('/remote');
   await openSheet(page);
 
-  // Host + uptime rows render the stubbed values.
-  await expect(page.getByText('e2e-test-pi')).toBeVisible();
+  // The uptime row renders the stubbed value. The name on the network is not on the phone.
+  await expect(page.getByText('e2e-test-pi')).toHaveCount(0);
   await expect(page.getByText('1d 2h 3m')).toBeVisible(); // formatUptime(93784)
 
   // Memory (50%) and Disk (25%) usage bars render their computed percentages.
