@@ -21,9 +21,11 @@ const TEAM = 'team@group.calendar.google.com';
 const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const EVENTS_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 
+// The rolling view starts today, so the days these tests add on are always
+// showing; a month grid ends before them in the last days of a month.
 function config(adding = true, moduleAdds = true): ScreenConfiguration {
   const cfg = baseConfig({
-    screens: [makeScreen('wall', 'Wall', [{ ...buildModuleInstance('fullscreen-calendar'), config: { view: 'month-grid', eventTapDetails: true, ...(moduleAdds ? {} : { addEvents: false }) } }])],
+    screens: [makeScreen('wall', 'Wall', [{ ...buildModuleInstance('fullscreen-calendar'), config: { view: 'rolling', rollingWeeksToShow: 2, eventTapDetails: true, ...(moduleAdds ? {} : { addEvents: false }) } }])],
   });
   cfg.settings.calendar = {
     ...cfg.settings.calendar,
