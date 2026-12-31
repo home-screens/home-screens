@@ -1,7 +1,7 @@
 ---
 title: Terms of Service
 description: The terms for using the Home Screens software, its Google sign-in helper, and the homescreens.dev website.
-effective: '2026-09-26'
+effective: '2026-12-31'
 layout: legal
 nextjs:
   metadata:
@@ -12,6 +12,8 @@ nextjs:
 ---
 
 These terms cover the Home Screens software, the sign-in helper at auth.homescreens.dev, and the homescreens.dev website, all made by Home Screens LLC ("we"). By using them you agree to these terms.
+
+If you have an account for opening your hub when you are away from home, [its own terms](https://account.homescreens.dev/terms) apply to it as well.
 
 ## 1. The software
 

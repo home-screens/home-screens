@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: What Home Screens keeps on your hub, what the Google sign-in and our small anonymous usage report involve, and what the homescreens.dev website collects.
-effective: '2026-11-21'
+effective: '2026-12-31'
 layout: legal
 nextjs:
   metadata:
@@ -12,6 +12,8 @@ nextjs:
 ---
 
 Home Screens is free, open-source software for a wall display you run at home, made by Home Screens LLC ("we"). This policy covers the Home Screens software, the sign-in helper at auth.homescreens.dev, and the homescreens.dev website.
+
+The Home Screens app for phones, and the account for opening your hub when you are away from home, have their own privacy page at [account.homescreens.dev/privacy](https://account.homescreens.dev/privacy).
 
 ## The short version
 
