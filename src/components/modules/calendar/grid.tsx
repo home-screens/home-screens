@@ -6,12 +6,13 @@ import { isSameDay, isSameMonth, addDays, differenceInCalendarDays } from 'date-
 import {
   parseEventWallTime, eventsForDay, weekStartsOnFor, clampWeeksToShow, clampRollingWeeks, clampGridMaxEventsPerCell,
   clampGridDayLabelScale, gridCellRows,
-  formatEventTimeCompact, gridPillTimeLabel, allDaySpanSegment, formatMonthRangeLabel, isAllDayEvent, isWeekendDay,
+  formatEventTime, formatEventTimeCompact, gridPillTimeLabel, allDaySpanSegment, formatMonthRangeLabel, isAllDayEvent, isWeekendDay,
 } from '@/lib/calendar-utils';
+import { barOpacity, planWeek, type BarCellPlan, type WeekPlan } from '@/lib/calendar-week-bars';
 import { weekNumberFor } from '@/lib/week-number';
 import { viewDayWindow } from '@/lib/calendar-legend';
 import { pickGridTimeColor, pickPillTextColor, pickTintedTextColor } from '@/lib/calendar-color';
-import { dayDecorFor, mergeCellDecor } from '@/lib/calendar-rules';
+import { dayDecorFor, eventGlyph, mergeCellDecor } from '@/lib/calendar-rules';
 import { DayBadges } from '../shared/DayBadges';
 import { DayArtLayer } from '../shared/DayArtLayer';
 import { TEXT_OPACITY, ink } from '@/lib/constants';
@@ -24,9 +25,10 @@ import { withAlpha } from '@/lib/hex-color';
 import { DayNoteLines } from '../shared/DayNoteLine';
 import { dayNotesFor, type DayNotes } from '@/lib/day-notes';
 import { EventCard } from './EventCard';
-import { GlyphPrefix } from '@/components/ui/Glyph';
+import Glyph, { GlyphPrefix } from '@/components/ui/Glyph';
 import { eventOwner } from '@/lib/calendar-people';
 import { EventMarker, TagPrefix } from '../shared/EventMarker';
+import { WeekBarPill } from '../shared/WeekBarPill';
 import { openDayCellProps, openDayProps, useDaySheetOpener } from '../shared/useDaySheet';
 import { LookAheadTitle, useLookAheadContext } from '../shared/LookAhead';
 import { WallButton } from '../shared/WallButton';
@@ -228,6 +230,10 @@ function MoreCount({ date, events, count, fontSize, accentColor, textColor, modu
   );
 }
 
+/** "+N more" as the classic pills and the modern looks size it, and how it reads with taps off. */
+const classicMore = { fontSize: '0.55em', plain: { className: 'text-center', style: { opacity: TEXT_OPACITY.tertiary } } } as const;
+const modernMore = { fontSize: '0.6em', plain: { className: 'text-center rounded', style: { opacity: TEXT_OPACITY.secondary, backgroundColor: ink(0.08) } } } as const;
+
 /**
  * The events a full cell keeps: all-day ones first, then by the household's
  * calendar order, and the ones kept still in the order the day lists them
@@ -264,13 +270,177 @@ export function DayCellEvents({ date, events, maxPerCell, more = Math.max(0, eve
       ))}
       {more > 0 && (
         <MoreCount
-          date={date} events={events} count={more} fontSize="0.55em"
-          accentColor={accentColor} textColor={textColor} moduleBackground={moduleBackground}
-          plain={{ className: 'text-center', style: { opacity: TEXT_OPACITY.tertiary } }} t={t} locale={locale}
+          date={date} events={events} count={more} {...classicMore}
+          accentColor={accentColor} textColor={textColor} moduleBackground={moduleBackground} t={t} locale={locale}
         />
       )}
     </div>
   );
+}
+
+/** A line of the grids that draw long bars: every row, a bar or a pill, is one timed pill tall. */
+const BAR_LINE_HEIGHT = `calc(${PILL_LINE_EM}em + ${PILL_PAD_PX}px)`;
+/** What a bar keeps clear of its cell's edge where it starts and ends: the cell's own padding. */
+const BAR_INSET_PX = 2;
+
+type BarLook = Exclude<CalendarGridTheme, 'banner'> | 'classic' | 'colored';
+
+/**
+ * An all-day event, or a stretch of one over several days, in a grid with
+ * long bars: solid in the calendar's colour, or a tint of it with the dot the
+ * pills carry in the classic look. A timed event leads with its start where
+ * the look shows times, on the day it starts.
+ */
+function GridBar({ event, look, before = false, after = false, inset, opacity = 1, textColor, moduleBackground, accentColor, eventStyle, locale, style }: {
+  event: CalendarEvent;
+  look: BarLook;
+  before?: boolean;
+  after?: boolean;
+  inset?: number;
+  opacity?: number;
+  textColor: string;
+  moduleBackground: string | undefined;
+  accentColor: string;
+  eventStyle: EventDisplayStyle;
+  locale: string;
+  style?: React.CSSProperties;
+}) {
+  const color = event.calendarColor ?? accentColor;
+  const tinted = look === 'classic';
+  // The modern looks mark a birthday beside the day number, so only a rule's own icon leads there.
+  const glyph = look === 'classic' || look === 'colored' ? eventGlyph(event) : event.icon;
+  const owner = glyph ? undefined : eventOwner(event, eventStyle.owners);
+  const showsTime = !before && !isAllDayEvent(event) && look !== 'classic' && look !== 'minimal';
+  return (
+    <WeekBarPill
+      eventId={event.id}
+      title={event.title}
+      before={before}
+      after={after}
+      height={BAR_LINE_HEIGHT}
+      inset={inset}
+      padding={4}
+      radius={4}
+      background={tinted ? withAlpha(color, 0.42) : color}
+      color={tinted ? pickTintedTextColor(textColor, color, moduleBackground, 0.42) : pickPillTextColor(color)}
+      opacity={(event.opacity ?? 1) * opacity}
+      fontSize="0.7em"
+      fontWeight={tinted ? 400 : 600}
+      className="shrink-0"
+      style={style}
+      lead={(
+        <>
+          {glyph
+            ? <span aria-hidden="true" className="shrink-0" style={{ fontSize: '0.7em' }}><Glyph value={glyph} /></span>
+            : (owner || tinted) && <EventMarker owner={owner} color={color} size={6} tagSize="1.05em" />}
+          {showsTime && (
+            <span className="shrink-0 tabular-nums" style={{ fontSize: '0.65em', opacity: 0.85 }}>
+              {/* The colored pills around it write their times in full. */}
+              {(look === 'colored' ? formatEventTime : formatEventTimeCompact)(parseEventWallTime(event.start, eventStyle.timezone), eventStyle.timeFormat, locale)}
+            </span>
+          )}
+        </>
+      )}
+    />
+  );
+}
+
+/** The week's bars, laid over its seven cells on the same columns. Only the bars take a tap; the rest falls through to the cells. */
+function WeekBarsLayer({ plan, columns, columnOffset, top, fades, ...look }: {
+  plan: WeekPlan<CalendarEvent>;
+  columns: string;
+  /** 1 with a week-number column in front. */
+  columnOffset: number;
+  /** Where the first line starts, from the top of the cells. */
+  top: string;
+  /** Each day's fade; undefined at full strength. */
+  fades: readonly (number | undefined)[];
+} & Omit<React.ComponentProps<typeof GridBar>, 'event' | 'before' | 'after' | 'inset' | 'opacity' | 'style'>) {
+  if (plan.bars.length === 0) return null;
+  return (
+    <div
+      className="absolute left-0 right-0 grid pointer-events-none"
+      style={{ top, gridTemplateColumns: columns, gridAutoRows: BAR_LINE_HEIGHT, columnGap: GRID_GAP_PX, rowGap: PILL_GAP_PX }}
+    >
+      {plan.bars.map((bar) => (
+        <GridBar
+          key={bar.event.id}
+          {...look}
+          event={bar.event}
+          before={bar.before}
+          after={bar.after}
+          inset={BAR_INSET_PX}
+          opacity={barOpacity(bar, fades)}
+          style={{ gridRow: bar.lane + 1, gridColumn: `${bar.from + 1 + columnOffset} / ${bar.to + 2 + columnOffset}`, pointerEvents: 'auto' }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** What a cell draws around the week's bars: its own events on the lines they leave free, its notes, then the rest. */
+function BarCellRows({ plan, date, events, notes, noteStyle, more, renderEvent, accentColor }: {
+  plan: BarCellPlan<CalendarEvent>;
+  date: Date;
+  events: CalendarEvent[];
+  notes: readonly string[];
+  noteStyle: React.CSSProperties;
+  /** The look's own "+N more". */
+  more: Omit<React.ComponentProps<typeof MoreCount>, 'date' | 'events' | 'count'>;
+  renderEvent: (event: CalendarEvent) => React.ReactNode;
+  accentColor: string;
+}) {
+  const row = (event: CalendarEvent | null, key: string) => (
+    <div key={key} className="shrink-0 overflow-hidden" style={{ height: BAR_LINE_HEIGHT }}>{event && renderEvent(event)}</div>
+  );
+  const spacing = { rowGap: PILL_GAP_PX };
+  return (
+    <>
+      {plan.lines.length > 0 && (
+        <div className="flex flex-col shrink-0" style={{ ...spacing, marginBottom: PILL_GAP_PX }}>
+          {plan.lines.map((event, lane) => row(event, event?.id ?? `lane-${lane}`))}
+        </div>
+      )}
+      <DayNoteLines notes={notes.slice(0, plan.notes)} tone="module" style={noteStyle} />
+      <div className="flex flex-col overflow-hidden" style={spacing}>
+        {plan.below.map((event) => row(event, event.id))}
+        {plan.more > 0 && plan.moreFits && <MoreCount {...more} date={date} events={events} count={plan.more} />}
+        {plan.dots.length > 0 && <DayDots events={plan.dots} accentColor={accentColor} />}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Each week laid out with its bars, or null while events are drawn on each
+ * day. `room` is what a cell has under its day number, as the skeletons
+ * already work it out.
+ */
+function useWeekPlans({ weeks, eventsByDay, dayNotes, config, room, fontSize, moreHeight, today, eventStyle }: {
+  weeks: Date[][];
+  eventsByDay: Map<number, CalendarEvent[]>;
+  dayNotes: DayNotes | undefined;
+  config: CalendarConfig;
+  room: number;
+  fontSize: number;
+  moreHeight: number;
+  today: Date;
+  eventStyle: EventDisplayStyle;
+}): WeekPlan<CalendarEvent>[] | null {
+  const on = config.multiDayEvents === 'bars';
+  const max = clampGridMaxEventsPerCell(config.gridMaxEventsPerCell, config.viewMode);
+  const todayMs = today.getTime();
+  const { timezone, rank } = eventStyle;
+  return useMemo(() => (on ? weeks.map((days) => planWeek({
+    days,
+    eventsByDay: days.map((day) => eventsByDay.get(day.getTime()) ?? []),
+    notesByDay: days.map((day) => dayNotesFor(dayNotes, day).length),
+    metrics: {
+      room, line: PILL_LINE_EM * fontSize + PILL_PAD_PX, gap: PILL_GAP_PX, moreHeight,
+      noteHeight: noteHeightAt(fontSize), dotHeight: dotHeightAt(fontSize),
+    },
+    max, today: new Date(todayMs), timezone, rank,
+  })) : null), [on, weeks, eventsByDay, dayNotes, room, fontSize, moreHeight, max, todayMs, timezone, rank]);
 }
 
 interface GridViewProps {
@@ -383,7 +553,9 @@ function useGridEventsByDay(weeks: Date[][], events: CalendarEvent[], timezone: 
 
 /** The month and multi-week views. `gridTheme` picks the skeleton: the
  *  original banner grid, or the modern shared skeleton with a per-theme pill
- *  treatment. The two views are the same grid; only the resolved range differs. */
+ *  treatment. The two views are the same grid; only the resolved range differs.
+ *  With `multiDayEvents: 'bars'` both draw an event over several days once a
+ *  week, over the cells (`useWeekPlans`). */
 export function GridView(props: GridViewProps) {
   const t = useTranslate('modules');
   const locale = useFormattingLocale();
@@ -423,6 +595,9 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
     notes: noteCount, noteHeight: noteHeightAt(fontSize), dotHeight: dotHeightAt(fontSize),
   });
 
+  const plans = useWeekPlans({ weeks, eventsByDay, dayNotes, config, room, fontSize, moreHeight: MORE_LINE_EM * fontSize, today, eventStyle });
+  const look = { look: eventStyle.gridStyle, textColor: style.textColor, moduleBackground: style.backgroundColor, accentColor, eventStyle, locale };
+
   return (
     <div className={`flex flex-col h-full ${GRID_GAP}`}>
       {/* Only the month grid gets a title under the banner look. */}
@@ -434,9 +609,9 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
           month out of the card with nothing to say they were there. */}
       <div ref={weeksRef} className={`flex flex-col ${GRID_GAP} flex-1 min-h-0`}>
         {weeks.map((week, wi) => (
-          <div key={wi} className={`grid ${GRID_GAP} flex-1 min-h-0`} style={{ gridTemplateColumns: gridTemplate, gridTemplateRows: 'minmax(0, 1fr)' }}>
+          <div key={wi} className={`relative grid ${GRID_GAP} flex-1 min-h-0`} style={{ gridTemplateColumns: gridTemplate, gridTemplateRows: 'minmax(0, 1fr)' }}>
             {showWeekNumbers && <WeekNumberCell date={week[0]} config={config} />}
-            {week.map((date) => {
+            {week.map((date, di) => {
               const isToday = isSameDay(date, today);
               const isMuted = grid.isMuted(date, isToday);
               const marksMonthStart = grid.marksMonthStart(date);
@@ -476,7 +651,7 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
                       Flex splits month + day into separate items, so the
                       spacing between them must come from `gap`: a literal
                       space would be collapsed away. */}
-                  <span {...dayTap} role={dayTap ? 'button' : undefined} className={`flex items-center justify-center rounded leading-none mb-0.5${dayTap ? ' cursor-pointer' : ''}`} style={{
+                  <span {...dayTap} role={dayTap ? 'button' : undefined} className={`flex items-center justify-center shrink-0 rounded leading-none mb-0.5${dayTap ? ' cursor-pointer' : ''}`} style={{
                     height: '1.35em', fontSize: scaledEm(0.65, dayLabelScale), gap: '0.25em',
                     fontWeight: isToday ? 700 : 400,
                     backgroundColor: isToday ? todayBadgeBg : dayBadgeBg,
@@ -491,13 +666,28 @@ function GridBannerView({ events, config, style, today, now, accentColor, t, loc
                     {hasBirthday && <span aria-hidden="true">🎂</span>}
                     <DayBadges badges={decor.badges} />
                   </span>
-                  <DayNoteLines notes={notes.slice(0, listed.notes)} tone="module" style={GRID_NOTE_STYLE} />
-                  {listed.events.kind === 'dots'
+                  {plans ? (
+                    <BarCellRows
+                      plan={plans[wi].cells[di]} date={date} events={dayEvents} notes={notes} noteStyle={GRID_NOTE_STYLE} accentColor={accentColor}
+                      more={{ ...classicMore, accentColor, textColor: style.textColor, moduleBackground: style.backgroundColor, t, locale }}
+                      renderEvent={(ev) => (isAllDayEvent(ev)
+                        ? <GridBar {...look} event={ev} />
+                        : <EventCard event={ev} textColor={style.textColor} showTime={false} showLocation={false} compact dayMs={date.getTime()} accentColor={accentColor} eventStyle={eventStyle} t={t} locale={locale} />)}
+                    />
+                  ) : <DayNoteLines notes={notes.slice(0, listed.notes)} tone="module" style={GRID_NOTE_STYLE} />}
+                  {!plans && (listed.events.kind === 'dots'
                     ? <DayDots events={dayEvents} accentColor={accentColor} />
-                    : <DayCellEvents date={date} events={dayEvents} eventStyle={eventStyle} maxPerCell={listed.events.shown} more={listed.more} textColor={style.textColor} moduleBackground={style.backgroundColor} accentColor={accentColor} t={t} locale={locale} />}
+                    : <DayCellEvents date={date} events={dayEvents} eventStyle={eventStyle} maxPerCell={listed.events.shown} more={listed.more} textColor={style.textColor} moduleBackground={style.backgroundColor} accentColor={accentColor} t={t} locale={locale} />)}
                 </div>
               );
             })}
+            {plans && (
+              <WeekBarsLayer
+                {...look} plan={plans[wi]} columns={gridTemplate} columnOffset={showWeekNumbers ? 1 : 0}
+                top={`calc(${1.35 * 0.65 * dayLabelScale}em + ${CELL_TOP_PAD_PX + 2}px)`}
+                fades={week.map((date) => (grid.isMuted(date, isSameDay(date, today)) ? TEXT_OPACITY.tertiary : undefined))}
+              />
+            )}
           </div>
         ))}
       </div>
@@ -651,6 +841,9 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
     notes: noteCount, noteHeight: noteHeightAt(fontSize), dotHeight: dotHeightAt(fontSize),
   });
 
+  const plans = useWeekPlans({ weeks, eventsByDay, dayNotes, config, room, fontSize, moreHeight: 0.9 * fontSize, today, eventStyle });
+  const look = { look: theme, textColor, moduleBackground, accentColor, eventStyle, locale };
+
   return (
     <div data-grid-theme={theme} className={`flex flex-col h-full ${GRID_GAP}`}>
       <GridTitle>{grid.title}</GridTitle>
@@ -658,9 +851,9 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
       {/* min-h-0 on the weeks and each row, as in the banner grid. */}
       <div ref={weeksRef} className={`flex flex-col ${GRID_GAP} flex-1 min-h-0`}>
         {weeks.map((week, wi) => (
-          <div key={wi} className={`grid ${GRID_GAP} flex-1 min-h-0`} style={{ gridTemplateColumns: gridTemplate, gridTemplateRows: 'minmax(0, 1fr)' }}>
+          <div key={wi} className={`relative grid ${GRID_GAP} flex-1 min-h-0`} style={{ gridTemplateColumns: gridTemplate, gridTemplateRows: 'minmax(0, 1fr)' }}>
             {showWeekNumbers && <WeekNumberCell date={week[0]} config={config} />}
-            {week.map((date) => {
+            {week.map((date, di) => {
               const isToday = isSameDay(date, today);
               const isMuted = grid.isMuted(date, isToday);
               const marksMonthStart = grid.marksMonthStart(date);
@@ -722,24 +915,40 @@ function GridModernView({ events, config, style, today, now, accentColor, t, loc
                     {hasBirthday && <span aria-hidden="true" className="shrink-0" style={{ fontSize: scaledEm(0.6, dayLabelScale), marginLeft: '0.2em' }}>🎂</span>}
                     <DayBadges badges={decor.badges} style={{ fontSize: scaledEm(0.65, dayLabelScale), marginLeft: '0.25em' }} />
                   </div>
-                  <DayNoteLines notes={notes.slice(0, listed.notes)} tone="module" style={isMuted ? { ...GRID_NOTE_STYLE, opacity: TEXT_OPACITY.dim } : GRID_NOTE_STYLE} />
-                  <div className="flex flex-col gap-px overflow-hidden" style={isMuted ? { opacity: TEXT_OPACITY.dim } : undefined}>
+                  {plans ? (
+                    <div className="flex flex-col min-h-0" style={isMuted ? { opacity: TEXT_OPACITY.dim } : undefined}>
+                      <BarCellRows
+                        plan={plans[wi].cells[di]} date={date} events={dayEvents} notes={notes} noteStyle={GRID_NOTE_STYLE} accentColor={accentColor}
+                        more={{ ...modernMore, accentColor, textColor, moduleBackground, t, locale }}
+                        renderEvent={(ev) => (isAllDayEvent(ev)
+                          ? <GridBar {...look} event={ev} />
+                          : <div style={{ opacity: ev.opacity }}><GridPill event={ev} date={date} theme={theme} textColor={textColor} moduleBackground={moduleBackground} accentColor={accentColor} eventStyle={eventStyle} t={t} locale={locale} /></div>)}
+                      />
+                    </div>
+                  ) : <DayNoteLines notes={notes.slice(0, listed.notes)} tone="module" style={isMuted ? { ...GRID_NOTE_STYLE, opacity: TEXT_OPACITY.dim } : GRID_NOTE_STYLE} />}
+                  {!plans && <div className="flex flex-col gap-px overflow-hidden" style={isMuted ? { opacity: TEXT_OPACITY.dim } : undefined}>
                     {shown.map((ev) => {
                       const pill = <GridPill key={ev.id} event={ev} date={date} theme={theme} textColor={textColor} moduleBackground={moduleBackground} accentColor={accentColor} eventStyle={eventStyle} t={t} locale={locale} />;
                       return ev.opacity == null ? pill : <div key={ev.id} style={{ opacity: ev.opacity }}>{pill}</div>;
                     })}
                     {overflow > 0 && (
                       <MoreCount
-                        date={date} events={dayEvents} count={overflow} fontSize="0.6em"
-                        accentColor={accentColor} textColor={textColor} moduleBackground={moduleBackground}
-                        plain={{ className: 'text-center rounded', style: { opacity: TEXT_OPACITY.secondary, backgroundColor: ink(0.08) } }} t={t} locale={locale}
+                        date={date} events={dayEvents} count={overflow} {...modernMore}
+                        accentColor={accentColor} textColor={textColor} moduleBackground={moduleBackground} t={t} locale={locale}
                       />
                     )}
                     {listed.events.kind === 'dots' && <DayDots events={dayEvents} accentColor={accentColor} />}
-                  </div>
+                  </div>}
                 </div>
               );
             })}
+            {plans && (
+              <WeekBarsLayer
+                {...look} plan={plans[wi]} columns={gridTemplate} columnOffset={showWeekNumbers ? 1 : 0}
+                top={`calc(${1.4 * dayLabelScale + 0.1}em + ${CELL_TOP_PAD_PX}px)`}
+                fades={week.map((date) => (grid.isMuted(date, isSameDay(date, today)) ? TEXT_OPACITY.dim : undefined))}
+              />
+            )}
           </div>
         ))}
       </div>

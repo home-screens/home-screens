@@ -43,3 +43,15 @@ export function useDensityOptions() {
     [t],
   );
 }
+
+/** How the calendars' month, multi-week and rolling grids draw an event of several days. */
+export function useMultiDayEventOptions() {
+  const t = useTranslate('editor');
+  return useMemo(
+    () => [
+      { value: 'bars', label: t('configSections.calendar.multiDayEventsBars') },
+      { value: 'each-day', label: t('configSections.calendar.multiDayEventsEachDay') },
+    ] as const,
+    [t],
+  );
+}

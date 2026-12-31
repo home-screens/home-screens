@@ -135,7 +135,7 @@ test.describe('the colour key on the wall', () => {
     const rows = page.getByTestId('calendar-key-open').locator('[data-legend-kind="source"]');
     await expect(rows).toHaveText(['Family', 'Chores']);
     // One row a day: the later Family event keeps it, the earlier chores go to "+2 more".
-    const cell = page.locator('[data-event-id="f1"]').locator('..');
+    const cell = page.locator('[data-day-cell]').filter({ has: page.locator('[data-event-id="f1"]') });
     await expect(cell.locator('.fsc-event-block')).toHaveText(['PIANO LESSON']);
     await expect(cell).toContainText('+2 more');
   });
@@ -143,7 +143,7 @@ test.describe('the colour key on the wall', () => {
   test('the rows a full day keeps still read in time order', async ({ page, request }) => {
     await openWall(page, request, [month({ monthMaxEventsPerCell: 2 })], (config) => { config.settings.calendar.calendarOrder = ['family', 'chores']; });
     // Family's 4 PM keeps a row and so does the first of the chores, which is drawn above it: it is earlier.
-    const cell = page.locator('[data-event-id="f1"]').locator('..');
+    const cell = page.locator('[data-day-cell]').filter({ has: page.locator('[data-event-id="f1"]') });
     await expect(cell.locator('.fsc-event-block')).toHaveText(['BINS OUT', 'PIANO LESSON']);
     await expect(cell).toContainText('+1 more');
   });

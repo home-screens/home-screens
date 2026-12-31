@@ -84,6 +84,16 @@ A day on the wall only has room for so many events. By default the earliest ones
 
 The order matters wherever a day can run out of room: the month, multi-week, rolling weeks and family grid views of the Full-Screen Calendar, and the Week grid, Multi-week grid, Month grid and Rolling weeks views of the small Calendar module. Views that show a whole day, like the agenda and the week list, list everything by time.
 
+<!-- unreleased: the rest of 1.18 -->
+## Trips, camps and other long events {% #multi-day-events %}
+
+In the month, multi-week and rolling weeks views of both calendars, an event over several days can be drawn as one long bar with its name once, instead of again on every day. Open the calendar's settings and, under **Event rows**, set **Multi-day events** to **One long bar** or **On each day**. New calendars start with the long bar; a calendar you already had keeps showing the event on each day until you change it.
+
+An event that carries on into the next week ends in a point, and its name shows again at the start of that week. All-day events get a bar, and so do events with a start time that last a full day or more. One that only runs past midnight keeps its usual place on both days.
+
+A bar shows on every day it covers or not at all. When a week is too full for all of them, the ones that include today stay, then your [calendar order](#calendar-order) decides, then whichever started first. The others are counted in "+2 more" on each of their days. Day notes move below the bars, and long event names stay on one line.
+
+<!-- /unreleased -->
 ## Who is who
 
 Add your household under **Settings > Family** (see [Family](/docs/family)), then return to **Settings > Calendar > Whose calendars?** and pick which calendars are theirs. The Full-Screen Calendar's **family grid** and **free time** views draw one row per person from this list. A calendar you do not give to anyone counts as shared by the whole house.

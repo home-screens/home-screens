@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { addDays, startOfDay } from 'date-fns';
 import { clampRollingWeeks, isEventOnDay, isWeekendDay } from '@/lib/calendar-utils';
 import { useFormattingLocale } from '@/i18n';
-import { GridDayCell, GridWeekdayHeader, autoMaxEvents, gridNotesHeight } from './grid-view-bits';
+import { GridBarsLayer, GridDayCell, GridWeekdayHeader, autoMaxEvents, gridNotesHeight, useGridBars } from './grid-view-bits';
 import { dayNotesFor } from '@/lib/day-notes';
 import { dayGridFontSize } from '@/lib/day-grid-type';
 import { rollingRangeTitle } from './view-traits';
@@ -44,12 +44,16 @@ export function RollingWeeksView({ events, timezone, config, scale, today, ancho
   // Header labels come from row 1: columns are stable within a day and the
   // grid re-anchors at midnight.
   const dowDates = useMemo(() => cells.slice(0, 7), [cells]);
+  const bars = useGridBars({
+    cells, events, dayNotes, config, scale, fontSize, containerH, today, timezone, rank,
+  });
 
   return (
     <div role="grid" aria-label={rollingRangeTitle(anchor, weeks, locale)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <GridWeekdayHeader dates={dowDates} columns="repeat(7, 1fr)" fontSize={fontSize} scale={scale} today={today} />
 
       <div ref={scrollRef} style={{
+        position: 'relative',
         display: 'grid',
         gridTemplateColumns: 'repeat(7, 1fr)',
         gridTemplateRows: `repeat(${weeks}, 1fr)`,
@@ -79,9 +83,16 @@ export function RollingWeeksView({ events, timezone, config, scale, today, ancho
               timeFormat={timeFormat}
               owners={owners}
               rank={rank}
+              barPlan={bars?.cell(i)}
             />
           );
         })}
+        {bars && (
+          <GridBarsLayer
+            bars={bars} columns="repeat(7, 1fr)" fades={[]}
+            config={config} fontSize={fontSize} scale={scale} owners={owners} timezone={timezone} timeFormat={timeFormat}
+          />
+        )}
       </div>
     </div>
   );

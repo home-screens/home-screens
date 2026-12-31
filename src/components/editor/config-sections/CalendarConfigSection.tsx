@@ -12,10 +12,10 @@ import { useTranslate } from '@/i18n';
 import { useCalendarSources } from './CalendarSourceFilter';
 import { CalendarRulesEditor } from './CalendarRulesEditor';
 import { CalendarFold, CalendarRulesGroup, CalendarTouchGroup, CalendarViewsFold, CalendarWeeksFold, CalendarWhatShowsGroup, useCalendarGroupLabels, useSharedViewHint } from './CalendarSettingsGroups';
-import type { CalendarEventRule, CalendarDayRule, AgendaSeparators, CalendarAllDayStyle, CalendarLegendPlacement, CalendarLegendMode, CalendarPeopleFilter as CalendarPeopleFilterValue, CalendarTitleFilter, CalendarViewMode, EventTapStyle, ModuleInstance } from '@/types/config';
+import type { CalendarEventRule, CalendarDayRule, AgendaSeparators, CalendarAllDayStyle, CalendarLegendPlacement, CalendarLegendMode, CalendarMultiDayEvents, CalendarPeopleFilter as CalendarPeopleFilterValue, CalendarTitleFilter, CalendarViewMode, EventTapStyle, ModuleInstance } from '@/types/config';
 import { CALENDAR_CARD_VIEW_ORDER, viewsOnOffer } from '@/lib/calendar-wall-switch';
 import { CARD_VIEW_BUTTONS } from '@/components/modules/calendar/view-buttons';
-import { useWeekStartOptions } from './option-hooks';
+import { useMultiDayEventOptions, useWeekStartOptions } from './option-hooks';
 
 export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; screenId: string }) {
   const t = useTranslate('editor');
@@ -48,6 +48,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
     gridEventStyle?: string;
     gridEventPillBackground?: boolean;
     gridTheme?: string;
+    multiDayEvents?: CalendarMultiDayEvents;
     showCountdown?: boolean;
     showProgressBar?: boolean;
     emptyDayText?: string;
@@ -75,6 +76,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
   ] as const;
 
   const START_DAY_OPTIONS = useWeekStartOptions();
+  const MULTI_DAY_OPTIONS = useMultiDayEventOptions();
 
   const GRID_EVENT_STYLE_OPTIONS = [
     { value: 'classic', label: t('configSections.calendar.gridEventStyleClassic') },
@@ -253,7 +255,7 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
       />
 
       {/* ── Event rows: how one event reads ── */}
-      <CalendarFold label={groups.eventRows} when={anyListView || showsTime || showsGridEventStyle}>
+      <CalendarFold label={groups.eventRows} when={anyListView || showsTime || showsGridEventStyle || anyThemedGrid}>
         {showsTime && (
           <Toggle label={t('configSections.calendar.showTime')} checked={c.showTime !== false} onChange={(v) => set({ showTime: v })} />
         )}
@@ -279,6 +281,14 @@ export function CalendarConfigSection({ mod, screenId }: { mod: ModuleInstance; 
             <Toggle label={t('configSections.calendar.dimPastEvents')} checked={c.dimPastEvents === true} onChange={(v) => set({ dimPastEvents: v })} />
             <Toggle label={t('configSections.calendar.showNowRule')} checked={c.showNowRule === true} onChange={(v) => set({ showNowRule: v })} />
           </>
+        )}
+        {anyThemedGrid && (
+          <LabeledSelect
+            label={t('configSections.calendar.multiDayEvents')}
+            value={c.multiDayEvents ?? 'each-day'}
+            onChange={(v) => set({ multiDayEvents: v })}
+            options={MULTI_DAY_OPTIONS}
+          />
         )}
         {showsGridEventStyle && (
           <LabeledSelect

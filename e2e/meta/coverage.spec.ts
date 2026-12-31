@@ -664,6 +664,8 @@ const EXTRA_DISCRIMINATORS: Array<{ type: string; key: string; union?: string; m
   { type: 'shape', key: 'frameStyle', union: 'ShapeFrameStyle' },
   { type: 'calendar', key: 'startDay', union: 'WeekStartDay' },
   { type: 'calendar', key: 'gridTheme', union: 'CalendarGridTheme' },
+  { type: 'calendar', key: 'multiDayEvents', union: 'CalendarMultiDayEvents' },
+  { type: 'fullscreen-calendar', key: 'multiDayEvents', union: 'CalendarMultiDayEvents' },
   { type: 'sunrise-sunset', key: 'theme', union: 'SunriseSunsetTheme' },
   { type: 'fullscreen-calendar', key: 'startDay', union: 'WeekStartDay' },
   { type: 'fullscreen-calendar', key: 'scheduleStartAnchor', union: 'ScheduleStartAnchor' },

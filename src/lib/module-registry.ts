@@ -648,6 +648,8 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
       showWeekNumbers: false,
       showLocation: true,
       gridShowTimes: false,
+      // One long bar for new calendars; a saved one without it keeps an event on each day.
+      multiDayEvents: 'bars',
       monthMaxEventsPerCell: 0,
       dayHourStart: 6,
       dayHourEnd: 22,
@@ -868,6 +870,8 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
       gridMaxEventsPerCell: 4,
       startDay: 'sunday',
       gridTheme: 'banner',
+      // One long bar for new cards; a saved one without it keeps an event on each day.
+      multiDayEvents: 'bars',
       accentColor: DEFAULT_CALENDAR_ACCENT,
       dailyShowDescription: false,
       agendaShowDescription: false,

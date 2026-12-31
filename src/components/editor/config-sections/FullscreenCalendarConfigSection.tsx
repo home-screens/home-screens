@@ -25,7 +25,7 @@ import { FULLSCREEN_CALENDAR_VIEW_ORDER, viewsOnOffer } from '@/lib/calendar-wal
 import { useFamilyData } from '@/hooks/useFamilyData';
 import { settingsPath } from '@/lib/settings-route';
 import type { ModuleInstance, FullscreenCalendarConfig } from '@/types/config';
-import { useDensityOptions, useWeekStartOptions } from './option-hooks';
+import { useDensityOptions, useMultiDayEventOptions, useWeekStartOptions } from './option-hooks';
 import { useTypographySizeOptions } from './useTypographySizeOptions';
 import FieldHint from '@/components/ui/FieldHint';
 
@@ -45,6 +45,7 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
   const tModules = useTranslate('modules');
   const { config: c, set } = useModuleConfig<Partial<FullscreenCalendarConfig>>(mod, screenId);
   const view = c.view ?? 'schedule';
+  const MULTI_DAY_OPTIONS = useMultiDayEventOptions();
   // What the picker shows while accentColor is empty: the accent the module
   // paints with, resolved through the same chain as the display (inherited
   // theme included) so the swatch and the kiosk can never disagree.
@@ -138,7 +139,8 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
   // The views with room for where an event is.
   const showsLocation = any((v) => v === 'day-timeline' || v === 'week-list' || v === 'agenda' || v === 'up-next');
   const showsGridTimes = any((v) => v === 'month-grid' || v === 'multi-week' || v === 'rolling');
-  const wrapsTitles = any((v) => v === 'schedule' || v === 'month-grid' || v === 'multi-week' || v === 'rolling');
+  // Long bars keep every line of a day grid one title tall, so there is nothing to wrap there.
+  const wrapsTitles = any((v) => v === 'schedule' || (c.multiDayEvents !== 'bars' && (v === 'month-grid' || v === 'multi-week' || v === 'rolling')));
   const anyListView = any(isListView);
   const anyTimeGrid = any(isTimeGrid);
   const anyManyDays = any((v) => !viewTraits(v).isSingleDay);
@@ -392,6 +394,14 @@ export function FullscreenCalendarConfigSection({ mod, screenId }: { mod: Module
         )}
         {showsGridTimes && (
           <Toggle label={t('configSections.timetable.showStartTimes')} checked={c.gridShowTimes === true} onChange={(v) => set({ gridShowTimes: v })} />
+        )}
+        {showsGridTimes && (
+          <LabeledSelect
+            label={t('configSections.calendar.multiDayEvents')}
+            value={c.multiDayEvents ?? 'each-day'}
+            onChange={(v) => set({ multiDayEvents: v })}
+            options={MULTI_DAY_OPTIONS}
+          />
         )}
         {wrapsTitles && (
           <Toggle

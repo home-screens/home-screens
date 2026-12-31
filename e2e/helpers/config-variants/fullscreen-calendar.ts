@@ -55,6 +55,9 @@ const WEEK_DESC = [
 ];
 
 /** Three timed events today so a per-cell cap of 1 forces a "+2 more" overflow. */
+const ROAD_TRIP = [
+  { id: 'rt1', title: 'ROAD TRIP E2E', start: localDate(1), end: localDate(4), allDay: true, calendarColor: BLUE },
+];
 const MONTH_MANY = [
   { id: 'mm1', title: 'MONTH EV1', start: localIso(0, 9, 0), end: localIso(0, 10, 0), allDay: false, calendarColor: BLUE },
   { id: 'mm2', title: 'MONTH EV2', start: localIso(0, 11, 0), end: localIso(0, 12, 0), allDay: false, calendarColor: BLUE },
@@ -792,6 +795,17 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     type: 'fullscreen-calendar', name: 'month-show-times-off', kind: 'networked', stubKey: 'calendar', stubBody: MONTH_MANY,
     config: { view: 'month-grid', gridShowTimes: false },
     expect: count('[data-pill-time]', 0),
+  },
+  {
+    // One bar over the days, its title once: the rolling grid's first row starts today.
+    type: 'fullscreen-calendar', name: 'rolling-multi-day-bars', kind: 'networked', stubKey: 'calendar', stubBody: ROAD_TRIP,
+    config: { view: 'rolling', multiDayEvents: 'bars' },
+    expect: count('[data-event-id="rt1"]', 1),
+  },
+  {
+    type: 'fullscreen-calendar', name: 'rolling-multi-day-each-day', kind: 'networked', stubKey: 'calendar', stubBody: ROAD_TRIP,
+    config: { view: 'rolling', multiDayEvents: 'each-day' },
+    expect: count('[data-event-id="rt1"]', 3),
   },
   {
     // In a view that draws one week the number goes in the title.

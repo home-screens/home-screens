@@ -11,7 +11,7 @@ import { weekNumberFor } from '@/lib/week-number';
 import { useFormattingLocale, formatDateSync } from '@/i18n';
 import type { CalendarViewProps } from './view-support';
 import { useContainerHeight } from './shared-time-grid';
-import { GridDayCell, GridWeekdayHeader, autoMaxEvents, gridNotesHeight } from './grid-view-bits';
+import { GridBarsLayer, GridDayCell, GridWeekdayHeader, autoMaxEvents, gridNotesHeight, useGridBars } from './grid-view-bits';
 import { dayNotesFor } from '@/lib/day-notes';
 import { dayGridFontSize } from '@/lib/day-grid-type';
 
@@ -59,6 +59,16 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
   );
 
   const columns = showWeekNumbers ? `${scale.bu * 3}px repeat(7, 1fr)` : 'repeat(7, 1fr)';
+  const fadeOf = (day: Date) => {
+    // The month drawn; the past is still before the real today.
+    if (!isSameMonth(day, anchor)) return 0.35;
+    // A month someone stepped back to is read, not faded.
+    return !stepped && day < today && config.dimPastEvents ? 'var(--cal-past-opacity)' : undefined;
+  };
+  const bars = useGridBars({
+    cells, events, dayNotes, config, scale, fontSize, containerH,
+    max: config.monthMaxEventsPerCell > 0 ? config.monthMaxEventsPerCell : undefined, today, timezone, rank,
+  });
 
   return (
     <div role="grid" aria-label={formatDateSync(anchor, 'LLLL yyyy', { locale })} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -72,6 +82,7 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
 
       {/* Month grid */}
       <div ref={scrollRef} style={{
+        position: 'relative',
         display: 'grid',
         gridTemplateColumns: columns,
         gridTemplateRows: `repeat(${weekCount}, 1fr)`,
@@ -80,10 +91,6 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
       }}>
         {cells.map((day, i) => {
           const dow = i % 7;
-          // The month drawn; the past is still before the real today.
-          const isCurrentMonth = isSameMonth(day, anchor);
-          // A month someone stepped back to is read, not faded.
-          const isPastDay = !stepped && isCurrentMonth && day < today;
           const showWeekNum = showWeekNumbers && dow === 0;
           const notes = dayNotesFor(dayNotes, day);
 
@@ -109,9 +116,7 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
                 // Sat/Sun columns: the last two when the week starts Monday,
                 // the outer two when it starts Sunday
                 isWeekend={weekStartsOn === 1 ? dow >= 5 : (dow === 0 || dow === 6)}
-                opacity={!isCurrentMonth ? 0.35
-                  : isPastDay && config.dimPastEvents ? 'var(--cal-past-opacity)'
-                  : 1}
+                opacity={fadeOf(day) ?? 1}
                 notes={notes}
                 dayEvents={events.filter(ev => isEventOnDay(ev, day, timezone))}
                 // The family's own number, or as many as the measured row fits.
@@ -127,10 +132,17 @@ export function MonthGridView({ events, timezone, config, scale, today, anchor =
                 timeFormat={timeFormat}
                 owners={owners}
                 rank={rank}
+                barPlan={bars?.cell(i)}
               />
             </div>
           );
         })}
+        {bars && (
+          <GridBarsLayer
+            bars={bars} columns={columns} columnOffset={showWeekNumbers ? 1 : 0} fades={cells.map(fadeOf)}
+            config={config} fontSize={fontSize} scale={scale} owners={owners} timezone={timezone} timeFormat={timeFormat}
+          />
+        )}
       </div>
     </div>
   );

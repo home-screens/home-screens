@@ -908,7 +908,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     // the point of the field: the two sizes must move independently.
     type: 'calendar', name: 'grid-day-label-scale', kind: 'networked', stubKey: 'calendar',
     stubBody: [todayEvent('cdls-1', 'CAL SCALED')],
-    config: { viewMode: 'multi-week', gridTheme: 'clean', gridDayLabelScale: 1.5 },
+    config: { viewMode: 'multi-week', gridTheme: 'clean', gridDayLabelScale: 1.5, multiDayEvents: 'each-day' },
     size: ROOMY_GRID_SIZE,
     expect: async (mod) => {
       // Matched on a regex, not a substring: React's SSR markup serializes
@@ -961,7 +961,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     // keep 2% (the shading is new for banner in this view only).
     type: 'calendar', name: 'rolling-banner-weekend-shading', kind: 'networked', stubKey: 'calendar',
     stubBody: [todayEvent('crbs-1', 'CAL BANNER')],
-    config: { viewMode: 'rolling', weeksToShow: 2, gridTheme: 'banner' },
+    config: { viewMode: 'rolling', weeksToShow: 2, gridTheme: 'banner', multiDayEvents: 'each-day' },
     expect: async (mod) => {
       const cells = mod.locator('.grid.flex-1 > div');
       await expect(cells).toHaveCount(14);
@@ -983,7 +983,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
       todayEvent('cges-a', 'CAL SOLID', { allDay: true, start: localDate(0), end: localDate(1), calendarColor: '#eab308' }),
       todayEvent('cges-b', 'CAL TIMED', { calendarColor: '#3b82f6' }),
     ],
-    config: { viewMode: 'multi-week', gridTheme: 'banner', gridEventStyle: 'colored' },
+    config: { viewMode: 'multi-week', gridTheme: 'banner', gridEventStyle: 'colored', multiDayEvents: 'each-day' },
     // Two events on one day.
     size: ROOMY_GRID_SIZE,
     expect: async (mod) => {
@@ -1003,7 +1003,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     // Banner-only field, so the theme is pinned against the registry default.
     type: 'calendar', name: 'grid-event-pill-background', kind: 'networked', stubKey: 'calendar',
     stubBody: [todayEvent('cgp-a', 'CAL PILLED', { calendarColor: '#3b82f6' })],
-    config: { viewMode: 'multi-week', gridTheme: 'banner', gridEventStyle: 'colored', gridEventPillBackground: true },
+    config: { viewMode: 'multi-week', gridTheme: 'banner', gridEventStyle: 'colored', gridEventPillBackground: true, multiDayEvents: 'each-day' },
     // Taps are on for a new calendar, so the look-ahead row takes a row's worth of a
     // six-week grid; at the default size the cells are then too short for a pill.
     size: ROOMY_GRID_SIZE,
@@ -1087,7 +1087,7 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
     // middle day, and when it ends on the last. Never the start on all three.
     type: 'calendar', name: 'grid-pill-multi-day-time', kind: 'networked', stubKey: 'calendar',
     stubBody: [{ id: 'cgm-1', title: 'CAL CAMPING', start: localIso(0, 23, 5), end: localIso(2, 16), allDay: false }],
-    config: { viewMode: 'multi-week', gridTheme: 'clean' },
+    config: { viewMode: 'multi-week', gridTheme: 'clean', multiDayEvents: 'each-day' },
     size: ROOMY_GRID_SIZE,
     expect: async (mod) => {
       const pills = mod.locator('[data-event-id="cgm-1"]');
@@ -1096,6 +1096,20 @@ export const TIME_DATE_VARIANTS: ConfigVariant[] = [
       await expect(pills.nth(1)).toHaveText('CAL CAMPING');
       await expect(pills.nth(2)).toContainText('Until 4p');
       await expect(pills.nth(2)).not.toContainText('11:05p');
+    },
+  },
+  {
+    // One bar over the days, its title once. The rolling grid's first row
+    // starts today, so the three days are always in one week row.
+    type: 'calendar', name: 'grid-multi-day-bars', kind: 'networked', stubKey: 'calendar',
+    stubBody: [{ id: 'cgb-1', title: 'CAL ROAD TRIP', start: localDate(1), end: localDate(4), allDay: true, calendarColor: '#4073ff' }],
+    config: { viewMode: 'rolling', weeksToShow: 2, gridTheme: 'clean', multiDayEvents: 'bars' },
+    size: ROOMY_GRID_SIZE,
+    expect: async (mod) => {
+      const bar = mod.locator('[data-event-id="cgb-1"]');
+      await expect(bar).toHaveCount(1);
+      await expect(bar).toHaveAttribute('data-week-bar', 'start-end');
+      await expect(bar).toHaveCSS('background-color', 'rgb(64, 115, 255)');
     },
   },
   {

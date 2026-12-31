@@ -1289,3 +1289,53 @@ describe('CalendarModule list views: allDayStyle title-only', () => {
     expect(container.querySelector('[data-all-day-row]')).toBeNull();
   });
 });
+
+describe('multiDayEvents: one long bar', () => {
+  const day = (offset: number) => localISODate(addDays(now, offset));
+  const trip = { id: 'trip', title: 'Road Trip', start: day(1), end: day(4), allDay: true, calendarColor: '#4073ff' } as CalendarEvent;
+  const club = { id: 'club', title: 'Book Club', start: format(addDays(now, 2), LOCAL), end: format(addHours(addDays(now, 2), 1), LOCAL), calendarColor: '#16a34a' } as CalendarEvent;
+  const show = (config: Partial<CalendarConfig>, list = [trip, club]) => render(
+    <Wrapper><CalendarModule config={makeConfig({ viewMode: 'rolling', weeksToShow: 2, ...config })} style={style} events={list} /></Wrapper>,
+  );
+
+  it('repeats the event on each day until it is chosen, so a saved card looks the same', () => {
+    const { container } = show({ gridTheme: 'clean' });
+    expect(container.querySelectorAll('[data-event-id="trip"]')).toHaveLength(3);
+    expect(container.querySelector('[data-week-bar]')).toBeNull();
+  });
+
+  it.each(['banner', 'clean', 'minimal', 'vivid'] as const)('%s: draws the event once, over its days', (gridTheme) => {
+    const { container } = show({ gridTheme, multiDayEvents: 'bars' });
+    const bars = container.querySelectorAll<HTMLElement>('[data-event-id="trip"]');
+    expect(bars).toHaveLength(1);
+    expect(bars[0].dataset.weekBar).toBe('start-end');
+    // The rolling grid's first row starts today, so tomorrow is its second column.
+    expect(bars[0].style.gridColumn).toBe('2 / 5');
+    expect(container.querySelectorAll('[data-event-id="club"]')).toHaveLength(1);
+  });
+
+  it('says the title again in the next week, with a point on the side that carries on', () => {
+    const { container } = show({ gridTheme: 'clean', multiDayEvents: 'bars' }, [{ ...trip, start: day(5), end: day(9) }]);
+    const bars = [...container.querySelectorAll<HTMLElement>('[data-event-id="trip"]')];
+    expect(bars.map((b) => [b.dataset.weekBar, b.textContent])).toEqual([['start-on', 'Road Trip'], ['on-end', 'Road Trip']]);
+    expect(bars[0].style.clipPath).toContain('polygon');
+  });
+
+  it('leads a timed bar with its start on the day it starts only', () => {
+    const { container } = show({ gridTheme: 'clean', multiDayEvents: 'bars' }, [{ ...trip, allDay: false, start: `${day(5)}T17:00:00`, end: `${day(8)}T15:00:00` }]);
+    expect([...container.querySelectorAll('[data-event-id="trip"]')].map((b) => b.textContent)).toEqual(['5pRoad Trip', 'Road Trip']);
+  });
+
+  it('leaves room for the week-number column', () => {
+    const { container } = show({ viewMode: 'month', showWeekNumbers: true, gridTheme: 'clean', multiDayEvents: 'bars' });
+    const bar = container.querySelector<HTMLElement>('[data-week-bar]')!;
+    expect(Number(bar.style.gridColumn.split(' / ')[0])).toBe(addDays(now, 1).getDay() + 2);
+  });
+
+  it('counts a bar with no room among the ones left out', () => {
+    const list = [0, 1, 2].map((n) => ({ ...trip, id: `trip-${n}`, title: `Trip ${n}` }));
+    const { container, getAllByText } = show({ gridTheme: 'clean', multiDayEvents: 'bars', gridMaxEventsPerCell: 2 }, list);
+    expect(container.querySelectorAll('[data-week-bar]')).toHaveLength(2);
+    expect(getAllByText('+1 more')).toHaveLength(3);
+  });
+});

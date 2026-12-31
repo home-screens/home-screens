@@ -2080,6 +2080,9 @@ export interface CalendarFetchStatus {
 // Agenda boundary separators; month beats week when boundaries coincide.
 export type AgendaSeparators = 'none' | 'weeks' | 'weeks-and-months';
 
+/** How the calendars' day grids draw an event of several days: one bar across them, or a copy on each. */
+export type CalendarMultiDayEvents = 'bars' | 'each-day';
+
 /** How the Calendar module's daily and agenda views draw an all-day event. */
 export type CalendarAllDayStyle = 'full' | 'title-only';
 // Schedule view first column: sliding today, calendar-stable week start,
@@ -2394,6 +2397,16 @@ export interface FullscreenCalendarConfig {
    */
   gridShowTimes?: boolean;
   /**
+   * Month, multi-week and rolling weeks views: how an event over several days is drawn. `bars`
+   * draws one long bar with the title once a week; `each-day` repeats it on every day. New
+   * calendars start with `bars`, and event titles keep to one line while it is on
+   *
+   * Unset reads as `each-day`, so a calendar saved before this existed looks as it did.
+   *
+   * @default "each-day"
+   */
+  multiDayEvents?: CalendarMultiDayEvents;
+  /**
    * Max events per cell in month grid (0 = auto)
    *
    * 0 = auto
@@ -2569,6 +2582,16 @@ export interface CalendarConfig {
    * their own events, so `gridEventStyle` doesn't apply to them
    */
   gridTheme?: CalendarGridTheme;
+  /**
+   * Multi-week, month and rolling grids: how an event over several days is drawn. `bars` draws one
+   * long bar with the title once a week; `each-day` repeats it on every day. New calendars start
+   * with `bars`
+   *
+   * Unset reads as `each-day`, so a card saved before this existed looks as it did.
+   *
+   * @default "each-day"
+   */
+  multiDayEvents?: CalendarMultiDayEvents;
   // Grid views (week / month / multi-week / rolling): multiplier on the
   // day-name and day-number type only, 0.8-2, default 1. Every size in these views is an
   // `em` off the module font size, so growing the module to read the dates

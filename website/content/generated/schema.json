@@ -572,6 +572,21 @@
           "default": false
         },
         {
+          "name": "multiDayEvents",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "CalendarMultiDayEvents",
+            "values": [
+              "bars",
+              "each-day"
+            ]
+          },
+          "description": "Month, multi-week and rolling weeks views: how an event over several days is drawn. `bars` draws one long bar with the title once a week; `each-day` repeats it on every day. New calendars start with `bars`, and event titles keep to one line while it is on",
+          "defaultText": "\"each-day\"",
+          "default": "bars"
+        },
+        {
           "name": "monthMaxEventsPerCell",
           "optional": false,
           "type": {
@@ -2494,6 +2509,21 @@
           },
           "description": "Multi-week, month and rolling grid look: `banner` (the original tinted day strips), `clean` (month header, quiet day numbers, compact times next to bold titles), `minimal` (titles only, with a colored edge per calendar), or `vivid` (solid color pills). The three newer looks style their own events, so `gridEventStyle` doesn't apply to them",
           "default": "banner"
+        },
+        {
+          "name": "multiDayEvents",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "text": "CalendarMultiDayEvents",
+            "values": [
+              "bars",
+              "each-day"
+            ]
+          },
+          "description": "Multi-week, month and rolling grids: how an event over several days is drawn. `bars` draws one long bar with the title once a week; `each-day` repeats it on every day. New calendars start with `bars`",
+          "defaultText": "\"each-day\"",
+          "default": "bars"
         },
         {
           "name": "gridDayLabelScale",

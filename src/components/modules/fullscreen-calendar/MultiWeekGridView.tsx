@@ -6,7 +6,7 @@ import { addDays, startOfWeek } from 'date-fns';
 import { clampWeeksToShow, isEventOnDay, weekStartsOnFor } from '@/lib/calendar-utils';
 import { weekNumberFor } from '@/lib/week-number';
 import { useFormattingLocale } from '@/i18n';
-import { GridDayCell, GridWeekdayHeader, autoMaxEvents, gridNotesHeight } from './grid-view-bits';
+import { GridBarsLayer, GridDayCell, GridWeekdayHeader, autoMaxEvents, gridNotesHeight, useGridBars } from './grid-view-bits';
 import { dayNotesFor } from '@/lib/day-notes';
 import { dayGridFontSize } from '@/lib/day-grid-type';
 import { multiWeekRangeTitle } from './view-traits';
@@ -48,6 +48,11 @@ export function MultiWeekGridView({ events, timezone, config, scale, today, anch
   );
   const dowDates = useMemo(() => cells.slice(0, 7), [cells]);
   const columns = showWeekNumbers ? `${scale.bu * 3}px repeat(7, 1fr)` : 'repeat(7, 1fr)';
+  // Weeks someone stepped back to are read, not faded.
+  const fadeOf = (day: Date) => (!stepped && day < today && config.dimPastEvents ? 'var(--cal-past-opacity)' : undefined);
+  const bars = useGridBars({
+    cells, events, dayNotes, config, scale, fontSize, containerH, today, timezone, rank,
+  });
 
   return (
     <div role="grid" aria-label={multiWeekRangeTitle(anchor, weeks, weekStartsOn, locale)} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -60,6 +65,7 @@ export function MultiWeekGridView({ events, timezone, config, scale, today, anch
       />
 
       <div ref={scrollRef} style={{
+        position: 'relative',
         display: 'grid',
         gridTemplateColumns: columns,
         gridTemplateRows: `repeat(${weeks}, 1fr)`,
@@ -91,8 +97,7 @@ export function MultiWeekGridView({ events, timezone, config, scale, today, anch
                 // Sat/Sun columns: the last two when the week starts Monday,
                 // the outer two when it starts Sunday
                 isWeekend={weekStartsOn === 1 ? dow >= 5 : (dow === 0 || dow === 6)}
-                // Weeks someone stepped back to are read, not faded.
-                opacity={!stepped && day < today && config.dimPastEvents ? 'var(--cal-past-opacity)' : undefined}
+                opacity={fadeOf(day)}
                 notes={notes}
                 dayEvents={events.filter(ev => isEventOnDay(ev, day, timezone))}
                 // Always as many as the measured row fits: rows are 2-12 here
@@ -108,10 +113,17 @@ export function MultiWeekGridView({ events, timezone, config, scale, today, anch
                 timeFormat={timeFormat}
                 owners={owners}
                 rank={rank}
+                barPlan={bars?.cell(i)}
               />
             </div>
           );
         })}
+        {bars && (
+          <GridBarsLayer
+            bars={bars} columns={columns} columnOffset={showWeekNumbers ? 1 : 0} fades={cells.map(fadeOf)}
+            config={config} fontSize={fontSize} scale={scale} owners={owners} timezone={timezone} timeFormat={timeFormat}
+          />
+        )}
       </div>
     </div>
   );
