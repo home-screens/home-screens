@@ -450,7 +450,7 @@ export const MEDIA_FULLSCREEN_VARIANTS: ConfigVariant[] = [
   },
   {
     type: 'photo-slideshow', name: 'source-art', kind: 'networked', stubKey: 'art',
-    config: { photoSource: { kind: 'art', artist: 'van Gogh', genre: 'landscape', orientation: 'portrait', fit: 'matte' } },
+    config: { photoSource: { kind: 'art', artist: 'van Gogh', genres: ['landscape'], orientation: 'portrait' } },
     expect: async (mod) => {
       await expect(mod.getByTestId('photo-credit')).toHaveText('Irises, Vincent van Gogh, 1889 / J. Paul Getty Museum');
     },
@@ -498,7 +498,7 @@ export const MEDIA_FULLSCREEN_VARIANTS: ConfigVariant[] = [
   },
   {
     type: 'fullscreen-photo', name: 'source-art', kind: 'networked', stubKey: 'art',
-    config: { photoSource: { kind: 'art', artist: 'van Gogh', genre: 'landscape', orientation: 'portrait', fit: 'matte' } },
+    config: { photoSource: { kind: 'art', artist: 'van Gogh', genres: ['landscape'], orientation: 'portrait' } },
     expect: async (mod) => {
       await expect(mod.getByTestId('photo-credit')).toHaveText('Irises, Vincent van Gogh, 1889 / J. Paul Getty Museum');
     },

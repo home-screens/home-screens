@@ -10,7 +10,7 @@ import { MAX_IMPORT_IMAGE_BYTES, mediaKindOf } from '@/lib/media-formats';
 import { ROTATION_FILE_RE, serveUrlFor } from '@/lib/media-paths';
 import { removeThumbnails } from '@/lib/thumbnails';
 import { withDisplayAuth } from '@/lib/api-utils';
-import { findScreenById, getAllScreens } from '@/lib/display-filter';
+import { filterConfigForDisplay, findScreenById, getAllScreens } from '@/lib/display-filter';
 import { logger } from '@/lib/logger';
 import { canRotate, rotationCacheKey, rotationSources } from '@/lib/photo-source';
 import { pickOneFromSource, type PickedPicture } from '@/lib/photo-sources';
@@ -90,13 +90,11 @@ async function pruneRotationFiles(cache: BackgroundCache, screens: readonly Scre
   }
 }
 
-/** The canvas a screen is painted on: its display's own size, or the shared one. */
+/** The canvas a screen is painted on: its display's own size as the wall draws it, turned the way the display is, or the shared one. */
 function canvasOf(config: ScreenConfiguration, screenId: string): { w: number; h: number } {
   const owner = config.displays?.find((display) => display.screens.some((s) => s.id === screenId));
-  return {
-    w: owner?.displayWidth ?? config.settings?.displayWidth ?? DEFAULT_DISPLAY_WIDTH,
-    h: owner?.displayHeight ?? config.settings?.displayHeight ?? DEFAULT_DISPLAY_HEIGHT,
-  };
+  const settings = owner ? filterConfigForDisplay(config, owner.id)?.settings : config.settings;
+  return { w: settings?.displayWidth || DEFAULT_DISPLAY_WIDTH, h: settings?.displayHeight || DEFAULT_DISPLAY_HEIGHT };
 }
 
 /**

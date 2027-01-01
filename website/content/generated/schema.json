@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 23,
+  "schemaVersion": 24,
   "categories": [
     "Full Screen",
     "Time & Date",
@@ -8115,7 +8115,7 @@
             "text": "number"
           },
           "description": "Config schema version. The app updates it when it upgrades an older file; never edit it by hand",
-          "default": 23
+          "default": 24
         },
         {
           "name": "settings",
@@ -9581,20 +9581,13 @@
               "description": "Only paintings made in or before this year"
             },
             {
-              "name": "genre",
+              "name": "genres",
               "optional": true,
               "type": {
-                "kind": "string",
-                "text": "ArtGenre",
-                "values": [
-                  "famous",
-                  "landscape",
-                  "seascape",
-                  "cityscape",
-                  "still-life"
-                ]
+                "kind": "array",
+                "text": "ArtGenre[]"
               },
-              "description": "Only paintings of this kind of subject"
+              "description": "Only paintings of these subjects"
             },
             {
               "name": "orientation",
@@ -9620,20 +9613,18 @@
               "description": "How far a painting's shape may differ from the screen's before it is skipped"
             },
             {
-              "name": "fit",
+              "name": "size",
               "optional": true,
               "type": {
                 "kind": "string",
-                "text": "ArtFit",
+                "text": "ArtSize",
                 "values": [
-                  "framed",
-                  "mat",
-                  "matte",
-                  "cover",
-                  "contain"
+                  "room",
+                  "large",
+                  "fill"
                 ]
               },
-              "description": "How a painting sits on the screen"
+              "description": "How large a painting is on the screen"
             },
             {
               "name": "wall",
@@ -9645,10 +9636,12 @@
                   "charcoal",
                   "warm-white",
                   "sage",
-                  "painting"
+                  "painting",
+                  "blur",
+                  "dark"
                 ]
               },
-              "description": "The colour of the wall a framed painting hangs on"
+              "description": "What shows where the painting does not reach"
             },
             {
               "name": "mat",
@@ -9676,10 +9669,11 @@
                   "black",
                   "oak",
                   "gold",
-                  "white"
+                  "white",
+                  "none"
                 ]
               },
-              "description": "The frame around a framed painting"
+              "description": "The frame around the painting"
             },
             {
               "name": "label",

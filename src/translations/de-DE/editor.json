@@ -7732,13 +7732,18 @@
         "medium": "Ziemlich genau",
         "strict": "Genau wie der Bildschirm"
       },
-      "fit": "Auf dem Bildschirm",
-      "fits": {
-        "framed": "Gerahmt an der Wand",
-        "mat": "Im Passepartout",
-        "matte": "Ganzes Gemälde auf weichem Unschärfe-Hintergrund",
-        "cover": "Bildschirm füllen (Ränder werden abgeschnitten)",
-        "contain": "Ganzes Gemälde auf dunkler Wand"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "Die meisten Gemälde sind breit und dieser Bildschirm ist hoch, deshalb bleibt oben und unten Platz. Je besser die Form passt, desto weniger bleibt frei.",
+        "wide": "Gemälde, deren Form dem Bildschirm ähnlicher ist, füllen ihn besser aus.",
+        "fillTall": "Die meisten Gemälde sind breit und dieser Bildschirm ist hoch, deshalb kann von jedem viel abgeschnitten werden. Je besser die Form passt, desto weniger geht verloren.",
+        "fillWide": "Bei Gemälden, deren Form dem Bildschirm ähnlicher ist, geht an den Rändern weniger verloren."
+      },
+      "size": "Größe",
+      "sizes": {
+        "room": "Mit Wand drumherum",
+        "large": "So groß wie möglich",
+        "fill": "Bildschirm füllen (beschnitten)"
       },
       "streamInfo": "Landschaften, Seestücke, Stadtansichten und Stillleben aus Museumssammlungen. Titel, Künstler und Museum erscheinen in einer Ecke.",
       "backgroundInfo": "Bei jedem Hintergrundwechsel ein neues Gemälde. Titel, Künstler und Museum erscheinen dezent in einer Ecke.",
@@ -7749,7 +7754,6 @@
       "fromYear": "Ab Jahr",
       "toYear": "Bis Jahr",
       "genre": "Motiv",
-      "choose": "Auswählen…",
       "genres": {
         "famous": "Berühmte Gemälde",
         "landscape": "Landschaften",
@@ -7792,12 +7796,14 @@
         "unavailable": "Die Sammlung liefert gerade keine Gemälde. Versuche es etwas später noch einmal.",
         "orSearch": "Oder such oben nach allem, was du willst"
       },
-      "wall": "Wandfarbe",
+      "behind": "Hinter dem Gemälde",
       "walls": {
         "charcoal": "Anthrazit",
         "warm-white": "Warmweiß",
         "sage": "Salbei",
-        "painting": "Aus dem Gemälde"
+        "painting": "Aus dem Gemälde",
+        "blur": "Unscharf",
+        "dark": "Schwarz"
       },
       "mat": "Passepartout",
       "mats": {
@@ -7807,12 +7813,14 @@
         "none": "Keins",
         "painting": "Aus dem Gemälde"
       },
+      "matFills": "Ohne Rahmen füllt das Passepartout den ganzen Bildschirm.",
       "frame": "Rahmen",
       "frames": {
         "black": "Schwarz",
         "oak": "Eiche",
         "gold": "Gold",
-        "white": "Weiß"
+        "white": "Weiß",
+        "none": "Keiner"
       },
       "label": "Museumsschild",
       "labels": {
@@ -7821,7 +7829,7 @@
         "off": "Aus"
       },
       "labelHint": "Titel, Künstler, Jahr und Museum. Die übrige Zeit steht die kleine Bildunterschrift in der Ecke.",
-      "labelNoMat": "Ohne Passepartout hängt das Schild unter dem Rahmen an der Wand, wenn dort Platz ist. Sonst steht nur die kleine Bildunterschrift in der Ecke.",
+      "labelNoMat": "Ohne Passepartout hängt das Schild unter dem Gemälde an der Wand, wenn dort Platz ist. Sonst steht nur die kleine Bildunterschrift in der Ecke.",
       "texture": "Leinwandstruktur",
       "drift": "Langsames Gleiten",
       "driftHint": "Das Gemälde wächst und gleitet in der ersten Minute ganz langsam und steht dann still.",

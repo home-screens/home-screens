@@ -12,18 +12,21 @@ export interface ArtSwatch<T extends string> {
   empty?: boolean;
 }
 
-/** A row of colour squares to choose one from: the wall, the mat or the frame a painting hangs in. */
-export default function ArtSwatches<T extends string>({ label, options, value, onChange, testId }: {
+/** Colour squares to choose one from: the frame, the mat or what is behind a painting. */
+export default function ArtSwatches<T extends string>({ label, options, value, onChange, testId, columns = 5, hint }: {
   label: string;
   options: ReadonlyArray<ArtSwatch<T>>;
   value: T;
   onChange: (value: T) => void;
   testId: string;
+  /** Squares per row: five just fit the panel; four leave the names more room. */
+  columns?: 4 | 5;
+  hint?: string;
 }) {
   const values = options.map((option) => option.value);
   return (
-    <LabeledField label={label} as="div">
-      <div className="flex gap-2" role="radiogroup" aria-label={label} data-testid={testId} onKeyDown={radioGroupKeyDown(values, value, onChange)}>
+    <LabeledField label={label} as="div" hint={hint}>
+      <div className={`grid gap-y-2 ${columns === 4 ? 'grid-cols-4' : 'grid-cols-5'}`} role="radiogroup" aria-label={label} data-testid={testId} onKeyDown={radioGroupKeyDown(values, value, onChange)}>
         {options.map((option) => {
           const chosen = option.value === value;
           return (
@@ -35,7 +38,7 @@ export default function ArtSwatches<T extends string>({ label, options, value, o
               tabIndex={radioTabIndex(values, value, option.value)}
               data-value={option.value}
               onClick={() => onChange(option.value)}
-              className="flex w-12 flex-col items-center gap-1 text-[10px] leading-tight text-hs-text-muted hover:text-hs-text-body"
+              className="flex min-w-0 flex-col items-center gap-1 text-center text-[10px] leading-tight text-hs-text-muted hover:text-hs-text-body"
             >
               <span
                 className={`block h-[34px] w-[34px] rounded-md border ${option.empty ? 'border-dashed' : ''} border-hs-border-strong ${chosen ? 'outline outline-2 outline-offset-2 outline-hs-accent' : ''}`}

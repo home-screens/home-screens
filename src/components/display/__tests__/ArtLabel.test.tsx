@@ -38,9 +38,12 @@ describe('useArtLabelShown', () => {
   });
 });
 
+/** The label where the hub put it, as on a wall with nothing in its way. */
+const atPlace = (caption: ArtCaption, shown = true) => <ArtLabel art={caption} place={caption.place} shown={shown} />;
+
 describe('ArtLabel', () => {
   it('draws the card where the hub put it, with the title, artist and year, and the museum', () => {
-    render(<ArtLabel art={art()} shown />);
+    render(atPlace(art()));
     const label = screen.getByTestId('art-label');
     expect(label.textContent).toBe("The MagpieClaude Monet, 1868Musée d'Orsay");
     expect(label.style.left).toBe('650px');
@@ -51,7 +54,7 @@ describe('ArtLabel', () => {
   });
 
   it('letters a matted painting on the mat, light on a dark one, and fades out when it is not shown', () => {
-    render(<ArtLabel art={art({ artist: undefined, museum: undefined, place: { style: 'printed', x: 92, y: 1222, w: 896, tone: 'light', unit: 1 } })} shown={false} />);
+    render(atPlace(art({ artist: undefined, museum: undefined, place: { style: 'printed', x: 92, y: 1222, w: 896, tone: 'light', unit: 1 } }), false));
     const label = screen.getByTestId('art-label');
     expect(label.textContent).toBe('The Magpie1868');
     expect(label.style.textAlign).toBe('center');
@@ -62,7 +65,7 @@ describe('ArtLabel', () => {
   });
 
   it('letters a framed painting in two short lines, in the strip of mat under it', () => {
-    render(<ArtLabel art={art({ place: { style: 'printed', x: 272, y: 922, w: 1377, tone: 'dark', unit: 1, band: 74 } })} shown />);
+    render(atPlace(art({ place: { style: 'printed', x: 272, y: 922, w: 1377, tone: 'dark', unit: 1, band: 74 } })));
     const label = screen.getByTestId('art-label');
     // Artist, year and museum share the second line.
     expect(label.textContent).toBe("The MagpieClaude Monet, 1868 \u00a0\u00b7\u00a0 Musée d'Orsay");
@@ -75,14 +78,14 @@ describe('ArtLabel', () => {
     expect([second.style.fontSize, second.style.whiteSpace]).toEqual(['14px', 'nowrap']);
     cleanup();
     // With no artist or year the museum stands alone, and with nothing but a title there is one line.
-    render(<ArtLabel art={art({ artist: undefined, year: undefined, place: { style: 'printed', x: 272, y: 922, w: 1377, tone: 'dark', unit: 1, band: 74 } })} shown />);
+    render(atPlace(art({ artist: undefined, year: undefined, place: { style: 'printed', x: 272, y: 922, w: 1377, tone: 'dark', unit: 1, band: 74 } })));
     expect(screen.getByTestId('art-label').textContent).toBe("The MagpieMusée d'Orsay");
     cleanup();
-    render(<ArtLabel art={art({ artist: undefined, year: undefined, museum: undefined, place: { style: 'printed', x: 272, y: 922, w: 1377, tone: 'dark', unit: 1, band: 74 } })} shown />);
+    render(atPlace(art({ artist: undefined, year: undefined, museum: undefined, place: { style: 'printed', x: 272, y: 922, w: 1377, tone: 'dark', unit: 1, band: 74 } })));
     expect(screen.getByTestId('art-label').children).toHaveLength(1);
     cleanup();
     // A mat that fills the screen has no strip to stay within, larger lettering, and the museum on its own line.
-    render(<ArtLabel art={art({ place: { style: 'printed', x: 92, y: 1222, w: 896, tone: 'dark', unit: 1 } })} shown />);
+    render(atPlace(art({ place: { style: 'printed', x: 92, y: 1222, w: 896, tone: 'dark', unit: 1 } })));
     const open = screen.getByTestId('art-label');
     expect(open.style.height).toBe('');
     expect(open.children).toHaveLength(3);

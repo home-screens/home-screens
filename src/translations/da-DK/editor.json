@@ -7732,13 +7732,18 @@
         "medium": "Tæt på",
         "strict": "Præcis som skærmen"
       },
-      "fit": "På skærmen",
-      "fits": {
-        "framed": "Indrammet på væggen",
-        "mat": "I passepartout",
-        "matte": "Hele maleriet på sløret baggrund",
-        "cover": "Fyld skærmen (kanterne beskæres)",
-        "contain": "Hele maleriet på mørk væg"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "De fleste malerier er brede, og denne skærm er høj, så der bliver tom plads over og under. Jo tættere formen er på skærmens, jo mere af skærmen fyldes.",
+        "wide": "Malerier, hvis form er tættere på skærmens, fylder mere af skærmen.",
+        "fillTall": "De fleste malerier er brede, og denne skærm er høj, så en stor del af hvert maleri kan blive skåret væk. Jo tættere formen er på skærmens, jo mindre skæres væk.",
+        "fillWide": "Malerier, hvis form er tættere på skærmens, får skåret mindre af i kanterne."
+      },
+      "size": "Størrelse",
+      "sizes": {
+        "room": "Med væg omkring",
+        "large": "Så stort som muligt",
+        "fill": "Fyld skærmen (kanterne beskæres)"
       },
       "streamInfo": "Landskaber, havbilleder, bybilleder og stilleben fra museumssamlinger. Titel, kunstner og museum vises i et hjørne.",
       "backgroundInfo": "Et nyt maleri hver gang baggrunden skifter. Titel, kunstner og museum vises diskret i et hjørne.",
@@ -7749,7 +7754,6 @@
       "fromYear": "Fra år",
       "toYear": "Til år",
       "genre": "Motiv",
-      "choose": "Vælg…",
       "genres": {
         "famous": "Berømte malerier",
         "landscape": "Landskaber",
@@ -7792,12 +7796,14 @@
         "unavailable": "Samlingen sender ikke malerier lige nu. Prøv igen lidt senere.",
         "orSearch": "Eller søg efter hvad som helst ovenfor"
       },
-      "wall": "Vægfarve",
+      "behind": "Bag maleriet",
       "walls": {
         "charcoal": "Koksgrå",
         "warm-white": "Varm hvid",
         "sage": "Salvie",
-        "painting": "Fra maleriet"
+        "painting": "Fra maleriet",
+        "blur": "Sløret",
+        "dark": "Sort"
       },
       "mat": "Passepartout",
       "mats": {
@@ -7807,12 +7813,14 @@
         "none": "Ingen",
         "painting": "Fra maleriet"
       },
+      "matFills": "Uden ramme fylder passepartouten hele skærmen.",
       "frame": "Ramme",
       "frames": {
         "black": "Sort",
         "oak": "Eg",
         "gold": "Guld",
-        "white": "Hvid"
+        "white": "Hvid",
+        "none": "Ingen"
       },
       "label": "Museumsskilt",
       "labels": {
@@ -7821,7 +7829,7 @@
         "off": "Fra"
       },
       "labelHint": "Titel, kunstner, år og museum. Resten af tiden står den lille billedtekst i hjørnet.",
-      "labelNoMat": "Uden passepartout hænger skiltet på væggen under rammen, når der er plads. Ellers vises kun den lille billedtekst i hjørnet.",
+      "labelNoMat": "Uden passepartout hænger skiltet på væggen under maleriet, når der er plads. Ellers vises kun den lille billedtekst i hjørnet.",
       "texture": "Lærredsstruktur",
       "drift": "Langsom bevægelse",
       "driftHint": "Maleriet vokser og glider meget langsomt det første minut og står derefter stille.",

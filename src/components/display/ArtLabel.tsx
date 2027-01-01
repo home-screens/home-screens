@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ART_LABEL_SECONDS, type ArtCaption } from '@/lib/art-presentation';
+import { ART_LABEL_SECONDS, type ArtCaption, type ArtLabelPlace } from '@/lib/art-presentation';
 
 const FADE_MS = 1200;
 
@@ -28,15 +28,16 @@ export function useArtLabelShown(art: ArtCaption | undefined, pictureKey: string
  * under the painting, whether the mat sits inside a frame or fills the
  * screen, or a small card on the wall under a frame that has no mat. The hub decided
  * where it goes when it painted the picture (`art.place`, in the screen's own
- * pixels), so label and picture agree.
+ * pixels), so label and picture agree; the wall only moves it off its dots.
  */
-export default function ArtLabel({ art, shown, evening = false }: {
+export default function ArtLabel({ art, place, shown, evening = false }: {
   art: ArtCaption;
+  /** `art.place`, or beside the screen dots (`labelClearOfDots`). */
+  place: ArtLabelPlace;
   shown: boolean;
   /** The background is in its evening light, so the card on the wall is warmed and dimmed with it. */
   evening?: boolean;
 }) {
-  const { place } = art;
   const u = place.unit;
   const byline = [art.artist, art.year].filter(Boolean).join(', ');
   const placard = place.style === 'placard';
@@ -60,7 +61,7 @@ export default function ArtLabel({ art, shown, evening = false }: {
         filter: evening ? 'brightness(0.72) sepia(0.4) saturate(1.25)' : 'none',
         lineHeight: 1.2,
         color: lettering,
-        textAlign: placard ? 'left' : 'center',
+        textAlign: placard ? 'left' : place.align ?? 'center',
         ...(placard ? {
           background: '#f4f1ea',
           padding: `${20 * u}px ${22 * u}px ${22 * u}px`,

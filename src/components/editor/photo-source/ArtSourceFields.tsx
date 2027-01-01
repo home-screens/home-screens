@@ -14,30 +14,26 @@ import { getActiveDimensions } from '@/lib/editor-multi-display';
 import { normalizeArtHidden } from '@/lib/art-hidden';
 import { useEditorStore } from '@/stores/editor-store';
 import {
-  ART_FITS, ART_FRAMES, ART_GENRES, ART_LABELS, ART_MATS, ART_ORIENTATIONS, ART_WALLS, ART_YEAR_MAX, ART_YEAR_MIN,
-  DEFAULT_ART_FIT, DEFAULT_ART_FRAME, DEFAULT_ART_LABEL, DEFAULT_ART_MAT, DEFAULT_ART_WALL,
-  PHOTO_SOURCE_MEDIA_PATH, artArtists, artNumber, photoSourceParams, type PhotoSourceUse,
+  ART_FRAMES, ART_GENRES, ART_LABELS, ART_ORIENTATIONS, ART_SHAPES, ART_SIZES, ART_WALLS, ART_YEAR_MAX, ART_YEAR_MIN, DEFAULT_ART_LABEL,
+  PHOTO_SOURCE_MEDIA_PATH, artArtists, artNumber, photoSourceParams, type ArtShape, type PhotoSourceUse,
 } from '@/lib/photo-source';
-import { ART_FRAME_COLORS, ART_MAT_COLORS, ART_WALL_COLORS } from '@/lib/art-presentation';
+import { ART_FRAME_COLORS, ART_MAT_COLORS, ART_WALL_COLORS, artHanging, artMats, matFillsScreen } from '@/lib/art-presentation';
 import type { ArtGenre, MediaListItem, PhotoSource } from '@/types/config';
 import PreviewStrip from './PreviewStrip';
 import ArtSwatches from './ArtSwatches';
+import CheckboxList from './CheckboxList';
 import FieldHint from '@/components/ui/FieldHint';
 
 type Art = Extract<PhotoSource, { kind: 'art' }>;
 
-const SHAPES = { any: undefined, loose: 0.5, medium: 0.25, strict: 0.1 } as const;
-type Shape = keyof typeof SHAPES;
-
-const shapeOf = (tolerance: number | undefined): Shape => (tolerance === undefined ? 'any' : (['loose', 'medium', 'strict'] as const)
-  .reduce((best, id) => (Math.abs(SHAPES[id] - tolerance) < Math.abs(SHAPES[best] - tolerance) ? id : best)));
+const shapeOf = (tolerance: number | undefined): ArtShape => (tolerance === undefined ? 'any' : (['loose', 'medium', 'strict'] as const)
+  .reduce((best, id) => (Math.abs(ART_SHAPES[id] - tolerance) < Math.abs(ART_SHAPES[best] - tolerance) ? id : best)));
 
 const FILTERS = {
-  genre: ['genre'],
+  genre: ['genres'],
   period: ['fromYear', 'toYear'],
   artist: ['artist'],
   orientation: ['orientation'],
-  shape: ['aspectTolerance'],
 } as const satisfies Record<string, ReadonlyArray<keyof Art>>;
 type Filter = keyof typeof FILTERS;
 
@@ -46,6 +42,8 @@ const FEW_MATCHES = 20;
 
 /** The square for "from the painting": no one colour, so a soft blend stands in for it. */
 const FROM_PAINTING = 'linear-gradient(135deg, #b9bfbf, #c9c2ab)';
+/** The square for "soft blur": a smudge of a picture. */
+const SOFT_BLUR = 'radial-gradient(circle at 35% 40%, #b0803f, #44546a 55%, #222a33)';
 
 const yearOf = (value: string) => (value.trim() === '' ? undefined : artNumber(Number(value), ART_YEAR_MIN, ART_YEAR_MAX));
 
@@ -59,12 +57,12 @@ export default function ArtSourceFields({ use, source, onChange }: {
     Object.entries({ ...source, ...patch }).filter(([, value]) => value !== undefined && value !== ''),
   ) as Art);
   const [added, setAdded] = useState<Filter[]>([]);
-  // Matching the screen's shape is for a rotating background: a slideshow fits pictures into its own box.
-  const offered = (Object.keys(FILTERS) as Filter[]).filter((filter) => filter !== 'shape' || use === 'background');
+  const offered = Object.keys(FILTERS) as Filter[];
   const shown = offered.filter((filter) => added.includes(filter) || FILTERS[filter].some((field) => source[field] !== undefined));
   const remaining = offered.filter((filter) => !shown.includes(filter));
-  const fit = source.fit ?? DEFAULT_ART_FIT;
-  const hung = fit === 'framed' || fit === 'mat';
+  const hanging = artHanging(source);
+  const { size, frame, mat, wall } = hanging;
+  const fills = size === 'fill';
   const filterLabel = (filter: Filter) => t(`photoSources.art.${filter}`);
   const remove = (filter: Filter) => {
     setAdded(added.filter((f) => f !== filter));
@@ -81,10 +79,13 @@ export default function ArtSourceFields({ use, source, onChange }: {
   const screen = config ? getActiveDimensions(config, selectedDisplayId) : null;
   // A background's count keeps to the screen-shape filter, which needs the screen's size.
   const shaped = use === 'background' && screen ? `&w=${screen.width}&h=${screen.height}` : '';
-  // A frame with no mat has its label on a card under it only when the painting leaves wall there for one
-  // (`artLayout` decides per painting, on any screen), so the hint says both.
-  const noMat = fit === 'framed' && source.mat === 'none';
-  const { data: counted } = useEditorData<{ count: number }>(`${PHOTO_SOURCE_MEDIA_PATH}?${settled}&info=count${shaped}`);
+  // With no mat the label is a card on the wall, where there is room for one (`artLayout` decides per painting, on any
+  // screen), so the hint says both. A bare painting as large as fits has its card in the corner, where there always is.
+  const cardOnWall = !fills && mat === 'none' && (frame !== 'none' || size === 'room');
+  const shape = shapeOf(source.aspectTolerance);
+  const tall = !!screen && screen.height > screen.width;
+  const shapeHint = shape !== 'any' ? undefined : t(`photoSources.art.shapeHints.${fills ? (tall ? 'fillTall' : 'fillWide') : tall ? 'tall' : 'wide'}`);
+  const { data: counted } = useEditorData<{ count: number; shapes?: Record<ArtShape, number> }>(`${PHOTO_SOURCE_MEDIA_PATH}?${settled}&info=count${shaped}`);
   const { data: previewData } = useEditorData<MediaListItem[]>(`${PHOTO_SOURCE_MEDIA_PATH}?${settled}`);
 
   const field = (filter: Filter): ReactNode => {
@@ -108,12 +109,19 @@ export default function ArtSourceFields({ use, source, onChange }: {
         );
       case 'genre':
         return (
-          <LabeledSelect
-            label={t('photoSources.art.genre')}
-            value={source.genre ?? ''}
-            onChange={(genre) => set({ genre: genre === '' ? undefined : genre as ArtGenre })}
-            options={[{ value: '', label: t('photoSources.art.choose') }, ...ART_GENRES.map((value) => ({ value, label: t(`photoSources.art.genres.${value}`) }))]}
-          />
+          <LabeledField label={t('photoSources.art.genre')} as="div">
+            <CheckboxList
+              options={ART_GENRES.map((value) => ({ id: value, label: t(`photoSources.art.genres.${value}`) }))}
+              selected={source.genres ?? []}
+              onChange={(ids) => {
+                // Unticking the last one means any subject; the list stays, since another is usually ticked next.
+                if (ids.length === 0 && !added.includes('genre')) setAdded([...added, 'genre']);
+                set({ genres: ids.length > 0 ? ids as ArtGenre[] : undefined });
+              }}
+              emptyLabel=""
+              testId="art-subjects"
+            />
+          </LabeledField>
         );
       case 'artist':
         return (
@@ -133,28 +141,19 @@ export default function ArtSourceFields({ use, source, onChange }: {
             options={ART_ORIENTATIONS.map((value) => ({ value, label: t(`photoSources.art.orientations.${value}`) }))}
           />
         );
-      case 'shape':
-        return (
-          <LabeledSelect
-            label={t('photoSources.art.shape')}
-            value={shapeOf(source.aspectTolerance)}
-            onChange={(id) => set({ aspectTolerance: SHAPES[id as Shape] })}
-            options={(Object.keys(SHAPES) as Shape[]).map((id) => ({ value: id, label: t(`photoSources.art.shapes.${id}`) }))}
-          />
-        );
     }
   };
 
   return (
     <>
       {shown.map((filter) => (
-        <div key={filter} className="flex items-end gap-1" data-testid={`art-filter-${filter}`}>
+        <div key={filter} className={`flex gap-1 ${filter === 'genre' ? 'items-start' : 'items-end'}`} data-testid={`art-filter-${filter}`}>
           <div className="min-w-0 flex-1">{field(filter)}</div>
           <button
             type="button"
             onClick={() => remove(filter)}
             aria-label={t('photoSources.art.removeFilter', { filter: filterLabel(filter) })}
-            className="mb-1 rounded p-1 text-hs-text-faint hover:text-hs-text-body"
+            className={`${filter === 'genre' ? 'mt-5' : 'mb-1'} rounded p-1 text-hs-text-faint hover:text-hs-text-body`}
           >
             <X size={14} />
           </button>
@@ -190,42 +189,65 @@ export default function ArtSourceFields({ use, source, onChange }: {
       {use === 'background' && (
         <>
           <LabeledSelect
-            label={t('photoSources.art.fit')}
-            value={fit}
-            // A mat colour the new choice does not offer goes back to the default.
-            onChange={(next) => set({ fit: next, ...(source.mat && !(next === 'mat' ? ART_MATS.mat : ART_MATS.framed).includes(source.mat) ? { mat: undefined } : {}) })}
-            options={ART_FITS.map((value) => ({ value, label: t(`photoSources.art.fits.${value}`) }))}
+            label={t('photoSources.art.size')}
+            value={size}
+            onChange={(next) => set({ size: next === 'room' ? undefined : next })}
+            options={ART_SIZES.map((value) => ({ value, label: t(`photoSources.art.sizes.${value}`) }))}
           />
-          {fit === 'framed' && (
+          <LabeledSelect
+            label={t('photoSources.art.shape')}
+            value={shape}
+            onChange={(id) => set({ aspectTolerance: ART_SHAPES[id] })}
+            options={(Object.keys(ART_SHAPES) as ArtShape[]).map((id) => {
+              const label = t(`photoSources.art.shapes.${id}`);
+              return { value: id, label: counted?.shapes ? t('photoSources.art.shapeCount', { shape: label, count: counted.shapes[id] }) : label };
+            })}
+            hint={shapeHint}
+            hintTestId="art-shape-hint"
+          />
+          {!fills && (
             <ArtSwatches
-              label={t('photoSources.art.wall')}
-              testId="art-wall"
-              value={source.wall ?? DEFAULT_ART_WALL}
-              onChange={(wall) => set({ wall: wall === DEFAULT_ART_WALL ? undefined : wall })}
-              options={ART_WALLS.map((value) => ({ value, label: t(`photoSources.art.walls.${value}`), paint: value === 'painting' ? FROM_PAINTING : ART_WALL_COLORS[value] }))}
+              label={t('photoSources.art.frame')}
+              testId="art-frame"
+              value={frame}
+              // A mat colour the new choice does not offer goes back to the default.
+              onChange={(next) => set({ frame: next === 'black' ? undefined : next, ...(source.mat && !artMats(next).includes(source.mat) ? { mat: undefined } : {}) })}
+              options={ART_FRAMES.map((value) => ({
+                value,
+                label: t(`photoSources.art.frames.${value}`),
+                paint: value === 'none' ? 'transparent' : ART_FRAME_COLORS[value],
+                empty: value === 'none',
+              }))}
             />
           )}
-          {hung && (
+          {!fills && (
             <ArtSwatches
               label={t('photoSources.art.mat')}
               testId="art-mat"
-              value={source.mat ?? DEFAULT_ART_MAT}
-              onChange={(mat) => set({ mat: mat === DEFAULT_ART_MAT ? undefined : mat })}
-              options={ART_MATS[fit].map((value) => ({
+              columns={4}
+              value={mat}
+              onChange={(next) => set({ mat: next === 'cream' ? undefined : next })}
+              options={artMats(frame).map((value) => ({
                 value,
                 label: t(`photoSources.art.mats.${value}`),
                 paint: value === 'painting' ? FROM_PAINTING : value === 'none' ? 'transparent' : ART_MAT_COLORS[value],
                 empty: value === 'none',
               }))}
+              hint={matFillsScreen(hanging) ? t('photoSources.art.matFills') : undefined}
             />
           )}
-          {fit === 'framed' && (
+          {!fills && !matFillsScreen(hanging) && (
             <ArtSwatches
-              label={t('photoSources.art.frame')}
-              testId="art-frame"
-              value={source.frame ?? DEFAULT_ART_FRAME}
-              onChange={(frame) => set({ frame: frame === DEFAULT_ART_FRAME ? undefined : frame })}
-              options={ART_FRAMES.map((value) => ({ value, label: t(`photoSources.art.frames.${value}`), paint: ART_FRAME_COLORS[value] }))}
+              label={t('photoSources.art.behind')}
+              testId="art-wall"
+              columns={4}
+              value={wall}
+              onChange={(next) => set({ wall: next === 'charcoal' ? undefined : next })}
+              options={ART_WALLS.map((value) => ({
+                value,
+                label: t(`photoSources.art.walls.${value}`),
+                paint: value === 'painting' ? FROM_PAINTING : value === 'blur' ? SOFT_BLUR : ART_WALL_COLORS[value],
+              }))}
             />
           )}
           <div>
@@ -234,14 +256,14 @@ export default function ArtSourceFields({ use, source, onChange }: {
               value={source.label ?? DEFAULT_ART_LABEL}
               onChange={(label) => set({ label: label === DEFAULT_ART_LABEL ? undefined : label })}
               options={ART_LABELS.map((value) => ({ value, label: t(`photoSources.art.labels.${value}`) }))}
-              hint={t(noMat ? 'photoSources.art.labelNoMat' : 'photoSources.art.labelHint')}
+              hint={t(cardOnWall ? 'photoSources.art.labelNoMat' : 'photoSources.art.labelHint')}
               hintTestId="art-label-hint"
             />
           </div>
-          {hung && (
+          {!fills && (frame !== 'none' || mat !== 'none') && (
             <Toggle label={t('photoSources.art.texture')} checked={source.texture !== false} onChange={(on) => set({ texture: on ? undefined : false })} />
           )}
-          {fit === 'cover' && (
+          {fills && (
             <div>
               <Toggle
                 label={t('photoSources.art.drift')}

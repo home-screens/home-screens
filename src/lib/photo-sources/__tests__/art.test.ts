@@ -96,10 +96,14 @@ describe('the collection on a wall', () => {
   });
 
   it('narrows by subject, by part of an artist\'s name without accents, by period and by tall or wide', async () => {
-    expect(await titles(art({ genre: 'cityscape' }))).toEqual(['Canal']);
+    expect(await titles(art({ genres: ['cityscape'] }))).toEqual(['Canal']);
     // A famous landscape is found under both subjects.
-    expect(await titles(art({ genre: 'famous' }))).toEqual(['Wheat Field']);
-    expect(await titles(art({ genre: 'landscape' }))).toEqual(['Wheat Field']);
+    expect(await titles(art({ genres: ['famous'] }))).toEqual(['Wheat Field']);
+    expect(await titles(art({ genres: ['landscape'] }))).toEqual(['Wheat Field']);
+    // Several subjects: a painting of any of them, and nothing else.
+    expect(await titles(art({ genres: ['cityscape', 'still-life'] }))).toEqual(['Apples', 'Canal']);
+    expect(await titles(art({ genres: ['famous', 'cityscape'] }))).toEqual(['Canal', 'Wheat Field']);
+    expect(await titles(art({ genres: [] }))).toHaveLength(4);
     expect(await titles(art({ artist: ' cezanne ' }))).toEqual(['Apples', 'Harbour at Dusk']);
     // Commas part several artists, and a painting by any of them matches.
     expect(await titles(art({ artist: 'cezanne, van gogh,' }))).toEqual(['Apples', 'Harbour at Dusk', 'Wheat Field']);
@@ -113,11 +117,11 @@ describe('the collection on a wall', () => {
 
   it('counts the matches exactly', async () => {
     expect(await artCount(art())).toEqual({ count: 4 });
-    expect(await artCount(art({ artist: 'Cézanne', genre: 'still-life' }))).toEqual({ count: 1 });
-    expect(await artCount(art({ genre: 'seascape', orientation: 'landscape' }))).toEqual({ count: 0 });
+    expect(await artCount(art({ artist: 'Cézanne', genres: ['still-life'] }))).toEqual({ count: 1 });
+    expect(await artCount(art({ genres: ['seascape'], orientation: 'landscape' }))).toEqual({ count: 0 });
     // The screen-shape filter counts only once the screen's size is known: the harbour alone is near 1080x1920.
     expect(await artCount(art({ aspectTolerance: 0.25 }))).toEqual({ count: 4 });
-    expect(await artCount(art({ aspectTolerance: 0.25 }), CANVAS)).toEqual({ count: 1 });
+    expect(await artCount(art({ aspectTolerance: 0.25 }), CANVAS)).toEqual({ count: 1, shapes: { any: 4, loose: 1, medium: 1, strict: 0 } });
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -125,34 +129,34 @@ describe('the collection on a wall', () => {
     hiddenList.ids = ['Q2', 'Q4', 'not-an-id'];
     expect(await titles(art())).toEqual(['Apples', 'Wheat Field']);
     expect(await artCount(art())).toEqual({ count: 2 });
-    expect(await artPhotoSource.pickOne({ source: art({ genre: 'cityscape' }), canvas: CANVAS })).toBeNull();
+    expect(await artPhotoSource.pickOne({ source: art({ genres: ['cityscape'] }), canvas: CANVAS })).toBeNull();
   });
 });
 
 describe('background picks', () => {
-  const open = async (fit?: Art['fit']) => {
+  const open = async (hang: Partial<Art> = {}) => {
     const image = await sharp({ create: { width: 160, height: 100, channels: 3, background: '#2060c0' } }).jpeg().toBuffer();
     upstream({ 'Special:FilePath': () => new Response(new Uint8Array(image), { headers: { 'content-type': 'image/jpeg' } }) });
-    const picked = await artPhotoSource.pickOne({ source: art({ genre: 'cityscape', fit }), canvas: { w: 108, h: 192 } });
+    const picked = await artPhotoSource.pickOne({ source: art({ genres: ['cityscape'], ...hang }), canvas: { w: 108, h: 192 } });
     const res = await (picked as { open: () => Promise<Response> }).open();
     const meta = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
     return { id: (picked as { id: string }).id, size: [meta.width, meta.height] };
   };
 
-  it('hands cover the painting itself and paints every other fit to the canvas', async () => {
-    expect((await open('cover')).size).toEqual([160, 100]);
-    expect(await open('contain')).toEqual({ id: 'Q4-contain-108x192', size: [108, 192] });
-    expect(await open('matte')).toEqual({ id: 'Q4-matte-108x192', size: [108, 192] });
-    expect(await open('mat')).toEqual({ id: 'Q4-mat-charcoal.cream.black.w.5-108x192', size: [108, 192] });
+  it('hands a screen-filling painting over as it is and paints every other hanging to the canvas', async () => {
+    expect((await open({ size: 'fill' })).size).toEqual([160, 100]);
+    expect(await open({ size: 'large', frame: 'none', mat: 'none', wall: 'dark' })).toEqual({ id: 'Q4-large-dark.none.none.p.6-108x192', size: [108, 192] });
+    expect(await open({ size: 'large', frame: 'none', mat: 'none', wall: 'blur' })).toEqual({ id: 'Q4-large-blur.none.none.p.6-108x192', size: [108, 192] });
+    expect(await open({ frame: 'none', wall: 'sage' })).toEqual({ id: 'Q4-room-mat.cream.none.w.6-108x192', size: [108, 192] });
     // Framed on a wall is what a source gets when it says nothing; the colours are part of the id.
-    expect(await open()).toEqual({ id: 'Q4-framed-charcoal.cream.black.w.5-108x192', size: [108, 192] });
+    expect(await open()).toEqual({ id: 'Q4-room-charcoal.cream.black.w.6-108x192', size: [108, 192] });
   });
 
   it('tells the wall how to label the painting, where the label goes, and when it may drift', async () => {
     const pick = async (source: Art) => (await artPhotoSource.pickOne({ source, canvas: CANVAS })) as unknown as { id: string; credit: { name: string; source: string; art: Record<string, unknown> } };
-    const framed = await pick(art({ genre: 'landscape', wall: 'sage', mat: 'none', frame: 'oak', texture: false, label: 'always' }));
-    // The trailing 5 is the hanging's version: a wall is never handed a copy painted an older way.
-    expect(framed.id).toBe('Q1-framed-sage.none.oak.p.5-1080x1920');
+    const framed = await pick(art({ genres: ['landscape'], wall: 'sage', mat: 'none', frame: 'oak', texture: false, label: 'always' }));
+    // The trailing 6 is the hanging's version: a wall is never handed a copy painted an older way.
+    expect(framed.id).toBe('Q1-room-sage.none.oak.p.6-1080x1920');
     expect(framed.credit).toMatchObject({ name: 'Wheat Field, Vincent van Gogh, 1888', source: 'Van Gogh Museum' });
     expect(framed.credit.art).toMatchObject({
       id: 'Q1', file: 'Wheat Field.jpg', title: 'Wheat Field', artist: 'Vincent van Gogh', year: 1888, museum: 'Van Gogh Museum', label: 'always',
@@ -161,25 +165,25 @@ describe('background picks', () => {
     });
     expect(framed.credit.art.drift).toBeUndefined();
 
-    const matted = await pick(art({ genre: 'landscape', fit: 'mat', mat: 'charcoal' }));
+    const matted = await pick(art({ genres: ['landscape'], frame: 'none', mat: 'charcoal' }));
     expect(matted.credit.art).toMatchObject({ label: 'brief', place: { style: 'printed', tone: 'light', x: 92, w: 896 } });
 
     // A frame with a mat has the label printed on it, on a tall screen and a wide one.
-    expect((await pick(art({ genre: 'landscape' }))).credit.art).toMatchObject({ label: 'brief', place: { style: 'printed', band: 74 } });
+    expect((await pick(art({ genres: ['landscape'] }))).credit.art).toMatchObject({ label: 'brief', place: { style: 'printed', band: 74 } });
     const wide = async (source: Art) => (await artPhotoSource.pickOne({ source, canvas: { w: 1920, h: 1080 } })) as unknown as { id: string; credit: { art: { label: string; place: Record<string, unknown> } } };
-    const lettered = await wide(art({ genre: 'landscape', label: 'always' }));
-    expect(lettered.id).toBe('Q1-framed-charcoal.cream.black.w.5-1920x1080');
+    const lettered = await wide(art({ genres: ['landscape'], label: 'always' }));
+    expect(lettered.id).toBe('Q1-room-charcoal.cream.black.w.6-1920x1080');
     expect(lettered.credit.art).toMatchObject({ label: 'always', place: { style: 'printed', tone: 'dark', band: 74 } });
     // The label is not part of the painted picture, so switching it off keeps the same copy.
-    expect((await wide(art({ genre: 'landscape', label: 'off' }))).id).toBe(lettered.id);
+    expect((await wide(art({ genres: ['landscape'], label: 'off' }))).id).toBe(lettered.id);
     // No mat and no wall under the frame on a wide screen: the label is off for this painting and the corner caption carries the details.
-    const bare = await wide(art({ genre: 'landscape', mat: 'none', label: 'always' }));
+    const bare = await wide(art({ genres: ['landscape'], mat: 'none', label: 'always' }));
     expect(bare.credit.art).toMatchObject({ label: 'off', place: { style: 'placard' } });
 
-    const filled = await pick(art({ genre: 'landscape', fit: 'cover', drift: true }));
+    const filled = await pick(art({ genres: ['landscape'], size: 'fill', drift: true }));
     expect(filled.credit.art).toMatchObject({ drift: true, place: { style: 'placard' } });
     // Drift is for a painting that fills the screen only.
-    expect((await pick(art({ genre: 'landscape', fit: 'matte', drift: true }))).credit.art.drift).toBeUndefined();
+    expect((await pick(art({ genres: ['landscape'], size: 'large', frame: 'none', mat: 'none', wall: 'blur', drift: true }))).credit.art.drift).toBeUndefined();
   });
 
   it('asks Commons for the next ready width up from what the screen needs, never more than the painting has', async () => {
@@ -190,18 +194,18 @@ describe('background picks', () => {
       return new URL(lastUrl()).searchParams.get('width');
     };
     // Whole painting inside 1080x1920: 1080 wide, so 1280 is the next width Commons keeps.
-    expect(await ask(art({ genre: 'landscape', fit: 'matte' }))).toBe('1280');
+    expect(await ask(art({ genres: ['landscape'], size: 'large', frame: 'none', mat: 'none', wall: 'blur' }))).toBe('1280');
     // In a frame the painting is 700 wide on this screen.
-    expect(await ask(art({ genre: 'landscape' }))).toBe('960');
+    expect(await ask(art({ genres: ['landscape'] }))).toBe('960');
     // Cover on a tall screen needs 1920 x (4000/3000) = 2560 across.
-    expect(await ask(art({ genre: 'landscape', fit: 'cover' }))).toBe('3840');
+    expect(await ask(art({ genres: ['landscape'], size: 'fill' }))).toBe('3840');
     // The canal is only 1600 wide.
-    expect(await ask(art({ genre: 'cityscape', fit: 'cover' }))).toBe('1600');
+    expect(await ask(art({ genres: ['cityscape'], size: 'fill' }))).toBe('1600');
   });
 
   it('avoids the painting showing now, keeps to the screen\'s shape when asked, and answers null when nothing matches', async () => {
-    const picked = await artPhotoSource.pickOne({ source: art({ artist: 'Cézanne' }), canvas: CANVAS, previous: 'rotation-art-Q2-matte-1080x1920.jpg' });
-    expect(picked).toMatchObject({ id: expect.stringMatching(/^Q3-framed-/), credit: { name: 'Apples, Paul Cézanne', source: 'Louvre Museum' } });
+    const picked = await artPhotoSource.pickOne({ source: art({ artist: 'Cézanne' }), canvas: CANVAS, previous: 'rotation-art-Q2-large-1080x1920.jpg' });
+    expect(picked).toMatchObject({ id: expect.stringMatching(/^Q3-room-/), credit: { name: 'Apples, Paul Cézanne', source: 'Louvre Museum' } });
 
     // Only the harbour (2000x3000) is near a 1080x1920 screen's shape.
     expect(await artPhotoSource.pickOne({ source: art({ aspectTolerance: 0.25 }), canvas: CANVAS })).toMatchObject({ id: expect.stringMatching(/^Q2-/) });

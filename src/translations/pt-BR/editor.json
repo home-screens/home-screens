@@ -7742,13 +7742,18 @@
         "medium": "Bem parecido",
         "strict": "Igual ao da tela"
       },
-      "fit": "Na tela",
-      "fits": {
-        "framed": "Emoldurado na parede",
-        "mat": "Em um passe-partout",
-        "matte": "Pintura inteira sobre um fundo desfocado",
-        "cover": "Preencher a tela (corta as bordas)",
-        "contain": "Pintura inteira sobre uma parede escura"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "A maioria das pinturas é larga e esta tela é alta, então sobra espaço em cima e embaixo. As de formato mais parecido preenchem melhor a tela.",
+        "wide": "As pinturas de formato mais parecido com o da tela ocupam mais espaço nela.",
+        "fillTall": "A maioria das pinturas é larga e esta tela é alta, então boa parte de cada uma pode ser cortada. As de formato mais parecido perdem menos.",
+        "fillWide": "As pinturas de formato mais parecido com o da tela perdem menos nas bordas."
+      },
+      "size": "Tamanho",
+      "sizes": {
+        "room": "Com parede em volta",
+        "large": "O maior que couber",
+        "fill": "Preencher a tela (corta as bordas)"
       },
       "streamInfo": "Paisagens, marinhas, vistas urbanas e naturezas-mortas de acervos de museus. O título, o artista e o museu aparecem num canto.",
       "backgroundInfo": "Uma pintura nova a cada troca de fundo. O título, o artista e o museu aparecem discretos num canto.",
@@ -7759,7 +7764,6 @@
       "fromYear": "A partir do ano",
       "toYear": "Até o ano",
       "genre": "Tema",
-      "choose": "Escolher…",
       "genres": {
         "famous": "Pinturas famosas",
         "landscape": "Paisagens",
@@ -7802,12 +7806,14 @@
         "unavailable": "A coleção não está enviando pinturas agora. Tente de novo daqui a pouco.",
         "orSearch": "Ou busque qualquer coisa acima"
       },
-      "wall": "Cor da parede",
+      "behind": "Atrás da pintura",
       "walls": {
         "charcoal": "Grafite",
         "warm-white": "Branco quente",
         "sage": "Sálvia",
-        "painting": "Da pintura"
+        "painting": "Da pintura",
+        "blur": "Desfocado",
+        "dark": "Preto"
       },
       "mat": "Passe-partout",
       "mats": {
@@ -7817,12 +7823,14 @@
         "none": "Nenhum",
         "painting": "Da pintura"
       },
+      "matFills": "Sem moldura, o passe-partout preenche a tela inteira.",
       "frame": "Moldura",
       "frames": {
-        "black": "Preto",
+        "black": "Preta",
         "oak": "Carvalho",
-        "gold": "Dourado",
-        "white": "Branco"
+        "gold": "Dourada",
+        "white": "Branca",
+        "none": "Nenhuma"
       },
       "label": "Etiqueta de museu",
       "labels": {
@@ -7831,7 +7839,7 @@
         "off": "Desligado"
       },
       "labelHint": "Título, artista, ano e museu. No resto do tempo, a pequena legenda fica no canto.",
-      "labelNoMat": "Sem passe-partout, a etiqueta fica na parede embaixo da moldura quando há espaço. Se não houver, aparece só a pequena legenda no canto.",
+      "labelNoMat": "Sem passe-partout, a etiqueta fica na parede embaixo da pintura quando há espaço. Se não houver, aparece só a pequena legenda no canto.",
       "texture": "Textura de tela",
       "drift": "Movimento lento",
       "driftHint": "A pintura cresce e desliza bem devagar no primeiro minuto e depois fica parada.",

@@ -7739,13 +7739,18 @@
         "medium": "De près",
         "strict": "Comme l'écran"
       },
-      "fit": "Sur l'écran",
-      "fits": {
-        "framed": "Encadré sur un mur",
-        "mat": "Dans un passe-partout",
-        "matte": "Tableau entier sur un fond flou",
-        "cover": "Remplir l'écran (bords rognés)",
-        "contain": "Tableau entier sur un mur sombre"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "La plupart des tableaux sont horizontaux et cet écran est vertical, ce qui laisse du vide au-dessus et en dessous. Ceux dont la forme est plus proche de celle de l'écran le remplissent mieux.",
+        "wide": "Les tableaux dont la forme est plus proche de celle de l'écran le remplissent mieux.",
+        "fillTall": "La plupart des tableaux sont horizontaux et cet écran est vertical : une bonne partie de chacun peut être coupée. Ceux dont la forme est plus proche de celle de l'écran perdent moins.",
+        "fillWide": "Les tableaux dont la forme est plus proche de celle de l'écran perdent moins sur les bords."
+      },
+      "size": "Taille",
+      "sizes": {
+        "room": "Avec du mur autour",
+        "large": "Aussi grand que possible",
+        "fill": "Remplir l'écran (bords rognés)"
       },
       "streamInfo": "Des paysages, des marines, des vues de villes et des natures mortes issus de collections de musées. Le titre, l'artiste et le musée s'affichent dans un coin.",
       "backgroundInfo": "Un nouveau tableau à chaque changement de fond. Le titre, l'artiste et le musée s'affichent discrètement dans un coin.",
@@ -7756,7 +7761,6 @@
       "fromYear": "À partir de l’année",
       "toYear": "Jusqu’à l’année",
       "genre": "Sujet",
-      "choose": "Choisir…",
       "genres": {
         "famous": "Tableaux célèbres",
         "landscape": "Paysages",
@@ -7799,12 +7803,14 @@
         "unavailable": "La collection n'envoie pas de peintures pour le moment. Réessayez un peu plus tard.",
         "orSearch": "Ou recherchez ce que vous voulez ci-dessus"
       },
-      "wall": "Couleur du mur",
+      "behind": "Derrière le tableau",
       "walls": {
         "charcoal": "Anthracite",
         "warm-white": "Blanc chaud",
         "sage": "Sauge",
-        "painting": "Tirée du tableau"
+        "painting": "Assorti",
+        "blur": "Fond flou",
+        "dark": "Noir"
       },
       "mat": "Passe-partout",
       "mats": {
@@ -7812,14 +7818,16 @@
         "white": "Blanc",
         "charcoal": "Anthracite",
         "none": "Aucun",
-        "painting": "Tirée du tableau"
+        "painting": "Assorti"
       },
+      "matFills": "Sans cadre, le passe-partout remplit tout l'écran.",
       "frame": "Cadre",
       "frames": {
         "black": "Noir",
         "oak": "Chêne",
         "gold": "Doré",
-        "white": "Blanc"
+        "white": "Blanc",
+        "none": "Aucun"
       },
       "label": "Cartel de musée",
       "labels": {
@@ -7828,7 +7836,7 @@
         "off": "Désactivé"
       },
       "labelHint": "Titre, artiste, année et musée. Le reste du temps, la petite légende reste dans le coin.",
-      "labelNoMat": "Sans passe-partout, le cartel est accroché au mur sous le cadre s'il reste de la place. Sinon, seule la petite légende s'affiche dans le coin.",
+      "labelNoMat": "Sans passe-partout, le cartel est accroché au mur sous le tableau s'il reste de la place. Sinon, seule la petite légende s'affiche dans le coin.",
       "texture": "Texture de toile",
       "drift": "Lent glissement",
       "driftHint": "Le tableau grandit et glisse très lentement pendant sa première minute, puis reste immobile.",

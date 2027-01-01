@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import sharp from 'sharp';
-import { composeFit, paintingFits } from '../art-fit';
+import { paintingFits, sameShape } from '../art-fit';
 
 const CANVAS = { w: 1080, h: 1920 };
 
@@ -16,17 +15,10 @@ describe('paintingFits', () => {
   });
 });
 
-describe('composeFit', () => {
-  const jpeg = (w: number, h: number) => sharp({ create: { width: w, height: h, channels: 3, background: '#2060c0' } }).jpeg().toBuffer();
-  const canvas = { w: 108, h: 192 };
-
-  it('leaves cover and screen-shaped paintings alone, and fills the canvas for matte and contain', async () => {
-    expect(await composeFit(await jpeg(160, 100), 'cover', canvas)).toBeNull();
-    expect(await composeFit(await jpeg(108, 192), 'matte', canvas)).toBeNull();
-    for (const fit of ['matte', 'contain'] as const) {
-      const out = await composeFit(await jpeg(160, 100), fit, canvas);
-      const meta = await sharp(out!.data).metadata();
-      expect([meta.width, meta.height]).toEqual([108, 192]);
-    }
+describe('sameShape', () => {
+  it('lets a painting within three hundredths of the screen\'s shape pass for it', () => {
+    expect(sameShape(1080, 1920, CANVAS)).toBe(true);
+    expect(sameShape(1110, 1920, CANVAS)).toBe(true);
+    expect(sameShape(1150, 1920, CANVAS)).toBe(false);
   });
 });

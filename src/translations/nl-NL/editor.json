@@ -7732,13 +7732,18 @@
         "medium": "Dichtbij",
         "strict": "Precies als het scherm"
       },
-      "fit": "Op het scherm",
-      "fits": {
-        "framed": "Ingelijst aan de muur",
-        "mat": "In een passe-partout",
-        "matte": "Heel schilderij op een zachte vervaging",
-        "cover": "Scherm vullen (randen worden bijgesneden)",
-        "contain": "Heel schilderij op een donkere muur"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "De meeste schilderijen zijn breed en dit scherm is hoog, dus er blijft boven en onder ruimte over. Vormen die meer op het scherm lijken, vullen een groter deel ervan.",
+        "wide": "Schilderijen die meer de vorm van het scherm hebben, vullen een groter deel ervan.",
+        "fillTall": "De meeste schilderijen zijn breed en dit scherm is hoog, dus er kan een flink stuk van elk schilderij wegvallen. Bij vormen die meer op het scherm lijken, valt minder weg.",
+        "fillWide": "Bij schilderijen die meer de vorm van het scherm hebben, valt aan de randen minder weg."
+      },
+      "size": "Grootte",
+      "sizes": {
+        "room": "Met muur eromheen",
+        "large": "Zo groot als het past",
+        "fill": "Scherm vullen (snijdt randen af)"
       },
       "streamInfo": "Landschappen, zeegezichten, stadsgezichten en stillevens uit museumcollecties. Titel, kunstenaar en museum staan in een hoek.",
       "backgroundInfo": "Elke keer dat de achtergrond wisselt een nieuw schilderij. Titel, kunstenaar en museum staan discreet in een hoek.",
@@ -7749,7 +7754,6 @@
       "fromYear": "Vanaf jaar",
       "toYear": "Tot jaar",
       "genre": "Onderwerp",
-      "choose": "Kies…",
       "genres": {
         "famous": "Beroemde schilderijen",
         "landscape": "Landschappen",
@@ -7792,12 +7796,14 @@
         "unavailable": "De collectie stuurt nu geen schilderijen. Probeer het straks nog eens.",
         "orSearch": "Of zoek hierboven naar wat je maar wilt"
       },
-      "wall": "Kleur van de muur",
+      "behind": "Achter het schilderij",
       "walls": {
         "charcoal": "Antraciet",
         "warm-white": "Warm wit",
         "sage": "Saliegroen",
-        "painting": "Uit het schilderij"
+        "painting": "Uit het schilderij",
+        "blur": "Vervaagd",
+        "dark": "Zwart"
       },
       "mat": "Passe-partout",
       "mats": {
@@ -7807,12 +7813,14 @@
         "none": "Geen",
         "painting": "Uit het schilderij"
       },
+      "matFills": "Zonder lijst vult het passe-partout het hele scherm.",
       "frame": "Lijst",
       "frames": {
         "black": "Zwart",
         "oak": "Eiken",
         "gold": "Goud",
-        "white": "Wit"
+        "white": "Wit",
+        "none": "Geen"
       },
       "label": "Museumbordje",
       "labels": {
@@ -7821,7 +7829,7 @@
         "off": "Uit"
       },
       "labelHint": "Titel, kunstenaar, jaar en museum. De rest van de tijd staat het kleine bijschrift in de hoek.",
-      "labelNoMat": "Zonder passe-partout hangt het bordje aan de muur onder de lijst als er plek voor is. Anders staat alleen het kleine bijschrift in de hoek.",
+      "labelNoMat": "Zonder passe-partout hangt het bordje aan de muur onder het schilderij als er plek voor is. Anders staat alleen het kleine bijschrift in de hoek.",
       "texture": "Doekstructuur",
       "drift": "Langzaam bewegen",
       "driftHint": "Het schilderij groeit en schuift de eerste minuut heel langzaam en staat daarna stil.",

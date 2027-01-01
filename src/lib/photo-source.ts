@@ -1,4 +1,5 @@
-import type { ArtFit, ArtFrame, ArtGenre, ArtLabel, ArtMat, ArtOrientation, ArtWall, BackgroundRotation, PhotoSource, SlideshowMediaTypes } from '@/types/config';
+import type { ArtFrame, ArtGenre, ArtLabel, ArtOrientation, ArtSize, ArtWall, BackgroundRotation, PhotoSource, SlideshowMediaTypes } from '@/types/config';
+import { artMats } from '@/lib/art-presentation';
 import type { SecretKey } from '@/lib/secrets';
 import { isOneDriveItemId } from '@/lib/onedrive-shared';
 import { parseICloudAlbumToken, parseICloudSharedAlbumUrl } from '@/lib/icloud-parse';
@@ -156,19 +157,16 @@ export const artArtists = (text: string | undefined): string[] => (text ?? '').s
 export const unsplashWords = (source: { query: string }): string => source.query.trim();
 const WIKIDATA_ID = /^Q\d{1,12}$/;
 export const ART_ORIENTATIONS: readonly ArtOrientation[] = ['any', 'portrait', 'landscape'];
-export const ART_FITS: readonly ArtFit[] = ['framed', 'mat', 'matte', 'cover', 'contain'];
-export const ART_WALLS: readonly ArtWall[] = ['charcoal', 'warm-white', 'sage', 'painting'];
-/** The mats each fit offers: a frame can sit straight on the painting, a mat that fills the screen can take its colour from it. */
-export const ART_MATS: Readonly<Record<'framed' | 'mat', readonly ArtMat[]>> = { framed: ['cream', 'white', 'charcoal', 'none'], mat: ['cream', 'white', 'charcoal', 'painting'] };
-export const ART_FRAMES: readonly ArtFrame[] = ['black', 'oak', 'gold', 'white'];
+export const ART_SIZES: readonly ArtSize[] = ['room', 'large', 'fill'];
+export const ART_WALLS: readonly ArtWall[] = ['charcoal', 'warm-white', 'sage', 'painting', 'blur', 'dark'];
+export const ART_FRAMES: readonly ArtFrame[] = ['black', 'oak', 'gold', 'white', 'none'];
 export const ART_LABELS: readonly ArtLabel[] = ['brief', 'always', 'off'];
 export const ART_GENRES: readonly ArtGenre[] = ['famous', 'landscape', 'seascape', 'cityscape', 'still-life'];
+/** How far a painting's shape may differ from the screen's, per choice in the editor (`aspectTolerance`). */
+export const ART_SHAPES = { any: undefined, loose: 0.5, medium: 0.25, strict: 0.1 } as const;
+export type ArtShape = keyof typeof ART_SHAPES;
 export const ART_YEAR_MIN = 0;
 export const ART_YEAR_MAX = 2100;
-export const DEFAULT_ART_FIT: ArtFit = 'framed';
-export const DEFAULT_ART_WALL: ArtWall = 'charcoal';
-export const DEFAULT_ART_MAT: ArtMat = 'cream';
-export const DEFAULT_ART_FRAME: ArtFrame = 'black';
 export const DEFAULT_ART_LABEL: ArtLabel = 'brief';
 export function artNumber(value: unknown, min: number, max: number): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(Math.max(Math.round(value), min), max) : undefined;
@@ -258,25 +256,25 @@ export function normalizePhotoSource(value: unknown): PhotoSource | null {
       // Kept as typed, like Unsplash's words: `artArtists` reads the names out of it.
       const artist = text('artist').slice(0, ART_TEXT_MAX);
       const orientation = ART_ORIENTATIONS.find((o) => o === v.orientation);
-      const fit = ART_FITS.find((f) => f === v.fit);
-      const genre = ART_GENRES.find((g) => g === v.genre);
+      const size = ART_SIZES.find((s) => s === v.size);
+      const genres = idList(v.genres, (id) => (ART_GENRES as readonly string[]).includes(id)) as ArtGenre[] | undefined;
       const fromYear = artNumber(v.fromYear, ART_YEAR_MIN, ART_YEAR_MAX);
       const toYear = artNumber(v.toYear, ART_YEAR_MIN, ART_YEAR_MAX);
       const aspectTolerance = typeof v.aspectTolerance === 'number' && Number.isFinite(v.aspectTolerance) ? Math.min(Math.max(v.aspectTolerance, 0), 1) : undefined;
       const wall = ART_WALLS.find((w) => w === v.wall);
-      // A mat is kept only where the fit offers it, so a frame is never left with a mat coloured "from the painting".
-      const mat = (fit === 'mat' ? ART_MATS.mat : ART_MATS.framed).find((m) => m === v.mat);
       const frame = ART_FRAMES.find((f) => f === v.frame);
+      // A mat is kept only where the frame allows it, so a frame is never left with a mat coloured "from the painting".
+      const mat = artMats(frame ?? 'black').find((m) => m === v.mat);
       const label = ART_LABELS.find((l) => l === v.label);
       return {
         kind: 'art',
         ...(artist.trim() ? { artist } : {}),
         ...(fromYear !== undefined ? { fromYear } : {}),
         ...(toYear !== undefined ? { toYear } : {}),
-        ...(genre ? { genre } : {}),
+        ...(genres ? { genres } : {}),
         ...(orientation && orientation !== 'any' ? { orientation } : {}),
         ...(aspectTolerance !== undefined ? { aspectTolerance } : {}),
-        ...(fit ? { fit } : {}),
+        ...(size ? { size } : {}),
         ...(wall ? { wall } : {}),
         ...(mat ? { mat } : {}),
         ...(frame ? { frame } : {}),
@@ -396,8 +394,8 @@ export function sourceCacheKey(source: PhotoSource): string {
     ]);
     case 'nasa': return JSON.stringify(['nasa']);
     case 'art': return JSON.stringify([
-      'art', artArtists(source.artist).map((name) => name.toLowerCase()).sort().join(','), source.fromYear ?? null, source.toYear ?? null, source.genre ?? null,
-      source.orientation ?? 'any', source.aspectTolerance ?? null, source.fit ?? DEFAULT_ART_FIT,
+      'art', artArtists(source.artist).map((name) => name.toLowerCase()).sort().join(','), source.fromYear ?? null, source.toYear ?? null, [...(source.genres ?? [])].sort().join(','),
+      source.orientation ?? 'any', source.aspectTolerance ?? null, source.size ?? null,
       source.wall ?? null, source.mat ?? null, source.frame ?? null, source.label ?? null, source.texture ?? null, source.drift ?? null,
     ]);
   }
@@ -525,10 +523,10 @@ export function photoSourceParams(source: PhotoSource): URLSearchParams {
       if (artArtists(source.artist).length > 0) params.set('artist', artArtists(source.artist).join(', '));
       if (source.fromYear !== undefined) params.set('from', String(source.fromYear));
       if (source.toYear !== undefined) params.set('to', String(source.toYear));
-      if (source.genre) params.set('genre', source.genre);
+      list('genre', source.genres);
       if (source.orientation) params.set('orientation', source.orientation);
       if (source.aspectTolerance !== undefined) params.set('tolerance', String(source.aspectTolerance));
-      if (source.fit) params.set('fit', source.fit);
+      if (source.size) params.set('size', source.size);
       if (source.wall) params.set('wall', source.wall);
       if (source.mat) params.set('mat', source.mat);
       if (source.frame) params.set('frame', source.frame);
@@ -557,11 +555,11 @@ export function parsePhotoSourceParams(params: URLSearchParams): PhotoSource | n
     case 'unsplash': return normalizePhotoSource({ kind, query: get('query'), collections: list('collections'), photoIds: list('photos') });
     case 'nasa': return { kind };
     case 'art': return normalizePhotoSource({
-      kind, artist: get('artist'), orientation: get('orientation'), genre: get('genre'),
+      kind, artist: get('artist'), orientation: get('orientation'), genres: list('genre'),
       fromYear: params.has('from') ? Number(get('from')) : undefined,
       toYear: params.has('to') ? Number(get('to')) : undefined,
       aspectTolerance: params.has('tolerance') ? Number(get('tolerance')) : undefined,
-      fit: get('fit'), wall: get('wall'), mat: get('mat'), frame: get('frame'), label: get('label'),
+      size: get('size'), wall: get('wall'), mat: get('mat'), frame: get('frame'), label: get('label'),
       texture: params.get('texture') === '0' ? false : undefined,
       drift: params.get('drift') === '1',
     });

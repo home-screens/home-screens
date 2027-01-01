@@ -16,7 +16,7 @@ import type { ScreenConfiguration } from '@/types/config';
 
 type Art = Extract<PhotoSource, { kind: 'art' }>;
 
-let answer: { count: number };
+let answer: { count: number; shapes?: Record<string, number> };
 
 beforeEach(() => {
   answer = { count: 812 };
@@ -53,48 +53,71 @@ describe('ArtSourceFields', () => {
     renderArt();
     expect(document.querySelectorAll('input[type=number], input[type=text]')).toHaveLength(0);
     addFilter('genre');
-    expect(screen.getByText('Subject', { selector: 'span' })).toBeTruthy();
+    expect(screen.getByTestId('art-subjects')).toBeTruthy();
   });
 
-  it('offers a rotating background the screen-shape filter and the fit', () => {
-    renderArt({}, 'background');
+  it('keeps the screen-shape filter under the size for a rotating background, with what each choice leaves', async () => {
+    answer = { count: 5931, shapes: { any: 5931, loose: 1102, medium: 219, strict: 56 } };
+    const { onChange } = renderArt({}, 'background');
     const menu = screen.getByDisplayValue('Add a filter…') as HTMLSelectElement;
-    expect(Array.from(menu.options).map((o) => o.text)).toEqual(['Add a filter…', 'Subject', 'Period', 'Artist', 'Shape', "Match the screen's shape"]);
-    expect(screen.getByDisplayValue('Framed on a wall')).toBeTruthy();
+    expect(Array.from(menu.options).map((o) => o.text)).toEqual(['Add a filter…', 'Subject', 'Period', 'Artist', 'Shape']);
+    const size = screen.getByLabelText('Size') as HTMLSelectElement;
+    expect(Array.from(size.options).map((o) => o.text)).toEqual(['With wall around it', 'As large as fits', 'Fill the screen (crops edges)']);
+    await afterDebounce();
+    const shape = screen.getByLabelText("Match the screen's shape") as HTMLSelectElement;
+    expect(Array.from(shape.options).map((o) => o.text)).toEqual(['Any shape (5931)', 'Roughly (1102)', 'Closely (219)', 'Exactly like the screen (56)']);
+    expect(screen.getByTestId('art-shape-hint')).toBeTruthy();
+    fireEvent.change(shape, { target: { value: 'medium' } });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', aspectTolerance: 0.25 });
+    cleanup();
+    renderArt({ aspectTolerance: 0.25 }, 'background');
+    expect(screen.queryByTestId('art-shape-hint')).toBeNull();
+    cleanup();
+    renderArt({});
+    expect(screen.queryByLabelText("Match the screen's shape")).toBeNull();
   });
 
-  it('offers a framed painting its wall, mat and frame, a matted one its mat, and saves only what is not the usual', () => {
+  it('offers the frame, the mat and what is behind, and saves only what is not the usual', () => {
     const { onChange, view } = renderArt({}, 'background');
     const swatches = (id: string) => Array.from(screen.getByTestId(id).querySelectorAll('button')).map((b) => b.textContent);
-    expect(swatches('art-wall')).toEqual(['Charcoal', 'Warm white', 'Sage', 'From the painting']);
+    const choose = (id: string, value: string) => fireEvent.click(screen.getByTestId(id).querySelector(`[data-value="${value}"]`)!);
+    expect(swatches('art-wall')).toEqual(['Charcoal', 'Warm white', 'Sage', 'From the painting', 'Soft blur', 'Black']);
     expect(swatches('art-mat')).toEqual(['Cream', 'White', 'Charcoal', 'None']);
-    expect(swatches('art-frame')).toEqual(['Black', 'Oak', 'Gold', 'White']);
-    fireEvent.click(screen.getByTestId('art-frame').querySelector('[data-value="oak"]')!);
+    expect(swatches('art-frame')).toEqual(['Black', 'Oak', 'Gold', 'White', 'None']);
+    choose('art-frame', 'oak');
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', frame: 'oak' });
-    fireEvent.click(screen.getByTestId('art-wall').querySelector('[data-value="charcoal"]')!);
+    choose('art-wall', 'charcoal');
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'art' });
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'large' } });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', size: 'large' });
     fireEvent.click(screen.getByRole('switch'));
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', texture: false });
     view.unmount();
 
-    const matted = renderArt({ fit: 'mat', mat: 'painting' }, 'background');
+    // With no frame the mat fills the screen, so nothing is behind it and it can take its colour from the painting.
+    const matted = renderArt({ frame: 'none', mat: 'painting' }, 'background');
     expect(screen.queryByTestId('art-wall')).toBeNull();
-    expect(screen.queryByTestId('art-frame')).toBeNull();
-    expect(swatches('art-mat')).toEqual(['Cream', 'White', 'Charcoal', 'From the painting']);
-    // A frame has no "from the painting" mat, so going back to a frame lets that choice go.
-    fireEvent.change(screen.getByDisplayValue('In a mat'), { target: { value: 'framed' } });
-    expect(matted.onChange).toHaveBeenLastCalledWith({ kind: 'art', fit: 'framed' });
+    expect(screen.getByText('With no frame, the mat fills the screen.')).toBeTruthy();
+    expect(swatches('art-mat')).toEqual(['Cream', 'White', 'Charcoal', 'From the painting', 'None']);
+    choose('art-frame', 'black');
+    expect(matted.onChange).toHaveBeenLastCalledWith({ kind: 'art' });
+    cleanup();
+
+    // A bare painting has no canvas weave to switch.
+    renderArt({ frame: 'none', mat: 'none' }, 'background');
+    expect(screen.getByTestId('art-wall')).toBeTruthy();
+    expect(screen.queryByText('Canvas texture')).toBeNull();
   });
 
-  it('offers the museum label for every fit and slow drift only when the painting fills the screen', () => {
-    const { onChange } = renderArt({ fit: 'cover' }, 'background');
+  it('offers only the label and slow drift when the painting fills the screen', () => {
+    const { onChange } = renderArt({ size: 'fill' }, 'background');
     expect(Array.from((screen.getByDisplayValue('For the first 15 seconds') as HTMLSelectElement).options).map((o) => o.text)).toEqual(['For the first 15 seconds', 'Always', 'Off']);
-    expect(screen.queryByTestId('art-mat')).toBeNull();
+    for (const id of ['art-frame', 'art-mat', 'art-wall']) expect(screen.queryByTestId(id)).toBeNull();
     expect(screen.queryByText('Canvas texture')).toBeNull();
     fireEvent.click(screen.getByRole('switch'));
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', fit: 'cover', drift: true });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', size: 'fill', drift: true });
     fireEvent.change(screen.getByDisplayValue('For the first 15 seconds'), { target: { value: 'off' } });
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', fit: 'cover', label: 'off' });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', size: 'fill', label: 'off' });
   });
 
   it('says a frame with no mat has its label under the frame only when there is room, on a wide screen and a tall one', () => {
@@ -119,22 +142,28 @@ describe('ArtSourceFields', () => {
     }
   });
 
-  it('offers only the subjects the collection is made of', () => {
-    renderArt({ genre: 'landscape' });
-    const subject = screen.getByDisplayValue('Landscapes') as HTMLSelectElement;
-    expect(Array.from(subject.options).map((o) => o.text)).toEqual(['Choose…', 'Famous paintings', 'Landscapes', 'Seascapes', 'Cityscapes', 'Still life']);
+  it('takes several subjects, and keeps the list up when the last one is unticked', () => {
+    const { onChange, view } = renderArt({ genres: ['landscape'] });
+    const list = screen.getByTestId('art-subjects');
+    expect(Array.from(list.querySelectorAll('label')).map((l) => l.textContent)).toEqual(['Famous paintings', 'Landscapes', 'Seascapes', 'Cityscapes', 'Still life']);
+    fireEvent.click(screen.getByLabelText('Seascapes'));
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', genres: ['landscape', 'seascape'] });
+    fireEvent.click(screen.getByLabelText('Landscapes'));
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art' });
+    view.rerender(wrap(<ArtSourceFields use="stream" source={{ kind: 'art' }} onChange={onChange} />));
+    expect(screen.getByTestId('art-subjects')).toBeTruthy();
   });
 
   it('saves the period as whole years and the genre as a choice', () => {
-    const { onChange } = renderArt({ fromYear: 1600, genre: 'landscape' });
+    const { onChange } = renderArt({ fromYear: 1600, genres: ['landscape'] });
     fireEvent.change(screen.getByLabelText('To year'), { target: { value: '1800' } });
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', fromYear: 1600, genre: 'landscape', toYear: 1800 });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', fromYear: 1600, genres: ['landscape'], toYear: 1800 });
     fireEvent.change(screen.getByLabelText('From year'), { target: { value: '' } });
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', genre: 'landscape' });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'art', genres: ['landscape'] });
   });
 
   it('says exactly how many paintings match once the choices settle, with a warning when few', async () => {
-    renderArt({ genre: 'seascape', fromYear: 1600 });
+    renderArt({ genres: ['seascape'], fromYear: 1600 });
     await afterDebounce();
     expect(screen.getByTestId('art-count').textContent).toBe('812 paintings match');
     expect(screen.queryByTestId('art-few')).toBeNull();
@@ -163,7 +192,7 @@ describe('ArtSourceFields', () => {
 
   it('keeps the reason about artists to itself when no artist was named', async () => {
     answer = { count: 0 };
-    renderArt({ genre: 'seascape', fromYear: 1990 });
+    renderArt({ genres: ['seascape'], fromYear: 1990 });
     await afterDebounce();
     expect(screen.getByTestId('art-none')).toBeTruthy();
     expect(screen.queryByTestId('art-none-why')).toBeNull();

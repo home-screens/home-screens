@@ -145,9 +145,9 @@ describe('GET /api/photo-source/media', () => {
 
   it('answers how many paintings match instead of pictures for info=count', async () => {
     vi.mocked(artCount).mockResolvedValueOnce({ count: 812 });
-    const res = await GET(req('kind=art&genre=landscape&from=1600&info=count'));
+    const res = await GET(req('kind=art&genre=landscape,seascape&from=1600&info=count'));
     expect(await res.json()).toEqual({ count: 812 });
-    expect(artCount).toHaveBeenCalledWith({ kind: 'art', genre: 'landscape', fromYear: 1600 }, undefined);
+    expect(artCount).toHaveBeenCalledWith({ kind: 'art', genres: ['landscape', 'seascape'], fromYear: 1600 }, undefined);
     expect(mockList).not.toHaveBeenCalled();
   });
 

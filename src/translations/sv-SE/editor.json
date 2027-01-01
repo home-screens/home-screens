@@ -7732,13 +7732,18 @@
         "medium": "Nära",
         "strict": "Precis som skärmen"
       },
-      "fit": "På skärmen",
-      "fits": {
-        "framed": "Inramad på en vägg",
-        "mat": "I passepartout",
-        "matte": "Hela målningen mot mjuk oskärpa",
-        "cover": "Fyll skärmen (beskär kanterna)",
-        "contain": "Hela målningen mot en mörk vägg"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "De flesta målningar är breda och den här skärmen är hög, så det blir tomt över och under. Ju närmare skärmens form, desto mer av skärmen fylls.",
+        "wide": "Ju närmare skärmens form en målning är, desto mer av skärmen fyller den.",
+        "fillTall": "De flesta målningar är breda och den här skärmen är hög, så en stor del av varje målning kan skäras bort. Ju närmare skärmens form, desto mindre skärs bort.",
+        "fillWide": "Ju närmare skärmens form en målning är, desto mindre skärs bort vid kanterna."
+      },
+      "size": "Storlek",
+      "sizes": {
+        "room": "Med vägg runt om",
+        "large": "Så stor som möjligt",
+        "fill": "Fyll skärmen (beskär kanterna)"
       },
       "streamInfo": "Landskap, marinmålningar, stadsvyer och stilleben från museisamlingar. Titel, konstnär och museum visas i ett hörn.",
       "backgroundInfo": "En ny målning varje gång bakgrunden byts. Titel, konstnär och museum visas diskret i ett hörn.",
@@ -7749,7 +7754,6 @@
       "fromYear": "Från år",
       "toYear": "Till år",
       "genre": "Motiv",
-      "choose": "Välj…",
       "genres": {
         "famous": "Kända målningar",
         "landscape": "Landskap",
@@ -7792,12 +7796,14 @@
         "unavailable": "Samlingen skickar inga målningar just nu. Försök igen lite senare.",
         "orSearch": "Eller sök efter vad som helst ovan"
       },
-      "wall": "Väggfärg",
+      "behind": "Bakom målningen",
       "walls": {
         "charcoal": "Kolgrå",
         "warm-white": "Varmvit",
         "sage": "Salviagrön",
-        "painting": "Från målningen"
+        "painting": "Från målningen",
+        "blur": "Mjuk oskärpa",
+        "dark": "Svart"
       },
       "mat": "Passepartout",
       "mats": {
@@ -7807,12 +7813,14 @@
         "none": "Ingen",
         "painting": "Från målningen"
       },
+      "matFills": "Utan ram fyller passepartouten hela skärmen.",
       "frame": "Ram",
       "frames": {
         "black": "Svart",
         "oak": "Ek",
         "gold": "Guld",
-        "white": "Vit"
+        "white": "Vit",
+        "none": "Ingen"
       },
       "label": "Museiskylt",
       "labels": {
@@ -7821,7 +7829,7 @@
         "off": "Av"
       },
       "labelHint": "Titel, konstnär, år och museum. Resten av tiden visas den lilla bildtexten i hörnet.",
-      "labelNoMat": "Utan passepartout hänger skylten på väggen under ramen när det finns plats. Annars visas bara den lilla bildtexten i hörnet.",
+      "labelNoMat": "Utan passepartout hänger skylten på väggen under målningen när det finns plats. Annars visas bara den lilla bildtexten i hörnet.",
       "texture": "Dukstruktur",
       "drift": "Långsam rörelse",
       "driftHint": "Målningen växer och glider mycket långsamt under den första minuten och står sedan still.",

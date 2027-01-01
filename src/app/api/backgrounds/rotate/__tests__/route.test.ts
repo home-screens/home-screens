@@ -53,7 +53,8 @@ const settled = () => Promise.all(afterWork.splice(0));
 vi.mock('@/lib/rotation-revision', () => ({ bumpRotationRevision: vi.fn() }));
 // The screens the config still has: a cache entry for any other id is dropped.
 const liveScreens = vi.hoisted(() => ({ ids: ['s1', 's2'], pictures: {} as Record<string, string> }));
-vi.mock('@/lib/display-filter', () => ({
+vi.mock('@/lib/display-filter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/display-filter')>()),
   findScreenById: vi.fn(),
   getAllScreens: vi.fn(() => liveScreens.ids.map((id) => ({ id, backgroundImage: liveScreens.pictures[id] ?? '' }))),
 }));
@@ -320,6 +321,32 @@ describe('GET /api/backgrounds/rotate: picking from the sources', () => {
     await GET(rotateReq());
 
     expect(mockPick).toHaveBeenCalledWith(IMMICH, { w: 3840, h: 2160 }, 'rotation-immich-old.jpg');
+  });
+
+  it('turns the size the way the wall does when a display says how it is turned', async () => {
+    vi.mocked(readConfig).mockResolvedValue({
+      settings: { displayWidth: 1080, displayHeight: 1920 },
+      displays: [{ id: 'den', screens: [{ id: 's1' }], displayWidth: 1920, displayHeight: 1080, displayTransform: '90' }],
+    } as unknown as ScreenConfiguration);
+    mockFindScreen.mockReturnValue(screen(rotating()));
+    mockPick.mockResolvedValue(null);
+
+    await GET(rotateReq());
+
+    expect(mockPick).toHaveBeenCalledWith(IMMICH, { w: 1080, h: 1920 }, undefined);
+  });
+
+  it('keeps a size typed for a display when only the shared settings say how a screen is turned', async () => {
+    vi.mocked(readConfig).mockResolvedValue({
+      settings: { displayWidth: 1080, displayHeight: 1920, displayTransform: '90' },
+      displays: [{ id: 'den', screens: [{ id: 's1' }], displayWidth: 1920, displayHeight: 1080 }],
+    } as unknown as ScreenConfiguration);
+    mockFindScreen.mockReturnValue(screen(rotating()));
+    mockPick.mockResolvedValue(null);
+
+    await GET(rotateReq());
+
+    expect(mockPick).toHaveBeenCalledWith(IMMICH, { w: 1920, h: 1080 }, undefined);
   });
 
   it('falls back to the shared canvas, portrait by default', async () => {

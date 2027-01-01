@@ -7760,13 +7760,18 @@
         "medium": "Muy parecido",
         "strict": "Igual que la pantalla"
       },
-      "fit": "En la pantalla",
-      "fits": {
-        "framed": "Enmarcado en una pared",
-        "mat": "En un paspartú",
-        "matte": "Pintura entera sobre un fondo difuminado",
-        "cover": "Llenar la pantalla (recorta los bordes)",
-        "contain": "Pintura entera sobre una pared oscura"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "La mayoría de las pinturas son anchas y esta pantalla es alta, así que queda espacio arriba y abajo. Las de forma más parecida la llenan más.",
+        "wide": "Las pinturas de forma más parecida a la pantalla la llenan más.",
+        "fillTall": "La mayoría de las pinturas son anchas y esta pantalla es alta, así que puede recortarse buena parte de cada una. Las de forma más parecida pierden menos.",
+        "fillWide": "Las pinturas de forma más parecida a la pantalla pierden menos por los bordes."
+      },
+      "size": "Tamaño",
+      "sizes": {
+        "room": "Con pared alrededor",
+        "large": "Lo más grande posible",
+        "fill": "Llenar la pantalla (recorta los bordes)"
       },
       "streamInfo": "Paisajes, marinas, vistas urbanas y bodegones de colecciones de museos. El título, el artista y el museo aparecen en una esquina.",
       "backgroundInfo": "Una pintura nueva cada vez que cambia el fondo. El título, el artista y el museo aparecen discretos en una esquina.",
@@ -7777,7 +7782,6 @@
       "fromYear": "Desde el año",
       "toYear": "Hasta el año",
       "genre": "Tema",
-      "choose": "Elegir…",
       "genres": {
         "famous": "Pinturas famosas",
         "landscape": "Paisajes",
@@ -7820,12 +7824,14 @@
         "unavailable": "La colección no envía pinturas ahora mismo. Inténtalo de nuevo un poco más tarde.",
         "orSearch": "O busca lo que quieras arriba"
       },
-      "wall": "Color de la pared",
+      "behind": "Detrás de la pintura",
       "walls": {
         "charcoal": "Antracita",
         "warm-white": "Blanco cálido",
         "sage": "Salvia",
-        "painting": "De la pintura"
+        "painting": "De la pintura",
+        "blur": "Difuminado",
+        "dark": "Negro"
       },
       "mat": "Paspartú",
       "mats": {
@@ -7835,12 +7841,14 @@
         "none": "Ninguno",
         "painting": "De la pintura"
       },
+      "matFills": "Sin marco, el paspartú llena toda la pantalla.",
       "frame": "Marco",
       "frames": {
         "black": "Negro",
         "oak": "Roble",
         "gold": "Dorado",
-        "white": "Blanco"
+        "white": "Blanco",
+        "none": "Ninguno"
       },
       "label": "Cartela de museo",
       "labels": {
@@ -7849,7 +7857,7 @@
         "off": "Desactivado"
       },
       "labelHint": "Título, artista, año y museo. El resto del tiempo se ve el pequeño pie de foto en la esquina.",
-      "labelNoMat": "Sin paspartú, la cartela se cuelga en la pared bajo el marco si hay sitio. Si no, solo se ve el pequeño pie de foto en la esquina.",
+      "labelNoMat": "Sin paspartú, la cartela se cuelga en la pared debajo de la pintura si hay sitio. Si no, solo se ve el pequeño pie de foto en la esquina.",
       "texture": "Textura de lienzo",
       "drift": "Deriva lenta",
       "driftHint": "La pintura crece y se desliza muy despacio durante su primer minuto y luego se queda quieta.",

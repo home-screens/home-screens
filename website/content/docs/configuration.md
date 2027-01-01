@@ -582,7 +582,7 @@ A backup cannot hold other programs you run next to Home Screens, such as a serv
 
 ```json
 {
-  "version": 23,
+  "version": 24,
   "settings": {
     "rotationIntervalMs": 30000,
     "displayWidth": 1080,

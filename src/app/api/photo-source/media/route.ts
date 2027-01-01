@@ -21,7 +21,8 @@ export const dynamic = 'force-dynamic';
  *
  * `info=count` (art) answers `{ count }`, how many paintings match, instead
  * of pictures. With `w` and `h` (a screen's size) the count keeps to the
- * source's screen-shape filter, as a rotating background does.
+ * source's screen-shape filter, as a rotating background does, and `shapes`
+ * beside it says how many each choice of that filter would leave.
  * `info=lastAdded` (icloud) answers `{ lastAdded }`: when an old-style album
  * link last had something put in it, or null when that is not known.
  *

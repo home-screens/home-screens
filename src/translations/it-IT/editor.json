@@ -7739,13 +7739,18 @@
         "medium": "Da vicino",
         "strict": "Proprio come la schermata"
       },
-      "fit": "Sulla schermata",
-      "fits": {
-        "framed": "Incorniciato su un muro",
-        "mat": "Con passe-partout",
-        "matte": "Dipinto intero su uno sfondo sfocato",
-        "cover": "Riempi la schermata (taglia i bordi)",
-        "contain": "Dipinto intero su un muro scuro"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "La maggior parte dei dipinti è larga e questa schermata è alta, quindi resta spazio sopra e sotto. I formati più simili la riempiono di più.",
+        "wide": "I dipinti con un formato più simile a quello della schermata la riempiono di più.",
+        "fillTall": "La maggior parte dei dipinti è larga e questa schermata è alta, quindi di ognuno può venire tagliata una buona parte. I formati più simili perdono meno.",
+        "fillWide": "I dipinti con un formato più simile a quello della schermata perdono meno ai bordi."
+      },
+      "size": "Dimensione",
+      "sizes": {
+        "room": "Con il muro intorno",
+        "large": "Il più grande possibile",
+        "fill": "Riempi la schermata (taglia i bordi)"
       },
       "streamInfo": "Paesaggi, marine, vedute di città e nature morte dalle collezioni dei musei. Titolo, artista e museo compaiono in un angolo.",
       "backgroundInfo": "Un nuovo dipinto ogni volta che lo sfondo cambia. Titolo, artista e museo compaiono con discrezione in un angolo.",
@@ -7756,7 +7761,6 @@
       "fromYear": "Dall'anno",
       "toYear": "Fino all'anno",
       "genre": "Soggetto",
-      "choose": "Scegli…",
       "genres": {
         "famous": "Dipinti famosi",
         "landscape": "Paesaggi",
@@ -7799,12 +7803,14 @@
         "unavailable": "In questo momento la collezione non invia dipinti. Riprova tra un po'.",
         "orSearch": "Oppure cerca quello che vuoi qui sopra"
       },
-      "wall": "Colore del muro",
+      "behind": "Dietro il dipinto",
       "walls": {
         "charcoal": "Antracite",
         "warm-white": "Bianco caldo",
         "sage": "Salvia",
-        "painting": "Dal dipinto"
+        "painting": "Dal dipinto",
+        "blur": "Sfocato",
+        "dark": "Nero"
       },
       "mat": "Passe-partout",
       "mats": {
@@ -7814,12 +7820,14 @@
         "none": "Nessuno",
         "painting": "Dal dipinto"
       },
+      "matFills": "Senza cornice, il passe-partout riempie tutta la schermata.",
       "frame": "Cornice",
       "frames": {
         "black": "Nera",
         "oak": "Rovere",
         "gold": "Oro",
-        "white": "Bianca"
+        "white": "Bianca",
+        "none": "Nessuna"
       },
       "label": "Cartellino da museo",
       "labels": {
@@ -7828,7 +7836,7 @@
         "off": "Disattivato"
       },
       "labelHint": "Titolo, artista, anno e museo. Per il resto del tempo si vede la piccola didascalia nell'angolo.",
-      "labelNoMat": "Senza passe-partout, il cartellino sta appeso al muro sotto la cornice quando c'è spazio. Altrimenti si vede solo la piccola didascalia nell'angolo.",
+      "labelNoMat": "Senza passe-partout, il cartellino sta appeso al muro sotto il dipinto quando c'è spazio. Altrimenti si vede solo la piccola didascalia nell'angolo.",
       "texture": "Trama della tela",
       "drift": "Movimento lento",
       "driftHint": "Per il primo minuto il dipinto si ingrandisce e scorre molto lentamente, poi resta fermo.",

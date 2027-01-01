@@ -164,20 +164,20 @@ describe('normalizePhotoSource', () => {
     // Words are kept as typed, so the editor's box can hold the space between two of them.
     expect(normalizePhotoSource({ kind: 'unsplash', query: 'mountain ' })).toEqual({ kind: 'unsplash', query: 'mountain ' });
     expect(normalizePhotoSource({ kind: 'nasa', query: 'x' })).toEqual({ kind: 'nasa' });
-    expect(normalizePhotoSource({ kind: 'art', artist: 'Claude ', orientation: 'any', fit: 'sideways', aspectTolerance: 3, extra: 1 }))
+    expect(normalizePhotoSource({ kind: 'art', artist: 'Claude ', orientation: 'any', size: 'sideways', aspectTolerance: 3, extra: 1 }))
       .toEqual({ kind: 'art', artist: 'Claude ', aspectTolerance: 1 });
     expect(normalizePhotoSource({ kind: 'art', artist: '  ' })).toEqual({ kind: 'art' });
     // Only the subjects the collection is made of are kept.
-    expect(normalizePhotoSource({ kind: 'art', fromYear: -5, toYear: 9999.4, genre: 'nude' })).toEqual({ kind: 'art', fromYear: 0, toYear: 2100 });
-    expect(normalizePhotoSource({ kind: 'art', genre: 'seascape', orientation: 'portrait', fit: 'cover' }))
-      .toEqual({ kind: 'art', genre: 'seascape', orientation: 'portrait', fit: 'cover' });
-    // How a painting is hung: only the choices there are, a mat only where its fit offers it, switches only off their usual.
-    expect(normalizePhotoSource({ kind: 'art', fit: 'framed', wall: 'sage', mat: 'none', frame: 'oak', label: 'always', texture: false, drift: true }))
-      .toEqual({ kind: 'art', fit: 'framed', wall: 'sage', mat: 'none', frame: 'oak', label: 'always', texture: false, drift: true });
-    expect(normalizePhotoSource({ kind: 'art', fit: 'framed', wall: 'pink', mat: 'painting', frame: 'steel', label: 'sometimes', texture: true, drift: false }))
-      .toEqual({ kind: 'art', fit: 'framed' });
-    expect(normalizePhotoSource({ kind: 'art', fit: 'mat', mat: 'painting' })).toEqual({ kind: 'art', fit: 'mat', mat: 'painting' });
-    expect(normalizePhotoSource({ kind: 'art', fit: 'mat', mat: 'none' })).toEqual({ kind: 'art', fit: 'mat' });
+    expect(normalizePhotoSource({ kind: 'art', fromYear: -5, toYear: 9999.4, genres: ['nude', 'nude'] })).toEqual({ kind: 'art', fromYear: 0, toYear: 2100 });
+    expect(normalizePhotoSource({ kind: 'art', genres: ['seascape', 'landscape'], orientation: 'portrait', size: 'fill' }))
+      .toEqual({ kind: 'art', genres: ['seascape', 'landscape'], orientation: 'portrait', size: 'fill' });
+    // How a painting is hung: only the choices there are, a mat only where its frame allows it, switches only off their usual.
+    expect(normalizePhotoSource({ kind: 'art', size: 'large', wall: 'sage', mat: 'none', frame: 'oak', label: 'always', texture: false, drift: true }))
+      .toEqual({ kind: 'art', size: 'large', wall: 'sage', mat: 'none', frame: 'oak', label: 'always', texture: false, drift: true });
+    expect(normalizePhotoSource({ kind: 'art', size: 'huge', wall: 'pink', mat: 'painting', frame: 'steel', label: 'sometimes', texture: true, drift: false }))
+      .toEqual({ kind: 'art' });
+    expect(normalizePhotoSource({ kind: 'art', frame: 'none', mat: 'painting' })).toEqual({ kind: 'art', frame: 'none', mat: 'painting' });
+    expect(normalizePhotoSource({ kind: 'art', frame: 'none', mat: 'none', wall: 'blur' })).toEqual({ kind: 'art', frame: 'none', mat: 'none', wall: 'blur' });
     expect(normalizePhotoSource({ kind: 'wall', group: 'pattern', ids: ['pattern-dots'], extra: 1 })).toEqual({ kind: 'wall', group: 'pattern', ids: ['pattern-dots'] });
   });
 
@@ -250,10 +250,10 @@ describe('sourceCacheKey', () => {
     ['walls', { kind: 'wall', group: 'color', ids: ['ocean'] }, { kind: 'wall', group: 'color', ids: ['dusk'] }],
     ['wall group', { kind: 'wall', group: 'color', ids: [] }, { kind: 'wall', group: 'pattern', ids: [] }],
     ['kind', { kind: 'library', folder: '' }, { kind: 'nasa' }],
-    ['art subject', { kind: 'art', genre: 'landscape' }, { kind: 'art', genre: 'seascape' }],
+    ['art subject', { kind: 'art', genres: ['landscape'] }, { kind: 'art', genres: ['seascape'] }],
     ['art artist', { kind: 'art', artist: 'Monet' }, { kind: 'art', artist: 'Turner' }],
     ['art period', { kind: 'art', fromYear: 1600 }, { kind: 'art', fromYear: 1700 }],
-    ['art fit', { kind: 'art', fit: 'cover' }, { kind: 'art', fit: 'matte' }],
+    ['art size', { kind: 'art', size: 'fill' }, { kind: 'art', size: 'large' }],
     ['art wall', { kind: 'art', wall: 'sage' }, { kind: 'art' }],
     ['art frame', { kind: 'art', frame: 'oak' }, { kind: 'art', frame: 'gold' }],
     ['art label', { kind: 'art', label: 'off' }, { kind: 'art' }],
@@ -334,10 +334,10 @@ describe('photoSourceParams and parsePhotoSourceParams', () => {
     { kind: 'unsplash', query: '', collections: ['c1', 'c2'] },
     { kind: 'unsplash', query: '', photoIds: ['p1'] },
     { kind: 'nasa' },
-    { kind: 'art', artist: 'van Gogh', orientation: 'portrait', aspectTolerance: 0.25, fit: 'contain' },
-    { kind: 'art', fromYear: 1600, toYear: 1800, genre: 'landscape' },
-    { kind: 'art', fit: 'framed', wall: 'painting', mat: 'none', frame: 'gold', label: 'off', texture: false },
-    { kind: 'art', fit: 'cover', drift: true },
+    { kind: 'art', artist: 'van Gogh', orientation: 'portrait', aspectTolerance: 0.25, size: 'large', frame: 'none', wall: 'dark' },
+    { kind: 'art', fromYear: 1600, toYear: 1800, genres: ['landscape', 'seascape'] },
+    { kind: 'art', size: 'room', wall: 'painting', mat: 'none', frame: 'gold', label: 'off', texture: false },
+    { kind: 'art', size: 'fill', drift: true },
     { kind: 'wall', group: 'pattern', ids: ['pattern-dots', 'pattern-grid'] },
     { kind: 'wall', group: 'color', ids: [] },
   ])('round-trips %j', (source) => {

@@ -44,6 +44,8 @@ import BackgroundMediaLayer from '@/components/BackgroundMediaLayer';
 import PhotoCredit from '@/components/modules/shared/PhotoCredit';
 import { useBackgroundCaption } from '@/lib/background-caption-store';
 import ArtLabel, { useArtLabelShown } from './ArtLabel';
+import { useRotation } from './rotation-context';
+import { labelClearOfDots } from '@/lib/art-presentation';
 import { artModeActive, eveningLightActive } from '@/lib/screen-hours';
 import { sunTimesFor } from '@/lib/weather/sun-times';
 import { screenBackgroundSrc, type RotationAnswer } from '@/lib/screen-background';
@@ -129,7 +131,9 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
   const scaleMode = useCanvasScaleMode();
   const caption = useBackgroundCaption(screen.id);
   const art = rotatingBackground ? caption?.art : undefined;
-  const labelShown = useArtLabelShown(art, rotatingBackground);
+  const rotation = useRotation();
+  const labelPlace = art ? labelClearOfDots(art, canvas, { width: rotation?.dotsWidth ?? 0, clear: rotation?.dotsClear ?? 0 }) : null;
+  const labelShown = useArtLabelShown(art, rotatingBackground) && !!labelPlace;
   // Evening light, by the display's own clock; "sunset" needs the household's location.
   const location = getLocation(settings);
   const evening = useMemo(() => {
@@ -178,7 +182,7 @@ function ScreenRendererInner({ screen, settings, rotatingBackground, sharedData,
           under the View Transition; the crossfade is for a new picture on the
           same screen. */}
       <BackgroundMediaLayer key={screen.id} src={rawBackground} shade={screen.shade} effects={screen.effects} authenticate drift={!!art?.drift} evening={evening} />
-      {art && <ArtLabel art={art} shown={labelShown} evening={evening === true} />}
+      {art && labelPlace && <ArtLabel art={art} place={labelPlace} shown={labelShown} evening={evening === true} />}
       {caption && rotatingBackground && !labelShown && (
         <PhotoCredit item={{ url: '', type: 'image', credit: caption }} box={{ w: displayW, h: displayH }} />
       )}

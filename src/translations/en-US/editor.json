@@ -7732,13 +7732,18 @@
         "medium": "Closely",
         "strict": "Exactly like the screen"
       },
-      "fit": "On the screen",
-      "fits": {
-        "framed": "Framed on a wall",
-        "mat": "In a mat",
-        "matte": "Whole painting on a soft blur",
-        "cover": "Fill the screen (crops edges)",
-        "contain": "Whole painting on a dark wall"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "Most paintings are wide and this screen is tall, which leaves space above and below. Closer shapes fill more of it.",
+        "wide": "Paintings closer to the screen's shape fill more of it.",
+        "fillTall": "Most paintings are wide and this screen is tall, so a lot of each one can be cut off. Closer shapes lose less.",
+        "fillWide": "Paintings closer to the screen's shape lose less at the edges."
+      },
+      "size": "Size",
+      "sizes": {
+        "room": "With wall around it",
+        "large": "As large as fits",
+        "fill": "Fill the screen (crops edges)"
       },
       "streamInfo": "Landscapes, seascapes, city views and still lifes from museum collections. The title, artist and museum show in a corner.",
       "backgroundInfo": "A new painting each time the background changes. The title, artist and museum show quietly in a corner.",
@@ -7749,7 +7754,6 @@
       "fromYear": "From year",
       "toYear": "To year",
       "genre": "Subject",
-      "choose": "Choose…",
       "genres": {
         "famous": "Famous paintings",
         "landscape": "Landscapes",
@@ -7792,12 +7796,14 @@
         "unavailable": "The collection isn't sending paintings right now. Try again a little later.",
         "orSearch": "Or search for anything above"
       },
-      "wall": "Wall color",
+      "behind": "Behind the painting",
       "walls": {
         "charcoal": "Charcoal",
         "warm-white": "Warm white",
         "sage": "Sage",
-        "painting": "From the painting"
+        "painting": "From the painting",
+        "blur": "Soft blur",
+        "dark": "Black"
       },
       "mat": "Mat",
       "mats": {
@@ -7807,12 +7813,14 @@
         "none": "None",
         "painting": "From the painting"
       },
+      "matFills": "With no frame, the mat fills the screen.",
       "frame": "Frame",
       "frames": {
         "black": "Black",
         "oak": "Oak",
         "gold": "Gold",
-        "white": "White"
+        "white": "White",
+        "none": "None"
       },
       "label": "Museum label",
       "labels": {
@@ -7821,7 +7829,7 @@
         "off": "Off"
       },
       "labelHint": "Title, artist, year and museum. The small caption in the corner shows the rest of the time.",
-      "labelNoMat": "With no mat, the label hangs on the wall under the frame when there is room. Otherwise only the small caption in the corner shows.",
+      "labelNoMat": "With no mat, the label hangs on the wall under the painting when there is room. Otherwise only the small caption in the corner shows.",
       "texture": "Canvas texture",
       "drift": "Slow drift",
       "driftHint": "The painting grows and slides very slowly for its first minute, then holds still.",

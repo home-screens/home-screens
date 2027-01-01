@@ -343,6 +343,8 @@ const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
   'editor|photoSources.picker.tabs.nasa',
   // Museum and painter names, and the "Louvre Museum (museum)" template.
   'editor|photoSources.art.artistPlaceholder',
+  // A shape and how many paintings have it: only the two values and brackets.
+  'editor|photoSources.art.shapeCount',
   'editor|photoSources.art.picker.ideas.louvre',
   'editor|photoSources.art.picker.ideas.rijksmuseum',
   'editor|photoSources.art.picker.ideas.vanGogh',

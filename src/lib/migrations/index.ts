@@ -18,6 +18,7 @@ import { v19ToV20 } from './v19-to-v20';
 import { v20ToV21 } from './v20-to-v21';
 import { v21ToV22 } from './v21-to-v22';
 import { v22ToV23 } from './v22-to-v23';
+import { v23ToV24 } from './v23-to-v24';
 
 interface Migration {
   version: number;
@@ -130,6 +131,7 @@ const migrations: Migration[] = [
   // Migration 023: card and screen conditions with no key picked, which hid
   // the card or screen until a key was chosen, are removed.
   v22ToV23,
+  v23ToV24,
 ];
 
 /** @internal Get all migrations sorted by version */

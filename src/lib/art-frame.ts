@@ -1,24 +1,20 @@
-import type { ArtFit, ArtFrame, ArtMat, ArtWall } from '@/types/config';
-import { ART_FRAME_COLORS, ART_MAT_COLORS, ART_WALL_COLORS, artLayout, lightnessOf, matLettering, mutedTone, type ArtLayout, type Box } from '@/lib/art-presentation';
+import { ART_FRAME_COLORS, ART_MAT_COLORS, ART_WALL_COLORS, artLayout, lightnessOf, matFillsScreen, mutedTone, type ArtHanging, type ArtLayout, type Box } from '@/lib/art-presentation';
 
 /**
- * Paints a painting hung on a wall: `framed` in a mat and a frame on a
- * coloured wall, `mat` in a mat that fills the screen. The hub does this once
- * per picture and the wall shows the result like any other background, so a
- * Pi's browser never has to lay shadows and textures over each other.
+ * Paints a painting hung on a wall: with or without a frame and a mat, on a
+ * coloured wall, a blurred copy of itself or near-black, or in a mat that
+ * fills the screen. The hub does this once per picture and the wall shows the
+ * result like any other background, so a Pi's browser never has to lay
+ * shadows and textures over each other.
  *
  * The look: a cut bevel where the mat meets the painting, a soft shadow in
  * the opening, paper grain on the mat, a faint canvas weave over the painting,
- * and the frame's shadow falling down the wall.
+ * and the shadow of whatever hangs there falling down the wall. A bare
+ * painting as large as fits has none of it: it lies flat on what is behind it.
  */
 
-export interface ArtHanging {
-  fit: Extract<ArtFit, 'framed' | 'mat'>;
-  wall: ArtWall;
-  mat: ArtMat;
-  frame: ArtFrame;
-  texture: boolean;
-}
+/** A hanging the hub has to paint; one that fills the screen is the painting itself. */
+export type PaintedHanging = ArtHanging & { size: 'room' | 'large' };
 
 export interface ComposedArt {
   data: Buffer;
@@ -57,11 +53,12 @@ function bevel(opening: Box, width: number): string {
     + rect(o, 'fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="1"');
 }
 
-function wallSvg(canvas: Canvas, layout: ArtLayout, colors: { wall: string; mat: string | null; frame: string }): string {
+/** Everything around the painting. `wall` is null over a blurred copy, which is painted underneath; `lit` lights the wall from above. */
+function wallSvg(canvas: Canvas, layout: ArtLayout, colors: { wall: string | null; lit: boolean; mat: string | null; frame: string | null }): string {
   const u = layout.unit;
   const all: Box = { x: 0, y: 0, w: canvas.w, h: canvas.h };
-  const parts: string[] = [rect(all, `fill="${colors.wall}"`)];
-  if (layout.frame) {
+  const parts: string[] = colors.wall ? [rect(all, `fill="${colors.wall}"`)] : [];
+  if (layout.frame && colors.wall && colors.lit) {
     // Light falls from above the picture: the wall is a little brighter there and falls away to the corners.
     const light = lightnessOf(colors.wall) > 0.5;
     // Two washes, one of light and one of shade, so the wall darkens to its corners without greying in between.
@@ -70,7 +67,11 @@ function wallSvg(canvas: Canvas, layout: ArtLayout, colors: { wall: string; mat:
     parts.push(`<radialGradient id="lit" ${spot}><stop offset="0" stop-color="#fff" stop-opacity="${light ? 0.22 : 0.07}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
       + `<radialGradient id="shade" ${spot}><stop offset="0" stop-color="${dark}" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity="${light ? 0.16 : 0.28}"/></radialGradient>`,
     rect(all, 'fill="url(#lit)"'), rect(all, 'fill="url(#shade)"'));
+  }
+  if (layout.frame) {
     parts.push(dropShadow('s1', layout.frame, 90 * u, 0.25, 50 * u), dropShadow('s2', layout.frame, 46 * u, 0.45, 22 * u), dropShadow('s3', layout.frame, 4 * u, 0.5, 2 * u));
+  }
+  if (layout.frame && colors.frame) {
     parts.push(rect(layout.frame, `fill="${colors.frame}"`));
     parts.push(rect({ ...layout.frame, h: 1 }, 'fill="#fff" fill-opacity="0.14"'), rect({ ...layout.frame, y: layout.frame.y + layout.frame.h - 1, h: 1 }, 'fill="#000" fill-opacity="0.4"'));
     const inside = grow(layout.frame, -layout.moulding);
@@ -104,8 +105,11 @@ async function paperGrain(width: number, height: number): Promise<{ input: Buffe
   return { input: data, raw: rawOf(info) };
 }
 
+const BLUR = 40;
+const BLUR_BRIGHTNESS = 0.4;
+
 /** `layout` is the one the caller already told the wall about, so the label lands where the picture expects it. */
-export async function composeArtWall(image: Buffer, hanging: ArtHanging, canvas: Canvas, layout?: ArtLayout): Promise<ComposedArt | null> {
+export async function composeArtWall(image: Buffer, hanging: PaintedHanging, canvas: Canvas, layout?: ArtLayout): Promise<ComposedArt | null> {
   const sharp = (await import('sharp')).default;
   // Only the header is read here. Each use below decodes straight to the size
   // it needs; turning the whole painting upright first meant decoding and
@@ -119,31 +123,34 @@ export async function composeArtWall(image: Buffer, hanging: ArtHanging, canvas:
     for (let i = 0; i < data.length; i += 3) { sum[0] += data[i]; sum[1] += data[i + 1]; sum[2] += data[i + 2]; }
     return mutedTone([sum[0] / 64, sum[1] / 64, sum[2] / 64]);
   };
-  const framed = hanging.fit === 'framed';
-  const matColor = hanging.mat === 'none' ? null : hanging.mat === 'painting' ? await fromPainting() : ART_MAT_COLORS[hanging.mat];
+  const sheet = matFillsScreen(hanging);
+  const mat = hanging.mat === 'none' ? null : hanging.mat === 'painting' ? await fromPainting() : ART_MAT_COLORS[hanging.mat];
   // A mat that fills the screen is the wall.
-  const wall = framed ? (hanging.wall === 'painting' ? await fromPainting() : ART_WALL_COLORS[hanging.wall]) : (matColor ?? ART_MAT_COLORS.cream);
-  const paper = framed ? matColor : wall;
-  const placed = layout ?? artLayout(hanging.fit, width / height, canvas, hanging.mat, matLettering(hanging.mat));
+  const blurred = !sheet && hanging.wall === 'blur';
+  const wall = sheet ? mat : hanging.wall === 'blur' ? null : hanging.wall === 'painting' ? await fromPainting() : ART_WALL_COLORS[hanging.wall];
+  const placed = layout ?? artLayout(hanging, width / height, canvas);
   const { opening } = placed;
+  const dressed = hanging.frame !== 'none' || mat !== null;
 
   // Layers are handed on as plain pixels: packing each as a PNG only to
   // unpack it a moment later was most of the work.
   const layers: Array<{ input: Buffer; raw: Raw; left: number; top: number; blend?: 'over' | 'soft-light' }> = [];
-  if (paper) {
+  if (mat) {
     // Paper grain on the mat: fine noise in soft light, too faint to see as dots.
-    const sheet = placed.frame ? grow(placed.frame, -placed.moulding) : { x: 0, y: 0, w: canvas.w, h: canvas.h };
-    layers.push({ ...(await paperGrain(Math.round(sheet.w), Math.round(sheet.h))), left: Math.round(sheet.x), top: Math.round(sheet.y), blend: 'soft-light' });
+    const paper = sheet || !placed.frame ? { x: 0, y: 0, w: canvas.w, h: canvas.h } : grow(placed.frame, -placed.moulding);
+    layers.push({ ...(await paperGrain(Math.round(paper.w), Math.round(paper.h))), left: Math.round(paper.x), top: Math.round(paper.y), blend: 'soft-light' });
   }
-  const overPainting = [
+  const overPainting = dressed ? [
     ...(hanging.texture ? [{ input: WEAVE, tile: true, blend: 'soft-light' as const }] : []),
     { input: Buffer.from(recessSvg(opening.w, opening.h, placed.unit)), left: 0, top: 0 },
-  ];
+  ] : [];
   const painting = await sharp(image).rotate().resize(opening.w, opening.h, { fit: 'cover' }).toColourspace('srgb').composite(overPainting)
     .raw().toBuffer({ resolveWithObject: true });
   layers.push({ input: painting.data, raw: rawOf(painting.info), left: opening.x, top: opening.y });
 
-  const data = await sharp(Buffer.from(wallSvg(canvas, placed, { wall, mat: matColor, frame: ART_FRAME_COLORS[hanging.frame] })))
-    .composite(layers).jpeg({ quality: 88 }).toBuffer();
-  return { data, contentType: 'image/jpeg', layout: placed };
+  const around = Buffer.from(wallSvg(canvas, placed, { wall, lit: hanging.wall !== 'dark', mat, frame: hanging.frame === 'none' ? null : ART_FRAME_COLORS[hanging.frame] }));
+  const base = blurred
+    ? sharp(image).rotate().resize({ width: canvas.w, height: canvas.h, fit: 'cover' }).blur(BLUR).modulate({ brightness: BLUR_BRIGHTNESS }).composite([{ input: around, left: 0, top: 0 }, ...layers])
+    : sharp(around).composite(layers);
+  return { data: await base.jpeg({ quality: 88 }).toBuffer(), contentType: 'image/jpeg', layout: placed };
 }

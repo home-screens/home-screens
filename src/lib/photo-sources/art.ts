@@ -1,11 +1,11 @@
 import { createTTLCache, fetchWithTimeout, type FetchRetryOptions } from '@/lib/api-utils';
-import { ART_MIN_SHORT_SIDE, composeFit, paintingFits } from '@/lib/art-fit';
+import { ART_MIN_SHORT_SIDE, paintingFits, sameShape } from '@/lib/art-fit';
 import { composeArtWall } from '@/lib/art-frame';
-import { ART_HANGING_VERSION, artLayout, cornerLabel, matLettering, type ArtCaption, type ArtLayout } from '@/lib/art-presentation';
+import { ART_HANGING_VERSION, artHanging, artLayout, cornerLabel, matFillsScreen, type ArtCaption, type ArtHanging } from '@/lib/art-presentation';
 import { normalizeArtHidden } from '@/lib/art-hidden';
 import { readConfig } from '@/lib/config';
 import { importPictureToLibrary } from '@/lib/library-import';
-import { DEFAULT_ART_FIT, DEFAULT_ART_FRAME, DEFAULT_ART_LABEL, DEFAULT_ART_MAT, DEFAULT_ART_WALL, artArtists, type PhotoSourceOf } from '@/lib/photo-source';
+import { ART_SHAPES, DEFAULT_ART_LABEL, artArtists, type ArtShape, type PhotoSourceOf } from '@/lib/photo-source';
 import { shuffleArray } from '@/lib/shuffle';
 import type { ArtGenre, MediaListItem } from '@/types/config';
 import collection from './art-collection.json';
@@ -101,7 +101,7 @@ async function matching(source: ArtSource) {
   const hidden = await hiddenNow();
   return COLLECTION.filter((painting) => (
     !hidden.has(painting.id)
-    && (!source.genre || (source.genre === 'famous' ? painting.famous : painting.genre === source.genre))
+    && (!source.genres?.length || source.genres.some((genre) => (genre === 'famous' ? painting.famous : painting.genre === genre)))
     && (artists.length === 0 || artists.some((artist) => painting.artistFolded.includes(artist)))
     && (source.fromYear === undefined || (painting.year !== undefined && painting.year >= source.fromYear))
     && (source.toYear === undefined || (painting.year !== undefined && painting.year <= source.toYear))
@@ -109,10 +109,25 @@ async function matching(source: ArtSource) {
   ));
 }
 
-/** How many paintings match, for the editor. With a `canvas` the screen-shape filter counts too, as it does for a rotating background. */
-export async function artCount(source: ArtSource, canvas?: { w: number; h: number }): Promise<{ count: number }> {
+/**
+ * How many paintings match, for the editor. With a `canvas` the screen-shape
+ * filter counts too, as it does for a rotating background, and `shapes` says
+ * how many each choice of it would leave.
+ */
+export async function artCount(source: ArtSource, canvas?: { w: number; h: number }): Promise<{ count: number; shapes?: Record<ArtShape, number> }> {
   const paintings = await matching(source);
-  return { count: canvas ? paintings.filter((painting) => paintingFits(painting, { aspectTolerance: source.aspectTolerance }, canvas)).length : paintings.length };
+  if (!canvas) return { count: paintings.length };
+  const within = (aspectTolerance: number | undefined) => paintings.filter((painting) => paintingFits(painting, { aspectTolerance }, canvas)).length;
+  return {
+    count: within(source.aspectTolerance),
+    shapes: { any: within(ART_SHAPES.any), loose: within(ART_SHAPES.loose), medium: within(ART_SHAPES.medium), strict: within(ART_SHAPES.strict) },
+  };
+}
+
+/** Everything that changes the painted picture, as part of its id, so a new wall colour is not handed the old copy. */
+function lookOf({ size, frame, mat, wall, texture }: ArtHanging): string {
+  if (size === 'fill') return size;
+  return `${size}-${[matFillsScreen({ frame, mat }) ? 'mat' : wall, mat, frame, texture ? 'w' : 'p', ART_HANGING_VERSION].join('.')}`;
 }
 
 const creditOf = (painting: Painting) => ({
@@ -136,14 +151,15 @@ export const artPhotoSource: PhotoSourceAdapter<'art'> = {
     const pool = fresh.length > 0 ? fresh : paintings;
     const painting = pool[Math.floor(Math.random() * pool.length)];
     if (!painting) return null;
-    const fit = source.fit ?? DEFAULT_ART_FIT;
     const aspect = painting.width / painting.height;
-    const hung = fit === 'framed' || fit === 'mat';
-    const mat = source.mat ?? DEFAULT_ART_MAT;
-    const hanging = { fit: hung ? fit : 'framed' as const, wall: source.wall ?? DEFAULT_ART_WALL, mat, frame: source.frame ?? DEFAULT_ART_FRAME, texture: source.texture !== false };
+    const hanging = artHanging(source);
+    const { size } = hanging;
+    const painted = size === 'fill' ? null : { ...hanging, size };
     const label = source.label ?? DEFAULT_ART_LABEL;
-    const layout: ArtLayout | null = hung ? artLayout(fit, aspect, canvas, mat, matLettering(mat)) : null;
-    const wanted = layout ? layout.opening.w : fit === 'cover' ? Math.max(canvas.w, canvas.h * aspect) : Math.min(canvas.w, canvas.h * aspect);
+    const layout = painted && artLayout(painted, aspect, canvas);
+    // A bare painting the shape of the screen has nothing to paint around it.
+    const asIs = size === 'large' && hanging.frame === 'none' && hanging.mat === 'none' && sameShape(painting.width, painting.height, canvas);
+    const wanted = layout ? layout.opening.w : Math.max(canvas.w, canvas.h * aspect);
     const url = pictureUrl(painting, wanted);
     const art: ArtCaption = {
       id: painting.id, file: painting.file, title: painting.title, artist: painting.artist,
@@ -151,19 +167,17 @@ export const artPhotoSource: PhotoSourceAdapter<'art'> = {
       // A hanging with no place for a label leaves the details to the small corner caption.
       label: layout && !layout.label ? 'off' : label,
       place: layout?.label ?? cornerLabel(canvas),
-      ...(fit === 'cover' && source.drift ? { drift: true } : {}),
+      ...(size === 'fill' && source.drift ? { drift: true } : {}),
     };
-    // Everything that changes the painted picture is part of the id, so a new wall colour is not handed the old copy.
-    const look = hung ? `${fit}-${[hanging.wall, hanging.mat, hanging.frame, hanging.texture ? 'w' : 'p', ART_HANGING_VERSION].join('.')}` : fit;
     return {
       kind: 'download',
-      id: `${painting.id}-${look}-${canvas.w}x${canvas.h}`,
+      id: `${painting.id}-${lookOf(hanging)}-${canvas.w}x${canvas.h}`,
       credit: { ...creditOf(painting), art },
       open: async () => {
         const res = await fetchWithTimeout(url, { headers: { 'User-Agent': USER_AGENT }, timeout: 60_000 });
-        if (!res.ok || fit === 'cover') return res;
+        if (!res.ok || asIs || !painted || !layout) return res;
         const original = Buffer.from(await res.arrayBuffer());
-        const composed = layout ? await composeArtWall(original, hanging, canvas, layout) : await composeFit(original, fit, canvas);
+        const composed = await composeArtWall(original, painted, canvas, layout);
         return new Response(new Uint8Array(composed?.data ?? original), { headers: { 'content-type': composed?.contentType ?? res.headers.get('content-type') ?? 'image/jpeg' } });
       },
     };

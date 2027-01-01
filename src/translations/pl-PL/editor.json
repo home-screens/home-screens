@@ -7950,13 +7950,18 @@
         "medium": "Dość dokładnie",
         "strict": "Dokładnie jak ekran"
       },
-      "fit": "Na ekranie",
-      "fits": {
-        "framed": "W ramie na ścianie",
-        "mat": "W passe-partout",
-        "matte": "Całe dzieło na miękkim rozmyciu",
-        "cover": "Wypełnij ekran (przycina brzegi)",
-        "contain": "Całe dzieło na ciemnej ścianie"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "Większość dzieł jest szeroka, a ten ekran jest wysoki, więc nad nimi i pod nimi zostaje miejsce. Dzieła o kształcie bardziej zbliżonym do ekranu lepiej go wypełniają.",
+        "wide": "Dzieła o kształcie bardziej zbliżonym do ekranu lepiej go wypełniają.",
+        "fillTall": "Większość dzieł jest szeroka, a ten ekran jest wysoki, więc z każdego może zostać ucięta spora część. Dzieła o kształcie bardziej zbliżonym do ekranu tracą mniej.",
+        "fillWide": "Dzieła o kształcie bardziej zbliżonym do ekranu tracą mniej przy brzegach."
+      },
+      "size": "Rozmiar",
+      "sizes": {
+        "room": "Ze ścianą dookoła",
+        "large": "Największy, jaki się mieści",
+        "fill": "Wypełnij ekran (przycina brzegi)"
       },
       "streamInfo": "Pejzaże, widoki morza i miast oraz martwe natury ze zbiorów muzeów. Tytuł, artysta i muzeum są widoczne w rogu.",
       "backgroundInfo": "Przy każdej zmianie tła pojawia się nowe dzieło. Tytuł, artysta i muzeum są dyskretnie widoczne w rogu.",
@@ -7967,7 +7972,6 @@
       "fromYear": "Od roku",
       "toYear": "Do roku",
       "genre": "Temat",
-      "choose": "Wybierz…",
       "genres": {
         "famous": "Słynne dzieła",
         "landscape": "Pejzaże",
@@ -8012,12 +8016,14 @@
         "unavailable": "Zbiór teraz nie przysyła dzieł. Spróbuj ponownie trochę później.",
         "orSearch": "Albo wyszukaj cokolwiek powyżej"
       },
-      "wall": "Kolor ściany",
+      "behind": "Za dziełem",
       "walls": {
         "charcoal": "Grafitowy",
         "warm-white": "Ciepła biel",
         "sage": "Szałwiowy",
-        "painting": "Z kolorów dzieła"
+        "painting": "Z kolorów dzieła",
+        "blur": "Miękkie rozmycie",
+        "dark": "Czarny"
       },
       "mat": "Passe-partout",
       "mats": {
@@ -8027,12 +8033,14 @@
         "none": "Brak",
         "painting": "Z kolorów dzieła"
       },
+      "matFills": "Gdy nie ma ramy, passe-partout wypełnia cały ekran.",
       "frame": "Rama",
       "frames": {
         "black": "Czarna",
         "oak": "Dębowa",
         "gold": "Złota",
-        "white": "Biała"
+        "white": "Biała",
+        "none": "Brak"
       },
       "label": "Tabliczka muzealna",
       "labels": {
@@ -8041,7 +8049,7 @@
         "off": "Wył."
       },
       "labelHint": "Tytuł, artysta, rok i muzeum. Przez resztę czasu widać mały podpis w rogu.",
-      "labelNoMat": "Bez passe-partout tabliczka wisi na ścianie pod ramą, jeśli jest na nią miejsce. W przeciwnym razie widać tylko mały podpis w rogu.",
+      "labelNoMat": "Bez passe-partout tabliczka wisi na ścianie pod dziełem, jeśli jest na nią miejsce. W przeciwnym razie widać tylko mały podpis w rogu.",
       "texture": "Faktura płótna",
       "drift": "Powolny ruch",
       "driftHint": "Przez pierwszą minutę dzieło bardzo powoli rośnie i się przesuwa, a potem nieruchomieje.",

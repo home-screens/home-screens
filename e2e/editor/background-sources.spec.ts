@@ -128,18 +128,28 @@ test.describe('rotation sources', () => {
     const narrow = page.getByRole('combobox', { name: 'Narrow down' });
     await narrow.selectOption('genre');
     // Only the subjects the collection is made of.
-    await expect(page.getByRole('combobox', { name: 'Subject' }).getByRole('option')).toHaveText(['Choose…', 'Famous paintings', 'Landscapes', 'Seascapes', 'Cityscapes', 'Still life']);
-    await autosaved(page, async () => { await page.getByRole('combobox', { name: 'Subject' }).selectOption('seascape'); });
-    expect((await rotationOf(request)).sources).toEqual([{ kind: 'art', genre: 'seascape' }]);
+    await expect(page.getByTestId('art-subjects').locator('label')).toHaveText(['Famous paintings', 'Landscapes', 'Seascapes', 'Cityscapes', 'Still life']);
+    await autosaved(page, async () => page.getByRole('checkbox', { name: 'Seascapes' }).check());
+    await autosaved(page, async () => page.getByRole('checkbox', { name: 'Landscapes' }).check());
+    expect((await rotationOf(request)).sources).toEqual([{ kind: 'art', genres: ['seascape', 'landscape'] }]);
 
     await narrow.selectOption('period');
     await autosaved(page, async () => page.getByLabel('From year').fill('1600'));
     await autosaved(page, async () => page.getByLabel('To year').fill('1800'));
-    expect((await rotationOf(request)).sources).toEqual([{ kind: 'art', genre: 'seascape', fromYear: 1600, toYear: 1800 }]);
+    expect((await rotationOf(request)).sources).toEqual([{ kind: 'art', genres: ['seascape', 'landscape'], fromYear: 1600, toYear: 1800 }]);
 
     await autosaved(page, async () => page.getByRole('button', { name: 'Remove filter: Subject' }).click());
     await autosaved(page, async () => page.getByRole('button', { name: 'Remove filter: Period' }).click());
     expect((await rotationOf(request)).sources).toEqual([{ kind: 'art' }]);
+
+    // Size, frame, mat and what is behind are each their own choice.
+    await autosaved(page, async () => { await page.getByRole('combobox', { name: 'Size' }).selectOption('large'); });
+    await autosaved(page, async () => page.getByTestId('art-frame').getByRole('radio', { name: 'None' }).click());
+    await expect(page.getByTestId('art-wall')).toHaveCount(0);
+    await autosaved(page, async () => page.getByTestId('art-mat').getByRole('radio', { name: 'None' }).click());
+    await autosaved(page, async () => page.getByTestId('art-wall').getByRole('radio', { name: 'Soft blur' }).click());
+    await autosaved(page, async () => { await page.getByRole('combobox', { name: "Match the screen's shape" }).selectOption('medium'); });
+    expect((await rotationOf(request)).sources).toEqual([{ kind: 'art', size: 'large', frame: 'none', mat: 'none', wall: 'blur', aspectTolerance: 0.25 }]);
 
     await putConfig(request, baseConfig());
   });

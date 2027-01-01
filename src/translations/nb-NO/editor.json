@@ -7732,13 +7732,18 @@
         "medium": "Nokså likt",
         "strict": "Akkurat som skjermen"
       },
-      "fit": "På skjermen",
-      "fits": {
-        "framed": "Innrammet på en vegg",
-        "mat": "I passepartout",
-        "matte": "Hele maleriet på en myk, uskarp bakgrunn",
-        "cover": "Fyll skjermen (beskjærer kantene)",
-        "contain": "Hele maleriet på en mørk vegg"
+      "shapeCount": "{shape} ({count})",
+      "shapeHints": {
+        "tall": "De fleste malerier er brede, og denne skjermen er høy, så det blir tomrom over og under. Malerier som ligner mer på formen til skjermen, fyller mer av den.",
+        "wide": "Malerier som ligner mer på formen til skjermen, fyller mer av den.",
+        "fillTall": "De fleste malerier er brede, og denne skjermen er høy, så mye av hvert maleri kan bli skåret bort. Malerier som ligner mer på formen til skjermen, mister mindre.",
+        "fillWide": "Malerier som ligner mer på formen til skjermen, mister mindre ved kantene."
+      },
+      "size": "Størrelse",
+      "sizes": {
+        "room": "Med vegg rundt",
+        "large": "Så stort som mulig",
+        "fill": "Fyll skjermen (beskjærer kantene)"
       },
       "streamInfo": "Landskap, sjøbilder, bybilder og stilleben fra museumssamlinger. Tittelen, kunstneren og museet vises i et hjørne.",
       "backgroundInfo": "Et nytt maleri hver gang bakgrunnen byttes. Tittelen, kunstneren og museet vises diskret i et hjørne.",
@@ -7749,7 +7754,6 @@
       "fromYear": "Fra år",
       "toYear": "Til år",
       "genre": "Motiv",
-      "choose": "Velg…",
       "genres": {
         "famous": "Berømte malerier",
         "landscape": "Landskap",
@@ -7792,12 +7796,14 @@
         "unavailable": "Samlingen sender ikke malerier akkurat nå. Prøv igjen litt senere.",
         "orSearch": "Eller søk etter hva som helst ovenfor"
       },
-      "wall": "Veggfarge",
+      "behind": "Bak maleriet",
       "walls": {
         "charcoal": "Koksgrå",
         "warm-white": "Varmhvit",
         "sage": "Salviegrønn",
-        "painting": "Fra maleriet"
+        "painting": "Fra maleriet",
+        "blur": "Myk uskarphet",
+        "dark": "Svart"
       },
       "mat": "Passepartout",
       "mats": {
@@ -7807,12 +7813,14 @@
         "none": "Ingen",
         "painting": "Fra maleriet"
       },
+      "matFills": "Uten ramme fyller passepartouten hele skjermen.",
       "frame": "Ramme",
       "frames": {
         "black": "Svart",
         "oak": "Eik",
         "gold": "Gull",
-        "white": "Hvit"
+        "white": "Hvit",
+        "none": "Ingen"
       },
       "label": "Museumsskilt",
       "labels": {
@@ -7821,7 +7829,7 @@
         "off": "Av"
       },
       "labelHint": "Tittel, kunstner, år og museum. Resten av tiden vises den lille bildeteksten i hjørnet.",
-      "labelNoMat": "Uten passepartout henger skiltet på veggen under rammen når det er plass. Ellers vises bare den lille bildeteksten i hjørnet.",
+      "labelNoMat": "Uten passepartout henger skiltet på veggen under maleriet når det er plass. Ellers vises bare den lille bildeteksten i hjørnet.",
       "texture": "Lerretsstruktur",
       "drift": "Langsom bevegelse",
       "driftHint": "Maleriet vokser og glir veldig sakte det første minuttet, og står så stille.",

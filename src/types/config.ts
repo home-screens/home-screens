@@ -503,15 +503,15 @@ export type PhotoSource =
        */
       toYear?: number;
       /**
-       * Only paintings of this kind of subject
+       * Only paintings of these subjects
        *
-       * One of `landscape`, `seascape`, `cityscape` or `still-life`. Unset means any of them.
+       * Any of `famous`, `landscape`, `seascape`, `cityscape` and `still-life`; a painting of any one of them matches. Unset or empty means every subject.
        */
-      genre?: ArtGenre;
+      genres?: ArtGenre[];
       /**
        * Only paintings shaped like this
        *
-       * `portrait` is taller than wide, `landscape` wider than tall, `any` (the default) takes both and leans on `fit` to suit the screen.
+       * `portrait` is taller than wide, `landscape` wider than tall, `any` (the default) takes both.
        */
       orientation?: ArtOrientation;
       /**
@@ -521,31 +521,31 @@ export type PhotoSource =
        */
       aspectTolerance?: number;
       /**
-       * How a painting sits on the screen
+       * How large a painting is on the screen
        *
-       * `framed` hangs it on a coloured wall in a mat and a frame, `mat` shows it in a mat that fills the screen,
-       * `matte` shows the whole painting over a soft, darkened blur of itself, `cover` fills the screen and crops
-       * the edges, `contain` shows the whole painting on a dark wall. Unset means `framed`.
+       * `room` leaves wall around it, `large` makes it as large as fits with nothing cropped, `fill` fills the screen and crops
+       * the edges. Unset means `room`.
        * Applies to a rotating background; a slideshow or full-screen photo fits pictures by its own setting.
        */
-      fit?: ArtFit;
+      size?: ArtSize;
       /**
-       * The colour of the wall a framed painting hangs on
+       * What shows where the painting does not reach
        *
-       * `charcoal`, `warm-white`, `sage`, or `painting` for a soft colour taken from the painting itself. Unset means `charcoal`. Only `framed` uses it.
+       * A wall in `charcoal`, `warm-white`, `sage`, or `painting` for a soft colour taken from the painting itself; `blur` for a
+       * darkened, blurred copy of the painting; `dark` for near-black. Unset means `charcoal`. Not used when the painting or its mat fills the screen.
        */
       wall?: ArtWall;
       /**
        * The colour of the mat around the painting
        *
-       * `cream`, `white` or `charcoal`. A framed painting can also have `none` (the frame sits on the painting), and a mat
-       * that fills the screen can be `painting`, a soft colour taken from the painting itself. Unset means `cream`.
+       * `cream`, `white`, `charcoal` or `none`. With no frame the mat fills the screen, and can be `painting`, a soft colour
+       * taken from the painting itself. Unset means `cream`. Not used when the painting fills the screen.
        */
       mat?: ArtMat;
       /**
-       * The frame around a framed painting
+       * The frame around the painting
        *
-       * `black`, `oak`, `gold` or `white`. Unset means `black`. Only `framed` uses it.
+       * `black`, `oak`, `gold`, `white` or `none`. Unset means `black`. Not used when the painting fills the screen.
        */
       frame?: ArtFrame;
       /**
@@ -558,13 +558,13 @@ export type PhotoSource =
       /**
        * A faint canvas weave over the painting
        *
-       * Unset means on. `framed` and `mat` use it.
+       * Unset means on. Used when the painting has a frame or a mat.
        */
       texture?: boolean;
       /**
        * Let a painting that fills the screen grow and slide very slowly for its first minute
        *
-       * Unset means off. Only `cover` uses it.
+       * Unset means off. Only used when `size` is `fill`.
        */
       drift?: boolean;
     }
@@ -603,14 +603,14 @@ export interface ArtMode {
   hideDots?: boolean;
 }
 
-/** How a painting sits on the screen */
-export type ArtFit = 'framed' | 'mat' | 'matte' | 'cover' | 'contain';
-/** The wall a framed painting hangs on */
-export type ArtWall = 'charcoal' | 'warm-white' | 'sage' | 'painting';
+/** How large a painting is on the screen */
+export type ArtSize = 'room' | 'large' | 'fill';
+/** What shows behind a painting */
+export type ArtWall = 'charcoal' | 'warm-white' | 'sage' | 'painting' | 'blur' | 'dark';
 /** The mat around a painting */
 export type ArtMat = 'cream' | 'white' | 'charcoal' | 'painting' | 'none';
-/** The frame around a framed painting */
-export type ArtFrame = 'black' | 'oak' | 'gold' | 'white';
+/** The frame around a painting */
+export type ArtFrame = 'black' | 'oak' | 'gold' | 'white' | 'none';
 /** When a painting's museum label is shown */
 export type ArtLabel = 'brief' | 'always' | 'off';
 
