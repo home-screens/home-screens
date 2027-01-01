@@ -65,7 +65,7 @@ test('/chores finds a chore chart that lives only on a non-inherited display', a
 test('/remote finds a chore chart on a non-inherited display', async ({ page, request }) => {
   await putConfig(request, displayOwnedConfig());
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
 
   // The tab is always on the bar now, so the real assertion is that it opens on

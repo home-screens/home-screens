@@ -5,6 +5,7 @@ import { localDate } from '../helpers/dates';
 import { clearIcons, putConfig, seedMeals } from '../helpers/api';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
+import { openTab } from '../helpers/remote';
 
 /**
  * The family's own icons from the phone: add a picture from the meal form,
@@ -26,8 +27,8 @@ async function animatedGif(): Promise<Buffer> {
 }
 
 async function openMealForm(page: Page, name: string) {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Library' }).click();
   await page.getByRole('button', { name: new RegExp(name) }).first().click();
   await expect(page.getByText('Edit meal')).toBeVisible();
@@ -108,7 +109,7 @@ test('a moving picture keeps moving, and the manage page removes it', async ({ p
   // An upload is pending until kept, as "Use this icon" does.
   expect((await request.patch(`/api/custom-icons/${icon.id}`, { data: { keep: true } })).ok()).toBe(true);
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: /Your icons/ }).click();
   const manage = page.getByRole('dialog', { name: 'Your icons' });

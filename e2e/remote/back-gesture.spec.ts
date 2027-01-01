@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures';
 import type { Page } from '@playwright/test';
 import { putConfig } from '../helpers/api';
-import { confirmSheet, formOverlay } from '../helpers/remote';
+import { confirmSheet, formOverlay, openTab } from '../helpers/remote';
 import { baseConfig } from '../helpers/config-fixtures';
 
 /**
@@ -23,7 +23,7 @@ async function arriveAtRemote(page: Page): Promise<void> {
 }
 
 async function openNewRoutine(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Timers' }).click();
+  await openTab(page, 'Timers');
   await expect(page.getByRole('heading', { name: 'Timers' })).toBeVisible();
   await page.getByRole('button', { name: 'New routine' }).click();
   await expect(formOverlay(page)).toBeVisible();

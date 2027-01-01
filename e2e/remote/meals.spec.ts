@@ -5,6 +5,7 @@ import { putConfig, seedMeals, seedTodos } from '../helpers/api';
 import { localDate } from '../helpers/dates';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
+import { openTab } from '../helpers/remote';
 
 // The Meals tab only appears when a meal-planner module exists in the config.
 test.beforeEach(async ({ request }) => {
@@ -15,16 +16,16 @@ test.beforeEach(async ({ request }) => {
 });
 
 test('the Meals tab library lists a seeded meal', async ({ page }) => {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Library' }).click();
 
   await expect(page.getByText('Spaghetti Night')).toBeVisible();
 });
 
 test('favoriting a meal round-trips to meals.json', async ({ page, request }) => {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Library' }).click();
   await expect(page.getByText('Spaghetti Night')).toBeVisible();
 
@@ -44,8 +45,8 @@ test('favoriting a meal round-trips to meals.json', async ({ page, request }) =>
 
 /** Open the Meals tab and its settings sheet, waiting for the sheet header. */
 async function openMealsSettings(page: import('@playwright/test').Page) {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('button', { name: 'Open meal settings' }).click();
   await expect(page.getByRole('heading', { name: 'Meal settings' })).toBeVisible();
 }
@@ -72,7 +73,7 @@ test('switching the meal time format persists to meals.json and drives the UI on
   // Reload so settings come fresh from disk, then reopen: the 24-hour option is
   // now the selected one, proving the persisted value drives the UI.
   await page.reload();
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await openTab(page, 'Meals');
   await page.getByRole('button', { name: 'Open meal settings' }).click();
   await expect(page.getByRole('button', { name: '24-hour' })).toHaveAttribute('aria-pressed', 'true');
 });
@@ -138,8 +139,8 @@ test("the meal form marks an emoji from outside its grid, shows each row's aisle
     }],
     plan: [],
   });
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Library', exact: true }).click();
   await page.getByTestId('library-card').filter({ hasText: 'Pot Pie' }).getByText('Pot Pie').click();
   await expect(page.getByText('Edit meal')).toBeVisible();
@@ -169,8 +170,8 @@ test("the meal form marks an emoji from outside its grid, shows each row's aisle
 // ── The grocery list, finished from the phone ──
 
 async function openGrocery(page: import('@playwright/test').Page) {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Grocery', exact: true }).click();
 }
 

@@ -8,6 +8,7 @@ import { buildModuleInstance } from '../helpers/module-fixtures';
 import { seedImage as seedLibraryImage, uniqueFolder as uniqueLibraryFolder } from '../helpers/library';
 import { mp4WithVideo } from '../helpers/video-samples';
 import type { ModuleInstance, ScreenConfiguration } from '@/types/config';
+import { openTab } from '../helpers/remote';
 
 /**
  * /remote Photos tab: the hub's photo library from a phone. The tab is gated
@@ -58,8 +59,8 @@ test.afterEach(async ({ sandboxDir }) => {
 });
 
 async function openPhotos(page: Page): Promise<void> {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Photos', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Photos');
   await expect(page.getByTestId('photos-tab')).toBeVisible();
   await expect(page.getByTestId('photos-folder-card')).toBeVisible();
 }
@@ -82,12 +83,12 @@ async function confirmDelete(page: Page, label: string | RegExp): Promise<void> 
 
 test('the Photos tab explains itself until a photo module exists', async ({ page, request }) => {
   await putConfig(request, baseConfig({ screens: [makeScreen('s1', 'Screen One', [choreChartModule()])] }));
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   // `exact` matters on the tab locators: the Settings sheet (rendered but
   // off-screen) carries "Download config, chores, meals & rewards", which a
   // substring match picks up as a second "Chores" button.
   await expect(page.getByRole('button', { name: 'Chores', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Photos', exact: true }).click();
+  await openTab(page, 'Photos');
   await expect(page.getByText('No photo slideshow yet')).toBeVisible();
 
   await putConfig(request, photoConfig());
@@ -256,8 +257,8 @@ test('the Photos tab comes back to the folder it was left on, after another tab 
 
   await chip(page, other).click();
   await expect(page).toHaveURL(new RegExp(`folder=${other}`));
-  await page.getByRole('button', { name: 'Control', exact: true }).click();
-  await page.getByRole('button', { name: 'Photos', exact: true }).click();
+  await openTab(page, 'Control');
+  await openTab(page, 'Photos');
   await expect(chip(page, other)).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload();
@@ -621,7 +622,7 @@ test('the Control tab steps the slideshow on the screen showing now', async ({ p
   const slideshow = buildModuleInstance('photo-slideshow', { photoSource: { kind: 'library', folder: uniqueFolder() } });
   await putConfig(request, baseConfig({ screens: [makeScreen('screen-0', 'Screen One', [slideshow])] }));
   await postHeartbeat(request, { screenCount: 1, currentIndex: 0 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   const card = page.getByTestId('slideshow-controls');
   await expect(card).toBeVisible();

@@ -60,7 +60,7 @@ test('kid can check off a chore and it persists', async ({ page, request }) => {
 });
 
 test('admin view on /remote shows the Manage view', async ({ page }) => {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Manage', exact: true })).toBeVisible();
 });
@@ -77,7 +77,7 @@ test('the Manage view offers the starter list and adds the picked chores to the 
     chores: [],
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Manage', exact: true }).click();
   await expect(page.getByText('Start with ready-made chores')).toBeVisible();
@@ -337,7 +337,7 @@ test('five-member kid view filters chores by member and keeps an aggregate day s
 
   // The grown-up strip on /remote summarizes progress as an aggregate
   // "N of 5" fraction, not five separate per-member visuals.
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await expect(
     page.getByRole('button', { name: /of 5 kids earned all their chores/ }).first(),

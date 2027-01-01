@@ -93,7 +93,7 @@ test.beforeEach(async ({ request }) => {
 // ── Members ───────────────────────────────────────────────────────────
 
 test('admin adds a member and it round-trips to family.json', async ({ page, request }) => {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   await page.getByRole('tab', { name: /^Family \d+$/ }).click();
@@ -121,7 +121,7 @@ test('a failed member save warns in the sub-view where the edit happened', async
     await route.fallback();
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   await page.getByRole('tab', { name: /^Family \d+$/ }).click();
@@ -137,7 +137,7 @@ test('a failed member save warns in the sub-view where the edit happened', async
 
 test('admin edits a member name and it round-trips', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, ONE_MEMBER);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   await page.getByRole('tab', { name: /^Family \d+$/ }).click();
@@ -152,7 +152,7 @@ test('admin edits a member name and it round-trips', async ({ page, request, san
 
 test('admin deletes a member and it round-trips', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, ONE_MEMBER);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   await page.getByRole('tab', { name: /^Family \d+$/ }).click();
@@ -171,7 +171,7 @@ test('admin deletes a member and it round-trips', async ({ page, request, sandbo
 test('admin adds a chore assigned to a member and it round-trips', async ({ page, request, sandboxDir }) => {
   // "Add chore" is a no-op with zero members, so seed one first.
   await seedHouseholdChores(request, sandboxDir, ONE_MEMBER);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 1);
 
   await openChoreForm(page);
@@ -194,7 +194,7 @@ test('admin gives a chore to a group and it is saved as the group, with its rota
     ...TWO_MEMBERS,
     groups: [{ id: 'g-kids', name: 'Kids', memberIds: ['m1', 'm2'] }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 2);
 
   await openChoreForm(page);
@@ -230,7 +230,7 @@ test('removing a group says how many chores go to it and leaves them in the list
       assigneeIds: [], assigneeGroupIds: ['g-kids'], rotation: 'fixed',
     }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 2);
   await page.getByRole('tab', { name: 'Family 2', exact: true }).click();
 
@@ -257,7 +257,7 @@ test('removing a group says how many chores go to it and leaves them in the list
 
 test('picking a group nobody is in yet warns that the chore would go to no one', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, { ...ONE_MEMBER, groups: [{ id: 'g-cousins', name: 'Cousins', memberIds: [] }] });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 1);
   await openChoreForm(page);
   await page.getByPlaceholder('Chore name…').fill('Walk the dog');
@@ -280,7 +280,7 @@ test('a group gets its own row on a schedule and is saved with its days', async 
       timeOfDay: 'anytime', assigneeIds: ['m1', 'm2'], rotation: 'schedule', schedule: { m1: [1], m2: [2] },
     }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 2);
   await page.getByRole('button', { name: 'Edit Dishes' }).click();
 
@@ -316,7 +316,7 @@ test('changing only a group row on a schedule counts as an unsaved change', asyn
       timeOfDay: 'anytime', assigneeIds: [], assigneeGroupIds: ['g-kids'], rotation: 'schedule', groupSchedule: { 'g-kids': [3] },
     }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 2);
   await page.getByRole('button', { name: 'Edit Dishes' }).click();
 
@@ -342,7 +342,7 @@ test('changing only a group row on a schedule counts as an unsaved change', asyn
 
 test('a household with no groups sees no Groups block on the chore form', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, ONE_MEMBER);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 1);
   await openChoreForm(page);
   await expect(page.getByRole('button', { name: 'Avery' })).toBeVisible();
@@ -351,7 +351,7 @@ test('a household with no groups sees no Groups block on the chore form', async 
 
 test('admin edits a chore name and it round-trips', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, MEMBER_AND_CHORE);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   await page.getByRole('button', { name: 'Edit Feed the dog' }).click();
@@ -370,7 +370,7 @@ test('admin edits a chore name and it round-trips', async ({ page, request, sand
  * copy without reloading. */
 test('a chore edit made from an older copy is refused and the newer list shown', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, MEMBER_AND_CHORE);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   // The other phone saves first; its write moves the revision this page holds.
@@ -395,7 +395,7 @@ test('a chore edit made from an older copy is refused and the newer list shown',
 
 test('admin explicitly deletes the last chore with force and it round-trips', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, MEMBER_AND_CHORE);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
 
   await page.getByRole('button', { name: 'Edit Feed the dog' }).click();
@@ -414,7 +414,7 @@ test('admin explicitly deletes the last chore with force and it round-trips', as
 for (const [label, reloadBody] of [['malformed', {}], ['empty', { chores: [] }]] as const) {
   test(`a family rename followed by ${label} chore data cannot force an empty overwrite`, async ({ page, request, sandboxDir }) => {
     await seedHouseholdChores(request, sandboxDir, MEMBER_AND_CHORE);
-    await page.goto('/remote');
+    await page.goto('/remote?tab=control');
     await openManage(page);
     await page.getByRole('tab', { name: /^Family \d+$/ }).click();
     await page.getByRole('button', { name: 'Edit Avery' }).click();
@@ -451,7 +451,7 @@ for (const [label, reloadBody] of [['malformed', {}], ['empty', { chores: [] }]]
 
 test('a single-assignee chore saves as fixed rotation', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, ONE_MEMBER);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 1);
 
   await openChoreForm(page);
@@ -473,7 +473,7 @@ test('a single-assignee chore saves as fixed rotation', async ({ page, request, 
 
 test('a multi-assignee chore can be set to rotate daily and it round-trips', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, TWO_MEMBERS);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page, 2);
 
   await openChoreForm(page);
@@ -502,7 +502,7 @@ test('a multi-assignee chore can be set to rotate daily and it round-trips', asy
 
 test('the Today list shows a chore\'s ticket value', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, MEMBER_AND_CHORE); // 3-point fixed daily chore
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   // Today is the default sub-view; the ticket pill renders when showPoints is on.
   await expect(page.getByText('Feed the dog')).toBeVisible();
@@ -513,7 +513,7 @@ test('the Today list shows a chore\'s ticket value', async ({ page, request, san
 
 test('admin creates a reward and it round-trips to rewards.json', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, ONE_MEMBER);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   // Outer chores sub-nav → Rewards (unambiguous: RewardsView isn't mounted yet).
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
@@ -546,7 +546,7 @@ test('admin redeems a reward and it records a redemption', async ({ page, reques
       }]);
   await request.post('/api/rewards/data', { data: { memberId: 'm1', amount: 5 } });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
 
@@ -621,7 +621,7 @@ test('kid cannot check off a chore on a past day', async ({ page, request, sandb
 
 test('the chore & reward management UI avoids developer jargon', async ({ page, request, sandboxDir }) => {
   await seedHouseholdChores(request, sandboxDir, MEMBER_AND_CHORE);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   // These family surfaces are used by kids; no "admin"/"permission"/"backfill".
   // The body check covers the current view plus any open overlay (both stay in
@@ -697,7 +697,7 @@ test('admin can backdate a completion on a past day and it persists', async ({ p
     await request.post('/api/chores', { data: { choreId: 'c-bd', memberId: 'm-bd', date: iso } });
   }
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
 
   // Walk the history strip back to yesterday (tile aria-label starts "View <date>").
@@ -721,7 +721,7 @@ test('admin sees the editing-a-past-day banner when viewing history', async ({ p
   await seedHouseholdChores(request, sandboxDir, BACKDATE_DATA);
   const { label, bannerLabel } = yesterdayInfo();
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('button', { name: `View ${label}` }).click();
 
@@ -742,7 +742,7 @@ test('admin adjusts a ticket balance up and down from the Balances tab', async (
     chores: [],
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
   // "Balances" is unique to the admin-only inner rewards nav.
@@ -775,7 +775,7 @@ test('quick taps on a slow hub all count, and the number never drops back betwee
   const readBalance = async () => ((await (await request.get('/api/rewards')).json()).balances as Record<string, number>)['m-quick'] ?? 0;
   const before = await readBalance();
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
   await page.getByRole('tab', { name: 'Balances', exact: true }).click();
@@ -820,7 +820,7 @@ test('admin gives several people tickets at once with a reason, and the history 
   const readBalances = async () => (await (await request.get('/api/rewards')).json()).balances as Record<string, number>;
   const before = await readBalances();
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
   await page.getByRole('tab', { name: 'Balances', exact: true }).click();
@@ -867,7 +867,7 @@ test('admin edits a reward through the reward form and it round-trips', async ({
         description: '', memberIds: [], enabled: true,
       }]);
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
   await page.getByRole('tab', { name: 'Edit list', exact: true }).click();
@@ -902,7 +902,7 @@ test('admin deletes a reward through the reward form and it round-trips', async 
         { id: 'rw-del', name: 'Bike Ride', emoji: 'lucide:bike', cost: 4, description: '', memberIds: [], enabled: true },
       ]);
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
   await page.getByRole('tab', { name: 'Edit list', exact: true }).click();
@@ -950,7 +950,7 @@ for (const [locale, tab, sentence] of [
     expect((await request.post('/api/chores', { data: { choreId: 'c1', memberId: 'm1', date: localDate() } })).ok()).toBe(true);
     expect((await request.post('/api/rewards', { data: { rewardId: 'r1', memberId: 'm1' } })).ok()).toBe(true);
 
-    await page.goto('/remote');
+    await page.goto('/remote?tab=control');
     await page.getByRole('button', { name: tab, exact: true }).click();
     await page.getByRole('button', { name: /: Feed the dog$/ }).click();
     await expect(page.getByText(sentence, { exact: true })).toBeVisible();
@@ -995,7 +995,7 @@ test('a failed chore toggle rolls the check back and the retry succeeds', async 
     await route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"nope"}' });
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
 
   const markBtn = page.getByRole('button', { name: 'Mark complete: Rinse the dishes' });
@@ -1040,7 +1040,7 @@ test('a failed reward save warns and drops the reward back out of the list', asy
     await route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"nope"}' });
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Rewards', exact: true }).click();
   await page.getByRole('tab', { name: 'Edit list', exact: true }).click();
@@ -1080,7 +1080,7 @@ test('member avatar and color picks persist through the member form', async ({ p
     chores: [],
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openManage(page);
   await page.getByRole('tab', { name: /^Family \d+$/ }).click();
   await page.getByRole('button', { name: 'Edit Pat' }).click();

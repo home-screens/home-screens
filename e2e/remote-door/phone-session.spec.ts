@@ -151,7 +151,7 @@ test('every tab works from outside with the phone\'s own sign-in, and nothing be
 
   // Each tab with something only it asks for, so none passes as an empty shell.
   const tabs = {
-    control: '/api/display/status', timers: '/api/timers/routines', chores: '/api/chores', lists: '/api/todo/lists',
+    today: '/api/today', control: '/api/display/status', timers: '/api/timers/routines', chores: '/api/chores', lists: '/api/todo/lists',
     calendar: '/api/calendar', notes: '/api/notes', meals: '/api/meals/data', photos: '/api/backgrounds/inventory',
   };
   for (const [tab, reads] of Object.entries(tabs)) {
@@ -219,13 +219,13 @@ test('a phone with several Home Screens sees which one this is, and the way to t
   const { key } = await signPhoneIn('Phone with two');
   const session = await sessionOf(key);
   const { page: one } = await webView(browser, session);
-  await one.goto(`${door}/remote`);
+  await one.goto(`${door}/remote?tab=control`);
   await expect(one.getByRole('heading', { name: 'Remote' })).toBeVisible();
   await expect(one.getByTestId('phone-app-switch')).toHaveCount(0);
   await one.context().close();
 
   const { page } = await webView(browser, session, `${APP} HomeScreensSeveral/1`);
-  await page.goto(`${door}/remote`);
+  await page.goto(`${door}/remote?tab=control`);
   const others = page.getByTestId('phone-app-switch');
   await expect(others).toHaveAttribute('href', 'homescreens://settings');
   await expect(others).toHaveAccessibleName(/\. Switch to another Home Screens$/);
@@ -241,13 +241,13 @@ test('a phone with several Home Screens sees which one this is, and the way to t
 test('the password typed on the phone\'s pages opens the rest for an hour, and ends with the switch to kid view', async ({ browser }) => {
   const { key } = await signPhoneIn('Grown-up iPhone');
   const { page } = await webView(browser, await sessionOf(key));
-  await page.goto(`${door}/remote`);
+  await page.goto(`${door}/remote?tab=control`);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByTestId('remote-with-password').click();
   await expect(page.getByText('This part needs the Home Screens password')).toBeVisible();
   // Smaller letters and an iPhone zooms in on the box, with the page off its side.
   expect(await page.locator('input[type="password"]').evaluate((box) => parseFloat(getComputedStyle(box).fontSize))).toBeGreaterThanOrEqual(16);
-  await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/remote');
+  await expect(page.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/remote?tab=control');
   await shot(page, 'login-needs-password');
   // The hub marks the cookie Secure and this door speaks http, so it is carried over by hand.
   const answer = page.waitForResponse('**/api/auth/login');
@@ -263,7 +263,8 @@ test('the password typed on the phone\'s pages opens the rest for an hour, and e
   // Where the sign-in page goes next: the settings are open again, with the rest in them.
   await page.goto(`${door}/remote?settings=1`);
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
-  expect(new URL(page.url()).search).toBe('');
+  // Settings is on Control, and the one-time `settings` is gone from the address.
+  expect(new URL(page.url()).search).toBe('?tab=control');
   await expect(page.getByTestId('remote-with-password')).toHaveCount(0);
   // On what the password opened, with the title and the way out still there.
   await expect(page.getByRole('button', { name: /^Back up everything/ })).toBeInViewport();

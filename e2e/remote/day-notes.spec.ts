@@ -165,7 +165,8 @@ test('the arrows stay put while they page seven days at a time, and Today comes 
   expect(await next.boundingBox()).toEqual(before);
   await page.mouse.click(before!.x + before!.width / 2, before!.y + before!.height / 2);
   await expect(day(page, 14)).toBeVisible();
-  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  // The page's own Today, not the tab of that name on the bar.
+  await page.locator('button:not(nav button)').filter({ hasText: /^Today$/ }).click();
   await expect(day(page, 0)).toBeVisible();
 });
 

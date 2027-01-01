@@ -31,7 +31,9 @@
     "meals": "Måltider",
     "photos": "Billeder",
     "timers": "Timere",
-    "notes": "Noter"
+    "notes": "Noter",
+    "today": "I dag",
+    "more": "Mere"
   },
   "statusBar": {
     "title": "Fjernbetjening",
@@ -1747,5 +1749,48 @@
         "other": "{count} tegninger kunne ikke findes og er ikke med."
       }
     }
+  },
+  "today": {
+    "title": "I dag",
+    "tomorrow": "I morgen",
+    "whichDay": "Hvilken dag",
+    "control": "Styr væggen",
+    "calendar": "Kalender",
+    "openCalendar": "Åbn kalender",
+    "dinner": "Aftensmad",
+    "openMeals": "Åbn måltider",
+    "chores": "Pligter",
+    "openChores": "Åbn pligter",
+    "due": "Skal gøres",
+    "openLists": "Åbn lister",
+    "over": "Forbi",
+    "nothingToday": "Der sker ikke noget i dag",
+    "nothingTomorrow": "Der sker ikke noget i morgen",
+    "nothingRead": "Der sker ikke noget i de kalendere, vi kunne læse",
+    "calendarUnread": "Kalenderne kunne ikke læses lige nu.",
+    "couldNotRead": "{name} kunne ikke læses.",
+    "couldNotReadOne": "En af kalenderne kunne ikke læses.",
+    "lastReadAt": "Sidst læst kl. {time}.",
+    "startCooking": "Begynd at lave mad kl. {time}",
+    "noDinner": "Ingen aftensmad planlagt.",
+    "planOne": "Planlæg en",
+    "choresLeft": "{count} tilbage",
+    "allDone": "Alt er gjort",
+    "everybodyDone": "Alle er færdige med deres pligter",
+    "dueToday": "I dag",
+    "dueTomorrow": "I morgen",
+    "dueSince": "Siden {day}",
+    "andMore": "Og {count} mere",
+    "partUnread": "Det kunne ikke læses lige nu.",
+    "loadFailed": "Dagen kunne ikke hentes. Tjek at Home Screens er tændt, og prøv igen.",
+    "emptyTitle": "Her er ikke noget endnu",
+    "emptyBody": "Tilføj en kalender, planlæg en aftensmad eller giv en opgave en dag, så står det her."
+  },
+  "more": {
+    "tonight": "I aften: {meal}",
+    "nothingTonight": "Ikke noget planlagt i aften",
+    "onTheBoard": "{count} på tavlen",
+    "boardEmpty": "Ikke noget på tavlen",
+    "noTimer": "Ingen i gang"
   }
 }

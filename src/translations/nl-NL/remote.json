@@ -31,7 +31,9 @@
     "meals": "Maaltijden",
     "photos": "Foto's",
     "timers": "Timers",
-    "notes": "Notities"
+    "notes": "Notities",
+    "today": "Vandaag",
+    "more": "Meer"
   },
   "statusBar": {
     "title": "Afstandsbediening",
@@ -1747,5 +1749,48 @@
         "other": "{count} tekeningen zijn niet gevonden en ontbreken."
       }
     }
+  },
+  "today": {
+    "title": "Vandaag",
+    "tomorrow": "Morgen",
+    "whichDay": "Welke dag",
+    "control": "De muur bedienen",
+    "calendar": "Kalender",
+    "openCalendar": "Kalender openen",
+    "dinner": "Avondeten",
+    "openMeals": "Maaltijden openen",
+    "chores": "Klusjes",
+    "openChores": "Klusjes openen",
+    "due": "Te doen",
+    "openLists": "Lijsten openen",
+    "over": "Voorbij",
+    "nothingToday": "Vandaag staat er niets",
+    "nothingTomorrow": "Morgen staat er niets",
+    "nothingRead": "Er staat niets in de kalenders die we konden lezen",
+    "calendarUnread": "De kalenders konden nu niet worden gelezen.",
+    "couldNotRead": "{name} kon niet worden gelezen.",
+    "couldNotReadOne": "Een van de kalenders kon niet worden gelezen.",
+    "lastReadAt": "Voor het laatst gelezen om {time}.",
+    "startCooking": "Begin om {time} met koken",
+    "noDinner": "Geen avondeten gepland.",
+    "planOne": "Plan er een",
+    "choresLeft": "Nog {count}",
+    "allDone": "Alles klaar",
+    "everybodyDone": "Iedereen is klaar met de klusjes",
+    "dueToday": "Vandaag",
+    "dueTomorrow": "Morgen",
+    "dueSince": "Sinds {day}",
+    "andMore": "En nog {count}",
+    "partUnread": "Dit kon nu niet worden gelezen.",
+    "loadFailed": "De dag kon niet worden geladen. Controleer of Home Screens aan staat en probeer het opnieuw.",
+    "emptyTitle": "Hier staat nog niets",
+    "emptyBody": "Voeg een kalender toe, plan een avondeten of geef een taak een dag, dan staat het hier."
+  },
+  "more": {
+    "tonight": "Vanavond: {meal}",
+    "nothingTonight": "Niets gepland vanavond",
+    "onTheBoard": "{count} op het bord",
+    "boardEmpty": "Niets op het bord",
+    "noTimer": "Er loopt er geen"
   }
 }

@@ -35,8 +35,13 @@ test('editor loads with the module palette', async ({ page }) => {
   await expect(page.getByPlaceholder('Search modules…')).toBeVisible();
 });
 
-test('remote loads the control tab', async ({ page }) => {
+test('remote opens on Today', async ({ page }) => {
   await page.goto('/remote');
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+});
+
+test('remote loads the control tab', async ({ page }) => {
+  await page.goto('/remote?tab=control');
   await expect(page.getByRole('button', { name: 'Put the wall to sleep' })).toBeVisible();
 });
 

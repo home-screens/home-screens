@@ -20,3 +20,24 @@ export function confirmSheet(page: Page): Locator {
 export function formOverlay(page: Page): Locator {
   return page.getByTestId('form-overlay');
 }
+
+/**
+ * Open one of the remote's tabs by its English name, the way a person does at
+ * this width. A phone's bar holds Today, Calendar, Chores and Lists; Meals,
+ * Notes, Timers, Photos and Control are tiles behind More. A wide window lists
+ * every tab down its left side.
+ */
+export async function openTab(page: Page, name: string): Promise<void> {
+  const side = page.getByTestId('remote-side-tabs');
+  if (await side.isVisible()) {
+    await side.getByRole('button', { name, exact: true }).click();
+    return;
+  }
+  const onBar = page.getByRole('button', { name, exact: true });
+  if (['Today', 'Calendar', 'Chores', 'Lists'].includes(name)) {
+    await onBar.click();
+    return;
+  }
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByTestId(`more-${name.toLowerCase()}`).click();
+}

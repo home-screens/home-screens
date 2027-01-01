@@ -204,6 +204,7 @@ const ACCEPTED = [
   'GET /api/timers/routines [phone]',
   'GET /api/timers/session [phone]',
   'GET /api/timetables [phone]',
+  'GET /api/today [phone]',
   'GET /api/todo/lists [phone]',
   'PATCH /api/backgrounds/directories [phone]',
   'PATCH /api/calendar/events/:id [phone]',

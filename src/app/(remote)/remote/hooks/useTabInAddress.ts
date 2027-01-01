@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { FIRST_TAB } from '../components/remote-tabs';
 
 /** What the Android app says when Back has nowhere left to go inside the pages (its `HubPages.goBack`). */
 const FIRST_TAB_EVENT = 'homescreens:first-tab';
 
 /**
  * Mirrors the tab that is showing into the address (`?tab=`), so a reload or
- * a shared link opens the same tab. The home tab is the bare address.
+ * a shared link opens the same tab. The first tab (Today) is the bare address.
  *
  * The history entry's state is kept as it is: an overlay that is up holds
  * its entry through that state (`useBackGesture`), and one wiped here is
@@ -26,8 +27,8 @@ export function useTabInAddress(activeTab: string): void {
     const sync = () => {
       if (window.location.pathname !== page.current) return;
       const url = new URL(window.location.href);
-      if ((url.searchParams.get('tab') ?? 'control') === activeTab) return;
-      if (activeTab === 'control') url.searchParams.delete('tab');
+      if ((url.searchParams.get('tab') ?? FIRST_TAB) === activeTab) return;
+      if (activeTab === FIRST_TAB) url.searchParams.delete('tab');
       else url.searchParams.set('tab', activeTab);
       window.history.replaceState(window.history.state, '', url);
     };

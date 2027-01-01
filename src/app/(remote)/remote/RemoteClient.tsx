@@ -39,6 +39,8 @@ import UpdateAvailableBanner from './components/UpdateAvailableBanner';
 import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import BottomTabBar from './components/BottomTabBar';
 import SideTabBar from './components/SideTabBar';
+import { FIRST_TAB } from './components/remote-tabs';
+import TodayTab from './components/TodayTab';
 import { SIDE_TABS_WIDTH, aboveTabBar } from './components/remote-tab-layout';
 import RemoteToast from './components/RemoteToast';
 import ChoresTab from './components/ChoresTab';
@@ -57,6 +59,8 @@ import TabNotSetUp from './components/TabNotSetUp';
 import type { UpdateChannel } from '@/lib/semver';
 
 interface RemoteInitialData {
+  /** The tab the address asked for (`tabForAddress`). */
+  initialTab: string;
   signIn: PhoneSignIn;
   screens: Array<{ id: string; name: string }>;
   /** Per-display screen lists, keyed by display id. Authoritative in multi-display mode. */
@@ -109,9 +113,6 @@ interface RemoteInitialData {
  */
 const TAB_BAR_ROOM = aboveTabBar(16);
 
-/** Tabs `?tab=` may name, mirroring the bottom bar. */
-const TABS = ['control', 'timers', 'chores', 'lists', 'calendar', 'notes', 'meals', 'photos'];
-
 /** How long the reconnecting banner may stand after a hub restart / reboot before giving up. */
 const RECONNECT_WINDOW_MS: Record<PowerAction, number> = {
   'restart-service': 60_000,
@@ -137,7 +138,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   // targets: ListsTab unmounts on a tab switch and the pick should survive.
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<string>('control');
+  const [activeTab, setActiveTab] = useState<string>(initialData.initialTab);
 
   // Status poll picks up the per-display heartbeat when targeting a specific
   // display. Under "All" it follows the first registered display so hub
@@ -164,16 +165,15 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
 
   // `?tab=lists` opens straight on that tab: the editor advertises the phone
   // surfaces per feature, and a "edit lists from a phone" link that lands on
-  // Control makes the reader hunt. Applied after mount (not during render) so
-  // the server and client agree on the first paint, and mirrored back into
-  // the URL so a reload or a shared link keeps the tab.
+  // Today makes the reader hunt. The server draws that tab from the start
+  // (`tabForAddress`), and the tab is mirrored back into the address so a
+  // reload or a shared link keeps it.
   // A wall's "Type on your phone" code: `?tab=calendar&add=<day>&wall=<id>` opens a new event for that day.
   const displays = initialData.displays;
   const [calendarAdd, setCalendarAdd] = useState<{ date: string; wall?: string } | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('tab');
-    if (wanted && wanted !== 'control' && TABS.includes(wanted)) setActiveTab(wanted);
     const add = params.get('add');
     if (wanted === 'calendar' && add && /^\d{4}-\d{2}-\d{2}$/.test(add)) {
       // The wall sends its id; say its name, as the rest of the phone does.
@@ -193,7 +193,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     window.history.replaceState(window.history.state, '', url);
   }, []);
   useTabInAddress(activeTab);
-  useFirstTabWhenAsked(useCallback(() => setActiveTab('control'), []));
+  useFirstTabWhenAsked(useCallback(() => setActiveTab(FIRST_TAB), []));
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Settings was opened by typing the password for the rest of it. */
   const [passwordTyped, setPasswordTyped] = useState(false);
@@ -213,14 +213,15 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     window.scrollTo(0, 0);
   }, [activeTab]);
 
-  // Close sheets when switching tabs
+  // Leaving Control closes its sheets. Arriving there closes nothing: they are
+  // shut already, and Settings may be about to open (`?settings=1` below).
   useEffect(() => {
+    if (activeTab === 'control') return;
     setSettingsOpen(false);
     setAlertOpen(false);
   }, [activeTab]);
   // `?settings=1`: back from typing the password for "More settings", which
-  // would look like nothing had happened with the sheet closed. Below the
-  // effect that closes it.
+  // would look like nothing had happened with the sheet closed.
   useEffect(() => {
     const url = new URL(window.location.href);
     if (!url.searchParams.has('settings')) return;
@@ -358,6 +359,14 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
       }
     : null;
 
+  // What the wall is doing, in a line, for Control's tile behind More.
+  const watchedWall = hasMultipleDisplays ? initialData.displays.find((d) => d.id === statusPollTarget)?.name : undefined;
+  const wallLine = !effectiveStatus ? undefined
+    : isOfflineSince(effectiveStatus.lastSeen) ? t('displayHero.stateOffline')
+      : effectiveStatus.currentScreen.index >= 0 ? t('displayHero.screenIndex', { current: effectiveStatus.currentScreen.index + 1, total: effectiveStatus.screenCount })
+        : undefined;
+  const controlLine = wallLine && watchedWall ? `${watchedWall}: ${wallLine}` : wallLine;
+
   const handleNav = useCallback((direction: 'next' | 'prev') => {
     if (!status) return;
     const count = status.screenCount;
@@ -458,7 +467,14 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
           ) : null}
           <StorageProblemBanner />
 
-          {activeTab === 'control' ? (
+          {activeTab === 'today' ? (
+            <>
+              <div className="px-4 pb-8 pt-4">
+                <TodayTab onOpenTab={setActiveTab} />
+              </div>
+              <div style={{ height: TAB_BAR_ROOM }} />
+            </>
+          ) : activeTab === 'control' ? (
             <>
               <StatusBar isConnected={isConnected} onSettingsOpen={() => setSettingsOpen(true)} />
               <UpdateAvailableBanner
@@ -618,7 +634,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
         <RemoteToast
           raisedBy={activeTab === 'lists' || (activeTab === 'notes' && hasNotes && notesPage === 'board') ? ADD_BAR_HEIGHT : 0}
         />
-        <BottomTabBar activeTab={activeTab} onChange={setActiveTab} />
+        <BottomTabBar activeTab={activeTab} onChange={setActiveTab} controlLine={controlLine} />
         <SideTabBar activeTab={activeTab} onChange={setActiveTab} />
       </div>
     </DisplayTargetContext.Provider>

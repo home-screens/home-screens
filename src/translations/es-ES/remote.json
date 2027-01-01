@@ -31,7 +31,9 @@
     "meals": "Comidas",
     "photos": "Fotos",
     "timers": "Temporizadores",
-    "notes": "Notas"
+    "notes": "Notas",
+    "today": "Hoy",
+    "more": "Más"
   },
   "statusBar": {
     "title": "Mando",
@@ -1747,5 +1749,48 @@
         "other": "No se encontraron {count} dibujos y no se han incluido."
       }
     }
+  },
+  "today": {
+    "title": "Hoy",
+    "tomorrow": "Mañana",
+    "whichDay": "Qué día",
+    "control": "Controlar la pared",
+    "calendar": "Calendario",
+    "openCalendar": "Abrir calendario",
+    "dinner": "Cena",
+    "openMeals": "Abrir comidas",
+    "chores": "Tareas",
+    "openChores": "Abrir tareas",
+    "due": "Para hoy",
+    "openLists": "Abrir listas",
+    "over": "Terminado",
+    "nothingToday": "No hay nada hoy",
+    "nothingTomorrow": "No hay nada mañana",
+    "nothingRead": "No hay nada en los calendarios que pudimos leer",
+    "calendarUnread": "No se pudieron leer los calendarios ahora mismo.",
+    "couldNotRead": "No se pudo leer {name}.",
+    "couldNotReadOne": "No se pudo leer uno de los calendarios.",
+    "lastReadAt": "Leído por última vez a las {time}.",
+    "startCooking": "Empieza a cocinar a las {time}",
+    "noDinner": "No hay cena planeada.",
+    "planOne": "Planear una",
+    "choresLeft": "Quedan {count}",
+    "allDone": "Todo hecho",
+    "everybodyDone": "Todos han terminado sus tareas",
+    "dueToday": "Hoy",
+    "dueTomorrow": "Mañana",
+    "dueSince": "Desde el {day}",
+    "andMore": "Y {count} más",
+    "partUnread": "No se pudo leer esto ahora mismo.",
+    "loadFailed": "No se pudo cargar el día. Comprueba que Home Screens esté encendido y vuelve a intentarlo.",
+    "emptyTitle": "Aquí todavía no hay nada",
+    "emptyBody": "Añade un calendario, planea una cena o ponle un día a una tarea pendiente, y aparecerá aquí."
+  },
+  "more": {
+    "tonight": "Esta noche: {meal}",
+    "nothingTonight": "Nada planeado esta noche",
+    "onTheBoard": "{count} en el tablón",
+    "boardEmpty": "Nada en el tablón",
+    "noTimer": "Ninguno en marcha"
   }
 }

@@ -33,14 +33,14 @@ const address = () => window.location.pathname + window.location.search;
 function Remote({ card = false }: { card?: boolean }) {
   const [tab, setTab] = useState('chores');
   useTabInAddress(tab);
-  useFirstTabWhenAsked(useCallback(() => setTab('control'), []));
+  useFirstTabWhenAsked(useCallback(() => setTab('today'), []));
   return (
     <>
       {tab === 'chores' && card && (
         <SheetFrame layer="sheetOverSheet" label="All done" dim={false} onClose={() => {}}><p>All done!</p></SheetFrame>
       )}
       <p>showing {tab}</p>
-      {['control', 'chores', 'photos'].map((id) => (
+      {['today', 'chores', 'photos'].map((id) => (
         <button key={id} type="button" onClick={() => setTab(id)}>{id}</button>
       ))}
     </>
@@ -73,7 +73,7 @@ describe('the tab in the address', () => {
     fireEvent.click(screen.getByRole('button', { name: 'photos' }));
     settle();
     expect(address()).toBe('/remote?tab=photos');
-    fireEvent.click(screen.getByRole('button', { name: 'control' }));
+    fireEvent.click(screen.getByRole('button', { name: 'today' }));
     settle();
     expect(address()).toBe('/remote');
     fireEvent.click(screen.getByRole('button', { name: 'chores' }));
@@ -125,7 +125,7 @@ describe('the tab in the address', () => {
     act(() => { wasHeard = !window.dispatchEvent(new Event('homescreens:first-tab', { cancelable: true })); });
     expect(wasHeard).toBe(true);
     settle();
-    expect(screen.getByText('showing control')).toBeTruthy();
+    expect(screen.getByText('showing today')).toBeTruthy();
     expect(address()).toBe('/remote');
     expect(window.history.length).toBe(entries);
   });

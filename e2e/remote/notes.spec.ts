@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { putConfig, seedNotes, E2E_NOTE_MEMBERS } from '../helpers/api';
-import { confirmSheet } from '../helpers/remote';
+import { confirmSheet, openTab } from '../helpers/remote';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import type { Note } from '@/types/notes';
@@ -34,10 +34,10 @@ async function onlyNote(request: APIRequestContext): Promise<Note> {
 }
 
 async function openNotes(page: Page) {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   // exact: the tab bar's button is aria-label="Notes"; nothing else on the
   // Control tab may match a substring of it.
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await openTab(page, 'Notes');
 }
 
 const card = (page: Page, text: string) => page.getByTestId('notes-card').filter({ hasText: text });
@@ -52,13 +52,13 @@ test.beforeEach(async ({ request, sandboxDir }) => {
   seedNotes(sandboxDir, { members: [SAM, RILEY], notes: [] });
 });
 
-test('Notes is the sixth of eight tabs, between Calendar and Meals', async ({ page }) => {
+test('Notes opens from More, which stays lit while it is open', async ({ page }) => {
   await page.goto('/remote');
-  const bar = page.locator('nav').filter({ has: page.getByRole('button', { name: 'Notes', exact: true }) });
-  await expect(bar.getByRole('button')).toHaveText(['Control', 'Timers', 'Chores', 'Lists', 'Calendar', 'Notes', 'Meals', 'Photos']);
+  const bar = page.locator('nav').filter({ has: page.getByRole('button', { name: 'More', exact: true }) });
+  await expect(bar.getByRole('button')).toHaveText(['Today', 'Calendar', 'Chores', 'Lists', 'More']);
 
-  await bar.getByRole('button', { name: 'Notes', exact: true }).click();
-  await expect(bar.getByRole('button', { name: 'Notes', exact: true })).toHaveAttribute('aria-current', 'page');
+  await openTab(page, 'Notes');
+  await expect(bar.getByRole('button', { name: 'More', exact: true })).toHaveClass(/text-hs-accent/);
   await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible();
   // An empty board says what to do, and the write bar is already there.
   await expect(page.getByTestId('notes-empty')).toContainText('Nothing on the board yet');

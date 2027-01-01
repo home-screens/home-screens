@@ -14117,6 +14117,15 @@
       ]
     },
     {
+      "path": "/api/today",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/todo/lists",
       "methods": [
         {

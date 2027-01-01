@@ -3,11 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslate } from '@/i18n';
 import { REMOTE_LAYERS } from './remote-layers';
-import { REMOTE_TABS } from './remote-tabs';
+import { useMoreGlance } from '../hooks/useMoreGlance';
+import MoreSheet from './MoreSheet';
+import { BAR_TABS, MORE_ICON, MORE_TABS } from './remote-tabs';
 
 interface BottomTabBarProps {
   activeTab: string;
   onChange: (tab: string) => void;
+  /** What the wall is doing, for Control's tile in More. */
+  controlLine?: string;
 }
 
 /** `--remote-tabs-bottom` in `globals.css`. */
@@ -22,16 +26,25 @@ const TAB_ROOM_PX = 8;
 const LETTER_EM = 0.53;
 
 /**
- * The tabs on a phone and any window under 1024px. A wider window shows them
- * down the left side instead (`SideTabBar`), and this bar is hidden.
+ * The tabs on a phone and any window under 1024px: the four a family opens
+ * most, large, and More, which opens the rest as a sheet of tiles
+ * (`MoreSheet`). More is lit while one of its tabs is open, and carries a dot
+ * while a timer runs or somebody waits for a reward. A wider window shows
+ * every tab down the left side instead (`SideTabBar`), and this bar is hidden.
  */
-export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps) {
+export default function BottomTabBar({ activeTab, onChange, controlLine }: BottomTabBarProps) {
   const t = useTranslate('remote');
-  const tabs = REMOTE_TABS;
-  const labels = tabs.map((tab) => t(tab.labelKey));
-  // 12px on most phones; smaller on a narrow one, and smaller again in a
-  // language whose words are long (German, Spanish, Dutch), so all eight fit
-  // across a 320px phone with room between them.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { glance, again } = useMoreGlance();
+  const inMore = MORE_TABS.some((tab) => tab.id === activeTab);
+  const news = Boolean(glance?.timer) || (glance?.rewardsWaiting ?? 0) > 0;
+  const tabs = [
+    ...BAR_TABS.map((tab) => ({ id: tab.id, label: t(tab.labelKey), icon: tab.icon, on: !moreOpen && activeTab === tab.id, press: () => onChange(tab.id) })),
+    { id: 'more', label: t('tabs.more'), icon: MORE_ICON, on: moreOpen || inMore, press: () => { again(); setMoreOpen(true); } },
+  ];
+  const labels = tabs.map((tab) => tab.label);
+  // 12px on most phones; smaller only on a narrow one in a language whose
+  // words are long, so all five fit across a 320px phone with room between them.
   const letters = Math.max(labels.join('').length, 1);
   const fontSize = `clamp(9px, min(3.2vw, (100vw - ${tabs.length * TAB_ROOM_PX}px) / ${(letters * LETTER_EM).toFixed(2)}), 12px)`;
 
@@ -71,39 +84,54 @@ export default function BottomTabBar({ activeTab, onChange }: BottomTabBarProps)
   }, [letters]);
 
   return (
+    <>
     <nav style={{ zIndex: REMOTE_LAYERS.pageChrome }} className="fixed bottom-0 left-0 right-0 bg-hs-body/85 backdrop-blur-xl border-t border-hs-border-subtle pb-[env(safe-area-inset-bottom)] lg:hidden">
       {/* Should the words still not fit (a very narrow phone, a long
           language), the row scrolls sideways rather than cutting off the
           tabs at either end. */}
       <div ref={row} data-tight={tight || undefined} className="group overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex w-max min-w-full justify-center">
-          {tabs.map((tab, i) => {
-            const label = labels[i];
-            return (
-              <button
-                key={tab.id}
-                onClick={() => onChange(tab.id)}
-                className={`press-btn flex-auto max-w-[120px] min-h-[44px] flex flex-col items-center gap-1 pt-2.5 pb-2 px-0.5 transition-colors ${
-                  activeTab === tab.id ? 'text-hs-accent' : 'text-hs-text-faint'
-                }`}
-                aria-label={label}
-                aria-current={activeTab === tab.id ? 'page' : undefined}
-              >
-                <tab.icon className="w-6 h-6" strokeWidth={1.8} aria-hidden="true" />
-                {/* Each tab is as wide as its word plus an equal share of the
-                    room left over (`flex-auto`, not `flex-1`, which would make
-                    eight equal tabs and squeeze "Mahlzeiten" or
-                    "Temporizadores" against their neighbours), so the gaps
-                    between words come out even. The tabs meet edge to edge,
-                    so a tap anywhere on the bar lands on one: no width floor,
-                    which would push a long language's row past a 320px
-                    phone (eight tabs of 44px need 352px). */}
-                <span className={`whitespace-nowrap font-semibold tracking-tight ${tight && activeTab !== tab.id ? 'hidden group-data-measuring:inline' : ''}`} style={{ fontSize }}>{label}</span>
-              </button>
-            );
-          })}
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={tab.press}
+              data-testid={`tab-${tab.id}`}
+              // Five equal tabs that meet edge to edge, so a tap anywhere on
+              // the bar lands on one. A word is never cut: a tab is at least
+              // as wide as its own.
+              className={`press-btn flex-1 basis-0 min-w-max max-w-[160px] min-h-[44px] flex flex-col items-center gap-[3px] pt-[9px] pb-[9px] px-1 transition-colors ${
+                tab.on ? 'text-hs-accent' : 'text-hs-text-faint'
+              }`}
+              aria-label={tab.label}
+              aria-current={tab.id !== 'more' && tab.on ? 'page' : undefined}
+              aria-haspopup={tab.id === 'more' ? 'dialog' : undefined}
+              aria-expanded={tab.id === 'more' ? moreOpen : undefined}
+            >
+              <span className="relative block">
+                <tab.icon className="block w-[27px] h-[27px]" strokeWidth={1.8} aria-hidden="true" />
+                {tab.id === 'more' && news && (
+                  <span data-testid="more-dot" aria-hidden="true" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-hs-body bg-hs-accent" />
+                )}
+              </span>
+              {/* The line height follows the letters: a phone set to large text makes the bar
+                  taller, which is what tells it to look at its room again. */}
+              <span className={`whitespace-nowrap font-semibold leading-[1.34] tracking-[-0.01em] ${tight && !tab.on ? 'hidden group-data-measuring:inline' : ''}`} style={{ fontSize }}>{tab.label}</span>
+            </button>
+          ))}
         </div>
       </div>
     </nav>
+    {/* Beside the bar, not in it: the bar's frosted glass would pin the sheet to the bar. */}
+    {moreOpen && (
+      <MoreSheet
+        activeTab={activeTab}
+        glance={glance}
+        controlLine={controlLine}
+        onClose={() => setMoreOpen(false)}
+        onPick={(tab) => { setMoreOpen(false); onChange(tab); }}
+      />
+    )}
+    </>
   );
 }

@@ -31,7 +31,9 @@
     "meals": "Mahlzeiten",
     "photos": "Fotos",
     "timers": "Timer",
-    "notes": "Notizen"
+    "notes": "Notizen",
+    "today": "Heute",
+    "more": "Mehr"
   },
   "statusBar": {
     "title": "Fernsteuerung",
@@ -1747,5 +1749,48 @@
         "other": "{count} Zeichnungen wurden nicht gefunden und fehlen hier."
       }
     }
+  },
+  "today": {
+    "title": "Heute",
+    "tomorrow": "Morgen",
+    "whichDay": "Welcher Tag",
+    "control": "Die Wand steuern",
+    "calendar": "Kalender",
+    "openCalendar": "Kalender öffnen",
+    "dinner": "Abendessen",
+    "openMeals": "Mahlzeiten öffnen",
+    "chores": "Aufgaben",
+    "openChores": "Aufgaben öffnen",
+    "due": "Fällig",
+    "openLists": "Listen öffnen",
+    "over": "Vorbei",
+    "nothingToday": "Heute steht nichts an",
+    "nothingTomorrow": "Morgen steht nichts an",
+    "nothingRead": "In den Kalendern, die wir lesen konnten, steht nichts an",
+    "calendarUnread": "Die Kalender konnten gerade nicht gelesen werden.",
+    "couldNotRead": "{name} konnte nicht gelesen werden.",
+    "couldNotReadOne": "Einer der Kalender konnte nicht gelesen werden.",
+    "lastReadAt": "Zuletzt gelesen um {time}.",
+    "startCooking": "Um {time} mit dem Kochen anfangen",
+    "noDinner": "Kein Abendessen geplant.",
+    "planOne": "Eins planen",
+    "choresLeft": "Noch {count}",
+    "allDone": "Alles erledigt",
+    "everybodyDone": "Alle haben ihre Aufgaben erledigt",
+    "dueToday": "Heute",
+    "dueTomorrow": "Morgen",
+    "dueSince": "Seit {day}",
+    "andMore": "Und {count} weitere",
+    "partUnread": "Das konnte gerade nicht gelesen werden.",
+    "loadFailed": "Der Tag konnte nicht geladen werden. Prüfe, ob Home Screens an ist, und versuche es noch einmal.",
+    "emptyTitle": "Hier ist noch nichts",
+    "emptyBody": "Füge einen Kalender hinzu, plane ein Abendessen oder gib einer Aufgabe einen Tag, dann steht es hier."
+  },
+  "more": {
+    "tonight": "Heute Abend: {meal}",
+    "nothingTonight": "Heute Abend nichts geplant",
+    "onTheBoard": "{count} an der Pinnwand",
+    "boardEmpty": "Nichts an der Pinnwand",
+    "noTimer": "Keiner läuft"
   }
 }

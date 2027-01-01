@@ -31,7 +31,9 @@
     "meals": "Posiłki",
     "photos": "Zdjęcia",
     "timers": "Minutniki",
-    "notes": "Notatki"
+    "notes": "Notatki",
+    "today": "Dzisiaj",
+    "more": "Więcej"
   },
   "statusBar": {
     "title": "Pilot",
@@ -1859,5 +1861,48 @@
         "other": "Nie udało się znaleźć {count} rysunku, więc został pominięty."
       }
     }
+  },
+  "today": {
+    "title": "Dzisiaj",
+    "tomorrow": "Jutro",
+    "whichDay": "Który dzień",
+    "control": "Steruj ścianą",
+    "calendar": "Kalendarz",
+    "openCalendar": "Otwórz kalendarz",
+    "dinner": "Kolacja",
+    "openMeals": "Otwórz posiłki",
+    "chores": "Obowiązki",
+    "openChores": "Otwórz obowiązki",
+    "due": "Do zrobienia",
+    "openLists": "Otwórz listy",
+    "over": "Po wszystkim",
+    "nothingToday": "Dzisiaj nic się nie dzieje",
+    "nothingTomorrow": "Jutro nic się nie dzieje",
+    "nothingRead": "Nic się nie dzieje w kalendarzach, które udało się odczytać",
+    "calendarUnread": "Nie udało się teraz odczytać kalendarzy.",
+    "couldNotRead": "Nie udało się odczytać kalendarza {name}.",
+    "couldNotReadOne": "Nie udało się odczytać jednego z kalendarzy.",
+    "lastReadAt": "Ostatnio odczytano o {time}.",
+    "startCooking": "Zacznij gotować o {time}",
+    "noDinner": "Nie zaplanowano kolacji.",
+    "planOne": "Zaplanuj",
+    "choresLeft": "Zostało: {count}",
+    "allDone": "Wszystko zrobione",
+    "everybodyDone": "Wszyscy skończyli swoje obowiązki",
+    "dueToday": "Dzisiaj",
+    "dueTomorrow": "Jutro",
+    "dueSince": "Od: {day}",
+    "andMore": "I jeszcze {count}",
+    "partUnread": "Nie udało się tego teraz odczytać.",
+    "loadFailed": "Nie udało się wczytać dnia. Sprawdź, czy Home Screens jest włączony, i spróbuj ponownie.",
+    "emptyTitle": "Nic tu jeszcze nie ma",
+    "emptyBody": "Dodaj kalendarz, zaplanuj kolację albo wyznacz dzień dla zadania, a pojawi się tutaj."
+  },
+  "more": {
+    "tonight": "Dziś wieczorem: {meal}",
+    "nothingTonight": "Nic nie zaplanowano na wieczór",
+    "onTheBoard": "Na tablicy: {count}",
+    "boardEmpty": "Nic na tablicy",
+    "noTimer": "Żaden nie działa"
   }
 }

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from '../fixtures';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { putConfig, seedNotes, E2E_NOTE_MEMBERS } from '../helpers/api';
-import { confirmSheet } from '../helpers/remote';
+import { confirmSheet, openTab } from '../helpers/remote';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import type { SavedNotesSummary } from '@/lib/saved-notes-api';
@@ -42,8 +42,8 @@ async function postDrawing(request: APIRequestContext): Promise<{ id: string; sa
 }
 
 async function openSaved(page: Page) {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Notes');
   await page.getByTestId('notes-page-saved').click();
   await expect(page.getByTestId('saved-notes-page')).toBeVisible();
 }
@@ -88,8 +88,8 @@ test('a drawing posted to the board is kept in Saved, opens large as a picture, 
 
 test('Keep in Saved copies a typed note, reads In Saved, and asks to save again after the words change', async ({ page, request, sandboxDir }) => {
   seedNotes(sandboxDir, { members: [SAM], notes: [{ id: TYPED_ID, text: 'Dentist at 3:40', authorId: SAM.id }] });
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Notes');
   const card = page.getByTestId('notes-card').filter({ hasText: 'Dentist' });
   await card.click();
   const keep = page.getByTestId('notes-sheet-keep');

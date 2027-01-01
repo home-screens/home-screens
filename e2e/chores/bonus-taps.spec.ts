@@ -169,7 +169,7 @@ test.describe('phone', () => {
 
 test.describe('phone, grown-up', () => {
   test('a double tap on a menu choice does nothing to the row the menu covered', async ({ page, request }) => {
-    await page.goto('/remote');
+    await page.goto('/remote?tab=control');
     await page.getByRole('button', { name: 'Chores', exact: true }).click();
     await page.getByRole('button', { name: 'Ada', exact: true }).click();
     await page.getByTestId('chore-menu-bt-car').click();

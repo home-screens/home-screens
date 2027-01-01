@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures';
 import type { APIRequestContext } from '@playwright/test';
 import { postHeartbeat, putConfig } from '../helpers/api';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
+import { openTab } from '../helpers/remote';
 
 function multiDisplayConfig() {
   return baseConfig({
@@ -36,7 +37,7 @@ async function drainEnvelope(
 
 test('the display picker lists every registered display plus Every wall', async ({ page, request }) => {
   await putConfig(request, multiDisplayConfig());
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   await expect(page.getByRole('button', { name: 'Every wall', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Main', exact: true })).toBeVisible();
@@ -47,7 +48,7 @@ test('selecting a display scopes commands to only that display queue', async ({ 
   await putConfig(request, multiDisplayConfig());
   // Sleep/Wake is inert until the targeted display has reported in.
   await postHeartbeat(request, { display: 'kitchen' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   // Clear any leftover queue from a prior test in this worker.
   await drainTypes(request, 'kitchen');
   await drainTypes(request, 'main');
@@ -67,7 +68,7 @@ test('broadcasting with All fans a command out to every display', async ({ page,
   // A broadcast needs at least one display the hub has heard from.
   await postHeartbeat(request, { display: 'main' });
   await postHeartbeat(request, { display: 'kitchen' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await drainTypes(request, 'kitchen');
   await drainTypes(request, 'main');
 
@@ -91,7 +92,7 @@ test('screen nav reflects the targeted display heartbeat and dispatches to it', 
   await putConfig(request, multiDisplayConfig());
   // Kitchen has 3 screens; seed its heartbeat so screen-nav enables for it.
   await postHeartbeat(request, { display: 'kitchen', screenCount: 3, currentIndex: 1 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await drainTypes(request, 'kitchen');
 
   // Screen-nav only shows for a specific display (hidden while broadcasting).
@@ -157,11 +158,11 @@ test.describe('timer display targets', () => {
 
   test('timers broadcast to every wall by default, ignoring the global picker', async ({ page, request }) => {
     await putConfig(request, multiDisplayConfig());
-    await page.goto('/remote');
+    await page.goto('/remote?tab=control');
     // Park the GLOBAL picker on one display first (from the Control tab, where
     // its buttons are unambiguous): timers must not inherit it.
     await page.getByRole('button', { name: 'Kitchen', exact: true }).click();
-    await page.getByRole('button', { name: 'Timers', exact: true }).click();
+    await openTab(page, 'Timers');
 
     await expect(
       page.getByTestId('timer-target-picker').getByRole('button', { name: 'Every wall' }),
@@ -173,8 +174,8 @@ test.describe('timer display targets', () => {
 
   test('selecting display chips scopes the session and labels the running card', async ({ page, request }) => {
     await putConfig(request, multiDisplayConfig());
-    await page.goto('/remote');
-    await page.getByRole('button', { name: 'Timers', exact: true }).click();
+    await page.goto('/remote?tab=control');
+    await openTab(page, 'Timers');
 
     const picker = page.getByTestId('timer-target-picker');
     await picker.getByRole('button', { name: 'Kitchen' }).click();
@@ -187,8 +188,8 @@ test.describe('timer display targets', () => {
 
   test('the running card says which display actually picked the timer up', async ({ page, request }) => {
     await putConfig(request, multiDisplayConfig());
-    await page.goto('/remote');
-    await page.getByRole('button', { name: 'Timers', exact: true }).click();
+    await page.goto('/remote?tab=control');
+    await openTab(page, 'Timers');
     await page.getByRole('button', { name: '30 sec', exact: true }).click();
 
     // Nothing has reported the session yet: the card waits rather than
@@ -204,22 +205,22 @@ test.describe('timer display targets', () => {
 
   test('a chip selection survives switching tabs', async ({ page, request }) => {
     await putConfig(request, multiDisplayConfig());
-    await page.goto('/remote');
-    await page.getByRole('button', { name: 'Timers', exact: true }).click();
+    await page.goto('/remote?tab=control');
+    await openTab(page, 'Timers');
 
     const picker = page.getByTestId('timer-target-picker');
     await picker.getByRole('button', { name: 'Kitchen' }).click();
     // Switching tabs unmounts TimersTab: the selection must not reset to All.
-    await page.getByRole('button', { name: 'Control', exact: true }).click();
-    await page.getByRole('button', { name: 'Timers', exact: true }).click();
+    await openTab(page, 'Control');
+    await openTab(page, 'Timers');
     await expect(picker.getByRole('button', { name: 'Kitchen' })).toHaveAttribute('aria-pressed', 'true');
     await expect(picker.getByRole('button', { name: 'Every wall' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('tapping Every wall clears a chip selection', async ({ page, request }) => {
     await putConfig(request, multiDisplayConfig());
-    await page.goto('/remote');
-    await page.getByRole('button', { name: 'Timers', exact: true }).click();
+    await page.goto('/remote?tab=control');
+    await openTab(page, 'Timers');
 
     const picker = page.getByTestId('timer-target-picker');
     await picker.getByRole('button', { name: 'Kitchen' }).click();

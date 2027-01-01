@@ -5,7 +5,7 @@ import { baseConfig } from '../helpers/config-fixtures';
 test('remote Settings opens Family without a chore chart and saves a person', async ({ page, request, sandboxDir }) => {
   seedFamily(sandboxDir, []);
   await putConfig(request, baseConfig());
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: /Family.*Manage the people/ }).click();
   const family = page.getByRole('dialog', { name: 'Family', exact: true });
@@ -36,7 +36,7 @@ test('remote Settings opens Family without a chore chart and saves a person', as
 test('remote Settings Family adds a group in a full-screen form', async ({ page, request, sandboxDir }) => {
   seedFamily(sandboxDir, [{ id: 'alex', name: 'Alex', color: '#60a5fa' }, { id: 'sam', name: 'Sam', color: '#fbbf24' }]);
   await putConfig(request, baseConfig());
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: /Family.*Manage the people/ }).click();
   const family = page.getByRole('dialog', { name: 'Family', exact: true });

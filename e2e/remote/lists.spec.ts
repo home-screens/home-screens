@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { putConfig, seedTodos, E2E_TODO_LIST_ID } from '../helpers/api';
-import { confirmSheet } from '../helpers/remote';
+import { confirmSheet, openTab } from '../helpers/remote';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 
@@ -36,7 +36,7 @@ async function seededList(request: APIRequestContext): Promise<ListShape> {
 }
 
 async function openLists(page: Page) {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Lists', exact: true }).click();
 }
 
@@ -174,7 +174,7 @@ test('a new item on a long list is scrolled into sight, and the next tab opens a
     await expect(item(page, `Thing ${n}`).first()).toBeInViewport();
   }
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Timers', exact: true }).click();
+  await openTab(page, 'Timers');
   await expect(page.getByRole('heading', { name: 'Timers', exact: true })).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

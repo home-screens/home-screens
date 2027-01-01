@@ -4,6 +4,7 @@ import { baseConfig, choreChartModule, makeScreen, textModule } from '../helpers
 import { drainCommands, postDisplayStatus } from '../helpers/display';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 import { NO_VALUE } from '@/lib/constants';
+import { openTab } from '../helpers/remote';
 
 /** Two named displays with distinct screen sets, for per-display targeting tests. */
 function twoDisplays(
@@ -33,7 +34,7 @@ test('sleep button enqueues a sleep command for the display', async ({ page, req
   // Controls stay inert until the display has reported in: a command to a
   // display the hub has never heard from cannot be confirmed or reverted.
   await postHeartbeat(request);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   const sleepButton = page.getByRole('button', { name: 'Put the wall to sleep' });
   await expect(sleepButton).toBeEnabled();
   await sleepButton.click();
@@ -60,7 +61,7 @@ test('next-screen button enqueues a next command', async ({ page, request }) => 
   // The screen-nav buttons stay disabled until a live display heartbeat reports
   // screenCount > 0, and handleNav no-ops without a status. Seed one.
   await postHeartbeat(request, { screenCount: 2, currentIndex: 0 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   const nextButton = page.getByRole('button', { name: 'Next screen' });
   await expect(nextButton).toBeEnabled(); // waits out the 5s status poll
@@ -76,7 +77,7 @@ test('next-screen button enqueues a next command', async ({ page, request }) => 
 });
 
 test('family tabs stay on the bar without their modules and explain the gap', async ({ page }) => {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await expect(page.getByRole('button', { name: 'Put the wall to sleep' })).toBeVisible();
   // exact match: the backup action's accessible name contains the word "chores"
   // ("Download config, chores, meals & rewards"), so a substring match would
@@ -86,10 +87,10 @@ test('family tabs stay on the bar without their modules and explain the gap', as
   // The way out is named, not implied.
   await expect(page.getByText('/editor')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await openTab(page, 'Meals');
   await expect(page.getByText('No meal planner yet')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Photos', exact: true }).click();
+  await openTab(page, 'Photos');
   await expect(page.getByText('No photo slideshow yet')).toBeVisible();
 });
 
@@ -97,21 +98,21 @@ test('with letters too large for the bar only the open tab keeps its word, and e
   await page.goto('/remote');
   const tab = (name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
   await page.setViewportSize({ width: 360, height: 640 });
-  await expect(tab('Photos').getByText('Photos')).toBeVisible();
+  await expect(tab('Lists').getByText('Lists')).toBeVisible();
   // As an Android phone does, also while the page is open: larger than the page asked for.
   await page.addStyleTag({ content: 'nav button span { font-size: 24px !important; }' });
-  await expect(tab('Photos').getByText('Photos')).toBeHidden();
-  await expect(tab('Photos')).toBeInViewport({ ratio: 1 });
-  await tab('Photos').click();
-  await expect(tab('Photos').getByText('Photos')).toBeVisible();
-  await expect(tab('Control').getByText('Control')).toBeHidden();
+  await expect(tab('Lists').getByText('Lists')).toBeHidden();
+  await expect(tab('More')).toBeInViewport({ ratio: 1 });
+  await tab('Lists').click();
+  await expect(tab('Lists').getByText('Lists')).toBeVisible();
+  await expect(tab('Today').getByText('Today')).toBeHidden();
 });
 
 test('chores tab shows the real chart once a chore-chart module exists', async ({ page, request }) => {
   await putConfig(request, baseConfig({
     screens: [makeScreen('s1', 'S1', [choreChartModule()])],
   }));
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await expect(page.getByText('No chore chart yet')).toBeHidden();
 });
@@ -127,7 +128,7 @@ test('the wake button appears for an asleep display and dispatches a wake comman
   // slot: an asleep status left in the single wall's slot would reach the
   // sleep test that shares this worker.
   await postDisplayStatus(request, 'wakekit', { displayState: 'asleep' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   // Target the asleep display so both the status poll and the wake dispatch
   // scope to it.
@@ -151,7 +152,7 @@ test('the Calendar card shows only while the screen on show has a calendar that 
     makeScreen('screen-1', 'Up next', [upNext]),
   ] }));
   await postHeartbeat(request, { screenCount: 2, currentIndex: 0 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   const card = page.getByTestId('calendar-controls');
   await expect(card).toBeVisible();
@@ -178,7 +179,7 @@ test('the Calendar card comes with the name of the next screen, dimmed until the
     makeScreen('screen-1', 'Week', [buildModuleInstance('calendar', { viewMode: 'week' })]),
   ] }));
   await postHeartbeat(request, { screenCount: 2, currentIndex: 0 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   const card = page.getByTestId('calendar-controls');
   const next = page.getByRole('button', { name: 'Next screen' });
@@ -211,7 +212,7 @@ test('previous-screen button enqueues a prev command', async ({ page, request })
   }));
   // Screen-nav buttons stay disabled until a heartbeat reports screenCount > 0.
   await postHeartbeat(request, { screenCount: 2, currentIndex: 1 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   const prevButton = page.getByRole('button', { name: 'Previous screen' });
   await expect(prevButton).toBeEnabled(); // waits out the 5s status poll
@@ -229,7 +230,7 @@ test('the brightness slider posts its value to the targeted display queue', asyn
   await drainCommands(request, 'bmain');
   // The slider is inert until the targeted display has reported in.
   await postHeartbeat(request, { display: 'bkit', brightness: 100 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   // Target one display so the brightness POST carries displayId: 'bkit'.
   await page.getByRole('button', { name: 'Bright Kitchen', exact: true }).click();
@@ -262,7 +263,7 @@ test('the brightness slider starts from what the display reports, or the no-valu
   await putConfig(request, twoDisplays({ id: 'brkit', name: 'Level Kitchen' }, { id: 'brmain', name: 'Level Main' }));
   // Kitchen last reported 40%; Main has never reported at all.
   await postHeartbeat(request, { display: 'brkit', displayState: 'dimmed', brightness: 40 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   await page.getByRole('button', { name: 'Level Kitchen', exact: true }).click();
   await expect(page.getByTestId('brightness-value')).toHaveText('40%');
@@ -277,7 +278,7 @@ test('the brightness slider is tall enough for a finger, and a touch beside the 
   await putConfig(request, twoDisplays({ id: 'tkit', name: 'Touch Kitchen' }, { id: 'tmain', name: 'Touch Main' }));
   await drainCommands(request, 'tkit');
   await postHeartbeat(request, { display: 'tkit', brightness: 40 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Touch Kitchen', exact: true }).click();
 
   const slider = page.getByRole('slider');
@@ -295,7 +296,7 @@ test('a sleep that no display confirms reverts and says the display did not resp
   // A fresh heartbeat makes the display look reachable, but nothing drains
   // its queue or reports back: exactly an unplugged Pi within its last minute.
   await postHeartbeat(request, { display: 'rvkit' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Revert Kitchen', exact: true }).click();
 
   const sleepButton = page.getByRole('button', { name: 'Put the wall to sleep' });
@@ -315,7 +316,7 @@ test('the hero names the targeted display, and All mode lists every display', as
   await putConfig(request, twoDisplays({ id: 'heroa', name: 'Hero Alpha' }, { id: 'herob', name: 'Hero Beta' }));
   await postHeartbeat(request, { display: 'heroa', screenCount: 2, currentIndex: 1 });
   await postHeartbeat(request, { display: 'herob', screenCount: 1, currentIndex: 0, displayState: 'asleep' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   // All (the default): one row per display, each with its own screen and state.
   const all = page.getByTestId('display-hero-all');
@@ -338,7 +339,7 @@ test('sending an alert lands the payload on the targeted display queue only', as
   await putConfig(request, twoDisplays({ id: 'akit', name: 'Alert Kitchen' }, { id: 'amain', name: 'Alert Main' }));
   await drainCommands(request, 'akit');
   await drainCommands(request, 'amain');
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   await page.getByRole('button', { name: 'Alert Kitchen', exact: true }).click();
 
@@ -379,7 +380,7 @@ test('a persistent alert can be cleared from the phone', async ({ page, request 
   await drainCommands(request, 'clkit');
   // The display reports one alert on screen, so the row says so.
   await postHeartbeat(request, { display: 'clkit', activeAlerts: 1 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Clear Kitchen', exact: true }).click();
   await page.getByRole('button', { name: 'Send alert', exact: true }).first().click();
 
@@ -422,7 +423,7 @@ test('the update-available banner shows, dismisses, and stays dismissed after re
     await route.fulfill({ json: { lastDismissedVersion: dismissedVersion } });
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await expect(page.getByText('Update available: v1.6.0')).toBeVisible();
   // Updating is an editor task; the banner says so and points there.
   await expect(page.getByText(/Install it from the editor on a computer/)).toBeVisible();
@@ -450,7 +451,7 @@ test('the backup reminder banner shows, downloads a backup, and dismisses', asyn
   await page.route('**/api/backup/reminder', (route) =>
     route.fulfill({ json: { lastBackupDate: fortyDaysAgo, lastDismissedDate: null } }));
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await expect(page.getByText(/backed up in 40 days/)).toBeVisible();
 
   // "Back up now" GETs /api/backup (unstubbed, served from the sandbox) and triggers
@@ -474,7 +475,7 @@ test('the banner says when the automatic backup stopped working, with no button 
       auto: { enabled: true, failed: 'backup', failedAt: new Date().toISOString(), offsiteAt: null },
     },
   }));
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await expect(page.getByTestId('backup-reminder-banner'))
     .toHaveText('The automatic backup did not work. Open Settings on a computer to see why.');
   await expect(page.getByRole('button', { name: 'Back up now', exact: true })).toHaveCount(0);
@@ -487,7 +488,7 @@ test('aborting the status poll surfaces the disconnected banner', async ({ page,
   // Fail every status poll; the remote flips to disconnected after 3 failures
   // (~10s at the 5s poll cadence).
   await page.route('**/api/display/status**', (route) => route.abort());
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   // The banner blames the hub connection, never a display (that is the hero's
   // job). Next's route announcer is a second role="alert", so match the text.
@@ -504,7 +505,7 @@ test('the disconnected banner clears once the status poll recovers', async ({ pa
   // back to true, hiding the banner.
   let blocked = true;
   await page.route('**/api/display/status**', (route) => (blocked ? route.abort() : route.continue()));
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await expect(page.getByTestId('connection-banner')).toBeVisible({ timeout: 20000 });
 
   blocked = false;

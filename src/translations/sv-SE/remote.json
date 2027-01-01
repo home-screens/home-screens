@@ -31,7 +31,9 @@
     "meals": "Måltider",
     "photos": "Foton",
     "timers": "Timrar",
-    "notes": "Lappar"
+    "notes": "Lappar",
+    "today": "I dag",
+    "more": "Mer"
   },
   "statusBar": {
     "title": "Fjärrkontroll",
@@ -1747,5 +1749,48 @@
         "other": "{count} teckningar gick inte att hitta och kom inte med."
       }
     }
+  },
+  "today": {
+    "title": "I dag",
+    "tomorrow": "I morgon",
+    "whichDay": "Vilken dag",
+    "control": "Styr väggen",
+    "calendar": "Kalender",
+    "openCalendar": "Öppna kalender",
+    "dinner": "Middag",
+    "openMeals": "Öppna måltider",
+    "chores": "Sysslor",
+    "openChores": "Öppna sysslor",
+    "due": "Ska göras",
+    "openLists": "Öppna listor",
+    "over": "Slut",
+    "nothingToday": "Inget händer i dag",
+    "nothingTomorrow": "Inget händer i morgon",
+    "nothingRead": "Inget händer i de kalendrar vi kunde läsa",
+    "calendarUnread": "Kalendrarna kunde inte läsas just nu.",
+    "couldNotRead": "{name} kunde inte läsas.",
+    "couldNotReadOne": "En av kalendrarna kunde inte läsas.",
+    "lastReadAt": "Senast läst kl. {time}.",
+    "startCooking": "Börja laga mat kl. {time}",
+    "noDinner": "Ingen middag planerad.",
+    "planOne": "Planera en",
+    "choresLeft": "{count} kvar",
+    "allDone": "Allt klart",
+    "everybodyDone": "Alla är klara med sina sysslor",
+    "dueToday": "I dag",
+    "dueTomorrow": "I morgon",
+    "dueSince": "Sedan {day}",
+    "andMore": "Och {count} till",
+    "partUnread": "Det här kunde inte läsas just nu.",
+    "loadFailed": "Dagen kunde inte läsas in. Kontrollera att Home Screens är på och försök igen.",
+    "emptyTitle": "Inget här än",
+    "emptyBody": "Lägg till en kalender, planera en middag eller ge en uppgift en dag, så visas det här."
+  },
+  "more": {
+    "tonight": "I kväll: {meal}",
+    "nothingTonight": "Inget planerat i kväll",
+    "onTheBoard": "{count} på tavlan",
+    "boardEmpty": "Inget på tavlan",
+    "noTimer": "Ingen är igång"
   }
 }

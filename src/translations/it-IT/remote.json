@@ -31,7 +31,9 @@
     "meals": "Pasti",
     "photos": "Foto",
     "timers": "Timer",
-    "notes": "Note"
+    "notes": "Note",
+    "today": "Oggi",
+    "more": "Altro"
   },
   "statusBar": {
     "title": "Telecomando",
@@ -1747,5 +1749,48 @@
         "other": "{count} disegni non sono stati trovati e sono rimasti fuori."
       }
     }
+  },
+  "today": {
+    "title": "Oggi",
+    "tomorrow": "Domani",
+    "whichDay": "Quale giorno",
+    "control": "Controlla la parete",
+    "calendar": "Calendario",
+    "openCalendar": "Apri calendario",
+    "dinner": "Cena",
+    "openMeals": "Apri pasti",
+    "chores": "Faccende",
+    "openChores": "Apri faccende",
+    "due": "Da fare",
+    "openLists": "Apri liste",
+    "over": "Finito",
+    "nothingToday": "Niente in programma oggi",
+    "nothingTomorrow": "Niente in programma domani",
+    "nothingRead": "Niente in programma nei calendari che siamo riusciti a leggere",
+    "calendarUnread": "Non è stato possibile leggere i calendari in questo momento.",
+    "couldNotRead": "Non è stato possibile leggere {name}.",
+    "couldNotReadOne": "Non è stato possibile leggere uno dei calendari.",
+    "lastReadAt": "Ultima lettura alle {time}.",
+    "startCooking": "Inizia a cucinare alle {time}",
+    "noDinner": "Nessuna cena in programma.",
+    "planOne": "Programmane una",
+    "choresLeft": "Ancora {count}",
+    "allDone": "Tutto fatto",
+    "everybodyDone": "Tutti hanno finito le faccende",
+    "dueToday": "Oggi",
+    "dueTomorrow": "Domani",
+    "dueSince": "Da {day}",
+    "andMore": "E altri {count}",
+    "partUnread": "Non è stato possibile leggerlo in questo momento.",
+    "loadFailed": "Non è stato possibile caricare la giornata. Controlla che Home Screens sia acceso e riprova.",
+    "emptyTitle": "Qui non c'è ancora niente",
+    "emptyBody": "Aggiungi un calendario, programma una cena o dai un giorno a una cosa da fare, e comparirà qui."
+  },
+  "more": {
+    "tonight": "Stasera: {meal}",
+    "nothingTonight": "Niente in programma stasera",
+    "onTheBoard": "{count} in bacheca",
+    "boardEmpty": "Niente in bacheca",
+    "noTimer": "Nessuno in corso"
   }
 }

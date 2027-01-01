@@ -41,7 +41,7 @@ test.beforeEach(async ({ request }) => {
 
 test('system stats render from GET /api/system/stats', async ({ page }) => {
   await stubStats(page);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // The uptime row renders the stubbed value. The name on the network is not on the phone.
@@ -67,7 +67,7 @@ test('a restart an update still needs is offered above Power and asks like Resta
     return route.fulfill({ json: { ok: true } });
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
   const notice = page.getByTestId('remote-restart-needed');
   await expect(notice.getByText('Restart to finish the update')).toBeVisible();
@@ -91,7 +91,7 @@ test('a restart an update still needs is offered above Power and asks like Resta
 test('the remote goes along with the phone until somebody picks', async ({ page }) => {
   const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   expect(await theme()).toBe('light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(theme).toBe('dark');
@@ -102,13 +102,13 @@ test('the remote goes along with the phone until somebody picks', async ({ page 
   expect(await theme()).toBe('dark');
   // What somebody picked stays, whatever the phone does.
   await page.evaluate(() => localStorage.setItem('hs-theme-remote', 'dark'));
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   expect(await theme()).toBe('dark');
 });
 
 test('theme toggle applies data-theme and persists across reload', async ({ page }) => {
   await stubStats(page);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // Switch to Light: setThemeChoice writes localStorage + sets data-theme.
@@ -131,7 +131,7 @@ test('theme toggle applies data-theme and persists across reload', async ({ page
 
 test('backup downloads a bundle file with sane name and content', async ({ page }) => {
   await stubStats(page);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // Let the real GET /api/backup serve so we exercise the actual bundle build.
@@ -160,7 +160,7 @@ test('the Pictures row cycles the remembered choice and shows its size', async (
   const folder = `e2e-sheet-${Date.now().toString(36)}`;
   await seedImage(request, folder, 'a.png');
   try {
-    await page.goto('/remote');
+    await page.goto('/remote?tab=control');
     await openSheet(page);
     const row = page.getByTestId('remote-backup-pictures');
     await expect(row).toContainText('Only the ones on screen');
@@ -193,7 +193,7 @@ test('restore-from-file happy path POSTs the bundle to /api/backup', async ({ pa
     return route.fallback();
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // Build a valid bundle in-test and feed it to the hidden file input.
@@ -237,7 +237,7 @@ test('malformed backup file is rejected with a friendly message', async ({ page 
     return route.fallback();
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // Valid JSON but not a backup bundle (no _type, no screens/settings).
@@ -265,7 +265,7 @@ test('restart-service confirms then POSTs to /api/system/power (reboot untouched
     return route.fulfill({ json: { ok: true, message: 'Service restart scheduled' } });
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // The row opens a confirm sheet that says what to expect; Cancel is inert.
@@ -300,7 +300,7 @@ test('reboot asks first and is never sent from a cancelled sheet', async ({ page
     return route.fulfill({ json: { ok: true } });
   });
 
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
   // The reboot control is present; it maps to a real `sudo reboot`, so the
   // only tap made here is the one that backs out.
@@ -314,7 +314,7 @@ test('reboot asks first and is never sent from a cancelled sheet', async ({ page
 test('Add another grown-up\'s phone shows one code at a time, and no Sign out while there is no password', async ({ page, baseURL }) => {
   await stubStats(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openSheet(page);
 
   // Nothing to sign out of on a hub with no password.

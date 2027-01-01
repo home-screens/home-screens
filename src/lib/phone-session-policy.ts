@@ -120,6 +120,9 @@ export const PHONE_SESSION_ROUTES: readonly SessionRoute[] = [
   { methods: ['GET', 'POST'], path: '/api/calendar/hidden', keeps: 'events hidden from the walls.' },
   { methods: ['DELETE'], path: '/api/calendar/hidden/:id' },
 
+  // The Today page: the whole day in one answer.
+  { methods: GET, path: '/api/today' },
+
   // Notes.
   { methods: ['GET', 'POST'], path: '/api/notes', keeps: FAMILY_DATA },
   { methods: ['PATCH', 'DELETE'], path: '/api/notes/:id', keeps: FAMILY_DATA },

@@ -45,7 +45,7 @@ const DAYS_AHEAD = 6;
 const MAX_EVENTS_AHEAD = 4;
 
 /** `work`, or `late()` when it is not done in time. The work goes on and warms the cache for the next ask. */
-async function inTime<T>(work: Promise<T>, late: () => T): Promise<T> {
+export async function inTime<T>(work: Promise<T>, late: () => T): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   const limit = new Promise<T>((resolve, reject) => {
     timer = setTimeout(() => {
@@ -57,7 +57,7 @@ async function inTime<T>(work: Promise<T>, late: () => T): Promise<T> {
   return Promise.race([work, limit]).finally(() => clearTimeout(timer));
 }
 
-const tooSlow = (): never => { throw new Error('It took too long to answer.'); };
+export const tooSlow = (): never => { throw new Error('It took too long to answer.'); };
 
 // ── Events ──
 
@@ -86,11 +86,14 @@ export function eventsForPhones(events: readonly CalendarEvent[], now: Date, tim
   };
 }
 
-async function readEvents(): Promise<readonly CalendarEvent[]> {
+/**
+ * What the calendars say, from what the walls last read where that is fresh,
+ * with how each calendar answered. Null for a household with no calendars.
+ */
+export async function readCalendarsForPhones(): Promise<Pick<CalendarPayload, 'events' | 'sourceStatus'> | null> {
   const asked = await prepareCalendarRead();
   const { calendarIds, icalSources, icloudSources, holidayCountry } = asked;
-  // No calendars at all is a household with nothing on, not one we cannot read.
-  if (!calendarIds.length && !icalSources.length && !icloudSources.length && !holidayCountry) return [];
+  if (!calendarIds.length && !icalSources.length && !icloudSources.length && !holidayCountry) return null;
   const key = calendarCacheKey(asked);
   const read = async (): Promise<CalendarPayload> => {
     const held = calendarReads.held(key);
@@ -99,7 +102,14 @@ async function readEvents(): Promise<readonly CalendarEvent[]> {
     if ('data' in answer) return answer.data;
     throw new Error('No calendar answered.');
   };
-  const { events, sourceStatus } = await inTime(read(), () => calendarReads.cache.getStale(key) ?? tooSlow());
+  return inTime(read(), () => calendarReads.cache.getStale(key) ?? tooSlow());
+}
+
+async function readEvents(): Promise<readonly CalendarEvent[]> {
+  const calendars = await readCalendarsForPhones();
+  // No calendars at all is a household with nothing on, not one we cannot read.
+  if (!calendars) return [];
+  const { events, sourceStatus } = calendars;
   // Nothing to show and a calendar not answering is "not known", not "nothing on".
   if (events.length === 0 && sourceStatus.some((source) => !source.ok)) throw new Error('A calendar did not answer.');
   return events;
@@ -108,7 +118,7 @@ async function readEvents(): Promise<readonly CalendarEvent[]> {
 // ── Dinner ──
 
 /** Finds the dinner of any day around now. Null when this household plans none. */
-async function readDinners(timezone: string) {
+export async function readDinners(timezone: string) {
   const data = await readMealData();
   const { settings } = data;
   if (!settings.enabledSlots.includes('dinner')) return null;
@@ -166,7 +176,7 @@ export async function dinnerPhoto(mark: string, now = new Date()): Promise<Uint8
 
 // ── The family: chores and what is being asked for ──
 
-async function readFamilyPart(date: string) {
+export async function readFamilyPart(date: string) {
   // One look under the family lock, so nobody is counted who was just removed.
   const [family, chores, completions, rewards] = await withFamilyData(() => (
     Promise.all([readFamilyData(), readChoreData(), readCompletions(), readRewardData()])

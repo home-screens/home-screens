@@ -40,7 +40,9 @@ Until you set one, anyone on your Wi-Fi can open the family remote and the edito
 
 ## The family remote
 
-Eight tabs along the bottom: **Control**, **Timers**, **Chores**, **Lists**, **Calendar**, **Notes**, **Meals** and **Photos**. Chores, Notes, Meals and Photos come alive once the matching module is on a screen; until then they explain what to add. Calendar and Lists work from the start: a list made on the phone says **Only on phones** until a To-Do List module shows it.
+The remote opens on **Today**: the whole day in one look. What is on the calendars (what is already over stays, faded), tonight's dinner and when to start cooking, the chores each person still has to do, and the to-dos that are due, which you can tick off right there. A calendar that could not be read is named, so "nothing on" is never a guess. Each part has a link into its own tab, the switch at the top shows **Tomorrow** the same way, and the button beside the title opens Control.
+
+Five tabs along the bottom: **Today**, **Calendar**, **Chores**, **Lists** and **More**. More holds **Meals**, **Notes**, **Timers**, **Photos** and **Control** as large tiles, each with a line saying what is going on in it, and carries a dot while a timer is running or somebody is waiting to hear about a reward. A wide window (a laptop, a tablet on its side) lists all nine down the left side instead. Chores, Notes, Meals and Photos come alive once the matching module is on a screen; until then they explain what to add. Calendar and Lists work from the start: a list made on the phone says **Only on phones** until a To-Do List module shows it.
 
 ### Control the wall
 

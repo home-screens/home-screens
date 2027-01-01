@@ -5,6 +5,7 @@ import { localDate } from '../helpers/dates';
 import { baseConfig, makeScreen, textModule } from '../helpers/config-fixtures';
 import { drainCommands } from '../helpers/display';
 import { buildModuleInstance } from '../helpers/module-fixtures';
+import { openTab } from '../helpers/remote';
 import {
   connectFakeMealie,
   disconnectFakeMealie,
@@ -42,8 +43,8 @@ test.afterEach(async ({ request }) => {
 });
 
 async function openLibrary(page: Page) {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Library', exact: true }).click();
 }
 
@@ -125,9 +126,9 @@ test('saved meals with a recipe get the wall button, and a wall picked at the to
   await expect(page.getByText('Tap a meal to change it, or the screen button to show it on the wall.')).toBeVisible();
 
   // Pick the kitchen at the top of the remote, then send it: no question asked.
-  await page.getByRole('button', { name: 'Control', exact: true }).click();
+  await openTab(page, 'Control');
   await page.getByRole('button', { name: 'Kitchen', exact: true }).click();
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await openTab(page, 'Meals');
   const sent = page.waitForRequest((r) => r.url().endsWith('/api/display/show-recipe') && r.method() === 'POST');
   await page.getByTestId('library-card').filter({ hasText: SOUP.name }).getByRole('button', { name: `Show ${SOUP.name} on the wall` }).click();
   expect((await sent).postDataJSON()).toEqual({ mealId: SOUP.id, displayId: 'kitchen' });
@@ -198,8 +199,8 @@ test("the planned meal's sheet sends its main dish's recipe", async ({ page, req
       { date: localDate(0), slot: 'breakfast', mealId: TOAST.id },
     ],
   });
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
 
   // Toast has no recipe: its sheet has no wall button.
   await page.getByTestId('meals-week-row').filter({ hasText: TOAST.name }).first().click();

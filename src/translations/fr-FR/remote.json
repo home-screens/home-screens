@@ -31,7 +31,9 @@
     "meals": "Repas",
     "photos": "Photos",
     "timers": "Minuteurs",
-    "notes": "Notes"
+    "notes": "Notes",
+    "today": "Aujourd'hui",
+    "more": "Plus"
   },
   "statusBar": {
     "title": "Télécommande",
@@ -1747,5 +1749,48 @@
         "other": "{count} dessins sont introuvables et n'ont pas été inclus."
       }
     }
+  },
+  "today": {
+    "title": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "whichDay": "Quel jour",
+    "control": "Commander le mur",
+    "calendar": "Calendrier",
+    "openCalendar": "Ouvrir le calendrier",
+    "dinner": "Dîner",
+    "openMeals": "Ouvrir les repas",
+    "chores": "Tâches",
+    "openChores": "Ouvrir les tâches",
+    "due": "À faire",
+    "openLists": "Ouvrir les listes",
+    "over": "Terminé",
+    "nothingToday": "Rien de prévu aujourd'hui",
+    "nothingTomorrow": "Rien de prévu demain",
+    "nothingRead": "Rien de prévu dans les calendriers que nous avons pu lire",
+    "calendarUnread": "Impossible de lire les calendriers pour le moment.",
+    "couldNotRead": "Impossible de lire {name}.",
+    "couldNotReadOne": "Impossible de lire l'un des calendriers.",
+    "lastReadAt": "Dernière lecture à {time}.",
+    "startCooking": "Commencer à cuisiner à {time}",
+    "noDinner": "Aucun dîner prévu.",
+    "planOne": "En prévoir un",
+    "choresLeft": "Encore {count}",
+    "allDone": "Tout est fait",
+    "everybodyDone": "Tout le monde a fini ses tâches",
+    "dueToday": "Aujourd'hui",
+    "dueTomorrow": "Demain",
+    "dueSince": "Depuis {day}",
+    "andMore": "Et {count} de plus",
+    "partUnread": "Impossible de lire ceci pour le moment.",
+    "loadFailed": "Impossible de charger la journée. Vérifiez que Home Screens est allumé, puis réessayez.",
+    "emptyTitle": "Rien ici pour l'instant",
+    "emptyBody": "Ajoutez un calendrier, prévoyez un dîner ou donnez un jour à une chose à faire, et cela s'affiche ici."
+  },
+  "more": {
+    "tonight": "Ce soir : {meal}",
+    "nothingTonight": "Rien de prévu ce soir",
+    "onTheBoard": "{count} sur le tableau",
+    "boardEmpty": "Rien sur le tableau",
+    "noTimer": "Aucun en cours"
   }
 }

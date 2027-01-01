@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures';
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { postHeartbeat, putConfig, startQuickTimer } from '../helpers/api';
-import { confirmSheet } from '../helpers/remote';
+import { confirmSheet, openTab } from '../helpers/remote';
 import { baseConfig } from '../helpers/config-fixtures';
 import type { MaterializedTimerSession, Routine } from '@/types/timers';
 
@@ -63,8 +63,8 @@ async function startRoutine(request: APIRequestContext, routineId: string): Prom
 }
 
 async function openTimers(page: Page): Promise<void> {
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Timers' }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Timers');
   await expect(page.getByRole('heading', { name: 'Timers' })).toBeVisible();
 }
 

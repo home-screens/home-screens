@@ -6,6 +6,7 @@ import { buildModuleInstance } from '../helpers/module-fixtures';
 import { localDate } from '../helpers/dates';
 import { SETTLE_MS } from '../helpers/timing';
 import { DOUBLE_TAP_MS } from '@/lib/sheet-tap-guard';
+import { openTab } from '../helpers/remote';
 import {
   connectFakeMealie,
   defaultFakeEntries,
@@ -28,7 +29,7 @@ import {
 let mealie: FakeMealie | null = null;
 
 async function openMeals(page: Page) {
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await openTab(page, 'Meals');
 }
 
 test.beforeEach(async ({ request }) => {
@@ -45,7 +46,7 @@ test.afterEach(async ({ request }) => {
 test('the week from Mealie shows its courses, and a typed dessert lands in Mealie as a note', async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
 
   // A plain label, not a link to Mealie (a child would land on its sign-in).
@@ -72,7 +73,7 @@ test("meals Mealie holds for the week with no day chosen sit beside today, open 
   if (new Date().getDay() === 0) {
     await request.put('/api/meals/data', { data: { settings: { enabledSlots: ['breakfast', 'lunch', 'dinner'], weekStartDay: 'monday', defaultSlotTimes: { dinner: '18:00' }, planSource: 'mealie' } } });
   }
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
 
   const card = page.getByTestId('meals-week-meals');
@@ -104,7 +105,7 @@ test("meals Mealie holds for the week with no day chosen sit beside today, open 
 });
 
 async function openGrocery(page: Page) {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Grocery', exact: true }).click();
 }
@@ -215,7 +216,7 @@ test("this week's meals go on the list from one review, and Undo takes them back
 test("a meal's sheet puts its ingredients on the list, with Undo, and says when they are already there", async ({ page, request }) => {
   mealie = await startFakeMealie(defaultFakeEntries().filter((e) => e.date === localDate(0)));
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   const groceries = () => mealie!.shoppingLists.find((l) => l.id === FAKE_GROCERIES_ID)!;
   const pancakes = FAKE_RECIPES.find((r) => r.slug === 'blueberry-pancakes')!.id;
@@ -335,8 +336,8 @@ test('the dishes in the meal sheet stay put when the grocery line arrives late',
     await new Promise((done) => setTimeout(done, 500));
     await route.continue();
   });
-  await page.goto('/remote');
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await page.goto('/remote?tab=control');
+  await openTab(page, 'Meals');
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
   await page.getByRole('button', { name: /Change Harvest Chili/ }).first().click();
 
@@ -359,8 +360,8 @@ test.describe('on a touch phone', () => {
         if (route.request().method() !== 'GET') await new Promise((done) => setTimeout(done, delay));
         await route.continue();
       });
-      await page.goto('/remote');
-      await page.getByRole('button', { name: 'Meals', exact: true }).tap();
+      await page.goto('/remote?tab=control');
+      await openTab(page, 'Meals');
       await page.getByRole('tab', { name: 'Plan', exact: true }).tap();
       await page.getByRole('button', { name: /Change Harvest Chili/ }).first().tap();
 
@@ -382,7 +383,7 @@ test.describe('on a touch phone', () => {
 test('Suggest asks first, fills only the empty dinners in Mealie, and Undo takes them back', async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
   await expect(page.getByText('Harvest Chili').first()).toBeVisible();
@@ -410,7 +411,7 @@ test('Suggest asks first, fills only the empty dinners in Mealie, and Undo takes
 test('Undo after Suggest leaves alone a dinner that took over the number of one it added', async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
   await expect(page.getByText('Harvest Chili').first()).toBeVisible();
@@ -440,7 +441,7 @@ test('a family without Mealie adds a side from its own meals', async ({ page, re
     ],
     plan: [{ date: localDate(0), slot: 'dinner', mealId: 'tacos' }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
   await page.getByRole('button', { name: /Change Tacos/ }).first().click();
@@ -459,7 +460,7 @@ test('a family without Mealie adds a side from its own meals', async ({ page, re
 test("the Library's cookbook chips show only that cookbook's recipes", async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library', exact: true }).click();
 
@@ -480,7 +481,7 @@ test('the Library gets its cookbook and category chips and its count back once M
   const down = await startFakeMealie();
   await connectFakeMealie(request, down);
   await down.close();
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library', exact: true }).click();
   const library = page.getByTestId('mealie-library');
@@ -502,7 +503,7 @@ test('the Library gets its cookbook and category chips and its count back once M
 test("the picker's cookbook chips narrow the recipes to pick from", async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
   await page.getByRole('button', { name: /Change Harvest Chili/ }).first().click();
@@ -519,7 +520,7 @@ test("the picker's cookbook chips narrow the recipes to pick from", async ({ pag
 test("the Library's hearts save to Mealie's favorites, and one taken off on Favorites waits for the list to load again", async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library', exact: true }).click();
   const library = page.getByTestId('mealie-library');
@@ -557,7 +558,7 @@ test("the Library's hearts save to Mealie's favorites, and one taken off on Favo
 test("a heart Mealie does not take goes back, and the tab says why", async ({ page, request }) => {
   mealie = await startFakeMealie();
   await connectFakeMealie(request, mealie);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library', exact: true }).click();
   const heart = page.getByTestId('mealie-library-card').filter({ hasText: 'Harvest Chili' }).getByTestId('mealie-library-heart');

@@ -3,7 +3,7 @@ import { localDate } from '../helpers/dates';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { putConfig, seedMeals } from '../helpers/api';
 import { clearTypedMeals } from '../helpers/meals';
-import { confirmSheet } from '../helpers/remote';
+import { confirmSheet, openTab } from '../helpers/remote';
 import { baseConfig, makeScreen } from '../helpers/config-fixtures';
 import { buildModuleInstance } from '../helpers/module-fixtures';
 
@@ -62,7 +62,7 @@ async function groceryTicks(request: APIRequestContext, week: string): Promise<s
 }
 
 async function openMeals(page: Page) {
-  await page.getByRole('button', { name: 'Meals', exact: true }).click();
+  await openTab(page, 'Meals');
 }
 
 test.beforeEach(async ({ request }) => {
@@ -79,7 +79,7 @@ test('adding a saved meal round-trips to meals.json', async ({ page, request }) 
   // assertion sees only what this test adds. (The empty-overwrite guard blocks an
   // empty payload over existing data otherwise.)
   await seedMeals(request, { savedMeals: [], plan: [], force: true });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library' }).click();
 
@@ -100,7 +100,7 @@ test('assigning a saved meal to a dinner slot round-trips', async ({ page, reque
     savedMeals: [{ id: 'meal-1', name: 'Spaghetti Night', emoji: '🍝', prepTime: 25 }],
     plan: [],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
 
@@ -121,7 +121,7 @@ test('assigning a saved meal to a dinner slot round-trips', async ({ page, reque
 
 test('changing the week start day round-trips', async ({ page, request }) => {
   await seedMeals(request, { savedMeals: [], plan: [], force: true }); // defaults to sunday
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
 
   await page.getByRole('button', { name: 'Open meal settings' }).click();
@@ -138,7 +138,7 @@ test('changing the week start day round-trips', async ({ page, request }) => {
 test('the grocery list is generated from planned meals and check-off round-trips', async ({ page, request }) => {
   await seedMeals(request, { ...mealWithIngredients(), groceryChecked: {} });
   const week = await groceryWeekKey(request);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Grocery' }).click();
 
@@ -167,7 +167,7 @@ test('a grocery tick stays on the week it was made on', async ({ page, request }
   });
   const thisWeek = await groceryWeekKey(request);
   const nextWeek = await groceryWeekKey(request, 7);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Grocery' }).click();
 
@@ -187,7 +187,7 @@ test('unchecking a grocery item round-trips', async ({ page, request }) => {
   // Seed the same planned meal but with Tortillas already checked off this week.
   const week = await groceryWeekKey(request);
   await seedMeals(request, { ...mealWithIngredients(), groceryChecked: { [week]: ['tortillas'] } });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Grocery' }).click();
 
@@ -204,7 +204,7 @@ test('the grocery list groups items by ingredient category', async ({ page, requ
   // meat), and generateGroceryList buckets by that field, so two labelled groups
   // render. Reset groceryChecked so a prior test's checks don't leak in.
   await seedMeals(request, { ...mealWithIngredients(), groceryChecked: {} });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Grocery' }).click();
 
@@ -224,7 +224,7 @@ test('editing a saved meal round-trips to meals.json', async ({ page, request })
     savedMeals: [{ id: 'meal-edit', name: 'Taco Tuesday', emoji: '🌮' }],
     plan: [],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library' }).click();
 
@@ -248,7 +248,7 @@ test('deleting a saved meal removes it and clears its planned slots', async ({ p
     ],
     plan: [{ slot: 'dinner', mealId: 'meal-del', date: localDate(0) }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library' }).click();
 
@@ -280,7 +280,7 @@ test('removing a planned meal from a slot round-trips', async ({ page, request }
     savedMeals: [{ id: 'meal-1', name: 'Spaghetti Night', emoji: '🍝' }],
     plan: [{ slot: 'dinner', mealId: 'meal-1', date: localDate(0) }],
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
 
@@ -318,7 +318,7 @@ test('week navigation shows the plan slice for the viewed week', async ({ page, 
     ],
     settings: { weekStartDay: 'sunday' },
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
 
@@ -351,7 +351,7 @@ test('a plan edit leaves a meal added elsewhere alone', async ({ page, request }
     plan: [],
     force: true,
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
 
@@ -388,7 +388,7 @@ test('a slot planned from an older copy lands next to what another phone planned
     plan: [],
     force: true,
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
 
@@ -413,7 +413,7 @@ test('a library edit leaves a meal planned elsewhere alone', async ({ page, requ
     plan: [],
     force: true,
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Library' }).click();
 
@@ -439,7 +439,7 @@ test('a library edit leaves a meal planned elsewhere alone', async ({ page, requ
 test('meals typed before are one tap in the picker, and Edit takes one off the list with Undo', async ({ page, request, sandboxDir }) => {
   await seedMeals(request, { savedMeals: [], plan: [] });
   clearTypedMeals(sandboxDir);
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await openMeals(page);
   await page.getByRole('tab', { name: 'Plan', exact: true }).click();
   await page.getByRole('button', { name: /Plan Dinner for/ }).first().click();

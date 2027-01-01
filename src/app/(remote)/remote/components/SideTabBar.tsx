@@ -6,9 +6,9 @@ import { REMOTE_TABS } from './remote-tabs';
 import { SIDE_TABS_WIDTH } from './remote-tab-layout';
 
 /**
- * The tabs on a wide window (a laptop, a tablet on its side): the same eight
- * as `BottomTabBar`, down the left edge with each word beside its icon, which
- * leaves the bottom edge to the page. Hidden below 1024px, where the bottom
+ * The tabs on a wide window (a laptop, a tablet on its side): every one, down
+ * the left edge with each word beside its icon, which leaves the bottom edge
+ * to the page. There is room for all of them here, so nothing is behind More. Hidden below 1024px, where the bottom
  * bar takes over. Rows are 44px so a finger on a tablet still fits.
  */
 export default function SideTabBar({ activeTab, onChange }: {

@@ -131,7 +131,7 @@ test('a quick second tap after Let it go does not tick the chore that slides up'
 });
 
 test('the household setting lifts the grab limit', async ({ page }) => {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('tab', { name: 'Manage', exact: true }).click();
   await page.getByTestId('open-chore-settings').click();
@@ -162,7 +162,7 @@ test('a slow check that read the old rules does not undo a save', async ({ page 
     await released;
     await route.fulfill({ response: old });
   });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await expect.poll(() => held).toBe(true);
   await page.getByRole('tab', { name: 'Manage', exact: true }).click();
@@ -178,7 +178,7 @@ test('a slow check that read the old rules does not undo a save', async ({ page 
 });
 
 test('a grown-up marks a chore not today and it leaves the count', async ({ page, request }) => {
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('button', { name: 'Bram', exact: true }).click();
   await expect(page.getByText('0 of 1 done')).toBeVisible();
@@ -239,7 +239,7 @@ test('a put-back chore done yesterday waits for a grown-up, who puts it back fro
   await expect(page.getByTestId('bonus-row-bk-garage')).toHaveCount(0);
 
   // Grown-ups: shown as done, with the button that reopens it.
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   await page.getByRole('button', { name: 'Chores', exact: true }).click();
   await page.getByRole('button', { name: 'Bram', exact: true }).click();
   await expect(page.getByTestId('bonus-row-bk-garage')).toContainText('Ada did it');

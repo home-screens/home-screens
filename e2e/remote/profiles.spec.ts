@@ -21,7 +21,7 @@ function profileConfig(activeProfile?: string): ScreenConfiguration {
 
 test('the profile switcher activates a profile and persists it to config', async ({ page, request }) => {
   await putConfig(request, profileConfig());
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   await expect(page.getByRole('button', { name: 'Morning' })).toBeVisible();
   await page.getByRole('button', { name: 'Evening' }).click();
@@ -37,7 +37,7 @@ test('the switcher offers All screens, never toggles off silently, and says what
   // the last one in memory across tests in this worker. Another spec's
   // heartbeat (activeProfile null by default) would press All screens here.
   await postHeartbeat(request, { activeProfile: 'p1' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
 
   // Scoped to the switcher: the confirmation toast is a button too, and its
   // text names the profile.
@@ -66,7 +66,7 @@ test('a heartbeat reporting no profile beats the page-load profile', async ({ pa
   // the switcher must show All screens and let Morning be picked again.
   await putConfig(request, profileConfig('p1'));
   await postHeartbeat(request, { activeProfile: 'p1' });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   const chips = page.getByTestId('profile-switcher');
   await expect(chips.getByRole('button', { name: /Morning/ })).toHaveAttribute('aria-pressed', 'true');
 
@@ -85,7 +85,7 @@ test('a scheduled profile is shown as running, and a pick waits for it', async (
   // schedule overrode.
   await putConfig(request, profileConfig('p2'));
   await postHeartbeat(request, { activeProfile: 'p1', profileScheduled: true });
-  await page.goto('/remote');
+  await page.goto('/remote?tab=control');
   const chips = page.getByTestId('profile-switcher');
   await expect(chips.getByRole('button', { name: /Morning/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('profile-scheduled-note'))

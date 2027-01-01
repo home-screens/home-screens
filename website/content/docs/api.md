@@ -1531,6 +1531,23 @@ The services that are set up but not working right now, which **Settings > API k
 ---
 
 <!-- unreleased: phone app -->
+## Today
+
+### GET /api/today
+
+One whole day in one answer, for the Today page of the phone pages. `?day=tomorrow` answers for the day after; anything else is today.
+
+**Response:** `{ at, day, date, timeZone, calendar, dinner, chores, due }`, and `missing` naming any part that could not be read.
+
+| Field | Meaning |
+|---|---|
+| `calendar` | `{ events, out, unread }`, or `null` for a household with no calendars. Each event is `{ id, title, start, end, allDay, color, place, person, kind, age }`, with those already over still in. `out` names each calendar that did not answer as `{ name, lastReadAt }`. `unread` is true when no calendar answered and there is nothing to show. |
+| `dinner` | `{ meal }`, or `null` where no meals are planned at all. `meal` is `{ name, emoji, startCookingAt }`, or `null` for a night with nothing planned. |
+| `chores` | Each person who owes a chore as `{ id, name, emoji, color, done, owed }`. `null` when nobody does, and always for tomorrow. |
+| `due` | `{ items, more }`. Each item is `{ id, listId, listName, text, dueDate, late }`: what is due that day, and for today also what was due before and is not done. `more` counts those past the first 12. |
+
+`?part=more` gives the small answer the tab bar asks for every minute instead: `{ dinner, notes, timer, rewardsWaiting }`.
+
 ## Phone app
 
 The Home Screens app signs in once, with the password or through the family's account, and then holds a key of its own, sent as `Authorization: Bearer hsp_<id>_<secret>`. The key works in that header only, never in the address, and only on the `/api/phone` routes below. Changing the password, turning it off, **Sign everyone out** and removing the phone under **Settings > Security** all end it at once. A key that is not good any more gets `401` with `"code": "phone.unknown"`. After 10 wrong keys in 15 minutes from one address, more wrong ones get `429` with a `Retry-After` header.

@@ -31,7 +31,9 @@
     "meals": "Måltider",
     "photos": "Bilder",
     "timers": "Timere",
-    "notes": "Notater"
+    "notes": "Notater",
+    "today": "I dag",
+    "more": "Mer"
   },
   "statusBar": {
     "title": "Fjernkontroll",
@@ -1747,5 +1749,48 @@
         "other": "{count} tegninger ble ikke funnet og er utelatt."
       }
     }
+  },
+  "today": {
+    "title": "I dag",
+    "tomorrow": "I morgen",
+    "whichDay": "Hvilken dag",
+    "control": "Styr veggen",
+    "calendar": "Kalender",
+    "openCalendar": "Åpne kalender",
+    "dinner": "Middag",
+    "openMeals": "Åpne måltider",
+    "chores": "Plikter",
+    "openChores": "Åpne plikter",
+    "due": "Skal gjøres",
+    "openLists": "Åpne lister",
+    "over": "Ferdig",
+    "nothingToday": "Det skjer ingenting i dag",
+    "nothingTomorrow": "Det skjer ingenting i morgen",
+    "nothingRead": "Det skjer ingenting i kalenderne vi klarte å lese",
+    "calendarUnread": "Kalenderne kunne ikke leses akkurat nå.",
+    "couldNotRead": "{name} kunne ikke leses.",
+    "couldNotReadOne": "En av kalenderne kunne ikke leses.",
+    "lastReadAt": "Sist lest kl. {time}.",
+    "startCooking": "Begynn å lage mat kl. {time}",
+    "noDinner": "Ingen middag planlagt.",
+    "planOne": "Planlegg en",
+    "choresLeft": "{count} igjen",
+    "allDone": "Alt er gjort",
+    "everybodyDone": "Alle er ferdige med pliktene sine",
+    "dueToday": "I dag",
+    "dueTomorrow": "I morgen",
+    "dueSince": "Siden {day}",
+    "andMore": "Og {count} til",
+    "partUnread": "Dette kunne ikke leses akkurat nå.",
+    "loadFailed": "Dagen kunne ikke lastes. Sjekk at Home Screens er på, og prøv igjen.",
+    "emptyTitle": "Ingenting her ennå",
+    "emptyBody": "Legg til en kalender, planlegg en middag eller gi et gjøremål en dag, så vises det her."
+  },
+  "more": {
+    "tonight": "I kveld: {meal}",
+    "nothingTonight": "Ingenting planlagt i kveld",
+    "onTheBoard": "{count} på tavlen",
+    "boardEmpty": "Ingenting på tavlen",
+    "noTimer": "Ingen går"
   }
 }

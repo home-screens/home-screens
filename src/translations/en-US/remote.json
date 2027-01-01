@@ -31,7 +31,9 @@
     "meals": "Meals",
     "photos": "Photos",
     "timers": "Timers",
-    "notes": "Notes"
+    "notes": "Notes",
+    "today": "Today",
+    "more": "More"
   },
   "statusBar": {
     "title": "Remote",
@@ -1747,5 +1749,48 @@
         "other": "{count} drawings could not be found and were left out."
       }
     }
+  },
+  "today": {
+    "title": "Today",
+    "tomorrow": "Tomorrow",
+    "whichDay": "Which day",
+    "control": "Control the wall",
+    "calendar": "Calendar",
+    "openCalendar": "Open calendar",
+    "dinner": "Dinner",
+    "openMeals": "Open meals",
+    "chores": "Chores",
+    "openChores": "Open chores",
+    "due": "Due",
+    "openLists": "Open lists",
+    "over": "Over",
+    "nothingToday": "Nothing on today",
+    "nothingTomorrow": "Nothing on tomorrow",
+    "nothingRead": "Nothing on in the calendars we could read",
+    "calendarUnread": "Couldn't read the calendars just now.",
+    "couldNotRead": "Could not read {name}.",
+    "couldNotReadOne": "Could not read one of the calendars.",
+    "lastReadAt": "Last read at {time}.",
+    "startCooking": "Start cooking at {time}",
+    "noDinner": "No dinner planned.",
+    "planOne": "Plan one",
+    "choresLeft": "{count} left",
+    "allDone": "All done",
+    "everybodyDone": "Everybody has finished their chores",
+    "dueToday": "Today",
+    "dueTomorrow": "Tomorrow",
+    "dueSince": "Since {day}",
+    "andMore": "And {count} more",
+    "partUnread": "Couldn't read this just now.",
+    "loadFailed": "Couldn't load the day. Check that Home Screens is on, then try again.",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Add a calendar, plan a dinner or give a to-do a day, and it shows here."
+  },
+  "more": {
+    "tonight": "Tonight: {meal}",
+    "nothingTonight": "Nothing planned tonight",
+    "onTheBoard": "{count} on the board",
+    "boardEmpty": "Nothing on the board",
+    "noTimer": "None running"
   }
 }

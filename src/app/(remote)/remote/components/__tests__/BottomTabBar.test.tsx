@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('@/i18n', () => ({ useTranslate: () => (key: string) => key }));
+
+const glance = vi.hoisted(() => ({ value: null as null | { dinner: { name: string | null } | null; notes: number | null; timer: string | null; rewardsWaiting: number } }));
+vi.mock('../../hooks/useMoreGlance', () => ({ useMoreGlance: () => ({ glance: glance.value, again: () => {} }) }));
 
 import BottomTabBar from '../BottomTabBar';
 
@@ -12,6 +15,7 @@ let looked: () => void = () => {};
 
 beforeEach(() => {
   height = 64;
+  glance.value = null;
   vi.stubGlobal('ResizeObserver', class {
     constructor(look: () => void) { looked = look; }
     observe() { looked(); }
@@ -48,5 +52,38 @@ describe('BottomTabBar', () => {
     becomes(75);
     becomes(0);
     expect(room(container)).toBe('');
+  });
+
+  it('shows four tabs and More, and opens the rest from More', () => {
+    const picked: string[] = [];
+    render(<div className="remote-shell"><BottomTabBar activeTab="today" onChange={(tab) => picked.push(tab)} controlLine="Screen 1 of 7" /></div>);
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['tabs.today', 'tabs.calendar', 'tabs.chores', 'tabs.lists', 'tabs.more']);
+    fireEvent.click(screen.getByRole('button', { name: 'tabs.more' }));
+    expect(screen.getByTestId('more-control').textContent).toContain('Screen 1 of 7');
+    fireEvent.click(screen.getByTestId('more-meals'));
+    expect(picked).toEqual(['meals']);
+    expect(screen.queryByTestId('more-sheet')).toBeNull();
+  });
+
+  it('lights More while one of its tabs is open', () => {
+    render(<div className="remote-shell"><BottomTabBar activeTab="photos" onChange={() => {}} /></div>);
+    expect(screen.getByRole('button', { name: 'tabs.more' }).className).toContain('text-hs-accent');
+    expect(screen.getByRole('button', { name: 'tabs.lists' }).className).not.toContain('text-hs-accent');
+  });
+
+  it('puts a dot on More while a timer runs or somebody waits for a reward, and says what is going on in each tile', () => {
+    glance.value = { dinner: { name: 'Tacos' }, notes: 3, timer: null, rewardsWaiting: 1 };
+    render(<div className="remote-shell"><BottomTabBar activeTab="today" onChange={() => {}} /></div>);
+    expect(screen.getByTestId('more-dot')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'tabs.more' }));
+    expect(screen.getByTestId('more-meals').textContent).toContain('more.tonight');
+    expect(screen.getByTestId('more-notes').textContent).toContain('more.onTheBoard');
+    expect(screen.getByTestId('more-timers').textContent).toContain('more.noTimer');
+  });
+
+  it('has no dot on a quiet day', () => {
+    glance.value = { dinner: null, notes: 0, timer: null, rewardsWaiting: 0 };
+    render(<div className="remote-shell"><BottomTabBar activeTab="today" onChange={() => {}} /></div>);
+    expect(screen.queryByTestId('more-dot')).toBeNull();
   });
 });

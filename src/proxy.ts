@@ -210,6 +210,8 @@ const PROTECTED_GET_ROUTES = [
   '/api/phone/dinner-photo',
   '/api/phone/walls',
   '/api/phone/me',
+  // The whole day in one answer, for the phone pages' Today page.
+  '/api/today',
 ];
 
 function isProtectedRoute(pathname: string, method: string): boolean {

@@ -383,7 +383,7 @@ function LoginForm() {
 
         {needsPassword && (
           <div className="text-center mt-6">
-            <a href="/remote" className="inline-flex items-center min-h-11 px-4 text-sm text-hs-text-secondary hover:text-hs-text-muted transition-colors">
+            <a href="/remote?tab=control" className="inline-flex items-center min-h-11 px-4 text-sm text-hs-text-secondary hover:text-hs-text-muted transition-colors">
               {t('actions.back')}
             </a>
           </div>

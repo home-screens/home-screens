@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { openTab } from '../helpers/remote';
 import { writeSandboxFile } from '../helpers/sandbox';
 
 const PASSWORD = 'e2e-password-123';
@@ -246,6 +247,7 @@ test('Sign out of this phone asks first, then ends the session and lands on the 
   await page.locator('input[type="password"]').press('Enter');
   await page.waitForURL('**/remote');
 
+  await openTab(page, 'Control');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const row = page.getByTestId('remote-sign-out');
   await row.scrollIntoViewIfNeeded();

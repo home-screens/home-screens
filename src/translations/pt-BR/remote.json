@@ -31,7 +31,9 @@
     "meals": "Refeições",
     "photos": "Fotos",
     "timers": "Timers",
-    "notes": "Recados"
+    "notes": "Recados",
+    "today": "Hoje",
+    "more": "Mais"
   },
   "statusBar": {
     "title": "Controle remoto",
@@ -1748,5 +1750,48 @@
         "other": "{count} desenhos não foram encontrados e ficaram de fora."
       }
     }
+  },
+  "today": {
+    "title": "Hoje",
+    "tomorrow": "Amanhã",
+    "whichDay": "Qual dia",
+    "control": "Controlar a parede",
+    "calendar": "Calendário",
+    "openCalendar": "Abrir calendário",
+    "dinner": "Jantar",
+    "openMeals": "Abrir refeições",
+    "chores": "Tarefas",
+    "openChores": "Abrir tarefas",
+    "due": "Para fazer",
+    "openLists": "Abrir listas",
+    "over": "Terminou",
+    "nothingToday": "Nada marcado para hoje",
+    "nothingTomorrow": "Nada marcado para amanhã",
+    "nothingRead": "Nada marcado nos calendários que conseguimos ler",
+    "calendarUnread": "Não foi possível ler os calendários agora.",
+    "couldNotRead": "Não foi possível ler {name}.",
+    "couldNotReadOne": "Não foi possível ler um dos calendários.",
+    "lastReadAt": "Lido pela última vez às {time}.",
+    "startCooking": "Comece a cozinhar às {time}",
+    "noDinner": "Nenhum jantar planejado.",
+    "planOne": "Planejar um",
+    "choresLeft": "Faltam {count}",
+    "allDone": "Tudo feito",
+    "everybodyDone": "Todo mundo terminou as tarefas",
+    "dueToday": "Hoje",
+    "dueTomorrow": "Amanhã",
+    "dueSince": "Desde {day}",
+    "andMore": "E mais {count}",
+    "partUnread": "Não foi possível ler isto agora.",
+    "loadFailed": "Não foi possível carregar o dia. Veja se o Home Screens está ligado e tente de novo.",
+    "emptyTitle": "Ainda não há nada aqui",
+    "emptyBody": "Adicione um calendário, planeje um jantar ou dê um dia a um afazer, e ele aparece aqui."
+  },
+  "more": {
+    "tonight": "Hoje à noite: {meal}",
+    "nothingTonight": "Nada planejado para hoje à noite",
+    "onTheBoard": "{count} no mural",
+    "boardEmpty": "Nada no mural",
+    "noTimer": "Nenhum em andamento"
   }
 }
