@@ -1032,7 +1032,10 @@ export const FULLSCREEN_CALENDAR_VARIANTS: ConfigVariant[] = [
     },
   },
   {
+    // Taller than the default: a month over six week rows (January 2027) leaves
+    // a default card's cells too short for a note, and they draw dots alone.
     type: 'calendar', name: 'day-notes-month', kind: 'networked', stubKey: 'calendar', seed: 'dayNotes',
+    size: { w: 540, h: 600 },
     config: { viewMode: 'month', showDayNotes: true },
     expect: async (mod) => {
       await expect(mod.locator('[data-day-note]').first()).toContainText('E2E DAY NOTE TODAY');
