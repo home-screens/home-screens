@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "Das ist auf diesem Home Screens ausgeschaltet."
+      },
+    "system": {
+      "updating": "Der Raspberry Pi wird gerade aktualisiert. Versuch es noch einmal, wenn das fertig ist."
     }
   },
   "today": "Heute",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Name des Hubs",
     "help": "So heißt der Hub auf Handys und auf der Website. Wenn deine Familie mehr als einen Hub hat, gib jedem einen eigenen Namen, damit du sie auseinanderhalten kannst."
+  },
+  "systemUpdate": {
+    "title": "Update läuft",
+    "line": "Bitte nicht den Stecker ziehen. In ein paar Minuten geht es weiter."
   }
 }

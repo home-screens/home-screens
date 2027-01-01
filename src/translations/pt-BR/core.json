@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "Isso está desligado neste Home Screens."
+      },
+    "system": {
+      "updating": "O Raspberry Pi está sendo atualizado. Tente de novo quando terminar."
     }
   },
   "today": "Hoje",
@@ -1243,5 +1246,9 @@
   "hubName": {
     "label": "Nome do hub",
     "help": "É como o hub aparece nos celulares e no site. Se a sua família tem mais de um hub, dê um nome próprio a cada um para diferenciá-los."
+  },
+  "systemUpdate": {
+    "title": "Atualizando",
+    "line": "Por favor, não tire a tela da tomada. Ela volta em alguns minutos."
   }
 }

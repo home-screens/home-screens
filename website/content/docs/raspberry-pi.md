@@ -161,6 +161,29 @@ Home Screens draws the wall with programs from Raspberry Pi OS: Chromium, labwc,
 - **Settings > Status** shows, under **CPU & thermal**, the installed versions of Chromium, labwc, kanshi and wlopm (**Display programs**) and when they were last checked for newer ones (**Programs checked**). With more than one display it shows the one picked at the top of the page; a display with no reporter of its own, such as the hub's own screen, shows the hub's values, marked **Hub (local)**.
 - Should a version in the archive turn out bad, a release can hold a program back (`SYSTEM_PACKAGE_HOLDS` in `scripts/lib/common.sh`, with a copy in `scripts/kiosk-update-privileged.sh` for display-only Pis); the next release that drops it from the list releases the hold. Holds you set yourself with `apt-mark` are left alone.
 
+<!-- unreleased: raspberry pi updates -->
+## Updating the Raspberry Pi itself
+
+The updates above cover Home Screens and the programs it draws the wall with. Everything else on the Pi (security fixes, the kernel, Wi-Fi drivers) has a button of its own: **Settings > System & updates > Raspberry Pi updates**. The hub looks for updates once a week, at night, and installs nothing until you press **Update Raspberry Pi**.
+
+- It saves a copy of your household's data (and asks first if it could not), downloads, installs and restarts. That usually takes 5 to 15 minutes. You can close the page, and you can stop it until installing begins. Don't unplug the Pi until the wall is back; the wall says so while it installs.
+- It only brings installed packages to their newest version in the version of Raspberry Pi OS you have. It never removes a package and never moves to the next Raspberry Pi OS.
+- A new kernel is started once as a trial, with a copy of the old boot files kept in `/boot/firmware/hs-old`. It is kept after Home Screens has answered for a minute, the same network cards are there, and the hub's own screen is back if there was one before. Otherwise the Pi restarts on the old kernel by itself. You can try that kernel once more; after a second failure it is left alone until there is a newer one.
+- While `config.txt` holds a `home-screens-update` block, the Pi starts from that copy, and changes to `/boot/firmware/cmdline.txt` have no effect. A kernel you install over SSH then waits too: press **Check now** and then **Update Raspberry Pi**, and it gets its trial. To leave the copy by hand, take the block out of `config.txt`, remove the `#hs-update#` in front of `auto_initramfs`, and restart.
+- A Pi whose `config.txt` names its own `kernel`, `initramfs`, `os_prefix` or `include`, or that has a `tryboot.txt` or `autoboot.txt` of its own, is left alone. Update that one over SSH.
+- It is for the hub's own Raspberry Pi. Display-only Pis, other computers and Docker do not show it.
+
+To do it over SSH instead:
+
+```bash
+sudo apt update
+sudo apt upgrade
+sudo reboot
+```
+
+Use `upgrade` and not `full-upgrade`, which may remove packages. What the last update did is in `data/system-update.log`, and the diagnostics download has a copy.
+<!-- /unreleased -->
+
 ## Changing orientation from the command line
 
 Change orientation in the editor under **Settings > Screen** where you can. It applies straight away with no reboot, and it is saved.

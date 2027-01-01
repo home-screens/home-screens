@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { spawn, execSync } from 'child_process';
 import { errorResponse, withAuth, parseJsonBody } from '@/lib/api-utils';
 import { requireSudo } from '@/lib/sudo-grant';
+import { SYSTEM_UPDATING_CODE, isSystemUpdateActive } from '@/lib/system-update-state';
 import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,11 @@ export const POST = withAuth(async (request) => {
     return NextResponse.json(hostUnavailableBody(), { status: 409 });
   }
   if (capabilities.install === 'docker') return restartContainer();
+
+  // A restart partway through an install is how a Pi stops starting.
+  if (action === 'reboot' && await isSystemUpdateActive()) {
+    return NextResponse.json({ error: 'The Raspberry Pi is being updated', code: SYSTEM_UPDATING_CODE }, { status: 409 });
+  }
 
   const sudo = await requireSudo();
   if (sudo) return sudo;

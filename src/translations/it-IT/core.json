@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "È disattivato su questo Home Screens."
+      },
+    "system": {
+      "updating": "Il Raspberry Pi si sta aggiornando. Riprova quando ha finito."
     }
   },
   "today": "Oggi",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Nome dell'hub",
     "help": "È il nome dell'hub sui telefoni e sul sito web. Se la tua famiglia ha più di un hub, dai a ognuno un nome diverso per distinguerli."
+  },
+  "systemUpdate": {
+    "title": "Aggiornamento in corso",
+    "line": "Non staccare la spina dello schermo, per favore. Torna tra pochi minuti."
   }
 }

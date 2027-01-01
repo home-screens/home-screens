@@ -50,6 +50,7 @@ export interface SettingsFieldVisibilityContext {
   /** What this install can do to its own computer (`HostCapabilities`); a Docker hub leaves these controls out. */
   selfUpdate: boolean;
   restartDevice: boolean;
+  systemUpdates: boolean;
   systemSettings: boolean;
   hubScreen: boolean;
   /** The hub offers remote access, so its page exists at all. */
@@ -152,6 +153,7 @@ const hasDots = (ctx: SettingsFieldVisibilityContext) => ctx.dotDefaultsInUse;
 const rotationOn = (ctx: SettingsFieldVisibilityContext) => ctx.rotationOn;
 const advancedOnly = (ctx: SettingsFieldVisibilityContext) => ctx.advancedMode;
 const selfUpdate = (ctx: SettingsFieldVisibilityContext) => ctx.selfUpdate;
+const systemUpdates = (ctx: SettingsFieldVisibilityContext) => ctx.systemUpdates;
 const restartDevice = (ctx: SettingsFieldVisibilityContext) => ctx.restartDevice;
 const systemSettings = (ctx: SettingsFieldVisibilityContext) => ctx.systemSettings;
 const remoteAccessOffered = (ctx: SettingsFieldVisibilityContext) => ctx.remoteAccess;
@@ -330,6 +332,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'system', fieldId: 'system.advancedMode', labelKey: 'settings.systemPage.advanced.toggleLabel' },
   { pageId: 'system', fieldId: 'system.version', labelKey: 'settings.systemPage.version.heading' },
   { pageId: 'system', fieldId: 'system.checkForUpdates', labelKey: 'settings.systemPage.version.checkButton' },
+  { pageId: 'system', fieldId: 'system.raspberryPi', labelKey: 'settings.systemPage.raspberryPi.heading', visibleWhen: systemUpdates, keywords: ['apt', 'security', 'kernel', 'os'] },
   { pageId: 'system', fieldId: 'system.updateChannel', labelKey: 'settings.systemPage.channel.heading', visibleWhen: selfUpdate },
   { pageId: 'system', fieldId: 'system.autoUpdate', labelKey: 'settings.systemPage.autoUpdate.toggleLabel', visibleWhen: (ctx) => advancedOnly(ctx) && selfUpdate(ctx), keywordKeys: ['settings.systemPage.autoUpdate.heading', 'settings.systemPage.autoUpdate.timeLabel'] },
   { pageId: 'system', fieldId: 'system.updateNotification', labelKey: 'settings.systemPage.updateNotification.enableLabel', keywordKeys: ['settings.systemPage.updateNotification.heading'] },

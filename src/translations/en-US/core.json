@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "That is turned off on this Home Screens."
+      },
+    "system": {
+      "updating": "The Raspberry Pi is being updated. Try again when that is finished."
     }
   },
   "today": "Today",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Hub name",
     "help": "What the hub is called on phones and the website. If your family has more than one hub, give each its own name so you can tell them apart."
+  },
+  "systemUpdate": {
+    "title": "Updating",
+    "line": "Please don't unplug the display. It will be back in a few minutes."
   }
 }

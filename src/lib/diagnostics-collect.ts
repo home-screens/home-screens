@@ -31,6 +31,7 @@ import { privateValuesIn, redactConfig } from '@/lib/config-redactor';
 import { getLocalHardwareStats } from '@/lib/hardware-stats-server';
 import { getPackageVersion } from '@/lib/version';
 import { readBuildInfo } from '@/lib/build-info';
+import { readSystemUpdateCheck, readSystemUpdateLog, readSystemUpdateRun } from './system-update-state';
 import { readAutoUpdateState } from '@/lib/auto-update-state';
 import { readAutoBackupState } from '@/lib/auto-backup-state';
 import { readAutoBackupSecrets } from '@/lib/auto-backup-secrets';
@@ -277,6 +278,9 @@ export async function collectDiagnostics(request: NextRequest, { forSupport = fa
     kioskCheckText,
     kioskJournal,
     remote,
+    systemUpdate,
+    systemUpdateCheck,
+    systemUpdateLog,
   ] = await Promise.all([
     Promise.resolve(getAllDisplayStatuses()),
     solicitConsoleLogs(displayIds),
@@ -308,6 +312,9 @@ export async function collectDiagnostics(request: NextRequest, { forSupport = fa
       log.error('Remote access could not be looked at for the diagnostics bundle.', error);
       return 'failed' as const;
     }),
+    readSystemUpdateRun().catch(() => null),
+    readSystemUpdateCheck().catch(() => null),
+    readSystemUpdateLog(JOURNAL_MAX_BYTES / 2),
   ]);
   const remoteAccess = remote === 'failed' ? null : remote;
 
@@ -386,9 +393,10 @@ export async function collectDiagnostics(request: NextRequest, { forSupport = fa
     telemetryRecent,
     // "Why did my wall not update overnight" is answered here.
     // "Why did my backup not run" too. The record holds no password.
-    updates: { autoUpdate, failedUpdate, autoBackup, autoBackupDestination },
+    updates: { autoUpdate, failedUpdate, autoBackup, autoBackupDestination, systemUpdate, systemUpdateCheck },
     errorsSummary: (remote === 'failed' ? 'Remote access: could not be looked at.\n\n' : remoteAccess ? `${remoteAccess.summary}\n` : '')
       + summarizeLogErrors(journalText, storage, JOURNAL_LINES),
     remoteAccess,
+    systemUpdateLog,
   });
 }

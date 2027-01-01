@@ -1294,7 +1294,8 @@
           "removeConfirm": {
             "title": "Dieses Backup löschen?",
             "message": "Gespeichert am {when}. Es wird von diesem Hub gelöscht. Kopien, die schon an einen anderen Ort geschickt wurden, bleiben dort."
-          }
+          },
+          "beforeUpdate": "Vor einem Raspberry-Pi-Update"
         }
       },
       "overview": {
@@ -2507,6 +2508,125 @@
         "title": "Ein Update läuft",
         "help": "Wenn es festzuhängen scheint, kannst du es stoppen.",
         "cancelButton": "Update stoppen"
+      },
+      "raspberryPi": {
+        "heading": "Raspberry-Pi-Updates",
+        "checkNow": "Jetzt prüfen",
+        "help": "Home Screens hält sich selbst und die Programme für deine Wand schon aktuell. Hier aktualisierst du den Rest des Raspberry Pi, zum Beispiel Sicherheit und WLAN.",
+        "tryAgain": "Noch einmal versuchen",
+        "upToDate": "Dein Raspberry Pi ist aktuell. Geprüft: {when}.",
+        "checkFailed": "Gerade konnte nicht nach Updates gesucht werden. Versuch es später noch einmal.",
+        "checkFailedSince": "Gerade konnte nicht nach Updates gesucht werden. Zuletzt geprüft: {when}.",
+        "ready": {
+          "title": {
+            "one": "{count} Update ist bereit",
+            "other": "{count} Updates sind bereit"
+          },
+          "line": "Etwa {size} werden heruntergeladen. Das dauert meist 5 bis 15 Minuten, und am Ende startet der Raspberry Pi neu.",
+          "button": "Raspberry Pi aktualisieren",
+          "homeScreensFirst": "Installiere zuerst das Home-Screens-Update weiter oben. Danach sind diese hier dran.",
+          "showList": "Was ist dabei?",
+          "hideList": "Liste ausblenden",
+          "newProgram": "neu",
+          "lineDownloaded": "Alles ist schon heruntergeladen. Das dauert meist 5 bis 15 Minuten, und am Ende startet der Raspberry Pi neu."
+        },
+        "updated": {
+          "title": "Dein Raspberry Pi ist aktualisiert",
+          "line": {
+            "one": "{count} Update wurde installiert: {when}.",
+            "other": "{count} Updates wurden installiert: {when}."
+          },
+          "lineFinished": "Das Update wurde abgeschlossen: {when}."
+        },
+        "wentBack": {
+          "title": "Ein Teil des Updates hat hier nicht funktioniert",
+          "line": "Dein Raspberry Pi konnte damit nicht starten und ist zu dem zurückgekehrt, was vorher lief. Die anderen Updates sind installiert und deine Wand läuft. Du musst nichts tun. Dieser Teil wird wieder angeboten, sobald es eine neuere Version gibt.",
+          "onceLine": "Dein Raspberry Pi ist mit einem Teil des Updates nicht fertig gestartet und zu dem zurückgekehrt, was vorher lief. Das passiert auch, wenn beim Neustart der Stecker gezogen wird. Die anderen Updates sind installiert und deine Wand läuft. Du kannst es noch einmal versuchen.",
+          "tryOnce": "Noch einmal versuchen"
+        },
+        "interrupted": {
+          "title": "Das Update wurde unterbrochen",
+          "line": "Einige Updates sind nicht fertig. Schließ sie jetzt ab, damit dein Raspberry Pi weiter gut läuft.",
+          "button": "Update abschließen"
+        },
+        "noSpace": {
+          "title": "Nicht genug Platz für das Update",
+          "line": "Das Update braucht {needed}, frei sind {free}. Lösch ein paar Bilder oder Videos unter Einstellungen > Bilder & Videos und versuch es noch einmal. Es wurde nichts geändert.",
+          "bootLine": "Der Teil der Karte, von dem der Raspberry Pi startet, ist zu voll: Das Update braucht dort {needed}, frei sind {free}. Es wurde nichts geändert."
+        },
+        "noConnection": {
+          "title": "Die Updates konnten nicht heruntergeladen werden",
+          "line": "Prüf, ob der Raspberry Pi online ist, und versuch es noch einmal. Es wurde nichts geändert."
+        },
+        "failed": {
+          "title": "Der Raspberry Pi konnte nicht aktualisiert werden",
+          "line": "Bevor das Update anfing, kam etwas dazwischen. Es wurde nichts geändert. Versuch es in ein paar Minuten noch einmal.",
+          "restartFirst": "Der Raspberry Pi muss vor dem Update neu starten. Nimm dafür „Ganzes Gerät neu starten“ unten auf dieser Seite und versuch es danach noch einmal.",
+          "ownSetup": "Jemand hat von Hand eingestellt, wie dieser Raspberry Pi startet. Deshalb lässt Home Screens ihn in Ruhe. Aktualisiere ihn so, wie du es sonst machst.",
+          "busy": "Gerade installiert etwas anderes Programme auf dem Raspberry Pi. Es wurde nichts geändert. Versuch es in ein paar Minuten noch einmal.",
+          "source": "Eine der Stellen, von denen der Raspberry Pi seine Programme holt, funktioniert nicht. Wenn jemand von Hand eine hinzugefügt hat, liegt es vielleicht an der. Es wurde nichts geändert. Versuch es später noch einmal.",
+          "brokenPackage": "Ein Programm auf diesem Raspberry Pi war schon vor dem Update kaputt und ließ sich nicht reparieren. Das muss zuerst behoben werden. In der Diagnose steht, welches es ist."
+        },
+        "steps": {
+          "copy": "Kopie speichern",
+          "download": "Herunterladen",
+          "install": "Installieren",
+          "restart": "Neu starten",
+          "check": "Prüfen"
+        },
+        "progress": {
+          "copying": "Eine Kopie eurer Daten wird gespeichert",
+          "preparing": "Wird vorbereitet",
+          "downloading": "Updates werden heruntergeladen",
+          "installing": "Updates werden installiert",
+          "installingCount": "{done} von {total} wird installiert",
+          "restarting": "Der Raspberry Pi startet neu",
+          "checking": "Es wird geprüft, ob alles läuft",
+          "downloaded": "{done} von {total}",
+          "minutesLeft": {
+            "one": "Noch etwa {count} Minute",
+            "other": "Noch etwa {count} Minuten"
+          },
+          "aboutAMinute": "Etwa eine Minute",
+          "dontUnplug": "Zieh nicht den Stecker des Raspberry Pi.",
+          "canClose": "Du kannst diese Seite schließen. Das Update läuft weiter.",
+          "comesBack": "Diese Seite kommt von selbst wieder, sobald der Raspberry Pi bereit ist.",
+          "stop": "Stoppen",
+          "showDetails": "Details anzeigen",
+          "hideDetails": "Details ausblenden",
+          "repairing": "Halb Fertiges wird abgeschlossen"
+        },
+        "dialog": {
+          "title": "Deinen Raspberry Pi aktualisieren?",
+          "howLong": "Das dauert meist 5 bis 15 Minuten.",
+          "dontUnplug": "Zieh nicht den Stecker, bis die Wand wieder da ist.",
+          "wall": "Die Wand zeigt einen Hinweis und bleibt dann ein bis zwei Minuten dunkel, während der Raspberry Pi neu startet.",
+          "goesBack": "Wenn er mit der neuen Version nicht starten kann, kehrt er zu der zurück, die funktioniert hat.",
+          "copy": "Vorher wird eine Kopie eurer Daten gespeichert.",
+          "lastBackup": "Letztes Backup außerhalb dieses Raspberry Pi: {date}.",
+          "noBackup": "Du hast kein Backup außerhalb dieses Raspberry Pi.",
+          "backupLink": "Jetzt eins herunterladen",
+          "lowPowerTitle": "Das Netzteil wirkt zu schwach",
+          "lowPowerLine": "Dein Raspberry Pi hatte seit dem letzten Start zu wenig Strom. Fällt der Strom während eines Updates aus, startet er vielleicht nicht mehr. Probier zuerst das offizielle Netzteil.",
+          "notNow": "Nicht jetzt",
+          "confirm": "Jetzt aktualisieren",
+          "confirmAnyway": "Trotzdem aktualisieren"
+        },
+        "noCopy": {
+          "title": "Ohne gespeicherte Kopie aktualisieren?",
+          "line": "Vorher konnte keine Kopie eurer Daten gespeichert werden. Das Update rührt diese Daten nicht an, aber wenn etwas schiefgeht, gibt es keine frische Kopie. Bis jetzt wurde nichts geändert."
+        },
+        "finish": {
+          "space": "Zum Abschließen fehlt Platz: {needed} werden gebraucht, frei sind {free}. Lösch ein paar Bilder oder Videos unter Einstellungen > Bilder & Videos und drück dann auf den Knopf.",
+          "bootSpace": "Der Teil der Karte, von dem der Raspberry Pi startet, ist zu voll zum Abschließen: {needed} werden dort gebraucht, frei sind {free}.",
+          "noConnection": "Der Rest konnte nicht heruntergeladen werden. Prüf, ob der Raspberry Pi online ist, und drück dann auf den Knopf.",
+          "busy": "Gerade installiert etwas anderes Programme auf dem Raspberry Pi. Drück in ein paar Minuten noch einmal auf den Knopf.",
+          "source": "Eine der Stellen, von denen der Raspberry Pi seine Programme holt, funktioniert nicht. Drück später noch einmal auf den Knopf. Wenn jemand von Hand eine Stelle hinzugefügt hat, liegt es vielleicht an der.",
+          "restartFirst": "Der Raspberry Pi muss zuerst neu starten. Nimm dafür „Ganzes Gerät neu starten“ unten auf dieser Seite und drück danach auf den Knopf.",
+          "needsHelp": "Es hat auch diesmal nicht geklappt, und ein weiterer Versuch hilft vielleicht nicht. Deine Wand läuft weiter. Schick uns die Diagnose, dann sehen wir, woran es liegt."
+        },
+        "checkBusy": "Es konnte nicht nach Updates gesucht werden: Gerade installiert etwas anderes Programme. Versuch es in ein paar Minuten noch einmal.",
+        "checkSource": "Es konnte nicht nach Updates gesucht werden: Eine der Stellen, von denen der Raspberry Pi seine Programme holt, funktioniert nicht. Wenn jemand von Hand eine hinzugefügt hat, liegt es vielleicht an der."
       },
       "updateAvailable": {
         "updateTitle": "Update verfügbar: v{version}",

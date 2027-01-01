@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "Det är avstängt på det här Home Screens."
+      },
+    "system": {
+      "updating": "Din Raspberry Pi uppdateras. Försök igen när det är klart."
     }
   },
   "today": "I dag",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Hubbens namn",
     "help": "Så heter hubben på mobiler och på webbplatsen. Om din familj har mer än en hubb, ge var och en ett eget namn så att du kan skilja dem åt."
+  },
+  "systemUpdate": {
+    "title": "Uppdaterar",
+    "line": "Dra inte ur sladden till skärmen. Den är tillbaka om några minuter."
   }
 }

@@ -25,6 +25,8 @@ import { getAdoptedDisplayIds } from '@/lib/adopted-display-cache';
 import { updateConfigAtomic } from '@/lib/config';
 import { readConfigCached } from '@/lib/config-cache';
 import { readDisplayRevisions } from '@/lib/display-revisions';
+import { noteOwnScreen } from '@/lib/system-update-state';
+import { isHubOwnScreen } from '@/lib/wall-request';
 import { findMainDisplay, getDisplayProfiles, getDisplayScreens, isValidDisplayId } from '@/lib/display-filter';
 import { resolveScreenTargetIndex } from '@/lib/resolve-screen-target';
 import { isModuleVisible } from '@/lib/schedule';
@@ -145,6 +147,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
       const wallCookie = await wallCookieForHeartbeat(request, displayId).catch(() => null);
       const revisions = await readDisplayRevisions();
       await reserveAdoptedPlaces();
+      const raspberryPiUpdating = isHubOwnScreen(request) && await noteOwnScreen();
       const commands = drainCommands(displayId);
       // `sharedStateWatched` tells the display whether an editor is
       // currently polling its shared-state snapshot; only then does the
@@ -155,6 +158,8 @@ export const GET = withDisplayAuth<RouteContext>(async (request, { params }) => 
         sharedStateWatched: hasSharedStateInterest(displayId),
         phoneWatching: hasPhoneInterest(displayId),
         revisions,
+        // Only to the screen plugged into the Raspberry Pi being updated.
+        ...(raspberryPiUpdating ? { raspberryPiUpdating } : {}),
       });
       if (wallCookie) answer.headers.set('Set-Cookie', wallCookie);
       return answer;

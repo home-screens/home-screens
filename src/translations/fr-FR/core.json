@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "C'est désactivé sur ce Home Screens."
+      },
+    "system": {
+      "updating": "Le Raspberry Pi est en cours de mise à jour. Réessayez quand ce sera terminé."
     }
   },
   "today": "Aujourd'hui",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Nom du hub",
     "help": "C'est le nom du hub sur les téléphones et sur le site web. Si votre famille a plusieurs hubs, donnez un nom différent à chacun pour les distinguer."
+  },
+  "systemUpdate": {
+    "title": "Mise à jour en cours",
+    "line": "Ne débranchez pas l'écran, s'il vous plaît. Il revient dans quelques minutes."
   }
 }

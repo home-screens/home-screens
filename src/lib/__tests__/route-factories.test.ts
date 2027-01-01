@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { createTagActionRoute } from '@/lib/route-factories';
 import { UPGRADE_RUNNING_CODE } from '@/lib/upgrade-refusal';
+import { shared as systemUpdate } from '@/lib/system-update-state';
 import { silenceConsole } from '@/test-utils';
 
 vi.mock('@/lib/auth', () => ({
@@ -38,6 +39,16 @@ describe('createTagActionRoute', () => {
     vi.unstubAllEnvs();
     expect(res.status).toBe(409);
     expect((await res.json()).code).toBe('host.unavailable');
+    expect(actionFn).not.toHaveBeenCalled();
+  });
+
+  it('starts nothing while the Raspberry Pi itself is being updated', async () => {
+    const actionFn = vi.fn();
+    const handler = createTagActionRoute(actionFn, { busyCheck: () => false, verb: 'Upgrade', errorMsg: 'Failed' });
+    systemUpdate.copying = true;
+    const res = await handler(postRequest({ tag: 'v1.0.0' })).finally(() => { systemUpdate.copying = false; });
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('system.updating');
     expect(actionFn).not.toHaveBeenCalled();
   });
 

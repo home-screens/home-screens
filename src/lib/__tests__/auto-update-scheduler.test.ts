@@ -50,6 +50,7 @@ import {
   describeAutoUpdateSchedule,
   startAutoUpdateScheduler,
 } from '../auto-update-scheduler';
+import { shared as systemUpdate } from '../system-update-state';
 import { resolveAutoUpdateSettings } from '../auto-update-policy';
 import { PreflightError, runUpgrade } from '../upgrade';
 import { readFailedUpdate } from '../upgrade-failed-state';
@@ -121,6 +122,14 @@ describe('autoUpdateTick', () => {
       tag: 'v1.13.0-dev.20260922',
       pending: true,
     }]);
+  });
+
+  it('leaves the night to an update of the Raspberry Pi itself', async () => {
+    enable();
+    systemUpdate.copying = true;
+    await autoUpdateTick(DUE).finally(() => { systemUpdate.copying = false; });
+    expect(mockRunUpgrade).not.toHaveBeenCalled();
+    expect(store.writes[0]).toMatchObject({ result: 'skipped' });
   });
 
   it('runs once a day however many ticks follow', async () => {

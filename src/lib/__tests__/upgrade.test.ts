@@ -412,6 +412,14 @@ describe('runUpgrade: pipeline guard', () => {
     await first;
   });
 
+  it('does not run while the Raspberry Pi itself is being updated', async () => {
+    const { shared } = await import('../system-update-state');
+    shared.copying = true;
+    await upgradeModule.runUpgrade('v1.0.0').catch(() => {}).finally(() => { shared.copying = false; });
+    expect(mockSpawn).not.toHaveBeenCalled();
+    expect(upgradeModule.isUpgradeRunning()).toBe(false);
+  });
+
   it('allows a new upgrade after the previous one completes', async () => {
     setupSpawnForSuccess();
 

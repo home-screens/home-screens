@@ -4,6 +4,7 @@ import os from 'os';
 import { readConfigCached } from './config-cache';
 import { logger } from './logger';
 import { parseUpdateChannel } from './semver';
+import { isSystemUpdateActive } from './system-update-state';
 import { PreflightError, isUpgradeRunning, runUpgrade } from './upgrade';
 import { readFailedUpdate } from './upgrade-failed-state';
 import { getPackageVersion, getVersionInfo, hasReleaseTarball, type VersionInfo } from './version';
@@ -228,7 +229,7 @@ async function runSlot(slot: RunSlot, now: Date, channel: ReturnType<typeof pars
     info,
     hasTarball,
     failedTags: known,
-    upgradeRunning: isUpgradeRunning(),
+    upgradeRunning: isUpgradeRunning() || await isSystemUpdateActive(),
   });
 
   const skip = (reason: AutoUpdateSkipReason, tag?: string, step?: string) => {

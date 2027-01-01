@@ -337,6 +337,8 @@ async function setupSystemStubs(page: Page, overrides: Overrides = {}): Promise<
   await page.route('**/api/system/update-notification', (route) =>
     route.fulfill({ json: { lastDismissedVersion: null } }),
   );
+  // Not a Raspberry Pi: its own updates have raspberry-pi-updates.spec.ts.
+  await page.route('**/api/system/system-update**', (route) => route.fulfill({ json: { supported: false } }));
   await page.route('**/api/system/backups', (route) => {
     record(route);
     if (route.request().method() === 'POST') return route.fulfill({ json: { ok: true } });

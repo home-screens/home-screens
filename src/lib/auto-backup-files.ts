@@ -37,6 +37,8 @@ export interface AutoBackupCopy {
   beforeRemoval: boolean;
   /** It was a restore, not a removal. */
   beforeRestore?: true;
+  /** ...or before an update of the Raspberry Pi itself. */
+  beforeUpdate?: true;
 }
 
 /**

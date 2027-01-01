@@ -7,6 +7,7 @@ import { useSleepManager } from '@/hooks/useSleepManager';
 import { useDisplayCommands, useStatusReporter } from '@/hooks/useDisplayCommands';
 import { useAlertStore, type DisplayAlert } from '@/stores/alert-store';
 import { usePhotoShowStore, type ShownPhoto } from '@/stores/photo-show-store';
+import { useRaspberryPiUpdateStore } from '@/stores/raspberry-pi-update-store';
 import { useRecipeShowStore } from '@/stores/recipe-show-store';
 
 interface UseDisplayControlParams {
@@ -91,6 +92,9 @@ export function useDisplayControl({
   }, [wakeIfHidden, gotoScreen]);
 
   const reload = useCallback(() => {
+    // While the Raspberry Pi is updated the browser's own files change under
+    // it, and a page loaded then may never come up. The restart brings a new one.
+    if (useRaspberryPiUpdateStore.getState().updating) return;
     window.location.reload();
   }, []);
 

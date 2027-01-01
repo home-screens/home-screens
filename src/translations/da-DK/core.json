@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "Det er slået fra på denne Home Screens."
+      },
+    "system": {
+      "updating": "Din Raspberry Pi er ved at blive opdateret. Prøv igen, når det er færdigt."
     }
   },
   "today": "I dag",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Hubbens navn",
     "help": "Det hedder hubben på telefoner og på hjemmesiden. Hvis din familie har mere end én hub, så giv hver sit eget navn, så du kan kende dem fra hinanden."
+  },
+  "systemUpdate": {
+    "title": "Opdaterer",
+    "line": "Træk ikke stikket ud af skærmen. Den er tilbage om et par minutter."
   }
 }

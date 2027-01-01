@@ -197,12 +197,13 @@ interface CopyRequest {
   /** Saved just before a removal or a restore: named so, and kept by its own count. */
   beforeRemoval: boolean;
   beforeRestore?: boolean;
+  beforeUpdate?: boolean;
   /** A copy retention must leave alone this time: the one being restored. */
   spare?: string;
 }
 
 /** Everything up to the copy being in place and the old ones removed. Throws on a failed run. */
-async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, beforeRemoval, beforeRestore, spare }: CopyRequest): Promise<WrittenCopy> {
+async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, beforeRemoval, beforeRestore, beforeUpdate, spare }: CopyRequest): Promise<WrittenCopy> {
   let passphrase: string | undefined;
   let keysLeftOut: KeysLeftOutReason | null = null;
   if (includeKeys) {
@@ -271,7 +272,7 @@ async function saveCopy({ now, includeKeys, pictureChoice, keep, timezone, befor
   const withPictures = pictureCount > 0;
   const name = autoBackupFileName(
     wallClockMinutes(now, timezone),
-    { withKeys: !!passphrase, extension: withPictures ? 'zip' : 'json', beforeRemoval, beforeRestore },
+    { withKeys: !!passphrase, extension: withPictures ? 'zip' : 'json', beforeRemoval, beforeRestore, beforeUpdate },
     new Set(copies.map((copy) => copy.name)),
   );
   await writeCopy(name, json, bundle, pictures, pluginImages);
@@ -503,11 +504,16 @@ export async function saveCopyBeforeRestore(
   return ensureCopyBefore({ reason: 'before-restore', words: 'a restore', shareRecent: false, spare: restoring }, now, waitMs);
 }
 
+/** The same before an update of the Raspberry Pi itself. Never throws. */
+export async function saveCopyBeforeUpdate({ now = new Date(), waitMs = REMOVAL_COPY_WAIT_MS }: { now?: Date; waitMs?: number } = {}): Promise<CopyOutcome> {
+  return ensureCopyBefore({ reason: 'before-update', words: 'a Raspberry Pi update', shareRecent: false }, now, waitMs);
+}
+
 /** `busy`: another backup was still being written when the wait ran out. */
 export type CopyOutcome = 'saved' | 'busy' | AutoBackupErrorCode;
 
 interface CopyBefore {
-  reason: 'before-removal' | 'before-restore';
+  reason: 'before-removal' | 'before-restore' | 'before-update';
   /** For the log: "before …". */
   words: string;
   /** A copy made moments ago that still holds everything will do. */
@@ -540,6 +546,7 @@ async function ensureCopyBefore({ reason, words, shareRecent, spare }: CopyBefor
         timezone: config.settings?.timezone,
         beforeRemoval: true,
         beforeRestore: reason === 'before-restore',
+        beforeUpdate: reason === 'before-update',
         spare,
       });
       audit({ action: 'auto_backup', result: 'ok', reason, file: written.name });

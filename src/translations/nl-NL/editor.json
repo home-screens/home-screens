@@ -1294,7 +1294,8 @@
           "removeConfirm": {
             "title": "Deze back-up verwijderen?",
             "message": "Opgeslagen op {when}. De back-up wordt van deze hub verwijderd. Kopieën die al ergens anders heen zijn gestuurd, blijven waar ze zijn."
-          }
+          },
+          "beforeUpdate": "Vóór een update van de Raspberry Pi"
         }
       },
       "overview": {
@@ -2507,6 +2508,125 @@
         "title": "Er loopt een update",
         "help": "Als hij lijkt vast te zitten, kun je hem stoppen.",
         "cancelButton": "Update stoppen"
+      },
+      "raspberryPi": {
+        "heading": "Updates voor de Raspberry Pi",
+        "checkNow": "Nu controleren",
+        "help": "Home Screens houdt zichzelf en de programma's van je muur al bij. Hiermee werk je de rest van de Raspberry Pi bij, zoals beveiliging en wifi.",
+        "tryAgain": "Opnieuw proberen",
+        "upToDate": "Je Raspberry Pi is bijgewerkt. Gecontroleerd: {when}.",
+        "checkFailed": "Controleren op updates lukt nu niet. Probeer het straks opnieuw.",
+        "checkFailedSince": "Controleren op updates lukt nu niet. Laatst gecontroleerd: {when}.",
+        "ready": {
+          "title": {
+            "one": "{count} update staat klaar",
+            "other": "{count} updates staan klaar"
+          },
+          "line": "Ongeveer {size} om te downloaden. Het duurt meestal 5 tot 15 minuten en aan het eind start de Raspberry Pi opnieuw op.",
+          "button": "Raspberry Pi bijwerken",
+          "homeScreensFirst": "Installeer eerst de update van Home Screens hierboven. Kom daarna terug voor deze.",
+          "showList": "Wat zit erin?",
+          "hideList": "Lijst verbergen",
+          "newProgram": "nieuw",
+          "lineDownloaded": "Alles is al gedownload. Het duurt meestal 5 tot 15 minuten en aan het eind start de Raspberry Pi opnieuw op."
+        },
+        "updated": {
+          "title": "Je Raspberry Pi is bijgewerkt",
+          "line": {
+            "one": "{count} update geïnstalleerd: {when}.",
+            "other": "{count} updates geïnstalleerd: {when}."
+          },
+          "lineFinished": "De update is afgerond: {when}."
+        },
+        "wentBack": {
+          "title": "Een deel van de update werkte hier niet",
+          "line": "Je Raspberry Pi kon er niet mee opstarten en is teruggegaan naar wat eerder werkte. De andere updates zijn geïnstalleerd en je muur doet het gewoon. Je hoeft niets te doen. Dit deel wordt opnieuw aangeboden als er een nieuwere versie is.",
+          "onceLine": "Je Raspberry Pi is met een deel van de update niet helemaal opgestart en is teruggegaan naar wat eerder werkte. Dat gebeurt ook als de stekker eruit gaat tijdens het opnieuw opstarten. De andere updates zijn geïnstalleerd en je muur doet het gewoon. Je kunt het nog een keer proberen.",
+          "tryOnce": "Nog een keer proberen"
+        },
+        "interrupted": {
+          "title": "De update is onderbroken",
+          "line": "Sommige updates zijn niet klaar. Maak ze nu af, zodat je Raspberry Pi goed blijft werken.",
+          "button": "Update afmaken"
+        },
+        "noSpace": {
+          "title": "Niet genoeg ruimte voor de update",
+          "line": "De update heeft {needed} nodig en er is {free} vrij. Verwijder wat afbeeldingen of video's in Instellingen > Afbeeldingen & video's en probeer het opnieuw. Er is niets veranderd.",
+          "bootLine": "Het deel van de kaart waarmee de Raspberry Pi opstart is te vol: de update heeft daar {needed} nodig en er is {free} vrij. Er is niets veranderd."
+        },
+        "noConnection": {
+          "title": "Kon de updates niet downloaden",
+          "line": "Controleer of de Raspberry Pi online is en probeer het opnieuw. Er is niets veranderd."
+        },
+        "failed": {
+          "title": "Kon de Raspberry Pi niet bijwerken",
+          "line": "Er kwam iets tussen voordat de update begon. Er is niets veranderd. Probeer het over een paar minuten opnieuw.",
+          "restartFirst": "De Raspberry Pi moet eerst opnieuw opstarten. Gebruik \"Het hele apparaat opnieuw starten\" onder aan deze pagina en probeer het daarna opnieuw.",
+          "ownSetup": "Iemand heeft met de hand ingesteld hoe deze Raspberry Pi opstart, dus Home Screens blijft ervan af. Werk hem bij zoals je dat altijd doet.",
+          "busy": "Iets anders installeert nu programma's op de Raspberry Pi. Er is niets veranderd. Probeer het over een paar minuten opnieuw.",
+          "source": "Een van de plekken waar de Raspberry Pi zijn programma's vandaan haalt werkt niet. Heeft iemand er zelf een toegevoegd, dan is het misschien die. Er is niets veranderd. Probeer het later opnieuw.",
+          "brokenPackage": "Een programma op deze Raspberry Pi was al kapot voor de update en kon niet worden gerepareerd. Dat moet eerst worden opgelost. In de diagnose staat welk programma het is."
+        },
+        "steps": {
+          "copy": "Kopie opslaan",
+          "download": "Downloaden",
+          "install": "Installeren",
+          "restart": "Opnieuw opstarten",
+          "check": "Controleren"
+        },
+        "progress": {
+          "copying": "Een kopie van jullie gegevens opslaan",
+          "preparing": "Voorbereiden",
+          "downloading": "De updates downloaden",
+          "installing": "De updates installeren",
+          "installingCount": "{done} van {total} installeren",
+          "restarting": "De Raspberry Pi start opnieuw op",
+          "checking": "Controleren of alles werkt",
+          "downloaded": "{done} van {total}",
+          "minutesLeft": {
+            "one": "Nog ongeveer {count} minuut",
+            "other": "Nog ongeveer {count} minuten"
+          },
+          "aboutAMinute": "Ongeveer een minuut",
+          "dontUnplug": "Haal de stekker niet uit de Raspberry Pi.",
+          "canClose": "Je kunt deze pagina sluiten. De update gaat door.",
+          "comesBack": "Deze pagina komt vanzelf terug als de Raspberry Pi klaar is.",
+          "stop": "Stoppen",
+          "showDetails": "Details tonen",
+          "hideDetails": "Details verbergen",
+          "repairing": "Afmaken wat half klaar was"
+        },
+        "dialog": {
+          "title": "Je Raspberry Pi bijwerken?",
+          "howLong": "Dit duurt meestal 5 tot 15 minuten.",
+          "dontUnplug": "Haal de stekker er niet uit tot de muur terug is.",
+          "wall": "De muur toont een bericht en is daarna een minuut of twee donker terwijl de Raspberry Pi opnieuw opstart.",
+          "goesBack": "Als hij met de nieuwe versie niet kan opstarten, gaat hij terug naar de versie die werkte.",
+          "copy": "Eerst wordt een kopie van jullie gegevens opgeslagen.",
+          "lastBackup": "Laatste back-up buiten deze Raspberry Pi: {date}.",
+          "noBackup": "Je hebt geen back-up buiten deze Raspberry Pi.",
+          "backupLink": "Nu een downloaden",
+          "lowPowerTitle": "De voeding lijkt te zwak",
+          "lowPowerLine": "Je Raspberry Pi heeft sinds de laatste start te weinig stroom gehad. Valt de stroom tijdens een update weg, dan start hij misschien niet meer op. Probeer eerst de officiële voeding.",
+          "notNow": "Niet nu",
+          "confirm": "Nu bijwerken",
+          "confirmAnyway": "Toch bijwerken"
+        },
+        "noCopy": {
+          "title": "Bijwerken zonder opgeslagen kopie?",
+          "line": "Er kon vooraf geen kopie van jullie gegevens worden opgeslagen. De update komt niet aan die gegevens, maar als er iets misgaat is er geen verse kopie. Er is nog niets veranderd."
+        },
+        "finish": {
+          "space": "Er is te weinig ruimte om het af te maken: er is {needed} nodig en {free} vrij. Verwijder wat afbeeldingen of video's in Instellingen > Afbeeldingen & video's en druk dan op de knop.",
+          "bootSpace": "Het deel van de kaart waarmee de Raspberry Pi opstart is te vol om het af te maken: daar is {needed} nodig en {free} vrij.",
+          "noConnection": "De rest kon niet worden gedownload. Controleer of de Raspberry Pi online is en druk dan op de knop.",
+          "busy": "Iets anders installeert nu programma's op de Raspberry Pi. Druk over een paar minuten nog een keer op de knop.",
+          "source": "Een van de plekken waar de Raspberry Pi zijn programma's vandaan haalt werkt niet. Druk later nog een keer op de knop. Heeft iemand zelf een plek toegevoegd, dan is het misschien die.",
+          "restartFirst": "De Raspberry Pi moet eerst opnieuw opstarten. Gebruik \"Het hele apparaat opnieuw starten\" onder aan deze pagina en druk daarna op de knop.",
+          "needsHelp": "Het is weer niet gelukt, en nog een keer proberen helpt misschien niet. Je muur blijft werken. Stuur ons de diagnose, dan kijken we wat er in de weg zit."
+        },
+        "checkBusy": "Controleren op updates lukt niet: iets anders installeert nu programma's. Probeer het over een paar minuten opnieuw.",
+        "checkSource": "Controleren op updates lukt niet: een van de plekken waar de Raspberry Pi zijn programma's vandaan haalt werkt niet. Heeft iemand er zelf een toegevoegd, dan is het misschien die."
       },
       "updateAvailable": {
         "updateTitle": "Update beschikbaar: v{version}",

@@ -1294,7 +1294,8 @@
           "removeConfirm": {
             "title": "Radera den här säkerhetskopian?",
             "message": "Sparad {when}. Den raderas från den här hubben. Kopior som redan har skickats någon annanstans ligger kvar där de är."
-          }
+          },
+          "beforeUpdate": "Före en uppdatering av Raspberry Pi"
         }
       },
       "overview": {
@@ -2507,6 +2508,125 @@
         "title": "En uppdatering pågår",
         "help": "Om den verkar ha fastnat kan du stoppa den.",
         "cancelButton": "Stoppa uppdateringen"
+      },
+      "raspberryPi": {
+        "heading": "Uppdateringar för Raspberry Pi",
+        "checkNow": "Sök nu",
+        "help": "Home Screens håller redan sig självt och väggens program uppdaterade. Här uppdaterar du resten av din Raspberry Pi, till exempel säkerhet och wifi.",
+        "tryAgain": "Försök igen",
+        "upToDate": "Din Raspberry Pi är uppdaterad. Senast kontrollerad: {when}.",
+        "checkFailed": "Det gick inte att söka efter uppdateringar just nu. Försök igen om en stund.",
+        "checkFailedSince": "Det gick inte att söka efter uppdateringar just nu. Senast kontrollerad: {when}.",
+        "ready": {
+          "title": {
+            "one": "{count} uppdatering är redo",
+            "other": "{count} uppdateringar är redo"
+          },
+          "line": "Ungefär {size} att ladda ner. Det tar oftast 5 till 15 minuter, och din Raspberry Pi startar om på slutet.",
+          "button": "Uppdatera Raspberry Pi",
+          "homeScreensFirst": "Installera först uppdateringen av Home Screens här ovanför. Kom sedan tillbaka till de här.",
+          "showList": "Vad som ingår",
+          "hideList": "Dölj listan",
+          "newProgram": "ny",
+          "lineDownloaded": "Allt är redan nerladdat. Det tar oftast 5 till 15 minuter, och din Raspberry Pi startar om på slutet."
+        },
+        "updated": {
+          "title": "Din Raspberry Pi är uppdaterad",
+          "line": {
+            "one": "{count} uppdatering installerades: {when}.",
+            "other": "{count} uppdateringar installerades: {when}."
+          },
+          "lineFinished": "Uppdateringen blev klar: {when}."
+        },
+        "wentBack": {
+          "title": "En del av uppdateringen fungerade inte här",
+          "line": "Din Raspberry Pi kunde inte starta med den och gick tillbaka till det som fungerade förut. De andra uppdateringarna är på plats och väggen fungerar. Du behöver inte göra något. Den här delen erbjuds igen när det finns en nyare version.",
+          "onceLine": "Din Raspberry Pi startade inte färdigt med en del av uppdateringen och gick tillbaka till det som fungerade förut. Det händer också om sladden dras ur medan den startar om. De andra uppdateringarna är på plats och väggen fungerar. Du kan försöka en gång till.",
+          "tryOnce": "Försök en gång till"
+        },
+        "interrupted": {
+          "title": "Uppdateringen avbröts",
+          "line": "Några av uppdateringarna är inte klara. Slutför dem nu så att din Raspberry Pi fortsätter fungera bra.",
+          "button": "Slutför uppdateringen"
+        },
+        "noSpace": {
+          "title": "Det finns inte plats för uppdateringen",
+          "line": "Uppdateringen behöver {needed} och {free} är ledigt. Radera några bilder eller videor i Inställningar > Bilder och videor och försök igen. Inget har ändrats.",
+          "bootLine": "Den del av kortet som din Raspberry Pi startar från är för full: uppdateringen behöver {needed} där och {free} är ledigt. Inget har ändrats."
+        },
+        "noConnection": {
+          "title": "Det gick inte att ladda ner uppdateringarna",
+          "line": "Kontrollera att din Raspberry Pi är uppkopplad och försök igen. Inget har ändrats."
+        },
+        "failed": {
+          "title": "Det gick inte att uppdatera Raspberry Pi",
+          "line": "Något kom i vägen innan uppdateringen började. Inget har ändrats. Försök igen om några minuter.",
+          "restartFirst": "Din Raspberry Pi måste startas om innan den kan uppdateras. Använd ”Starta om hela enheten” längst ner på sidan och försök sedan igen.",
+          "ownSetup": "Någon har ställt in för hand hur den här Raspberry Pi startar, så Home Screens rör den inte. Uppdatera den som du brukar.",
+          "busy": "Något annat installerar program på din Raspberry Pi just nu. Inget har ändrats. Försök igen om några minuter.",
+          "source": "Ett av ställena som din Raspberry Pi hämtar program från fungerar inte. Om någon har lagt till ett för hand kan det vara det. Inget har ändrats. Försök igen senare.",
+          "brokenPackage": "Ett program på den här Raspberry Pi var trasigt redan före uppdateringen och gick inte att laga. Det måste lösas först. Diagnostiken visar vilket det är."
+        },
+        "steps": {
+          "copy": "Spara en kopia",
+          "download": "Ladda ner",
+          "install": "Installera",
+          "restart": "Starta om",
+          "check": "Kontrollera"
+        },
+        "progress": {
+          "copying": "Sparar en kopia av hushållets data",
+          "preparing": "Förbereder",
+          "downloading": "Laddar ner uppdateringarna",
+          "installing": "Installerar uppdateringarna",
+          "installingCount": "Installerar {done} av {total}",
+          "restarting": "Startar om Raspberry Pi",
+          "checking": "Kontrollerar att allt fungerar",
+          "downloaded": "{done} av {total}",
+          "minutesLeft": {
+            "one": "Ungefär {count} minut kvar",
+            "other": "Ungefär {count} minuter kvar"
+          },
+          "aboutAMinute": "Ungefär en minut",
+          "dontUnplug": "Dra inte ur sladden till din Raspberry Pi.",
+          "canClose": "Du kan stänga sidan. Uppdateringen fortsätter.",
+          "comesBack": "Sidan kommer tillbaka av sig själv när din Raspberry Pi är redo.",
+          "stop": "Stoppa",
+          "showDetails": "Visa detaljer",
+          "hideDetails": "Dölj detaljer",
+          "repairing": "Slutför det som blev halvklart"
+        },
+        "dialog": {
+          "title": "Uppdatera din Raspberry Pi?",
+          "howLong": "Det tar oftast 5 till 15 minuter.",
+          "dontUnplug": "Dra inte ur sladden förrän väggen är tillbaka.",
+          "wall": "Väggen visar ett meddelande och är sedan svart i en minut eller två medan din Raspberry Pi startar om.",
+          "goesBack": "Om den inte kan starta med den nya versionen går den tillbaka till den som fungerade.",
+          "copy": "Först sparas en kopia av hushållets data.",
+          "lastBackup": "Senaste säkerhetskopian utanför den här Raspberry Pi: {date}.",
+          "noBackup": "Du har ingen säkerhetskopia utanför den här Raspberry Pi.",
+          "backupLink": "Ladda ner en nu",
+          "lowPowerTitle": "Nätadaptern verkar för svag",
+          "lowPowerLine": "Din Raspberry Pi har fått för lite ström sedan den startade. Om strömmen bryts under en uppdatering kanske den inte startar igen. Prova den officiella nätadaptern först.",
+          "notNow": "Inte nu",
+          "confirm": "Uppdatera nu",
+          "confirmAnyway": "Uppdatera ändå"
+        },
+        "noCopy": {
+          "title": "Uppdatera utan en sparad kopia?",
+          "line": "Det gick inte att spara en kopia av hushållets data först. Uppdateringen rör inte de uppgifterna, men om något går fel finns det ingen färsk kopia. Inget har ändrats än."
+        },
+        "finish": {
+          "space": "Det finns inte plats för att slutföra: {needed} behövs och {free} är ledigt. Radera några bilder eller videor i Inställningar > Bilder och videor och tryck sedan på knappen.",
+          "bootSpace": "Den del av kortet som din Raspberry Pi startar från är för full för att slutföra: {needed} behövs där och {free} är ledigt.",
+          "noConnection": "Resten gick inte att ladda ner. Kontrollera att din Raspberry Pi är uppkopplad och tryck sedan på knappen.",
+          "busy": "Något annat installerar program på din Raspberry Pi just nu. Tryck på knappen igen om några minuter.",
+          "source": "Ett av ställena som din Raspberry Pi hämtar program från fungerar inte. Tryck på knappen igen senare. Om någon har lagt till ett ställe för hand kan det vara det.",
+          "restartFirst": "Din Raspberry Pi måste startas om först. Använd ”Starta om hela enheten” längst ner på sidan och tryck sedan på knappen.",
+          "needsHelp": "Det gick inte den här gången heller, och att försöka igen hjälper kanske inte. Väggen fortsätter att fungera. Skicka diagnostiken till oss så ser vi vad som är i vägen."
+        },
+        "checkBusy": "Det gick inte att söka efter uppdateringar: något annat installerar program just nu. Försök igen om några minuter.",
+        "checkSource": "Det gick inte att söka efter uppdateringar: ett av ställena som din Raspberry Pi hämtar program från fungerar inte. Om någon har lagt till ett för hand kan det vara det."
       },
       "updateAvailable": {
         "updateTitle": "Uppdatering finns: v{version}",

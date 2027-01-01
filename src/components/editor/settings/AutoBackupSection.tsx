@@ -858,7 +858,7 @@ export function RestorePoints({ status, when, restoreBusy, onRestore, backup }: 
                     {when.title(copy.savedAt, needsSeconds(copy))}
                     {copy.withKeys && <Badge>{t(`${K}.copies.keys`)}</Badge>}
                     {copy.withPictures && <Badge>{t(`${K}.copies.pictures`)}</Badge>}
-                    {copy.beforeRemoval && <Badge>{t(`${K}.copies.${copy.beforeRestore ? 'beforeRestore' : 'beforeRemoval'}`)}</Badge>}
+                    {copy.beforeRemoval && <Badge>{t(`${K}.copies.${copy.beforeUpdate ? 'beforeUpdate' : copy.beforeRestore ? 'beforeRestore' : 'beforeRemoval'}`)}</Badge>}
                   </p>
                   <p className="text-xs text-hs-text-faint">{formatIconBytes(copy.bytes, locale)}</p>
                 </div>

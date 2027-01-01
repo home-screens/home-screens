@@ -1294,7 +1294,8 @@
           "removeConfirm": {
             "title": "Delete this backup?",
             "message": "Saved {when}. It is deleted from this hub. Copies already sent somewhere else stay where they are."
-          }
+          },
+          "beforeUpdate": "Before a Raspberry Pi update"
         }
       },
       "overview": {
@@ -2507,6 +2508,125 @@
         "title": "An update is running",
         "help": "If it looks stuck, you can stop it.",
         "cancelButton": "Stop the update"
+      },
+      "raspberryPi": {
+        "heading": "Raspberry Pi updates",
+        "checkNow": "Check now",
+        "help": "Home Screens already keeps itself and the programs your wall uses up to date. This updates the rest of the Raspberry Pi, such as security fixes and Wi-Fi.",
+        "tryAgain": "Try again",
+        "upToDate": "Your Raspberry Pi is up to date. Checked {when}.",
+        "checkFailed": "Couldn't check for updates right now. Try again in a while.",
+        "checkFailedSince": "Couldn't check for updates right now. Last checked {when}.",
+        "ready": {
+          "title": {
+            "one": "{count} update is ready",
+            "other": "{count} updates are ready"
+          },
+          "line": "About {size} to download. It usually takes 5 to 15 minutes, and the Raspberry Pi restarts at the end.",
+          "button": "Update Raspberry Pi",
+          "homeScreensFirst": "Install the Home Screens update above first. Then come back for these.",
+          "showList": "What's included",
+          "hideList": "Hide the list",
+          "newProgram": "new",
+          "lineDownloaded": "Everything is downloaded already. It usually takes 5 to 15 minutes, and the Raspberry Pi restarts at the end."
+        },
+        "updated": {
+          "title": "Your Raspberry Pi is updated",
+          "line": {
+            "one": "{count} update was installed {when}.",
+            "other": "{count} updates were installed {when}."
+          },
+          "lineFinished": "The update was finished {when}."
+        },
+        "wentBack": {
+          "title": "Part of the update didn't work here",
+          "line": "Your Raspberry Pi couldn't start with it, so it went back to what worked before. The other updates are in place and your wall is fine. You don't need to do anything. This part is offered again when there is a newer version.",
+          "onceLine": "Your Raspberry Pi didn't finish starting with part of the update, so it went back to what worked before. That also happens when it is unplugged while it restarts. The other updates are in place and your wall is fine. You can try once more.",
+          "tryOnce": "Try once more"
+        },
+        "interrupted": {
+          "title": "The update was interrupted",
+          "line": "Some of the updates are not finished. Finish them now so your Raspberry Pi keeps working well.",
+          "button": "Finish the update"
+        },
+        "noSpace": {
+          "title": "Not enough space to update",
+          "line": "The update needs {needed} and {free} is free. Delete some pictures or videos in Settings > Pictures & videos, then try again. Nothing was changed.",
+          "bootLine": "The part of the card that starts the Raspberry Pi is too full: the update needs {needed} there and {free} is free. Nothing was changed."
+        },
+        "noConnection": {
+          "title": "Couldn't download the updates",
+          "line": "Check that the Raspberry Pi is online, then try again. Nothing was changed."
+        },
+        "failed": {
+          "title": "Couldn't update the Raspberry Pi",
+          "line": "Something got in the way before the update began. Nothing was changed. Try again in a few minutes.",
+          "restartFirst": "The Raspberry Pi has to restart before it can update. Use \"Restart the whole device\" at the bottom of this page, then try again.",
+          "ownSetup": "This Raspberry Pi starts up in a way somebody set up by hand, so Home Screens leaves it alone. Update it the way you usually do.",
+          "busy": "Something else is installing programs on the Raspberry Pi right now. Nothing was changed. Try again in a few minutes.",
+          "source": "One of the places the Raspberry Pi gets its programs from isn't working. If somebody added a place by hand, it may be that one. Nothing was changed. Try again later.",
+          "brokenPackage": "A program on this Raspberry Pi was already broken before the update, and it couldn't be repaired. It has to be fixed first. The diagnostics say which one it is."
+        },
+        "steps": {
+          "copy": "Save a copy",
+          "download": "Download",
+          "install": "Install",
+          "restart": "Restart",
+          "check": "Check"
+        },
+        "progress": {
+          "copying": "Saving a copy of your household's data",
+          "preparing": "Getting ready",
+          "downloading": "Downloading the updates",
+          "installing": "Installing the updates",
+          "installingCount": "Installing {done} of {total}",
+          "restarting": "Restarting the Raspberry Pi",
+          "checking": "Checking that everything works",
+          "downloaded": "{done} of {total}",
+          "minutesLeft": {
+            "one": "About {count} minute left",
+            "other": "About {count} minutes left"
+          },
+          "aboutAMinute": "About a minute",
+          "dontUnplug": "Don't unplug the Raspberry Pi.",
+          "canClose": "You can close this page. The update keeps going.",
+          "comesBack": "This page comes back by itself when the Raspberry Pi is ready.",
+          "stop": "Stop",
+          "showDetails": "Show details",
+          "hideDetails": "Hide details",
+          "repairing": "Finishing what was left half done"
+        },
+        "dialog": {
+          "title": "Update your Raspberry Pi?",
+          "howLong": "This usually takes 5 to 15 minutes.",
+          "dontUnplug": "Don't unplug it until the wall is back.",
+          "wall": "The wall shows a message, then goes dark for a minute or two while the Raspberry Pi restarts.",
+          "goesBack": "If it can't start with the new version, it goes back to the one that worked.",
+          "copy": "A copy of your household's data is saved first.",
+          "lastBackup": "Last backup kept away from this Raspberry Pi: {date}.",
+          "noBackup": "You have no backup kept away from this Raspberry Pi.",
+          "backupLink": "Download one now",
+          "lowPowerTitle": "The power supply looks weak",
+          "lowPowerLine": "Your Raspberry Pi has been short of power since it last started. Losing power during an update can stop it from starting. Try the official power supply first.",
+          "notNow": "Not now",
+          "confirm": "Update now",
+          "confirmAnyway": "Update anyway"
+        },
+        "noCopy": {
+          "title": "Update without a saved copy?",
+          "line": "A copy of your household's data could not be saved first. The update doesn't touch that data, but if something goes wrong there is no fresh copy to go back to. Nothing has been changed yet."
+        },
+        "finish": {
+          "space": "There isn't enough space to finish: {needed} is needed and {free} is free. Delete some pictures or videos in Settings > Pictures & videos, then press the button.",
+          "bootSpace": "The part of the card that starts the Raspberry Pi is too full to finish: {needed} is needed there and {free} is free.",
+          "noConnection": "The rest couldn't be downloaded. Check that the Raspberry Pi is online, then press the button.",
+          "busy": "Something else is installing programs on the Raspberry Pi right now. Press the button again in a few minutes.",
+          "source": "One of the places the Raspberry Pi gets its programs from isn't working. Press the button again later. If somebody added a place by hand, it may be that one.",
+          "restartFirst": "The Raspberry Pi has to restart first. Use \"Restart the whole device\" at the bottom of this page, then press the button.",
+          "needsHelp": "It didn't work this time either, and trying again may not help. Your wall goes on working. Send us the diagnostics and we can see what is in the way."
+        },
+        "checkBusy": "Couldn't check for updates: something else is installing programs right now. Try again in a few minutes.",
+        "checkSource": "Couldn't check for updates: one of the places the Raspberry Pi gets its programs from isn't working. If somebody added a place by hand, it may be that one."
       },
       "updateAvailable": {
         "updateTitle": "Update available: v{version}",

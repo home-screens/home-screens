@@ -163,6 +163,7 @@ describe('spinners', () => {
     { file: 'src/components/editor/BackgroundPicker.tsx', reason: 'the refresh button turns its own arrow while it refreshes' },
     { file: 'src/components/editor/settings/DisplaysIndexPage.tsx', reason: 'the refresh button turns its own arrow while it refreshes' },
     { file: 'src/components/editor/settings/MealieIntegrationCard.tsx', reason: 'the test button turns its own arrow while it tests' },
+    { file: 'src/components/display/SystemUpdateOverlay.tsx', reason: 'a wall-sized ring, drawn with nothing to fetch while the Raspberry Pi updates' },
     { file: 'src/components/editor/meal-planner-modal/WeekGrid.tsx', reason: 'Suggest turns its own shuffle icon while it picks' },
   ];
   const hits = scan(spinHits);

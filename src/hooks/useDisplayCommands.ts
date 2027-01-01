@@ -4,6 +4,7 @@ import { withDisplayParam } from '@/lib/fetch-keys';
 import { useEffect, useRef } from 'react';
 import { parseCommand, type ParsedCommand } from '@/lib/display-command-parsers';
 import { displayCache } from '@/lib/display-cache';
+import { useRaspberryPiUpdateStore } from '@/stores/raspberry-pi-update-store';
 import { displayFetch } from '@/lib/display-fetch';
 import { getDisplayClientId } from '@/lib/display-client-id';
 import { MAIN_DISPLAY_ID } from '@/lib/display-filter';
@@ -288,12 +289,14 @@ export function useDisplayCommands(handlers: CommandHandlers, displayId?: string
           await publishBuildIdAlone();
           return;
         }
-        const { commands, sharedStateWatched, phoneWatching, revisions } = (await res.json()) as {
+        const { commands, sharedStateWatched, phoneWatching, revisions, raspberryPiUpdating } = (await res.json()) as {
           commands?: unknown[];
           sharedStateWatched?: boolean;
           phoneWatching?: boolean;
           revisions?: DisplayRevisions;
+          raspberryPiUpdating?: boolean;
         };
+        useRaspberryPiUpdateStore.setState({ updating: raspberryPiUpdating === true });
         if (drain) {
           editorWatchingSharedState = sharedStateWatched === true;
           beatEvery(phoneWatching === true ? WATCHED_HEARTBEAT_MS : HEARTBEAT_MS);

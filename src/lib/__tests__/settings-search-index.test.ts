@@ -190,7 +190,7 @@ describe('conditionally-rendered field gating', () => {
     dotDefaultsInUse: true,
     rotationOn: true,
     selfUpdate: true,
-    restartDevice: true,
+    restartDevice: true, systemUpdates: true,
     systemSettings: true,
     hubScreen: true,
     remoteAccess: false,
@@ -283,7 +283,7 @@ describe('conditionally-rendered field gating', () => {
     expect(
       isSettingsFieldReachable(entry, {
         advancedMode: true, isMultiDisplay: true, profileCount: 5, transitionEffect: 'none', dotDefaultsInUse: false, rotationOn: false,
-        selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false, remoteAccess: false, offer: null,
+        selfUpdate: false, restartDevice: false, systemUpdates: false, systemSettings: false, hubScreen: false, remoteAccess: false, offer: null,
       }),
     ).toBe(true);
   });
@@ -298,7 +298,7 @@ describe('conditionally-rendered field gating', () => {
   });
 
   it('leaves out what a Docker hub cannot do to its own computer', () => {
-    const DOCKER = { ...DEFAULT_INSTALL, advancedMode: true, selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false };
+    const DOCKER = { ...DEFAULT_INSTALL, advancedMode: true, selfUpdate: false, restartDevice: false, systemUpdates: false, systemSettings: false, hubScreen: false };
     const reachable = (fieldId: string, ctx: SettingsFieldVisibilityContext) =>
       isSettingsFieldReachable(SETTINGS_FIELD_INDEX.find((f) => f.fieldId === fieldId)!, ctx);
     const hidden = [

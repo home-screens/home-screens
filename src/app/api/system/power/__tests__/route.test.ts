@@ -38,6 +38,7 @@ vi.mock('child_process', () => ({
 }));
 
 import { NextRequest } from 'next/server';
+import { shared as systemUpdate } from '@/lib/system-update-state';
 import { POST } from '../route';
 
 function postRequest(body: unknown, raw = false): NextRequest {
@@ -83,6 +84,14 @@ describe('POST /api/system/power', () => {
     const res = await POST(postRequest({ action: 'restart-service' }));
     expect(res.status).toBe(400);
     expect((await res.json()).error).toMatch(/not managed by systemd/);
+    expect(spawnMock).not.toHaveBeenCalled();
+  });
+
+  it('does not reboot while the Raspberry Pi is being updated', async () => {
+    systemUpdate.copying = true;
+    const res = await POST(postRequest({ action: 'reboot' })).finally(() => { systemUpdate.copying = false; });
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('system.updating');
     expect(spawnMock).not.toHaveBeenCalled();
   });
 

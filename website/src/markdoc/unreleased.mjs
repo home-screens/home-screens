@@ -31,6 +31,7 @@ export const PARTS = {
   'ask a grown-up first': { isOut: false, routes: /^\/api\/rewards\/(ask-first|requests)(\/|$)/ },
   'typed meals on the wall': { isOut: false, routes: /^\/api\/meals\/typed(\/|$)/ },
   'hide an event': { isOut: false, routes: /^\/api\/calendar\/hidden(\/|$)/ },
+  'raspberry pi updates': { isOut: false, routes: /^\/api\/system\/system-update(\/|$)/ },
   // These add no endpoint, so their pattern matches none.
   'a copy before a restore': { isOut: false, routes: /(?!)/ },
   'the new backups page': { isOut: false, routes: /(?!)/ },

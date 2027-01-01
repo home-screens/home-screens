@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "To jest wyłączone w tej kopii Home Screens."
+      },
+    "system": {
+      "updating": "Raspberry Pi jest właśnie aktualizowane. Spróbuj ponownie, gdy to się skończy."
     }
   },
   "today": "Dzisiaj",
@@ -1347,5 +1350,9 @@
   "hubName": {
     "label": "Nazwa huba",
     "help": "Tak hub nazywa się na telefonach i na stronie internetowej. Jeśli Twoja rodzina ma więcej niż jeden hub, nadaj każdemu własną nazwę, żeby łatwo je odróżnić."
+  },
+  "systemUpdate": {
+    "title": "Trwa aktualizacja",
+    "line": "Nie odłączaj ekranu od prądu. Wróci za kilka minut."
   }
 }

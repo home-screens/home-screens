@@ -18,6 +18,7 @@ import OverlayBoundary from './OverlayBoundary';
 import { useAlertStore } from '@/stores/alert-store';
 import { usePhotoShowStore } from '@/stores/photo-show-store';
 import { useRecipeShowStore } from '@/stores/recipe-show-store';
+import SystemUpdateOverlay from './SystemUpdateOverlay';
 import TimerOverlay from './TimerOverlay';
 import PhotoShowOverlay from './PhotoShowOverlay';
 import { GrownUpPadLayer } from '@/components/modules/shared/GrownUpPad';
@@ -1132,6 +1133,11 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
           while urgent alerts (9998) still surface above it. */}
       {/* A preview must neither show nor control the live routine. The overlay
           owns its polling and step-done writes, so leave it unmounted here. */}
+      {!preview && (
+        <OverlayBoundary name="system-update">
+          <SystemUpdateOverlay scale={scale} />
+        </OverlayBoundary>
+      )}
       {!preview && (
         <OverlayBoundary name="timer">
           <TimerOverlay displayId={displayId} viewport={viewportSize} />

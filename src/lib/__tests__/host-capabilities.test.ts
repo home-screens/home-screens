@@ -10,6 +10,8 @@ describe('host capabilities', () => {
       restartDevice: true,
       systemSettings: true,
       hubScreen: true,
+      // Only a look at the computer can say yes.
+      systemUpdates: false,
     });
   });
 
@@ -21,6 +23,7 @@ describe('host capabilities', () => {
       restartDevice: false,
       systemSettings: false,
       hubScreen: false,
+      systemUpdates: false,
     });
   });
 

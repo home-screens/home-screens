@@ -198,6 +198,7 @@ const PROTECTED_GET_ROUTES = [
   '/api/system/changelog',
   '/api/system/version',
   '/api/system/status',
+  '/api/system/system-update',
   '/api/auth/password',
   '/api/auth/google',
   '/api/auth/google/device',

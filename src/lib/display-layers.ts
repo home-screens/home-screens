@@ -24,4 +24,6 @@ export const DISPLAY_LAYERS = {
   screensaver: 9998,
   /** Editor preview's notices (no time zone yet), above everything it previews. */
   previewNotice: 9999,
+  /** "Updating, please don't unplug": over everything, a sleeping display included. */
+  systemUpdate: 10000,
 } as const;

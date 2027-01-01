@@ -13983,6 +13983,28 @@
       ]
     },
     {
+      "path": "/api/system/system-update",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "session"
+        },
+        {
+          "method": "POST",
+          "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/system/system-update/check",
+      "methods": [
+        {
+          "method": "POST",
+          "access": "session"
+        }
+      ]
+    },
+    {
       "path": "/api/system/timezone",
       "methods": [
         {

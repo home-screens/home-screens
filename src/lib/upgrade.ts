@@ -12,6 +12,7 @@ import { fetchReleaseByTag, getPackageVersion, hasReleaseTarball, GITHUB_REPO, t
 import { parseSetupSystemChanges, restartNeededFor } from './restart-needed';
 import { parseLastLineObject } from './script-output';
 import { readUpgradeFailure, type UpgradeFailure } from './upgrade-failure';
+import { isSystemUpdateActive } from './system-update-state';
 
 /** Explicit APP_DIR: safe to use after the atomic swap when process.cwd() is stale.
  *  See app-dir.ts for how a non-default install path is found. */
@@ -474,6 +475,11 @@ async function runGuardedPipeline({ steps, onError }: GuardedPipelineOptions): P
   currentUpgrade.restartNeeded = false;
 
   try {
+    // Asked after `running` is set: starting a Raspberry Pi update looks at
+    // that flag after setting its own, so the two never both go ahead.
+    if (await isSystemUpdateActive()) {
+      throw new Error('The Raspberry Pi is being updated. Try again when that is finished.');
+    }
     await runPipeline(steps);
   } catch (error) {
     // Skip emitting if cancelUpgrade() already emitted the error

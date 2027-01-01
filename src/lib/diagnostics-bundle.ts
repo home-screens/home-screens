@@ -5,6 +5,7 @@
  * for gathering the input (reading config, journalctl, plugins, etc.).
  */
 
+import type { SystemUpdateCheck, SystemUpdateRun } from './system-update-rules';
 import type { StorageKind } from './storage-destination';
 import { ZipArchive } from 'archiver';
 import { Readable } from 'stream';
@@ -89,7 +90,11 @@ export interface BundleInput {
     failedUpdate: FailedUpdate | null;
     autoBackup?: AutoBackupState | null;
     autoBackupDestination?: StorageKind | null;
+    systemUpdate?: SystemUpdateRun | null;
+    systemUpdateCheck?: SystemUpdateCheck | null;
   };
+  /** The end of the last Raspberry Pi update's log; empty when there has been none. */
+  systemUpdateLog?: string;
   errorsSummary: string;
   /** How remote access is doing and what happened to it, already safe to share. Null on a hub that never used it. */
   remoteAccess: { report: string; history: string } | null;
@@ -145,8 +150,8 @@ ${input.forSupport ? '' : SETUP_FILES}- \`system-stats.json\`: snapshot from GET
 - \`logs/kiosk-check.txt\`: whether this computer's own screen is showing Home Screens, and which part is missing when it is not. Read this first for a black screen: the service can be healthy while the screen shows nothing
 - \`logs/journalctl-kiosk.log\`: what the screen's own scripts logged (screen settings, panel power, display updates, the kiosk check)
 - \`plugins.json\`: installed plugin manifests
-${input.forSupport ? '' : '- `telemetry-recent.json`: recent anonymous telemetry\n'}- \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in)
-${input.remoteAccess ? REMOTE_ACCESS_FILES : ''}- \`errors-summary.txt\`: how remote access is doing and what stands out, when it is used, then any storage problem first (a data folder that refuses, a full disk, a password file that will not open), then the ERROR/WARN lines and refused saves from \`logs/journalctl-home-screens.log\`
+${input.forSupport ? '' : '- `telemetry-recent.json`: recent anonymous telemetry\n'}- \`updates.json\`: last automatic update run, the last update that was undone, the automatic backup record, and the kind of storage folder it sends to (never its address or sign-in). On a Raspberry Pi also the last update of its own software and what the last look found
+${input.systemUpdateLog ? '- `logs/system-update.log`: what the last update of the Raspberry Pi itself did\n' : ''}${input.remoteAccess ? REMOTE_ACCESS_FILES : ''}- \`errors-summary.txt\`: how remote access is doing and what stands out, when it is used, then any storage problem first (a data folder that refuses, a full disk, a password file that will not open), then the ERROR/WARN lines and refused saves from \`logs/journalctl-home-screens.log\`
 
 Displays included:
 ${displays}
@@ -202,6 +207,7 @@ export function composeDiagnosticsBundle(input: BundleInput): Readable {
   add(input.journalctlText, 'logs/journalctl-home-screens.log');
   add(input.kioskCheckText, 'logs/kiosk-check.txt');
   add(input.kioskJournalText, 'logs/journalctl-kiosk.log');
+  if (input.systemUpdateLog) add(input.systemUpdateLog, 'logs/system-update.log');
   add(JSON.stringify(input.plugins, null, 2), 'plugins.json');
   add(JSON.stringify(input.updates, null, 2), 'updates.json');
   add(input.errorsSummary, 'errors-summary.txt');

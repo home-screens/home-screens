@@ -222,6 +222,9 @@
     },
     "module": {
       "notOffered": "Dat is uitgezet op deze Home Screens."
+      },
+    "system": {
+      "updating": "De Raspberry Pi wordt bijgewerkt. Probeer het opnieuw als dat klaar is."
     }
   },
   "today": "Vandaag",
@@ -1241,5 +1244,9 @@
   "hubName": {
     "label": "Naam van de hub",
     "help": "Zo heet de hub op telefoons en op de website. Heeft je gezin meer dan één hub, geef ze dan elk een eigen naam, zodat je ze uit elkaar kunt houden."
+  },
+  "systemUpdate": {
+    "title": "Bezig met bijwerken",
+    "line": "Haal de stekker er niet uit. Over een paar minuten is alles terug."
   }
 }

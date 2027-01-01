@@ -33,6 +33,12 @@ export interface HostCapabilities {
   systemSettings: boolean;
   /** A screen plugged into the hub: rotation, touch and screen power. */
   hubScreen: boolean;
+  /**
+   * Update the Raspberry Pi's own software. Only the hub can tell, by looking
+   * at its computer (`hostCapabilitiesHere` in system-update-state.ts); from
+   * the install type alone the answer is no.
+   */
+  systemUpdates: boolean;
 }
 
 /** Refusal code a route answers when the install cannot do what was asked. */
@@ -55,6 +61,7 @@ export function getHostCapabilities(env: Record<string, string | undefined> = pr
     restartDevice: device,
     systemSettings: device,
     hubScreen: device && env.HS_NO_HUB_SCREEN !== '1',
+    systemUpdates: false,
   };
 }
 
@@ -71,6 +78,7 @@ export const DEVICE_HOST_CAPABILITIES: HostCapabilities = {
   restartDevice: true,
   systemSettings: true,
   hubScreen: true,
+  systemUpdates: false,
 };
 
 /** The editor's config read carries the answers here, beside the hub's time zone. */
@@ -91,6 +99,7 @@ export function parseHostCapabilities(raw: string | null | undefined): HostCapab
       restartDevice: flag('restartDevice'),
       systemSettings: flag('systemSettings'),
       hubScreen: flag('hubScreen'),
+      systemUpdates: p.systemUpdates === true,
     };
   } catch {
     return DEVICE_HOST_CAPABILITIES;

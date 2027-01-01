@@ -350,7 +350,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/state-key-search.ts#sanitizeDescriptors',
   'src/lib/storage-health.ts#classifyWriteError',
   'src/lib/storage-health.ts#isThrowawayMount',
-  'src/lib/sudo-grant.ts#ensureSudo',
   'src/lib/sun-astro.ts#SKY_STAR_SEED',
   'src/lib/supplemental-holidays.ts#computeEaster',
   'src/lib/swipe-gesture.ts#SWIPE_MAX_DURATION_MS',

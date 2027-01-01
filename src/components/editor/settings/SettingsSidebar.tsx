@@ -314,6 +314,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       rotationOn: (config?.settings?.rotationIntervalMs ?? 1) > 0,
       selfUpdate: hostCapabilities.selfUpdate,
       restartDevice: hostCapabilities.restartDevice,
+      systemUpdates: hostCapabilities.systemUpdates,
       systemSettings: hostCapabilities.systemSettings,
       hubScreen: hostCapabilities.hubScreen,
       remoteAccess: offers.remoteAccess === true,

@@ -1294,7 +1294,8 @@
           "removeConfirm": {
             "title": "Supprimer cette sauvegarde ?",
             "message": "Enregistrée le {when}. Elle sera effacée de ce hub. Les copies déjà envoyées ailleurs restent où elles sont."
-          }
+          },
+          "beforeUpdate": "Avant une mise à jour du Raspberry Pi"
         }
       },
       "overview": {
@@ -2507,6 +2508,125 @@
         "title": "Une mise à jour est en cours",
         "help": "Si elle semble bloquée, vous pouvez l'arrêter.",
         "cancelButton": "Arrêter la mise à jour"
+      },
+      "raspberryPi": {
+        "heading": "Mises à jour du Raspberry Pi",
+        "checkNow": "Vérifier maintenant",
+        "help": "Home Screens se met déjà à jour, tout comme les programmes de votre mur. Ceci met à jour le reste du Raspberry Pi, comme la sécurité et le Wi-Fi.",
+        "tryAgain": "Réessayer",
+        "upToDate": "Votre Raspberry Pi est à jour. Vérifié : {when}.",
+        "checkFailed": "Impossible de vérifier les mises à jour pour le moment. Réessayez un peu plus tard.",
+        "checkFailedSince": "Impossible de vérifier les mises à jour pour le moment. Dernière vérification : {when}.",
+        "ready": {
+          "title": {
+            "one": "{count} mise à jour est prête",
+            "other": "{count} mises à jour sont prêtes"
+          },
+          "line": "Environ {size} à télécharger. Cela prend en général de 5 à 15 minutes, et le Raspberry Pi redémarre à la fin.",
+          "button": "Mettre à jour le Raspberry Pi",
+          "homeScreensFirst": "Installez d'abord la mise à jour de Home Screens ci-dessus. Revenez ensuite pour celles-ci.",
+          "showList": "Voir le contenu",
+          "hideList": "Masquer la liste",
+          "newProgram": "nouveau",
+          "lineDownloaded": "Tout est déjà téléchargé. Cela prend en général de 5 à 15 minutes, et le Raspberry Pi redémarre à la fin."
+        },
+        "updated": {
+          "title": "Votre Raspberry Pi est à jour",
+          "line": {
+            "one": "{count} mise à jour installée : {when}.",
+            "other": "{count} mises à jour installées : {when}."
+          },
+          "lineFinished": "Mise à jour terminée : {when}."
+        },
+        "wentBack": {
+          "title": "Une partie de la mise à jour n'a pas fonctionné ici",
+          "line": "Votre Raspberry Pi n'a pas pu démarrer avec elle et il est revenu à ce qui marchait avant. Les autres mises à jour sont en place et votre mur va bien. Vous n'avez rien à faire. Cette partie sera proposée à nouveau quand il y aura une version plus récente.",
+          "onceLine": "Votre Raspberry Pi n'a pas fini de démarrer avec une partie de la mise à jour et il est revenu à ce qui marchait avant. Cela arrive aussi quand on le débranche pendant qu'il redémarre. Les autres mises à jour sont en place et votre mur va bien. Vous pouvez essayer encore une fois.",
+          "tryOnce": "Essayer encore une fois"
+        },
+        "interrupted": {
+          "title": "La mise à jour a été interrompue",
+          "line": "Certaines mises à jour ne sont pas terminées. Terminez-les maintenant pour que votre Raspberry Pi continue de bien fonctionner.",
+          "button": "Terminer la mise à jour"
+        },
+        "noSpace": {
+          "title": "Pas assez de place pour la mise à jour",
+          "line": "La mise à jour a besoin de {needed} et il reste {free}. Supprimez quelques photos ou vidéos dans Paramètres > Photos et vidéos, puis réessayez. Rien n'a été modifié.",
+          "bootLine": "La partie de la carte qui démarre le Raspberry Pi est trop pleine : la mise à jour y a besoin de {needed} et il reste {free}. Rien n'a été modifié."
+        },
+        "noConnection": {
+          "title": "Impossible de télécharger les mises à jour",
+          "line": "Vérifiez que le Raspberry Pi est connecté, puis réessayez. Rien n'a été modifié."
+        },
+        "failed": {
+          "title": "Impossible de mettre à jour le Raspberry Pi",
+          "line": "Quelque chose a bloqué la mise à jour avant qu'elle commence. Rien n'a été modifié. Réessayez dans quelques minutes.",
+          "restartFirst": "Le Raspberry Pi doit redémarrer avant de pouvoir se mettre à jour. Utilisez « Redémarrer tout l'appareil » en bas de cette page, puis réessayez.",
+          "ownSetup": "Quelqu'un a réglé à la main le démarrage de ce Raspberry Pi, donc Home Screens n'y touche pas. Mettez-le à jour comme vous le faites d'habitude.",
+          "busy": "Autre chose installe des programmes sur le Raspberry Pi en ce moment. Rien n'a été modifié. Réessayez dans quelques minutes.",
+          "source": "L'un des endroits où le Raspberry Pi prend ses programmes ne fonctionne pas. Si quelqu'un en a ajouté un à la main, c'est peut-être celui-là. Rien n'a été modifié. Réessayez plus tard.",
+          "brokenPackage": "Un programme de ce Raspberry Pi était déjà cassé avant la mise à jour et n'a pas pu être réparé. Il faut d'abord régler cela. Le diagnostic dit lequel."
+        },
+        "steps": {
+          "copy": "Copie",
+          "download": "Téléchargement",
+          "install": "Installation",
+          "restart": "Redémarrage",
+          "check": "Vérification"
+        },
+        "progress": {
+          "copying": "Enregistrement d'une copie des données de votre foyer",
+          "preparing": "Préparation",
+          "downloading": "Téléchargement des mises à jour",
+          "installing": "Installation des mises à jour",
+          "installingCount": "Installation : {done} sur {total}",
+          "restarting": "Redémarrage du Raspberry Pi",
+          "checking": "Vérification que tout fonctionne",
+          "downloaded": "{done} sur {total}",
+          "minutesLeft": {
+            "one": "Encore environ {count} minute",
+            "other": "Encore environ {count} minutes"
+          },
+          "aboutAMinute": "Environ une minute",
+          "dontUnplug": "Ne débranchez pas le Raspberry Pi.",
+          "canClose": "Vous pouvez fermer cette page. La mise à jour continue.",
+          "comesBack": "Cette page revient toute seule quand le Raspberry Pi est prêt.",
+          "stop": "Arrêter",
+          "showDetails": "Afficher les détails",
+          "hideDetails": "Masquer les détails",
+          "repairing": "On termine ce qui était resté à moitié fait"
+        },
+        "dialog": {
+          "title": "Mettre à jour votre Raspberry Pi ?",
+          "howLong": "Cela prend en général de 5 à 15 minutes.",
+          "dontUnplug": "Ne le débranchez pas avant le retour du mur.",
+          "wall": "Le mur affiche un message, puis reste noir une minute ou deux pendant que le Raspberry Pi redémarre.",
+          "goesBack": "S'il ne peut pas démarrer avec la nouvelle version, il revient à celle qui marchait.",
+          "copy": "Une copie des données de votre foyer est enregistrée avant.",
+          "lastBackup": "Dernière sauvegarde en dehors de ce Raspberry Pi : {date}.",
+          "noBackup": "Vous n'avez aucune sauvegarde en dehors de ce Raspberry Pi.",
+          "backupLink": "En télécharger une maintenant",
+          "lowPowerTitle": "L'alimentation semble trop faible",
+          "lowPowerLine": "Votre Raspberry Pi a manqué de courant depuis son dernier démarrage. Une coupure pendant une mise à jour peut l'empêcher de redémarrer. Essayez d'abord l'alimentation officielle.",
+          "notNow": "Pas maintenant",
+          "confirm": "Mettre à jour maintenant",
+          "confirmAnyway": "Mettre à jour quand même"
+        },
+        "noCopy": {
+          "title": "Mettre à jour sans copie enregistrée ?",
+          "line": "Impossible d'enregistrer d'abord une copie des données de votre foyer. La mise à jour ne touche pas à ces données, mais en cas de problème, il n'y aura pas de copie récente. Pour l'instant, rien n'a été modifié."
+        },
+        "finish": {
+          "space": "Il n'y a pas assez de place pour terminer : il faut {needed} et il reste {free}. Supprimez quelques photos ou vidéos dans Paramètres > Photos et vidéos, puis appuyez sur le bouton.",
+          "bootSpace": "La partie de la carte qui démarre le Raspberry Pi est trop pleine pour terminer : il y faut {needed} et il reste {free}.",
+          "noConnection": "Le reste n'a pas pu être téléchargé. Vérifiez que le Raspberry Pi est connecté, puis appuyez sur le bouton.",
+          "busy": "Autre chose installe des programmes sur le Raspberry Pi en ce moment. Appuyez à nouveau sur le bouton dans quelques minutes.",
+          "source": "L'un des endroits où le Raspberry Pi prend ses programmes ne fonctionne pas. Appuyez à nouveau sur le bouton plus tard. Si quelqu'un en a ajouté un à la main, c'est peut-être celui-là.",
+          "restartFirst": "Le Raspberry Pi doit d'abord redémarrer. Utilisez « Redémarrer tout l'appareil » en bas de cette page, puis appuyez sur le bouton.",
+          "needsHelp": "Cela n'a pas marché cette fois non plus, et réessayer ne servira peut-être à rien. Votre mur continue de fonctionner. Envoyez-nous le diagnostic et nous verrons ce qui bloque."
+        },
+        "checkBusy": "Impossible de vérifier les mises à jour : autre chose installe des programmes en ce moment. Réessayez dans quelques minutes.",
+        "checkSource": "Impossible de vérifier les mises à jour : l'un des endroits où le Raspberry Pi prend ses programmes ne fonctionne pas. Si quelqu'un en a ajouté un à la main, c'est peut-être celui-là."
       },
       "updateAvailable": {
         "updateTitle": "Mise à jour disponible : v{version}",

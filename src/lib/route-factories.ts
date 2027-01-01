@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth, parseTagParam } from '@/lib/api-utils';
+import { SYSTEM_UPDATING_CODE, isSystemUpdateActive } from '@/lib/system-update-state';
 import { UPGRADE_RUNNING_CODE } from '@/lib/upgrade-refusal';
 import { getHostCapabilities, hostUnavailableBody } from '@/lib/host-capabilities';
 import { RefusalError } from '@/lib/refusal';
@@ -26,6 +27,10 @@ export function createTagActionRoute(
         { error: 'An upgrade is already in progress', code: UPGRADE_RUNNING_CODE },
         { status: 409 },
       );
+    }
+
+    if (await isSystemUpdateActive()) {
+      return NextResponse.json({ error: 'The Raspberry Pi is being updated', code: SYSTEM_UPDATING_CODE }, { status: 409 });
     }
 
     const tag = await parseTagParam(request);

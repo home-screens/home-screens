@@ -17,6 +17,8 @@ import { dockerTagToSwitchTo } from '@/lib/docker-image-tag';
 import SudoPasswordPrompt from '@/components/editor/SudoPasswordPrompt';
 import { useSystemActions, type PowerSource, type PowerState } from './useSystemActions';
 import { SettingsSectionHeading } from '@/components/editor/settings/shared/SettingsPanel';
+import RaspberryPiUpdateSection from './RaspberryPiUpdateSection';
+import { useRaspberryPiUpdate } from './useRaspberryPiUpdate';
 import { CHECKBOX_CLASS } from '@/components/ui/input-classes';
 import Notice from '@/components/ui/Notice';
 import StatusDot from '@/components/ui/StatusDot';
@@ -70,9 +72,13 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
     handleCancelUpgrade,
   } = useSystemActions({ onUpgrade, onRollback });
 
+  const piUpdate = useRaspberryPiUpdate();
+
   // A failed request can be tried again; one in flight, sent, or waiting on
   // the device password cannot be sent twice.
-  const powerBusy = powerState.status === 'pending'
+  // Nothing restarts the Raspberry Pi while it is being updated.
+  const powerBusy = piUpdate.active
+    || powerState.status === 'pending'
     || powerState.status === 'ok'
     || powerState.status === 'needs-password';
   const powerStatusFor = (source: PowerSource) => (
@@ -313,7 +319,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
                 variant="secondary"
                 size="sm"
                 onClick={() => handleUpgrade(`v${versionInfo.latest}`)}
-                disabled={versionInfo.upgradeRunning}
+                disabled={versionInfo.upgradeRunning || piUpdate.active}
               >
                 {t('settings.systemPage.updateAvailable.tryAgainButton')}
               </Button>
@@ -337,7 +343,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
                 size="sm"
                 onClick={() => handleUpgrade(`v${versionInfo.latest}`)}
                 // The hub turns a second update down while one runs.
-                disabled={versionInfo.upgradeRunning}
+                disabled={versionInfo.upgradeRunning || piUpdate.active}
               >
                 {bannerButton}
               </Button>
@@ -416,6 +422,12 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
           </div>
         )}
       </section>
+
+      <RaspberryPiUpdateSection
+        update={piUpdate}
+        homeScreensFirst={versionInfo.updateAvailable && canSelfUpdate && !versionInfo.isDowngrade && !offerFailedHere}
+        disabled={versionInfo.upgradeRunning}
+      />
 
       {/* Which builds the update check offers. Normal, Early access and Beta
           are for everyone: candidates and betas exist to get ordinary homes
@@ -584,7 +596,7 @@ export default function SystemSection({ onUpgrade, onRollback }: Props) {
                   {!isCurrent && !blockedText && (
                     <button
                       onClick={() => handleRollback(tagInfo.tag)}
-                      disabled={versionInfo.upgradeRunning}
+                      disabled={versionInfo.upgradeRunning || piUpdate.active}
                       className="text-xs text-hs-text-muted hover:text-hs-warning-ink transition-colors disabled:opacity-50 disabled:pointer-events-none"
                     >
                       {t('settings.systemPage.history.rollback')}

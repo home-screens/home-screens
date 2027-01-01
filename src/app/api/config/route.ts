@@ -5,7 +5,8 @@ import { readConfig, updateConfigAtomic, configRevision } from '@/lib/config';
 import { readConfigCached } from '@/lib/config-cache';
 import { CONFIG_REVISION_HEADER, wallCopyRevision } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
-import { HOST_CAPABILITIES_HEADER, getHostCapabilities } from '@/lib/host-capabilities';
+import { HOST_CAPABILITIES_HEADER } from '@/lib/host-capabilities';
+import { hostCapabilitiesHere } from '@/lib/system-update-state';
 import { isPhoneApp } from '@/lib/phone-app';
 import { REMOTE_ACCESS_HEADER, remoteAccessOffered } from '@/lib/remote-access-offer';
 import { hubTimezone } from '@/lib/household-day';
@@ -99,7 +100,7 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
     return NextResponse.json(config, {
       headers: {
         ...withRevision(config),
-        [HOST_CAPABILITIES_HEADER]: JSON.stringify(getHostCapabilities()),
+        [HOST_CAPABILITIES_HEADER]: JSON.stringify(hostCapabilitiesHere()),
         ...(remoteAccessOffered() && !isPhoneApp(request.headers.get('user-agent')) ? { [REMOTE_ACCESS_HEADER]: '1' } : {}),
       },
     });

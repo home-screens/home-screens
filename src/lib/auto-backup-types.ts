@@ -21,6 +21,8 @@ export interface AutoBackupCopyInfo {
   beforeRemoval: boolean;
   /** It was a restore, not a removal. */
   beforeRestore?: true;
+  /** ...or before an update of the Raspberry Pi itself. */
+  beforeUpdate?: true;
   /** This copy was sent to the storage folder and has not been removed there since. */
   inFolder: boolean;
   /** This copy is also kept away from home with Home Screens Plus. */
