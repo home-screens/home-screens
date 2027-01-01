@@ -64,6 +64,8 @@ interface Scene {
   drops?: number[];
   dropReason?: string;
   signal?: number;
+  /** Whether the Pi is on an access point at all. */
+  linked?: boolean | 'not known';
   /** nmcli's BSSID:SIGNAL:SSID lines for what is in range. */
   near?: string[];
   /** What the connection is held to, in memory or on the card; left as the last run had it when not given. */
@@ -86,6 +88,7 @@ function run({
   drops = [],
   dropReason = 'reason=3 locally_generated=1',
   signal = -63,
+  linked = true,
   near = [`${KITCHEN}:80:Home`, `${ATTIC}:72:Home`],
   heldTo,
   boot = 'boot-1',
@@ -110,7 +113,8 @@ function run({
   const now = Math.floor(Date.now() / 1000);
   const dropFile = file('drops', drops.map((ago) => `${now - ago} wlan0: CTRL-EVENT-DISCONNECTED bssid=aa ${dropReason}`));
   stub('journalctl', `for a in "$@"; do case "$a" in @*) from="\${a#@}" ;; esac; done; awk -v from="$from" '$1 >= from {sub(/^[0-9]+ /, ""); print}' "${dropFile}"`);
-  stub('iw', `printf 'Connected to ${KITCHEN.toLowerCase()} (on wlan0)\\n\\tSSID: Home\\n\\tsignal: ${signal} dBm\\n'`);
+  if (linked === 'not known') stub('iw', 'exit 1');
+  else stub('iw', !linked ? 'echo "Not connected."' : `printf 'Connected to ${KITCHEN.toLowerCase()} (on wlan0)\\n\\tSSID: Home\\n\\tsignal: ${signal} dBm\\n'`);
   const held = path.join(root, 'held');
   if (heldTo !== undefined) writeFileSync(held, heldTo);
   const escaped = `sed 's/:/\\\\:/g' "${held}" 2>/dev/null`;
@@ -163,15 +167,27 @@ describe('wifi-watchdog.sh', () => {
     expect(run({ pings: [true] })).toEqual({ status: 0, stderr: '', acts: [], held: '', messages: [] });
   });
 
+  it('asks a second time before it reconnects, so a busy moment cuts nobody off', () => {
+    expect(run({ pings: [false, true] })).toMatchObject({ status: 0, acts: [], messages: [] });
+  });
+
+  it('asks a second time also when it cannot tell whether it is on an access point', () => {
+    expect(run({ linked: 'not known', pings: [false, true] }).acts).toEqual([]);
+  });
+
+  it('does not wait for a second answer when it is on no access point', () => {
+    expect(run({ linked: false, pings: [false, true] }).acts).toEqual([UP]);
+  });
+
   it('reconnects through NetworkManager first', () => {
-    const { status, acts, messages } = run({ pings: [false, true] });
+    const { status, acts, messages } = run({ pings: [false, false, true] });
     expect(status).toBe(0);
     expect(acts).toEqual([UP]);
     expect(messages).toEqual(['Gateway unreachable, attempting NM reconnect', 'Reconnected via NM']);
   });
 
   it('cycles the interface when the reconnect did not help', () => {
-    const { status, acts, messages } = run({ pings: [false, false, true] });
+    const { status, acts, messages } = run({ pings: [false, false, false, true] });
     expect(status).toBe(0);
     expect(acts).toEqual([UP, ...CYCLE]);
     expect(messages.at(-1)).toBe('Reconnected via interface cycle');
@@ -259,8 +275,8 @@ describe('wifi-watchdog.sh', () => {
     const saved = [`100:${HOME}:802-11-wireless:yes`, `900:${CABIN}:802-11-wireless:yes`, '950:33333333-3333-3333-3333-333333333333:802-11-wireless:no'];
 
     it('reconnects the one in use', () => {
-      expect(run({ saved, pings: [false, true] }).acts).toEqual([UP]);
-      expect(run({ saved, active: [`${CABIN}:802-11-wireless:wlan0`], pings: [false, true] }).acts).toEqual([`nmcli connection up uuid ${CABIN}`]);
+      expect(run({ saved, pings: [false, false, true] }).acts).toEqual([UP]);
+      expect(run({ saved, active: [`${CABIN}:802-11-wireless:wlan0`], pings: [false, false, true] }).acts).toEqual([`nmcli connection up uuid ${CABIN}`]);
     });
 
     it('with none in use, takes the last one used that may connect by itself', () => {
@@ -278,11 +294,11 @@ describe('wifi-watchdog.sh', () => {
     });
 
     it('carries on once the pause has run out', () => {
-      expect(run({ pausedFor: -1, pings: [false, true] }).acts).toEqual([UP]);
+      expect(run({ pausedFor: -1, pings: [false, false, true] }).acts).toEqual([UP]);
     });
 
     it('does not take a pause no editor would write', () => {
-      expect(run({ pausedFor: 86_400, pings: [false, true] }).acts).toEqual([UP]);
+      expect(run({ pausedFor: 86_400, pings: [false, false, true] }).acts).toEqual([UP]);
     });
   });
 
@@ -339,12 +355,12 @@ describe('wifi-watchdog.sh', () => {
 
     it('lets go when the router does not answer', () => {
       run(restless);
-      expect(run({ pings: [false, true] })).toMatchObject({ acts: [FREE, UP], held: '' });
+      expect(run({ pings: [false, false, true] })).toMatchObject({ acts: [FREE, UP], held: '' });
     });
 
     it('stays free for an hour after letting go', () => {
       run(restless);
-      run({ pings: [false, true] });
+      run({ pings: [false, false, true] });
       rmSync(path.join(root, 'wifi-watchdog-acted'));
       expect(run(restless).acts).toEqual([]);
       aWhileAgo('wifi-watchdog-let-go', 3601);
@@ -371,7 +387,7 @@ describe('wifi-watchdog.sh', () => {
     it('leaves a choice somebody made since alone', () => {
       run(restless);
       expect(run({ pings: [true], heldTo: ATTIC })).toMatchObject({ acts: [], held: ATTIC });
-      expect(run({ pings: [false, true] })).toMatchObject({ acts: [UP], held: ATTIC });
+      expect(run({ pings: [false, false, true] })).toMatchObject({ acts: [UP], held: ATTIC });
     });
 
     it('frees the connection it held when another network is in use', () => {

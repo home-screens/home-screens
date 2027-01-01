@@ -55,6 +55,9 @@ online() {
   [ -n "$GATEWAY" ] && ping -c 3 -W 5 "$GATEWAY" > /dev/null 2>&1
 }
 
+# On no access point at all. Not known counts as no: then it asks once more.
+unlinked() { iw dev "$IFACE" link 2>/dev/null | grep -q '^Not connected'; }
+
 recovered() { rm -f "$CYCLED"; date +%s > "$ACTED"; say "$1"; exit 0; }
 
 connect() { nmcli connection up uuid "$1" > /dev/null 2>&1; }
@@ -164,6 +167,12 @@ if [ -n "$ROUTE_DEV" ]; then
   is_wifi "$ROUTE_DEV" || exit 0
   IFACE="$ROUTE_DEV"
   if online; then rm -f "$CYCLED"; settle; exit 0; fi
+  # On a busy network the router can miss one round and be there all the same.
+  # Connecting again would cut off every screen, so ask once more first.
+  if ! unlinked; then
+    sleep 10
+    online && exit 0
+  fi
   PROBLEM="Gateway unreachable"
 else
   IFACE=$(nmcli -t -f DEVICE,TYPE device 2>/dev/null | awk -F: '$2 == "wifi" {print $1; exit}')
