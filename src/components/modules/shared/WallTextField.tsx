@@ -6,6 +6,9 @@ import { useTranslate } from '@/i18n';
 import { mixSafe } from '@/lib/color-mix-safe';
 type Px = (n: number) => number;
 
+/** The border of a field whose words were not accepted. */
+const ERROR_EDGE = '#f87171';
+
 /**
  * The blinking line where the next letter goes. The wall types into drawn
  * words, not a real input, so Chromium never raises a keyboard of its own and
@@ -70,6 +73,10 @@ interface WallTextFieldProps {
   testId?: string;
   /** Something drawn after the words, inside the field (a clear button). */
   trailing?: ReactNode;
+  /** The words' typeface, for a password, where 0 and O or l and 1 must look different. The sheet's own when not given. */
+  fontFamily?: string;
+  /** What was typed was not accepted: the border turns red. */
+  error?: boolean;
 }
 
 /**
@@ -79,7 +86,7 @@ interface WallTextFieldProps {
  * sight. Colours from the `--wt-*` variables (`wallTypingVars`).
  */
 export function WallTextField({
-  P, text, placeholder, typing = true, left = null, fontSize = 46, minHeight = 104, height, fontSizes, testId = 'wall-text-field', trailing,
+  P, text, placeholder, typing = true, left = null, fontSize = 46, minHeight = 104, height, fontSizes, testId = 'wall-text-field', trailing, fontFamily, error = false,
 }: WallTextFieldProps) {
   const t = useTranslate('modules');
   const box = useRef<HTMLDivElement>(null);
@@ -95,12 +102,12 @@ export function WallTextField({
         display: 'flex', alignItems: fixed ? 'flex-start' : 'center', gap: P(16), boxSizing: 'border-box',
         ...(height === 'fill' ? { flex: 1, minHeight: 0, overflow: 'hidden' } : fixed ? { height: P(height), overflow: 'hidden' } : { minHeight: P(minHeight) }),
         padding: `${P(14)}px ${P(28)}px`, borderRadius: P(22), background: 'var(--wt-bg)',
-        border: typing ? `${P(3)}px solid var(--wt-accent)` : `${P(2)}px solid var(--wt-border)`,
-        boxShadow: typing ? mixSafe(`0 0 0 ${P(8)}px color-mix(in srgb, var(--wt-accent) 16%, transparent)`) : undefined,
+        border: typing ? `${P(3)}px solid ${error ? ERROR_EDGE : 'var(--wt-accent)'}` : `${P(2)}px solid var(--wt-border)`,
+        boxShadow: typing ? mixSafe(`0 0 0 ${P(8)}px color-mix(in srgb, ${error ? ERROR_EDGE : 'var(--wt-accent)'} 16%, transparent)`) : undefined,
         fontSize: P(sizes ? sizes[0] : fontSize), fontWeight: 600, lineHeight: 1.2, color: 'var(--wt-text)',
       }}
     >
-      <span ref={words} data-testid={`${testId}-words`} style={{ flex: 1, minWidth: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+      <span ref={words} data-testid={`${testId}-words`} style={{ flex: 1, minWidth: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily }}>
         {text}
         {typing && <WallCaret P={P} />}
         {!text && <span style={{ color: 'var(--wt-text-3)', fontWeight: 500, marginLeft: typing ? P(12) : 0 }}>{placeholder}</span>}

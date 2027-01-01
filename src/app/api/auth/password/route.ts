@@ -17,10 +17,10 @@ import { audit } from '@/lib/audit';
 import { keepShowingWallsOnFirstPassword } from '@/lib/display-walls';
 import { recheckRemoteAccessOnceAnswered, remoteAccessIsWanted, WOULD_CLOSE_REMOTE_ACCESS } from '@/lib/remote-access-recheck';
 import { REMOTE_MIN_PASSWORD_LENGTH, remotePasswordProblem } from '@/lib/remote-password';
+import { MIN_PASSWORD_LENGTH } from '@/lib/password-rules';
 
 export const dynamic = 'force-dynamic';
 
-const MIN_PASSWORD_LENGTH = 8;
 const limiter = createRateLimiter(5, 15 * 60 * 1000); // 5 attempts / 15 min
 
 /**

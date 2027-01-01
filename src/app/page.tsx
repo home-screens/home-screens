@@ -3,7 +3,11 @@ import { I18nProvider } from '@/i18n';
 import { buildLocaleBlob } from '@/i18n/server-blob';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { resolveChoreModuleConfig } from '@/lib/chore-module-config';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import RootLauncher from '@/components/RootLauncher';
+import { needsSetup } from '@/lib/setup-wizard';
+import { isPhoneApp } from '@/lib/phone-app';
 
 // Reads `data/config.json` for the active locale, which changes at runtime.
 export const dynamic = 'force-dynamic';
@@ -17,6 +21,10 @@ export const dynamic = 'force-dynamic';
  */
 export default async function Home() {
   const config = await readConfig().catch(() => null);
+  // A brand-new hub sends its first visitor, on a phone or a laptop, to the
+  // setup pages. The wall prints this address, so this is where the phone
+  // that scanned its code arrives. The phone app has pages of its own.
+  if (needsSetup(config) && !isPhoneApp((await headers()).get('user-agent'))) redirect('/setup');
   const locale = config?.settings?.locale ?? DEFAULT_LOCALE;
   const blob = await buildLocaleBlob(locale, ['core']);
   // /chores is only offered once a chore chart is on a screen: the same gate

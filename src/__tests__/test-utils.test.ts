@@ -38,7 +38,9 @@ describe('makeTestSettings', () => {
 describe('makeTestConfig', () => {
   it('is on the latest schema with the fresh-install shape', () => {
     expect(makeTestConfig().version).toBe(getLatestSchemaVersion());
-    expect(makeTestConfig()).toEqual(DEFAULT_CONFIG);
+    // All but the mark for first-time setup: a test's hub is one that is in use.
+    const { setupPending: _setupPending, ...inUse } = DEFAULT_CONFIG;
+    expect(makeTestConfig()).toEqual(inUse);
   });
 
   it('builds an older config when asked', () => {

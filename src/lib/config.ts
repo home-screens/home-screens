@@ -25,8 +25,11 @@ const log = logger('config');
 // `getLatestSchemaVersion()` so adding a new migration automatically updates
 // fresh installs; otherwise they'd trigger an unnecessary migrate-on-boot
 // write on first read. Any new required fields still need to be added here.
+// `setupPending` is the one field that exists only on a config made from
+// nothing: it is what sends a new hub's first visitor to the setup pages.
 export const DEFAULT_CONFIG: ScreenConfiguration = {
   version: getLatestSchemaVersion(),
+  setupPending: true,
   settings: {
     rotationIntervalMs: 30000,
     displayWidth: 1080,

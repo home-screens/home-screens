@@ -267,8 +267,11 @@
     "headline": "Inget på den här skärmen än",
     "body": "På en mobil eller dator som är på ditt Wi-Fi hemma öppnar du",
     "offNetworkHeadline": "Inte på ditt hemnätverk än",
-    "offNetworkBody": "Anslut en nätverkskabel, eller lägg en fil som heter wifi.txt med ditt Wi-Fi-namn och lösenord på minneskortet. Mer hjälp:",
-    "hideHint": "Vill du hellre ha en tom skärm? Stäng av startmeddelandet i {place}."
+    "hideHint": "Vill du hellre ha en tom skärm? Stäng av startmeddelandet i {place}.",
+    "setupHeadline": "Nu gör vi i ordning din display",
+    "setupBody": "Skanna koden med mobilen, eller öppna den här adressen på en dator som är på ditt Wi-Fi hemma",
+    "offNetworkBodyTouch": "Anslut en nätverkskabel, eller ställ in Wi-Fi direkt här.",
+    "offNetworkNoTouch": "Ingen pekskärm? Anslut en mus, eller lägg en fil som heter wifi.txt med ditt Wi-Fi-namn och lösenord på minneskortet. Mer hjälp:"
   },
   "openedScreen": {
     "backTo": "Tillbaka till {name}",
@@ -374,7 +377,8 @@
     "codeExpired": "Den koden har gått ut. Starta inloggningen igen.",
     "authorizationFailed": "Den inloggningen fungerade inte. Försök igen.",
     "deleteImageInUse": "Det här fotot visas fortfarande på en skärm, så det går inte att radera.",
-    "deleteImageInUseOn": "Det här fotot används fortfarande på {where}, så det går inte att radera."
+    "deleteImageInUseOn": "Det här fotot används fortfarande på {where}, så det går inte att radera.",
+    "tooManyTries": "För många försök. Vänta {minutes} minuter och försök igen."
   },
   "days": {
     "sunday": "söndag",
@@ -1248,5 +1252,173 @@
   "systemUpdate": {
     "title": "Uppdaterar",
     "line": "Dra inte ur sladden till skärmen. Den är tillbaka om några minuter."
+  },
+  "setup": {
+    "pageTitle": "Kom igång med Home Screens",
+    "skipAll": "Hoppa över guiden",
+    "skipStep": "Hoppa över det här steget",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "stepOf": "Steg {n} av {total}",
+    "saveFailed": "Det gick inte att spara. Kontrollera anslutningen och försök igen.",
+    "names": {
+      "screen": "Din skärm",
+      "place": "Var du bor",
+      "people": "Vilka som bor här",
+      "look": "Välj ett utseende",
+      "lock": "Lösenord"
+    },
+    "welcome": {
+      "title": "Välkommen till Home Screens",
+      "lede": "Nu gör vi i ordning din display. Några snabba frågor, det tar ungefär två minuter.",
+      "language": "Språk",
+      "languageHint": "Valt efter din webbläsare. Byter du språk följer resten av guiden med.",
+      "languageHintSaved": "Byter du språk följer resten av guiden med.",
+      "ahead": "Det här frågar vi om",
+      "asks": {
+        "screen": "Hur din skärm sitter",
+        "place": "Var du bor",
+        "people": "Vilka som bor hos dig",
+        "look": "Vad din skärm ska visa",
+        "lock": "Ett lösenord, om du vill ha ett"
+      },
+      "start": "Nu kör vi",
+      "restoreLead": "Ställer du in allt på nytt?",
+      "restoreLink": "Återställ en säkerhetskopia"
+    },
+    "screen": {
+      "title": "Hur sitter din skärm?",
+      "lede": "Så att allt på den hamnar på rätt håll.",
+      "portrait": "Stående",
+      "portraitHint": "Hög, som en affisch",
+      "landscape": "Liggande",
+      "landscapeHint": "Bred, som en tv",
+      "flipped": "Den sitter upp och ned",
+      "flippedHint": "Vänder allt ett halvt varv.",
+      "tip": "Titta på din display medan du väljer. Den vrider sig direkt.",
+      "size": "Skärmstorlek {width} × {height}."
+    },
+    "place": {
+      "title": "Var bor du?",
+      "lede": "För vädret, soluppgången och rätt tid på klockan.",
+      "label": "Ort eller postnummer",
+      "placeholder": "Postnummer eller ort",
+      "lookUp": "Sök",
+      "useMine": "Använd min plats",
+      "useMineShort": "Min plats",
+      "looking": "Söker…",
+      "notFound": "Vi hittade inte den platsen. Kontrollera stavningen, eller prova en större ort i närheten.",
+      "lookupFailed": "Sökningen fungerade inte. Kontrollera internetanslutningen och försök igen.",
+      "beforeHint": "Tidszonen, °F eller °C och klockan ställs in efter var du bor.",
+      "coords": "Nära {lat}, {lon}",
+      "zone": "Tidszon: {zone}",
+      "zoneUnknown": "Vi hittade ingen tidszon för den platsen.",
+      "change": "Ändra",
+      "pickZone": "Välj tidszon",
+      "zoneDefault": "Inte vald än",
+      "temperature": "Temperatur",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsius",
+      "clock": "Klocka",
+      "clock12": "12-timmars",
+      "clock24": "24-timmars",
+      "filledHint": "Ifyllt efter din ort. Du kan ändra allt det här senare i Inställningar."
+    },
+    "people": {
+      "title": "Vilka bor hos dig?",
+      "lede": "Lägg till de personer som ska använda sysslor, måltider och kalendern. Det räcker med förnamn.",
+      "placeholder": "Namn",
+      "add": "Lägg till",
+      "remove": "Ta bort {name}",
+      "count": {
+        "one": "{count} person",
+        "other": "{count} personer"
+      },
+      "full": "Nu får det inte plats fler i det här hemmet ({max}).",
+      "laterHint": "Ikoner, färger och födelsedagar finns i {place} när du vill lägga till dem."
+    },
+    "look": {
+      "title": "Välj ett utseende",
+      "lede": "Något att börja med på din skärm. Du kan flytta, lägga till och ta bort vad du vill senare i redigeraren.",
+      "for": {
+        "portrait": "Utseenden för en stående skärm",
+        "landscape": "Utseenden för en liggande skärm"
+      },
+      "blank": "Tom skärm",
+      "blankHint": "Börja från noll och lägg till det du vill.",
+      "failed": "Det utseendet gick inte att hämta. Försök igen, eller välj ett annat."
+    },
+    "lock": {
+      "title": "Lås med ett lösenord",
+      "lede": "Just nu kan alla på ditt Wi-Fi hemma öppna den här sidan, ändra din display och se familjens listor. Ett lösenord sätter stopp för det.",
+      "password": "Lösenord",
+      "minHint": "Minst {min} tecken.",
+      "again": "Skriv det en gång till",
+      "mismatch": "De två lösenorden stämmer inte överens.",
+      "show": "Visa lösenordet",
+      "hide": "Dölj lösenordet",
+      "keeps": "Displayen på väggen och sidan Barnens sysslor fungerar som vanligt utan det. Du fortsätter att vara inloggad på den här mobilen eller datorn.",
+      "notNow": "Inte nu",
+      "turnOn": "Slå på lösenord"
+    },
+    "done": {
+      "title": "Din display är klar",
+      "ledeLook": "Ta en titt på den: nu visar den {look}.",
+      "ledeBlank": "Den visar sin adress tills du lägger något på den.",
+      "rows": {
+        "screen": "Skärm",
+        "home": "Hem",
+        "people": "Personer",
+        "look": "Utseende",
+        "password": "Lösenord"
+      },
+      "passwordOn": "På",
+      "notSet": "Inte inställt än",
+      "nobody": "Ingen tillagd än",
+      "phoneTitle": "Ha den i mobilen också",
+      "phoneBody": "Vuxna kan bocka av sysslor, planera måltider och fylla på listor från mobilen. Skanna koden och lägg sedan till sidan på hemskärmen.",
+      "openEditor": "Öppna redigeraren",
+      "openRemote": "Öppna Familjens fjärrkontroll",
+      "laterLine": "Vill du ändra hur den ser ut öppnar du {address} på en dator."
+    }
+  },
+  "wallWifi": {
+    "label": "Ställ in Wi-Fi",
+    "setUp": "Ställ in Wi-Fi",
+    "chooseTitle": "Välj ditt Wi-Fi",
+    "chooseSub": "Starkast först. Tryck på ditt.",
+    "looking": "Letar efter Wi-Fi…",
+    "lookAgain": "Leta igen",
+    "noneFound": "Hittade inget Wi-Fi än. Kontrollera att din router är på och leta sedan igen.",
+    "noPassword": "Inget lösenord",
+    "needsPassword": "Kräver lösenord",
+    "signal": {
+      "one": "Signal: {count} streck av 4",
+      "other": "Signal: {count} streck av 4"
+    },
+    "notInList": "Mitt Wi-Fi finns inte i listan",
+    "cancel": "Avbryt",
+    "back": "Tillbaka",
+    "close": "Stäng",
+    "nameTitle": "Vad heter ditt Wi-Fi?",
+    "nameSub": "Skriv namnet precis som det står. Stora och små bokstäver spelar roll.",
+    "namePlaceholder": "Wi-Fi-namn",
+    "next": "Nästa",
+    "passwordTitle": "Lösenord till {name}",
+    "passwordSub": "Det står oftast på en klisterlapp på din router.",
+    "passwordNote": "Stora och små bokstäver spelar roll.",
+    "hide": "Dölj",
+    "show": "Visa",
+    "join": "Anslut",
+    "joiningTitle": "Ansluter till {name}",
+    "joiningSub": "Det kan ta en halv minut.",
+    "joined": "Ansluten till {name}",
+    "failed": "Det fungerade inte. Kontrollera lösenordet och försök igen.",
+    "lookFailed": "Det gick inte att leta efter Wi-Fi just nu. Försök igen om en stund.",
+    "cannot": "Den här väggen kan inte ställa in Wi-Fi själv. Lägg i stället en fil som heter wifi.txt med ditt Wi-Fi-namn och lösenord på minneskortet. Mer hjälp: {address}",
+    "noAdapter": "Den här datorn har inget eget Wi-Fi. Anslut en nätverkskabel i stället.",
+    "alreadyOnline": "Den här väggen är redan på ditt hemnätverk.",
+    "lostTitle": "Inget Wi-Fi",
+    "lostAction": "Tryck för att ställa in"
   }
 }

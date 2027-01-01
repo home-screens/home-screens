@@ -77,8 +77,6 @@ const CAPITALS_KEPT: Record<string, string> = {
   'editor:timetableModal.fromFamily': 'names the Family page',
   'editor:timetableModal.import.addPerson': 'names the Family page',
   'editor:configSections.timetable.fromFamily': 'names the Family page',
-  'editor:firstRun.steps.familyLink': 'names the Family page',
-  'editor:firstRun.steps.passwordLink': 'names the Security page',
   'editor:configSections.fullscreen-calendar.themeDefault': 'names Settings',
   'editor:configSections.fullscreen-chore-chart.themeDefault': 'names Settings',
   'editor:configSections.fullscreen-meal-planner.themeDefault': 'names Settings',

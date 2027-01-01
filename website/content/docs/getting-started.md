@@ -42,11 +42,14 @@ Every release has an image. Once you are running, new versions arrive through th
 6. Click **Next**. Imager skips its **Customisation** step for this image and goes straight to writing the card. That is expected: the image is already set up.
 
 {% callout type="note" title="Imager does not ask for your Wi-Fi" %}
-With other Raspberry Pi systems, Imager lets you type in your Wi-Fi name and password. It does not offer that for this image. Ethernet works with no setup at all; for Wi-Fi, use the `wifi.txt` file described next. If you have an older Imager that asks whether to apply OS customisation, click **No**.
+With other Raspberry Pi systems, Imager lets you type in your Wi-Fi name and password. It does not offer that for this image. Ethernet works with no setup at all; for Wi-Fi, use the `wifi.txt` file described next<!-- unreleased: first-time setup -->, or choose your Wi-Fi on the wall itself after the first boot if it has a touchscreen or a mouse<!-- /unreleased -->. If you have an older Imager that asks whether to apply OS customisation, click **No**.
 {% /callout %}
 
 ### Wi-Fi setup
 
+<!-- unreleased: first-time setup -->
+With a touchscreen, or a mouse plugged into the Pi, you can skip this part and choose your Wi-Fi on the wall itself after it starts; see [First boot](#first-boot).
+<!-- /unreleased -->
 If the Pi will be on Wi-Fi rather than a cable, tell it your network before the first boot:
 
 1. After flashing, take the card out and put it back in so the boot drive (labelled `bootfs`) shows up on your computer.
@@ -77,15 +80,38 @@ Put the card in the Pi and plug in the power. You will see:
 1. A black screen for 30 to 90 seconds while the Pi starts up
 2. The Raspberry Pi rainbow splash, briefly
 3. The Home Screens splash while the card is prepared and Wi-Fi connects
+<!-- unreleased: first-time setup -->
+4. A dark screen with **"Let's set up your display"**, the address to open, and a QR code
+<!-- /unreleased -->
+<!-- until released: first-time setup -->
 4. A dark screen with **"Nothing on this screen yet"**, the address to open, and a QR code
+<!-- /until released -->
 
 {% screenshot name="display-fresh" caption="A brand-new display. Scan the code or type the address on any phone or laptop on your home Wi-Fi." /%}
 
+<!-- unreleased: first-time setup -->
+That last screen means the Pi is done and is waiting for you. Total time is 2 to 3 minutes. If it is still black after 5 minutes, see [the screen is still black](/docs/troubleshooting#i-flashed-the-sd-card-but-the-screen-is-still-black-after-5-minutes).
+
+Scan the code with your phone, or type the address on a laptop. The first time, it opens **Welcome to Home Screens**: a few quick questions about your screen, where you live, who lives with you and what the wall shows. It takes about two minutes, and [Your first screen](/docs/first-screen) walks through it.
+
+If the Pi has no network cable and no Wi-Fi yet, that last screen says **"Not on your home network yet"** instead, with no QR code and a **Set up Wi-Fi** button. You can do the rest right there on the wall:
+
+1. Tap **Set up Wi-Fi**. No touchscreen? Plug a mouse into the Pi and click it.
+2. Choose your Wi-Fi from the list. If yours is not there, tap **My Wi-Fi isn't in the list** and type its name.
+3. Type the password on the on-screen keyboard, or on a keyboard plugged into the Pi. You can see what you type; **Hide** covers it.
+4. Tap **Join**. It can take half a minute, and then the wall shows the address and the QR code.
+
+A wrong password brings you back to the password page with what you typed still there, so you can fix it. With no touchscreen and no mouse, plug in a network cable, or put a `wifi.txt` file on the card and boot again; the wall says so under the button. See [Wi-Fi did not connect on first boot](/docs/troubleshooting#wi-fi-did-not-connect-on-first-boot). Once the Pi is connected, the wall shows the address by itself within half a minute.
+
+**Screen lying on its side?** The picture starts standing up, for a screen hung tall. Setup asks which way your screen stands, and the wall turns as soon as you choose **Lying down**. To change it later, open **Settings > Screen** in the editor.
+<!-- /unreleased -->
+<!-- until released: first-time setup -->
 That last screen means the Pi is done. Nothing is wrong; you have not designed a screen yet. Total time is 2 to 3 minutes. If it is still black after 5 minutes, see [the screen is still black](/docs/troubleshooting#i-flashed-the-sd-card-but-the-screen-is-still-black-after-5-minutes).
 
 If the Pi could not get onto your network, that last screen says **"Not on your home network yet"** instead, with no QR code. Plug in a network cable, or put a corrected `wifi.txt` on the card and boot again; see [Wi-Fi did not connect on first boot](/docs/troubleshooting#wi-fi-did-not-connect-on-first-boot). Once the Pi is connected, the wall shows the address by itself within half a minute.
 
 **Screen lying on its side?** The picture starts standing up, for a screen hung tall. If yours is wide, open **Settings > Screen** in the editor and choose **Landscape** before you pick a template.
+<!-- /until released -->
 
 ### Finding your Pi on the network
 
@@ -95,7 +121,7 @@ The address is on the wall. On the pre-built image it is:
 http://home-screens.local:3000
 ```
 
-Open it from any phone or laptop on the same Wi-Fi. A laptop lands in the editor. A phone gets a short menu instead: the family remote, the wall's own page, and the editor address to send to a laptop, because the editor needs a wide screen. The kids' chores page joins the menu once a chore chart is on one of your screens.
+Open it from any phone or laptop on the same Wi-Fi. <!-- unreleased: first-time setup -->The first time, it opens setup, on a phone as well as a laptop. Setup is offered once. After you finish it or skip it, a laptop lands in the editor.<!-- /unreleased --><!-- until released: first-time setup -->A laptop lands in the editor.<!-- /until released --> A phone gets a short menu instead: the family remote, the wall's own page, and the editor address to send to a laptop, because the editor needs a wide screen. The kids' chores page joins the menu once a chore chart is on one of your screens.
 
 If `home-screens.local` does not open (a few routers do not support these names), look at the address printed on the wall, or find a device called `home-screens` in your router's admin page and use its IP address instead, like `http://192.168.1.50:3000`.
 
@@ -146,12 +172,12 @@ curl -fsSL https://raw.githubusercontent.com/home-screens/home-screens/main/scri
 
 The script asks how your screen is mounted (portrait or landscape) and picks up its resolution on its own. Every flag is listed under [Installer flags](/docs/raspberry-pi#installer-flags).
 
-When it finishes, reboot. The display starts by itself, and the editor is at `http://<pi-ip>:3000/editor` from any other device on your network.
+When it finishes, reboot. <!-- unreleased: first-time setup -->The display starts by itself. Open `http://<pi-ip>:3000` on a phone or computer on your home network (the script prints the address when it is done). The first time, that starts setup; after that it opens the editor on a laptop.<!-- /unreleased --><!-- until released: first-time setup -->The display starts by itself, and the editor is at `http://<pi-ip>:3000/editor` from any other device on your network.<!-- /until released -->
 
 ---
 
 ## Next steps
 
-- [Your first screen](/docs/first-screen): pick a template, set your location, add a calendar and a chore chart
+- [Your first screen](/docs/first-screen): <!-- unreleased: first-time setup -->answer the setup questions, find your way around the editor, add a calendar and a chore chart<!-- /unreleased --><!-- until released: first-time setup -->pick a template, set your location, add a calendar and a chore chart<!-- /until released -->
 - [On your phone](/docs/remote-control): the family remote and the kids' chores page
 - [Troubleshooting](/docs/troubleshooting) if something on this page did not go to plan

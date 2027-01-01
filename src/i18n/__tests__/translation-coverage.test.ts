@@ -30,6 +30,9 @@ import { getAllModuleDefinitions } from '@/lib/module-registry';
 
 /** Correctly identical in every locale: brand names, tokens, units, pure interpolation. */
 const SHARED_UNTRANSLATABLE: ReadonlySet<string> = new Set([
+  // The two temperature scales are named after people: the same word in most of the shipped languages.
+  'core|setup.place.fahrenheit',
+  'core|setup.place.celsius',
   // The subscription's name.
   'core|settingsPages.remoteAccess',
   'editor|settings.dataPage.plus.tile.name',
@@ -450,6 +453,8 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.video.uploadVideo',
   ]),
   'de-DE': new Set([
+    // "Name" is the German word too (the box a person's name is typed in during setup).
+    'core|setup.people.placeholder',
     // "Person" is the same word in this language (what a camera alert says it saw).
     'core|alerts.seen.person',
     // System Health: Normal, Warm, Thermometer and Computer are German words too.
@@ -1214,6 +1219,10 @@ const LOCALE_UNTRANSLATABLE: Readonly<Record<string, ReadonlySet<string>>> = {
     'editor|configSections.text.effectOptions.fade-in',
   ]),
   'it-IT': new Set([
+    // Italian says "password", as everywhere else in this dictionary.
+    'core|setup.names.lock',
+    'core|setup.lock.password',
+    'core|setup.done.rows.password',
     // "In Home Screens Plus" reads the same in Italian.
     'editor|settings.dataPage.plus.tile.mark',
     // Each of these was checked by a reader of the language: the same word in Italian

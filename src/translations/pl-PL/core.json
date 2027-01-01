@@ -267,8 +267,11 @@
     "headline": "Na tym ekranie nic jeszcze nie ma",
     "body": "Na telefonie lub komputerze w domowej sieci Wi-Fi otwórz",
     "offNetworkHeadline": "Brak połączenia z siecią domową",
-    "offNetworkBody": "Podłącz kabel sieciowy albo umieść na karcie pamięci plik wifi.txt z nazwą i hasłem swojej sieci Wi-Fi. Więcej pomocy:",
-    "hideHint": "Wolisz pusty ekran? Wyłącz komunikat o konfiguracji w sekcji {place}."
+    "hideHint": "Wolisz pusty ekran? Wyłącz komunikat o konfiguracji w sekcji {place}.",
+    "setupHeadline": "Przygotujmy twój wyświetlacz",
+    "setupBody": "Zeskanuj kod telefonem albo otwórz ten adres na komputerze w domowej sieci Wi-Fi",
+    "offNetworkBodyTouch": "Podłącz kabel sieciowy albo ustaw Wi-Fi od razu tutaj.",
+    "offNetworkNoTouch": "Nie masz ekranu dotykowego? Podłącz myszkę albo umieść na karcie pamięci plik wifi.txt z nazwą i hasłem swojej sieci Wi-Fi. Więcej pomocy:"
   },
   "openedScreen": {
     "backTo": "Wróć do: {name}",
@@ -376,7 +379,8 @@
     "codeExpired": "Ten kod wygasł. Zacznij logowanie od nowa.",
     "authorizationFailed": "Logowanie się nie udało. Spróbuj ponownie.",
     "deleteImageInUse": "To zdjęcie jest nadal pokazywane na ekranie, więc nie można go skasować.",
-    "deleteImageInUseOn": "To zdjęcie jest nadal używane ({where}), więc nie można go skasować."
+    "deleteImageInUseOn": "To zdjęcie jest nadal używane ({where}), więc nie można go skasować.",
+    "tooManyTries": "Za dużo prób. Odczekaj {minutes} min i spróbuj ponownie."
   },
   "days": {
     "sunday": "Niedziela",
@@ -1354,5 +1358,177 @@
   "systemUpdate": {
     "title": "Trwa aktualizacja",
     "line": "Nie odłączaj ekranu od prądu. Wróci za kilka minut."
+  },
+  "setup": {
+    "pageTitle": "Przygotuj Home Screens",
+    "skipAll": "Pomiń wszystkie kroki",
+    "skipStep": "Pomiń ten krok",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "stepOf": "Krok {n} z {total}",
+    "saveFailed": "Nie udało się tego zapisać. Sprawdź połączenie i spróbuj ponownie.",
+    "names": {
+      "screen": "Twój ekran",
+      "place": "Gdzie mieszkasz",
+      "people": "Kto tu mieszka",
+      "look": "Wybierz wygląd",
+      "lock": "Hasło"
+    },
+    "welcome": {
+      "title": "Witaj w Home Screens",
+      "lede": "Przygotujmy twój wyświetlacz. Kilka krótkich pytań, jakieś dwie minuty.",
+      "language": "Język",
+      "languageHint": "Wybrany na podstawie twojej przeglądarki. Zmień go, a dalsze kroki będą w nowym języku.",
+      "languageHintSaved": "Zmień go, a dalsze kroki będą w nowym języku.",
+      "ahead": "O co zapytamy",
+      "asks": {
+        "screen": "Jak ustawiony jest twój ekran",
+        "place": "Gdzie mieszkasz",
+        "people": "Kto z tobą mieszka",
+        "look": "Co pokazuje twój ekran",
+        "lock": "Hasło, jeśli chcesz je mieć"
+      },
+      "start": "Zaczynamy",
+      "restoreLead": "Przygotowujesz wszystko od nowa?",
+      "restoreLink": "Przywróć kopię zapasową"
+    },
+    "screen": {
+      "title": "Jak ustawiony jest twój ekran?",
+      "lede": "Żeby wszystko na nim było ustawione we właściwą stronę.",
+      "portrait": "Pionowo",
+      "portraitHint": "Wysoki, jak plakat",
+      "landscape": "Poziomo",
+      "landscapeHint": "Szeroki, jak telewizor",
+      "flipped": "Wisi do góry nogami",
+      "flippedHint": "Obraca wszystko o 180 stopni.",
+      "tip": "Patrz na wyświetlacz, kiedy wybierasz. Obraz obraca się od razu.",
+      "size": "Rozmiar ekranu: {width} × {height}."
+    },
+    "place": {
+      "title": "Gdzie mieszkasz?",
+      "lede": "Żeby pokazywać pogodę, godziny wschodu słońca i właściwy czas.",
+      "label": "Miejscowość lub kod pocztowy",
+      "placeholder": "Kod pocztowy lub miejscowość",
+      "lookUp": "Szukaj",
+      "useMine": "Użyj mojej lokalizacji",
+      "useMineShort": "Moja lokalizacja",
+      "looking": "Szukanie…",
+      "notFound": "Nie udało się znaleźć tego miejsca. Sprawdź pisownię albo wpisz większą miejscowość w pobliżu.",
+      "lookupFailed": "Szukanie się nie udało. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "beforeHint": "Na tej podstawie ustawią się strefa czasowa, °F lub °C i zegar.",
+      "coords": "W pobliżu {lat}, {lon}",
+      "zone": "Strefa czasowa: {zone}",
+      "zoneUnknown": "Nie znaleziono strefy czasowej dla tego miejsca.",
+      "change": "Zmień",
+      "pickZone": "Wybierz strefę czasową",
+      "zoneDefault": "Jeszcze nie wybrano",
+      "temperature": "Temperatura",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsjusz",
+      "clock": "Zegar",
+      "clock12": "12-godzinny",
+      "clock24": "24-godzinny",
+      "filledHint": "Uzupełnione na podstawie twojej miejscowości. Wszystko to możesz później zmienić w Ustawieniach."
+    },
+    "people": {
+      "title": "Kto z tobą mieszka?",
+      "lede": "Dodaj osoby, które będą korzystać z obowiązków, posiłków i kalendarza. Wystarczą same imiona.",
+      "placeholder": "Imię",
+      "add": "Dodaj",
+      "remove": "Usuń: {name}",
+      "count": {
+        "one": "{count} osoba",
+        "few": "{count} osoby",
+        "many": "{count} osób",
+        "other": "{count} osoby"
+      },
+      "full": "To już wszyscy, którzy zmieszczą się w tym domu ({max}).",
+      "laterHint": "Ikony, kolory i urodziny znajdziesz w sekcji {place}, kiedy tylko zechcesz."
+    },
+    "look": {
+      "title": "Wybierz wygląd",
+      "lede": "Coś na początek dla twojego ekranu. Później w edytorze wszystko możesz przesunąć, dodać albo usunąć.",
+      "for": {
+        "portrait": "Układy na ekran ustawiony pionowo",
+        "landscape": "Układy na ekran ustawiony poziomo"
+      },
+      "blank": "Pusty ekran",
+      "blankHint": "Zacznij od zera i dodaj, co chcesz.",
+      "failed": "Nie udało się wczytać tego wyglądu. Spróbuj ponownie albo wybierz inny."
+    },
+    "lock": {
+      "title": "Zabezpiecz hasłem",
+      "lede": "Teraz każdy w twojej domowej sieci Wi-Fi może otworzyć tę stronę, zmienić twój wyświetlacz i zobaczyć listy twojej rodziny. Hasło temu zapobiega.",
+      "password": "Hasło",
+      "minHint": "Co najmniej {min} znaków.",
+      "again": "Wpisz je jeszcze raz",
+      "mismatch": "Hasła nie są takie same.",
+      "show": "Pokaż hasło",
+      "hide": "Ukryj hasło",
+      "keeps": "Wyświetlacz na ścianie i strona Obowiązki dzieci działają dalej bez hasła. Na tym telefonie lub komputerze nie trzeba będzie logować się ponownie.",
+      "notNow": "Nie teraz",
+      "turnOn": "Włącz hasło"
+    },
+    "done": {
+      "title": "Twój wyświetlacz jest gotowy",
+      "ledeLook": "Spójrz na niego: jest już na nim {look}.",
+      "ledeBlank": "Pokazuje swój adres, dopóki czegoś na nim nie umieścisz.",
+      "rows": {
+        "screen": "Ekran",
+        "home": "Dom",
+        "people": "Osoby",
+        "look": "Wygląd",
+        "password": "Hasło"
+      },
+      "passwordOn": "Włączone",
+      "notSet": "Jeszcze nie ustawiono",
+      "nobody": "Nikogo jeszcze nie dodano",
+      "phoneTitle": "Otwórz też na telefonie",
+      "phoneBody": "Dorośli mogą z telefonu odhaczać obowiązki, planować posiłki i dopisywać rzeczy do list. Zeskanuj ten kod, a potem dodaj stronę do ekranu głównego.",
+      "openEditor": "Otwórz edytor",
+      "openRemote": "Otwórz Rodzinny pilot",
+      "laterLine": "Żeby zmienić wygląd, otwórz {address} na komputerze."
+    }
+  },
+  "wallWifi": {
+    "label": "Ustawianie Wi-Fi",
+    "setUp": "Ustaw Wi-Fi",
+    "chooseTitle": "Wybierz swoje Wi-Fi",
+    "chooseSub": "Najmocniejsze na górze. Dotknij swojego.",
+    "looking": "Szukanie Wi-Fi…",
+    "lookAgain": "Szukaj jeszcze raz",
+    "noneFound": "Nie znaleziono jeszcze żadnego Wi-Fi. Sprawdź, czy router jest włączony, i poszukaj jeszcze raz.",
+    "noPassword": "Bez hasła",
+    "needsPassword": "Wymaga hasła",
+    "signal": {
+      "one": "Sygnał: {count} kreska z 4",
+      "few": "Sygnał: {count} kreski z 4",
+      "many": "Sygnał: {count} kresek z 4",
+      "other": "Sygnał: {count} kreski z 4"
+    },
+    "notInList": "Mojego Wi-Fi nie ma na liście",
+    "cancel": "Anuluj",
+    "back": "Wstecz",
+    "close": "Zamknij",
+    "nameTitle": "Jak nazywa się twoje Wi-Fi?",
+    "nameSub": "Wpisz nazwę dokładnie tak, jak jest zapisana. Wielkie i małe litery mają znaczenie.",
+    "namePlaceholder": "Nazwa Wi-Fi",
+    "next": "Dalej",
+    "passwordTitle": "Hasło do sieci {name}",
+    "passwordSub": "Zwykle jest na naklejce na routerze.",
+    "passwordNote": "Wielkie i małe litery mają znaczenie.",
+    "hide": "Ukryj",
+    "show": "Pokaż",
+    "join": "Połącz",
+    "joiningTitle": "Łączenie z siecią {name}",
+    "joiningSub": "To może potrwać pół minuty.",
+    "joined": "Połączono z siecią {name}",
+    "failed": "Nie udało się. Sprawdź hasło i spróbuj ponownie.",
+    "lookFailed": "Nie udało się teraz poszukać Wi-Fi. Spróbuj ponownie za chwilę.",
+    "cannot": "Ta ściana nie potrafi sama ustawić Wi-Fi. Zamiast tego umieść na karcie pamięci plik wifi.txt z nazwą i hasłem swojej sieci Wi-Fi. Więcej pomocy: {address}",
+    "noAdapter": "Ten komputer nie ma własnego Wi-Fi. Zamiast tego podłącz kabel sieciowy.",
+    "alreadyOnline": "Ta ściana jest już w twojej sieci domowej.",
+    "lostTitle": "Brak Wi-Fi",
+    "lostAction": "Dotknij, żeby je ustawić"
   }
 }

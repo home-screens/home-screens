@@ -82,77 +82,6 @@ test.describe('palette drag-to-add', () => {
   });
 });
 
-test.describe('first-run checklist', () => {
-  test('shows while a step is outstanding, reflects what is configured, and stays hidden once dismissed', async ({ page, request }) => {
-    await putConfig(request, EMPTY_INSTALL());
-    await openEditor(page);
-    const checklist = page.getByTestId('first-run-checklist');
-    await expect(checklist).toBeVisible();
-    await expect(checklist.getByText('Set your town and time zone')).toBeVisible();
-    await expect(checklist.getByText('Your town is set. The time zone is not.')).toHaveCount(0);
-    await expect(checklist.getByRole('link', { name: 'Open Location & language' }))
-      .toHaveAttribute('href', '/editor/settings?section=defaults&page=location');
-    await expect(checklist.getByRole('link', { name: 'See the phone addresses' }))
-      .toHaveAttribute('href', '/editor/settings?section=defaults&page=phone');
-    await expect(checklist.getByRole('link', { name: 'Open Security' }))
-      .toHaveAttribute('href', '/editor/settings?section=defaults&page=security');
-
-    // A town with no time zone is not done, and the step says what is left.
-    await putConfig(request, baseConfig({
-      screens: [makeScreen('default', 'Screen 1', [])],
-      settings: { ...MATRIX_LOCATION },
-    }));
-    await page.reload();
-    await expect(page.getByTestId('first-run-checklist').getByText('Your town is set. The time zone is not.')).toBeVisible();
-    await expect(page.getByTestId('first-run-checklist').getByRole('link', { name: 'Open Location & language' })).toBeVisible();
-
-    // A configured location and timezone are ticked off: the link disappears.
-    await putConfig(request, baseConfig({
-      screens: [makeScreen('default', 'Screen 1', [])],
-      settings: { ...MATRIX_LOCATION, timezone: 'America/Chicago' },
-    }));
-    await page.reload();
-    await expect(page.getByTestId('editor-canvas')).toBeVisible();
-    await expect(page.getByTestId('first-run-checklist').getByRole('link', { name: 'Open Location & language' })).toHaveCount(0);
-
-    await page.getByTestId('first-run-checklist').getByRole('button', { name: 'Hide this checklist' }).click();
-    await expect(page.getByTestId('first-run-checklist')).toBeHidden();
-    await page.reload();
-    await expect(page.getByTestId('editor-canvas')).toBeVisible();
-    await expect(page.getByTestId('first-run-checklist')).toBeHidden();
-  });
-
-  test('survives placing modules, so the later steps stay reachable', async ({ page, request }) => {
-    // Step one's own button places modules. That used to unmount the whole
-    // card, taking the location and password nudges with it before either
-    // could be read.
-    await putConfig(request, EMPTY_INSTALL());
-    await openEditor(page);
-    const checklist = page.getByTestId('first-run-checklist');
-    await expect(checklist).toBeVisible();
-
-    await dragPaletteToCanvas(page, 'clock');
-    await expect(page.locator('[data-module-id]')).toHaveCount(1);
-    // Dropping a module selects it, and the panel then belongs to that module.
-    // The checklist lives in the no-selection panel, so deselect the way a
-    // person does before asking whether the card survived the placement.
-    await page.keyboard.press('Escape');
-    await expect(checklist).toBeVisible();
-    // The template step is ticked off the module that now exists, and the
-    // remaining nudges are still there to act on.
-    await expect(checklist.getByRole('button', { name: 'Choose a template' })).toHaveCount(0);
-    await expect(checklist.getByRole('link', { name: 'Open Location & language' })).toBeVisible();
-    await expect(checklist.getByRole('link', { name: 'Open Security' })).toBeVisible();
-  });
-
-  test('a screen with content is not on its own a finished set-up', async ({ page, request }) => {
-    // baseConfig has modules but no location and no password.
-    await putConfig(request, baseConfig());
-    await openEditor(page);
-    await expect(page.getByTestId('first-run-checklist')).toBeVisible();
-  });
-});
-
 test.describe('location-dependent modules', () => {
   test('the weather preview links to the Location page while no location is set', async ({ page, request }) => {
     await stubModuleData(page);
@@ -219,7 +148,7 @@ test.describe('location-dependent modules', () => {
 test.describe('settings landing', () => {
   test('a deep link into Settings does not spend the one-time Location landing', async ({ page, request }) => {
     await putConfig(request, EMPTY_INSTALL());
-    // The checklist's "Open the phone view" link is a deep link, not a bare URL.
+    // A link to one Settings page is a deep link, not a bare URL.
     await page.goto('/editor/settings?section=defaults&page=phone');
     await expect(page.getByRole('heading', { name: 'On your phone' })).toBeVisible();
     await page.goto('/editor/settings');

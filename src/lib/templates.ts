@@ -2,6 +2,7 @@ import type { ModuleType } from '@/types/config';
 import type { LayoutExport } from '@/types/layout-export';
 import type { TranslateFn } from '@/i18n/types';
 import { publicFetch } from '@/lib/hub-request';
+import { sketchOf, type TemplateSketchData } from '@/lib/template-sketch';
 
 type TemplateOrientation = 'portrait' | 'landscape';
 
@@ -192,4 +193,22 @@ export async function loadTemplate(
   const res = await publicFetch(`/templates/${filename}`);
   if (!res.ok) throw new Error(`Failed to load template: ${res.status}`);
   return localizeTemplate(template, await res.json(), t);
+}
+
+/**
+ * The small picture of every template, for a screen of this shape, by
+ * template id. A template whose file could not be read has no picture; the
+ * picker then shows its name and words alone.
+ */
+export async function loadTemplateSketches(orientation: TemplateOrientation): Promise<Record<string, TemplateSketchData>> {
+  const pairs = await Promise.all(TEMPLATE_CATALOG.map(async (template) => {
+    try {
+      const res = await publicFetch(`/templates/${orientation === 'landscape' ? template.landscape : template.portrait}`);
+      if (!res.ok) return null;
+      return [template.id, sketchOf(await res.json() as LayoutExport)] as const;
+    } catch {
+      return null;
+    }
+  }));
+  return Object.fromEntries(pairs.filter((pair): pair is readonly [string, TemplateSketchData] => pair !== null));
 }

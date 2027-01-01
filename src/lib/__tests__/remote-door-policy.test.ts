@@ -145,6 +145,7 @@ describe('decideAtDoor', () => {
       '/api/grown-up-code',
       '/api/display/kiosk-bundle?display=main',
       '/api/display/kiosk-bootstrap?display=main',
+      '/api/display/wifi',
       '/api/health',
       '/api/system/ready',
       '/api/backup/latest?token=abc',
@@ -153,7 +154,7 @@ describe('decideAtDoor', () => {
     ]) {
       expect(decideAtDoor(stranger({ rawUrl, accept: '*/*' })), rawUrl).toEqual({ action: 'refuse', status: 401 });
     }
-    for (const rawUrl of ['/api/chores', '/api/chores/grab', '/api/rewards', '/api/grown-up-code/unlock', '/api/display/claim', '/api/display/hw-stats', '/api/plugins/proxy/some-plugin']) {
+    for (const rawUrl of ['/api/chores', '/api/chores/grab', '/api/rewards', '/api/grown-up-code/unlock', '/api/display/claim', '/api/display/hw-stats', '/api/display/wifi', '/api/plugins/proxy/some-plugin']) {
       expect(decideAtDoor(stranger({ method: 'POST', rawUrl, accept: '*/*' })), rawUrl).toEqual({ action: 'refuse', status: 401 });
     }
   });

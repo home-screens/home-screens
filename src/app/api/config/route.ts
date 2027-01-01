@@ -25,6 +25,7 @@ import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
 import { hasEditorSession } from '@/lib/auth';
 import { maybeSendBeacon } from '@/lib/telemetry';
 import { validateConfigForWrite } from '@/lib/config-validation';
+import { keepSetupMark } from '@/lib/setup-wizard';
 import { repairConfigShape } from '@/lib/config-repair';
 import { keepHomeName } from '@/lib/home-name';
 import { getLatestSchemaVersion, migrateUp } from '@/lib/migrations';
@@ -193,7 +194,8 @@ async function saveConfig(request: NextRequest, config: ScreenConfiguration): Pr
         }
         // The home keeps its name when its first display is added. The
         // editor takes the answer in place of its own copy.
-        saved = keepHomeName(latest, saved, os.hostname());
+        // A save may take the first-setup mark off and never puts it on.
+        saved = keepHomeName(latest, keepSetupMark(latest, saved), os.hostname());
         return saved;
       });
     }

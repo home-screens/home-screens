@@ -267,8 +267,11 @@
     "headline": "Nog niets op dit scherm",
     "body": "Open op een telefoon of computer in je thuisnetwerk",
     "offNetworkHeadline": "Nog niet op je thuisnetwerk",
-    "offNetworkBody": "Sluit een netwerkkabel aan, of zet een bestand wifi.txt met je wifi-naam en wachtwoord op de geheugenkaart. Meer hulp:",
-    "hideHint": "Liever een leeg scherm? Zet het installatiebericht uit bij {place}."
+    "hideHint": "Liever een leeg scherm? Zet het installatiebericht uit bij {place}.",
+    "setupHeadline": "We gaan je scherm instellen",
+    "setupBody": "Scan de code met je telefoon, of open dit adres op een computer op je wifi thuis",
+    "offNetworkBodyTouch": "Sluit een netwerkkabel aan, of stel de wifi hier meteen in.",
+    "offNetworkNoTouch": "Geen aanraakscherm? Sluit een muis aan, of zet een bestand wifi.txt met je wifi-naam en wachtwoord op de geheugenkaart. Meer hulp:"
   },
   "openedScreen": {
     "backTo": "Terug naar {name}",
@@ -374,7 +377,8 @@
     "codeExpired": "Die code is verlopen. Begin opnieuw met aanmelden.",
     "authorizationFailed": "Die aanmelding werkte niet. Probeer het opnieuw.",
     "deleteImageInUse": "Deze foto staat nog op een scherm en kan daarom niet worden verwijderd.",
-    "deleteImageInUseOn": "Deze foto wordt nog gebruikt op {where} en kan daarom niet worden verwijderd."
+    "deleteImageInUseOn": "Deze foto wordt nog gebruikt op {where} en kan daarom niet worden verwijderd.",
+    "tooManyTries": "Te veel pogingen. Wacht {minutes} minuten en probeer het opnieuw."
   },
   "days": {
     "sunday": "Zondag",
@@ -1248,5 +1252,173 @@
   "systemUpdate": {
     "title": "Bezig met bijwerken",
     "line": "Haal de stekker er niet uit. Over een paar minuten is alles terug."
+  },
+  "setup": {
+    "pageTitle": "Home Screens instellen",
+    "skipAll": "Instellen overslaan",
+    "skipStep": "Deze stap overslaan",
+    "back": "Terug",
+    "next": "Volgende",
+    "stepOf": "Stap {n} van {total}",
+    "saveFailed": "Dat is niet opgeslagen. Controleer de verbinding en probeer het opnieuw.",
+    "names": {
+      "screen": "Je scherm",
+      "place": "Waar je woont",
+      "people": "Wie hier woont",
+      "look": "Kies een indeling",
+      "lock": "Wachtwoord"
+    },
+    "welcome": {
+      "title": "Welkom bij Home Screens",
+      "lede": "We maken je scherm klaar voor gebruik. Een paar korte vragen, ongeveer twee minuten.",
+      "language": "Taal",
+      "languageHint": "Overgenomen van je browser. Kies je een andere, dan gaat de rest van het instellen in die taal verder.",
+      "languageHintSaved": "Kies je een andere, dan gaat de rest van het instellen in die taal verder.",
+      "ahead": "Wat we je vragen",
+      "asks": {
+        "screen": "Hoe je scherm hangt",
+        "place": "Waar je woont",
+        "people": "Wie er bij je woont",
+        "look": "Wat er op je scherm staat",
+        "lock": "Een wachtwoord, als je dat wilt"
+      },
+      "start": "Aan de slag",
+      "restoreLead": "Stel je alles opnieuw in?",
+      "restoreLink": "Een back-up terugzetten"
+    },
+    "screen": {
+      "title": "Hoe hangt je scherm?",
+      "lede": "Zodat alles erop rechtop staat.",
+      "portrait": "Staand",
+      "portraitHint": "Hoog, zoals een poster",
+      "landscape": "Liggend",
+      "landscapeHint": "Breed, zoals een tv",
+      "flipped": "Het hangt ondersteboven",
+      "flippedHint": "Draait alles een halve slag om.",
+      "tip": "Kijk naar je scherm terwijl je kiest. Het draait meteen mee.",
+      "size": "Schermformaat {width} × {height}."
+    },
+    "place": {
+      "title": "Waar woon je?",
+      "lede": "Voor het weer, de zonsopgang en de juiste tijd.",
+      "label": "Plaats of postcode",
+      "placeholder": "Postcode of plaatsnaam",
+      "lookUp": "Opzoeken",
+      "useMine": "Mijn locatie gebruiken",
+      "useMineShort": "Mijn locatie",
+      "looking": "Opzoeken…",
+      "notFound": "Die plaats hebben we niet gevonden. Controleer de spelling, of probeer een grotere plaats in de buurt.",
+      "lookupFailed": "Het opzoeken is niet gelukt. Controleer de internetverbinding en probeer het opnieuw.",
+      "beforeHint": "Je tijdzone, °F of °C en de klok worden daarop afgestemd.",
+      "coords": "In de buurt van {lat}, {lon}",
+      "zone": "Tijdzone: {zone}",
+      "zoneUnknown": "Daar is geen tijdzone bij gevonden.",
+      "change": "Wijzigen",
+      "pickZone": "Kies een tijdzone",
+      "zoneDefault": "Nog niet gekozen",
+      "temperature": "Temperatuur",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsius",
+      "clock": "Klok",
+      "clock12": "12 uur",
+      "clock24": "24 uur",
+      "filledHint": "Ingevuld op basis van je woonplaats. Je kunt dit later allemaal aanpassen bij Instellingen."
+    },
+    "people": {
+      "title": "Wie woont er bij je?",
+      "lede": "Voeg de mensen toe die klusjes, maaltijden en de agenda gaan gebruiken. Voornamen zijn genoeg.",
+      "placeholder": "Naam",
+      "add": "Toevoegen",
+      "remove": "{name} weghalen",
+      "count": {
+        "one": "{count} persoon",
+        "other": "{count} personen"
+      },
+      "full": "Meer mensen passen er niet in dit huis ({max}).",
+      "laterHint": "Pictogrammen, kleuren en verjaardagen vind je bij {place}, wanneer je maar wilt."
+    },
+    "look": {
+      "title": "Kies een indeling",
+      "lede": "Een begin voor je scherm. Later kun je in de editor alles verplaatsen, toevoegen of weghalen.",
+      "for": {
+        "portrait": "Indelingen voor een staand scherm",
+        "landscape": "Indelingen voor een liggend scherm"
+      },
+      "blank": "Leeg scherm",
+      "blankHint": "Begin met niets en vul het zelf.",
+      "failed": "Die indeling kon niet worden geladen. Probeer het opnieuw, of kies een andere."
+    },
+    "lock": {
+      "title": "Beveilig het met een wachtwoord",
+      "lede": "Nu kan iedereen op je wifi thuis deze pagina openen, je scherm veranderen en de lijsten van je gezin bekijken. Met een wachtwoord kan dat niet meer.",
+      "password": "Wachtwoord",
+      "minHint": "Minstens {min} tekens.",
+      "again": "Typ het nog een keer",
+      "mismatch": "De twee wachtwoorden zijn niet hetzelfde.",
+      "show": "Wachtwoord tonen",
+      "hide": "Wachtwoord verbergen",
+      "keeps": "De muur en de klusjespagina van de kinderen blijven ook zonder wachtwoord werken. Op dit apparaat blijf je aangemeld.",
+      "notNow": "Nu niet",
+      "turnOn": "Wachtwoord aanzetten"
+    },
+    "done": {
+      "title": "Je scherm is klaar",
+      "ledeLook": "Kijk maar eens: {look} staat er nu op.",
+      "ledeBlank": "Het toont zijn adres tot je er iets op zet.",
+      "rows": {
+        "screen": "Scherm",
+        "home": "Woonplaats",
+        "people": "Personen",
+        "look": "Indeling",
+        "password": "Wachtwoord"
+      },
+      "passwordOn": "Aan",
+      "notSet": "Nog niet ingesteld",
+      "nobody": "Nog niemand toegevoegd",
+      "phoneTitle": "Zet het op je telefoon",
+      "phoneBody": "Volwassenen kunnen op hun telefoon klusjes afvinken, maaltijden plannen en dingen op lijsten zetten. Scan deze code en zet de pagina daarna op je beginscherm.",
+      "openEditor": "Editor openen",
+      "openRemote": "Gezinsafstandsbediening openen",
+      "laterLine": "Wil je veranderen hoe het eruitziet? Open dan {address} op een computer."
+    }
+  },
+  "wallWifi": {
+    "label": "Wifi instellen",
+    "setUp": "Wifi instellen",
+    "chooseTitle": "Kies je wifi",
+    "chooseSub": "De sterkste staat bovenaan. Tik op die van jou.",
+    "looking": "Wifi zoeken…",
+    "lookAgain": "Opnieuw zoeken",
+    "noneFound": "Nog geen wifi gevonden. Kijk of je router aanstaat en zoek dan opnieuw.",
+    "noPassword": "Geen wachtwoord",
+    "needsPassword": "Wachtwoord nodig",
+    "signal": {
+      "one": "Signaal: {count} van 4 streepjes",
+      "other": "Signaal: {count} van 4 streepjes"
+    },
+    "notInList": "Mijn wifi staat er niet bij",
+    "cancel": "Annuleren",
+    "back": "Terug",
+    "close": "Sluiten",
+    "nameTitle": "Hoe heet je wifi?",
+    "nameSub": "Typ de naam precies zoals hij geschreven is. Hoofdletters en kleine letters tellen mee.",
+    "namePlaceholder": "Naam van je wifi",
+    "next": "Volgende",
+    "passwordTitle": "Wachtwoord van {name}",
+    "passwordSub": "Het staat meestal op een sticker op je router.",
+    "passwordNote": "Hoofdletters en kleine letters tellen mee.",
+    "hide": "Verbergen",
+    "show": "Tonen",
+    "join": "Verbinden",
+    "joiningTitle": "Verbinding maken met {name}",
+    "joiningSub": "Dit kan een halve minuut duren.",
+    "joined": "Verbonden met {name}",
+    "failed": "Dat is niet gelukt. Controleer het wachtwoord en probeer het opnieuw.",
+    "lookFailed": "Wifi zoeken lukte nu even niet. Probeer het zo meteen opnieuw.",
+    "cannot": "Deze muur kan de wifi niet zelf instellen. Zet in plaats daarvan een bestand wifi.txt met je wifi-naam en wachtwoord op de geheugenkaart. Meer hulp: {address}",
+    "noAdapter": "Deze computer heeft zelf geen wifi. Sluit in plaats daarvan een netwerkkabel aan.",
+    "alreadyOnline": "Deze muur zit al op je thuisnetwerk.",
+    "lostTitle": "Geen wifi",
+    "lostAction": "Tik om in te stellen"
   }
 }

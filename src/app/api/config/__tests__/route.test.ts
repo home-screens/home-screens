@@ -551,3 +551,68 @@ describe('PUT /api/config', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('PUT /api/config and the first-setup mark', () => {
+  const put = (body: unknown) => PUT(new NextRequest('http://localhost/api/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }));
+  const pending = { ...dummyConfig, setupPending: true };
+  const stored = () => vi.mocked(writeConfig).mock.calls[0]![0] as unknown as Record<string, unknown>;
+
+  it('never puts the mark back on a hub that is set up, and answers what it stored', async () => {
+    // Saved: set up. Sent: a copy from before setup finished, with one more screen.
+    const sent = { ...pending, screens: [...dummyConfig.screens, { id: 's2', name: 'Two', modules: [] }] };
+    const res = await put(sent);
+
+    expect(res.status).toBe(200);
+    expect('setupPending' in stored()).toBe(false);
+    // The rest of the save still lands.
+    expect(stored().screens).toHaveLength(2);
+    const answer = await res.json();
+    expect('setupPending' in answer).toBe(false);
+    expect(res.headers.get(CONFIG_REVISION_HEADER)).toBe(configRevision(stored() as never));
+  });
+
+  it('keeps the mark on a save made while setup is still pending', async () => {
+    vi.mocked(readConfig).mockResolvedValue(pending as never);
+    const sent = { ...pending, settings: { ...dummyConfig.settings, locale: 'de-DE' } };
+    const res = await put(sent);
+
+    expect(res.status).toBe(200);
+    expect(stored().setupPending).toBe(true);
+    expect((await res.json()).setupPending).toBe(true);
+  });
+
+  it('takes the mark off when setup is finished or skipped', async () => {
+    vi.mocked(readConfig).mockResolvedValue(pending as never);
+    const res = await put(dummyConfig);
+
+    expect(res.status).toBe(200);
+    expect('setupPending' in stored()).toBe(false);
+    expect('setupPending' in (await res.json())).toBe(false);
+  });
+
+  it('goes by the config saved when the write happens, not the one read before it', async () => {
+    // Setup finished in another tab between this request's read and its write.
+    vi.mocked(readConfig).mockResolvedValue(pending as never);
+    vi.mocked(updateConfigAtomic).mockImplementation(async (mutator) => {
+      const result = await mutator(dummyConfig as never);
+      if (result !== (dummyConfig as never)) await writeConfig(result);
+      return result;
+    });
+    const res = await put({ ...pending, screens: [...dummyConfig.screens, { id: 's2', name: 'Two', modules: [] }] });
+
+    expect(res.status).toBe(200);
+    expect('setupPending' in stored()).toBe(false);
+  });
+
+  it('never stores a mark that is anything but true, even while setup is pending', async () => {
+    vi.mocked(readConfig).mockResolvedValue(pending as never);
+    const res = await put({ ...dummyConfig, setupPending: 'yes' });
+
+    expect(res.status).toBe(200);
+    expect('setupPending' in stored()).toBe(false);
+  });
+});

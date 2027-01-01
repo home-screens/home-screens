@@ -634,8 +634,12 @@ const [, configFile, transform, mode, variant] = process.argv;
 const fs = require('fs');
 let c;
 try { c = JSON.parse(fs.readFileSync(configFile, 'utf-8')); } catch {
+  // Only a config made here, from nothing, is marked for first setup. One
+  // that was read above never gains the mark, so running this again over an
+  // install that is in use can never bring the setup pages back.
   c = {
     version: 1,
+    setupPending: true,
     settings: {
       rotationIntervalMs: 30000,
       displayWidth: 1080, displayHeight: 1920, displayTransform: '90',
@@ -693,8 +697,10 @@ else
 fi
 echo -e "${GREEN}============================================${NC}"
 echo ""
-echo "  Display URL:  http://$(hostname -I | awk '{print $1}'):${PORT}/display"
-echo "  Editor URL:   http://$(hostname -I | awk '{print $1}'):${PORT}/editor"
+# One address for both: a new install opens on its setup pages, and one that
+# is already set up opens on the editor.
+echo "  Open this on a phone or computer on your home network:"
+echo "    http://$(hostname -I | awk '{print $1}'):${PORT}"
 echo ""
 echo "  Service:      home-screens (Next.js server)"
 echo "  Kiosk:        labwc (launches automatically on TTY1)"

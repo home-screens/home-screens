@@ -39,6 +39,7 @@ export const PARTS = {
   'painting sizes': { isOut: false, routes: /(?!)/ },
   'events follow the module': { isOut: false, routes: /(?!)/ },
   'modules file': { isOut: false, routes: /(?!)/ },
+  'first-time setup': { isOut: false, routes: /^\/api\/display\/wifi(\/|$)/ },
 }
 
 /** Whole pages that wait, by address, each with the part it comes out with. */

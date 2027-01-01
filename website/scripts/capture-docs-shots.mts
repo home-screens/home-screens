@@ -418,6 +418,8 @@ interface Shot {
   run: (page: Page, ctx: Ctx) => Promise<void>;
   /** Optional element to clip to instead of the viewport. */
   clip?: string;
+  /** Put back what `run` changed outside the page, once the picture is taken. */
+  after?: (ctx: Ctx) => Promise<void>;
   /** A one-off config for this shot; the scenario config is restored afterwards. */
   config?: () => ScreenConfiguration;
 }
@@ -523,7 +525,7 @@ const SHOTS: Shot[] = [
   },
   {
     name: 'editor-empty-screen', scenario: 'fresh', viewport: DESKTOP, maxWidth: 1600,
-    alt: 'A brand-new editor: the empty screen offers "Choose a template" and the panel on the right shows the first-run checklist.',
+    alt: 'An editor with nothing on its screen yet: the empty screen offers "Choose a template".',
     run: async (page) => {
       await openEditor(page);
       await page.getByTestId('empty-screen-placeholder').waitFor();
@@ -531,7 +533,7 @@ const SHOTS: Shot[] = [
   },
   {
     name: 'editor-template-picker', scenario: 'fresh', viewport: DESKTOP, maxWidth: 1600,
-    alt: 'The template picker, opened from the empty screen.',
+    alt: 'The template picker, opened from the empty screen, with a small picture of each layout.',
     run: async (page) => {
       await openEditor(page);
       await page.getByTestId('empty-screen-placeholder').getByRole('button', { name: /template/i }).click();
@@ -633,11 +635,24 @@ const SHOTS: Shot[] = [
   // --- The wall -------------------------------------------------------------
   {
     name: 'display-fresh', scenario: 'fresh', viewport: WALL, dpr: 1, maxWidth: 720,
-    alt: 'A brand-new display: a dark screen with the address to open in a browser and a QR code.',
-    run: async (page) => {
+    alt: 'A brand-new display: a dark screen that says "Let\'s set up your display", with the address to open in a browser and a QR code.',
+    run: async (page, { server }) => {
+      // Only a hub nobody has set up says this, and no save can put that mark
+      // on a config: it is written straight into the sandbox's file.
+      const file = path.join(server.sandboxDir, 'data', 'config.json');
+      const saved = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      writeFileSync(file, JSON.stringify({ ...saved, setupPending: true }, null, 2));
+      await settle(page, 2500);
       await page.goto('/display');
-      await page.getByTestId('empty-display-hint').waitFor();
+      await page.getByText("Let's set up your display").waitFor();
       await settle(page, 1500);
+    },
+    // Taken off again, so the shots after this one open the editor and not setup.
+    after: async ({ server }) => {
+      const file = path.join(server.sandboxDir, 'data', 'config.json');
+      const { setupPending: _mark, ...rest } = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      writeFileSync(file, JSON.stringify(rest, null, 2));
+      await new Promise((resolve) => setTimeout(resolve, 2500));
     },
   },
   {
@@ -829,13 +844,6 @@ async function main(): Promise<void> {
         locale: 'en-US',
         timezoneId: LOCATION.timezone,
       });
-      // The first-run checklist belongs in the brand-new editor shots only; a
-      // lived-in household has hidden it, and it would sit under the callouts.
-      if (shot.scenario !== 'fresh') {
-        await context.addInitScript(() => {
-          try { localStorage.setItem('hs-first-run-checklist-dismissed', '1'); } catch { /* storage off */ }
-        });
-      }
       const page = await context.newPage();
       try {
         await installStubs(page);
@@ -854,6 +862,7 @@ async function main(): Promise<void> {
           writeFileSync(path.join(OUT_DIR, `${shot.name}.FAILED.png`), png);
         } catch { /* page gone */ }
       } finally {
+        await shot.after?.(ctx);
         await context.close();
       }
     }

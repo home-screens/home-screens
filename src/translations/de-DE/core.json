@@ -267,8 +267,11 @@
     "headline": "Auf diesem Bildschirm ist noch nichts",
     "body": "Öffne auf einem Handy oder Computer in deinem WLAN",
     "offNetworkHeadline": "Noch nicht in deinem Heimnetz",
-    "offNetworkBody": "Stecke ein Netzwerkkabel ein oder lege eine Datei wifi.txt mit deinem WLAN-Namen und Passwort auf die Speicherkarte. Mehr Hilfe:",
-    "hideHint": "Lieber ein leerer Bildschirm? Schalte unter {place} den Einrichtungshinweis aus."
+    "hideHint": "Lieber ein leerer Bildschirm? Schalte unter {place} den Einrichtungshinweis aus.",
+    "setupHeadline": "Richten wir dein Display ein",
+    "setupBody": "Scanne den Code mit deinem Handy oder öffne diese Adresse auf einem Computer in deinem WLAN",
+    "offNetworkBodyTouch": "Stecke ein Netzwerkkabel ein oder richte das WLAN gleich hier ein.",
+    "offNetworkNoTouch": "Kein Touchscreen? Schließe eine Maus an oder lege eine Datei wifi.txt mit deinem WLAN-Namen und Passwort auf die Speicherkarte. Mehr Hilfe:"
   },
   "openedScreen": {
     "backTo": "Zurück zum Bildschirm „{name}“",
@@ -374,7 +377,8 @@
     "codeExpired": "Der Code ist abgelaufen. Starte die Anmeldung noch einmal.",
     "authorizationFailed": "Die Anmeldung hat nicht geklappt. Versuch es noch einmal.",
     "deleteImageInUse": "Dieses Foto wird noch auf einem Bildschirm gezeigt und kann deshalb nicht gelöscht werden.",
-    "deleteImageInUseOn": "Dieses Foto wird noch hier verwendet: {where}. Deshalb kann es nicht gelöscht werden."
+    "deleteImageInUseOn": "Dieses Foto wird noch hier verwendet: {where}. Deshalb kann es nicht gelöscht werden.",
+    "tooManyTries": "Zu viele Versuche. Warte {minutes} Minuten und versuche es erneut."
   },
   "days": {
     "sunday": "Sonntag",
@@ -1248,5 +1252,173 @@
   "systemUpdate": {
     "title": "Update läuft",
     "line": "Bitte nicht den Stecker ziehen. In ein paar Minuten geht es weiter."
+  },
+  "setup": {
+    "pageTitle": "Home Screens einrichten",
+    "skipAll": "Einrichtung überspringen",
+    "skipStep": "Diesen Schritt überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "stepOf": "Schritt {n} von {total}",
+    "saveFailed": "Das wurde nicht gespeichert. Prüf die Verbindung und versuch es noch einmal.",
+    "names": {
+      "screen": "Dein Bildschirm",
+      "place": "Wo du wohnst",
+      "people": "Wer hier wohnt",
+      "look": "Vorlage wählen",
+      "lock": "Passwort"
+    },
+    "welcome": {
+      "title": "Willkommen bei Home Screens",
+      "lede": "Machen wir dein Display startklar. Ein paar kurze Fragen, etwa zwei Minuten.",
+      "language": "Sprache",
+      "languageHint": "Aus deinem Browser übernommen. Wenn du sie änderst, geht die Einrichtung in der neuen Sprache weiter.",
+      "languageHintSaved": "Wenn du sie änderst, geht die Einrichtung in der neuen Sprache weiter.",
+      "ahead": "Das fragen wir dich",
+      "asks": {
+        "screen": "Wie dein Bildschirm hängt",
+        "place": "Wo du wohnst",
+        "people": "Wer bei dir wohnt",
+        "look": "Was dein Bildschirm zeigt",
+        "lock": "Ein Passwort, wenn du eins möchtest"
+      },
+      "start": "Los geht's",
+      "restoreLead": "Richtest du alles neu ein?",
+      "restoreLink": "Backup wiederherstellen"
+    },
+    "screen": {
+      "title": "Wie hängt dein Bildschirm?",
+      "lede": "Damit alles darauf richtig herum steht.",
+      "portrait": "Hochkant",
+      "portraitHint": "Hoch, wie ein Poster",
+      "landscape": "Quer",
+      "landscapeHint": "Breit, wie ein Fernseher",
+      "flipped": "Er hängt auf dem Kopf",
+      "flippedHint": "Dreht alles einmal auf den Kopf.",
+      "tip": "Schau beim Auswählen auf dein Display. Es dreht sich sofort mit.",
+      "size": "Bildschirmgröße {width} × {height}."
+    },
+    "place": {
+      "title": "Wo wohnst du?",
+      "lede": "Für das Wetter, den Sonnenaufgang und die richtige Uhrzeit.",
+      "label": "Ort oder Postleitzahl",
+      "placeholder": "Postleitzahl oder Ort",
+      "lookUp": "Suchen",
+      "useMine": "Meinen Standort verwenden",
+      "useMineShort": "Mein Standort",
+      "looking": "Suche…",
+      "notFound": "Diesen Ort haben wir nicht gefunden. Prüf die Schreibweise oder versuch es mit einem größeren Ort in der Nähe.",
+      "lookupFailed": "Die Suche hat nicht geklappt. Prüf die Internetverbindung und versuch es noch einmal.",
+      "beforeHint": "Daraus ergeben sich deine Zeitzone, °F oder °C und die Uhr.",
+      "coords": "In der Nähe von {lat}, {lon}",
+      "zone": "Zeitzone: {zone}",
+      "zoneUnknown": "Dafür wurde keine Zeitzone gefunden.",
+      "change": "Ändern",
+      "pickZone": "Zeitzone wählen",
+      "zoneDefault": "Noch nicht gewählt",
+      "temperature": "Temperatur",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsius",
+      "clock": "Uhr",
+      "clock12": "12-Stunden",
+      "clock24": "24-Stunden",
+      "filledHint": "Passend zu deinem Ort ausgefüllt. Du kannst das alles später in den Einstellungen ändern."
+    },
+    "people": {
+      "title": "Wer wohnt bei dir?",
+      "lede": "Füge alle hinzu, die bei Aufgaben, Mahlzeiten und im Kalender mitmachen. Vornamen genügen.",
+      "placeholder": "Name",
+      "add": "Hinzufügen",
+      "remove": "{name} entfernen",
+      "count": {
+        "one": "{count} Person",
+        "other": "{count} Personen"
+      },
+      "full": "Mehr Personen passen in dieses Zuhause nicht ({max}).",
+      "laterHint": "Symbole, Farben und Geburtstage findest du jederzeit unter {place}."
+    },
+    "look": {
+      "title": "Wähle eine Vorlage",
+      "lede": "Ein Anfang für deinen Bildschirm. Im Editor kannst du später alles verschieben, ergänzen oder entfernen.",
+      "for": {
+        "portrait": "Vorlagen für einen Bildschirm, der hochkant hängt",
+        "landscape": "Vorlagen für einen Bildschirm, der quer hängt"
+      },
+      "blank": "Leerer Bildschirm",
+      "blankHint": "Fang bei null an und füge deine eigenen Sachen hinzu.",
+      "failed": "Diese Vorlage wurde nicht geladen. Versuch es noch einmal oder wähle eine andere."
+    },
+    "lock": {
+      "title": "Mit einem Passwort schützen",
+      "lede": "Im Moment kann jeder in deinem WLAN zu Hause diese Seite öffnen, dein Display ändern und die Listen deiner Familie sehen. Ein Passwort verhindert das.",
+      "password": "Passwort",
+      "minHint": "Mindestens {min} Zeichen.",
+      "again": "Noch einmal eingeben",
+      "mismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "show": "Passwort anzeigen",
+      "hide": "Passwort verbergen",
+      "keeps": "Das Wanddisplay und die Aufgabenseite der Kinder funktionieren weiter ohne. Auf diesem Gerät bleibst du angemeldet.",
+      "notNow": "Jetzt nicht",
+      "turnOn": "Passwort einschalten"
+    },
+    "done": {
+      "title": "Dein Display ist fertig",
+      "ledeLook": "Schau es dir an: {look} ist jetzt darauf zu sehen.",
+      "ledeBlank": "Es zeigt seine Adresse, bis etwas darauf zu sehen ist.",
+      "rows": {
+        "screen": "Bildschirm",
+        "home": "Zuhause",
+        "people": "Personen",
+        "look": "Vorlage",
+        "password": "Passwort"
+      },
+      "passwordOn": "An",
+      "notSet": "Noch nicht festgelegt",
+      "nobody": "Noch niemand hinzugefügt",
+      "phoneTitle": "Hol es dir aufs Handy",
+      "phoneBody": "Erwachsene können auf dem Handy Aufgaben abhaken, Mahlzeiten planen und Listen ergänzen. Scanne den Code und füge die Seite dann zum Startbildschirm hinzu.",
+      "openEditor": "Editor öffnen",
+      "openRemote": "Familien-Fernbedienung öffnen",
+      "laterLine": "Um das Aussehen zu ändern, öffne {address} auf einem Computer."
+    }
+  },
+  "wallWifi": {
+    "label": "WLAN einrichten",
+    "setUp": "WLAN einrichten",
+    "chooseTitle": "Wähle dein WLAN",
+    "chooseSub": "Das stärkste steht oben. Tippe auf deins.",
+    "looking": "Suche nach WLAN…",
+    "lookAgain": "Noch einmal suchen",
+    "noneFound": "Noch kein WLAN gefunden. Prüf, ob dein Router an ist, und such dann noch einmal.",
+    "noPassword": "Kein Passwort",
+    "needsPassword": "Braucht ein Passwort",
+    "signal": {
+      "one": "Signal: {count} von 4 Balken",
+      "other": "Signal: {count} von 4 Balken"
+    },
+    "notInList": "Mein WLAN steht nicht in der Liste",
+    "cancel": "Abbrechen",
+    "back": "Zurück",
+    "close": "Schließen",
+    "nameTitle": "Wie heißt dein WLAN?",
+    "nameSub": "Tippe den Namen genau so ein, wie er geschrieben wird. Achte auf Groß- und Kleinschreibung.",
+    "namePlaceholder": "WLAN-Name",
+    "next": "Weiter",
+    "passwordTitle": "Passwort für {name}",
+    "passwordSub": "Es steht meistens auf einem Aufkleber an deinem Router.",
+    "passwordNote": "Achte auf Groß- und Kleinschreibung.",
+    "hide": "Verbergen",
+    "show": "Anzeigen",
+    "join": "Verbinden",
+    "joiningTitle": "Verbinde mit {name}",
+    "joiningSub": "Das kann eine halbe Minute dauern.",
+    "joined": "Mit {name} verbunden",
+    "failed": "Das hat nicht geklappt. Prüf das Passwort und versuch es noch einmal.",
+    "lookFailed": "Die WLAN-Suche hat gerade nicht geklappt. Versuch es gleich noch einmal.",
+    "cannot": "Diese Wand kann das WLAN nicht selbst einrichten. Lege stattdessen eine Datei wifi.txt mit deinem WLAN-Namen und Passwort auf die Speicherkarte. Mehr Hilfe: {address}",
+    "noAdapter": "Dieser Computer hat kein eigenes WLAN. Stecke stattdessen ein Netzwerkkabel ein.",
+    "alreadyOnline": "Diese Wand ist schon in deinem Heimnetz.",
+    "lostTitle": "Kein WLAN",
+    "lostAction": "Zum Einrichten tippen"
   }
 }

@@ -4,6 +4,7 @@ import WallGate from '@/components/display/WallGate';
 import KeepAsWallLine from '@/components/display/KeepAsWallLine';
 import { displayDescriptors, filterConfigForDisplay, findMainDisplay, isMainDisplay } from '@/lib/display-filter';
 import ScreenRotator from '@/components/display/ScreenRotator';
+import { needsSetup } from '@/lib/setup-wizard';
 import { hubTimezone } from '@/lib/household-day';
 import { offeredConfig, settingsForWall, wallConfigEtag } from '@/lib/wall-config';
 import { moduleManifest } from '@/lib/module-manifest-file';
@@ -81,6 +82,7 @@ export default async function DisplayPage({
         configEtag={wallConfigEtag(config)}
           moduleOffer={moduleManifest()}
         displayId={displayId}
+        setupPending={needsSetup(config)}
         initialDisplays={availableDisplays}
         {...preview}
       />

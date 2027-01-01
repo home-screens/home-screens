@@ -19,7 +19,6 @@ import Button from '@/components/ui/Button';
 import BackgroundPicker from '@/components/editor/BackgroundPicker';
 import ScreenSettingsSection from './ScreenSettingsSection';
 import SectionDivider from './SectionDivider';
-import FirstRunChecklist from './FirstRunChecklist';
 import { LocationStatusRow } from './config-sections/LocationStatusRow';
 import PropertyGroup from './PropertyGroup';
 import UseLookGroup from './UseLookGroup';
@@ -682,7 +681,6 @@ export default function PropertyPanel({
       <div ref={panelScrollRef} className="w-72 flex-shrink-0 bg-hs-panel border-l border-hs-border-strong p-4 overflow-y-auto">
         <PanelCollapseButton onCollapse={onCollapse} t={t} />
         <EditingDisplayRow />
-        <FirstRunChecklist />
         {hasScreen && (
           <div className="flex flex-col items-center gap-2 py-6 text-hs-text-faint mb-5">
             <MousePointerClick size={28} strokeWidth={1.5} className="opacity-30" />

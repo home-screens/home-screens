@@ -147,9 +147,25 @@ function useResolved(resolve: () => Promise<OriginStatus>): OriginStatus {
       });
     };
     ask();
-    return () => { cancelled = true; clearTimeout(timer); };
+    const again = () => { clearTimeout(timer); ask(); };
+    askAgain.add(again);
+    return () => { cancelled = true; clearTimeout(timer); askAgain.delete(again); };
   }, [resolve]);
   return status;
+}
+
+/** Every page piece waiting on the hub's address, so one call can ask for all of them. */
+const askAgain = new Set<() => void>();
+
+/**
+ * Ask the hub for its address again now, for everything on the page that
+ * shows it: the hub was just put on the home network from its own screen, so
+ * what it answered before is out of date.
+ */
+export function recheckOrigin(): void {
+  pending = null;
+  hubAnswer = null;
+  askAgain.forEach((ask) => ask());
 }
 
 let pending: Promise<OriginStatus> | null = null;

@@ -332,6 +332,8 @@ body {
 @keyframes wall-card-in { from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 /* Where the next letter typed on the wall's keyboard goes (`WallCaret`). */
 @keyframes wall-caret { 50% { opacity: 0; } }
+/* The turning ring while the wall joins a Wi-Fi network. */
+@keyframes wall-turn { to { transform: rotate(360deg); } }
 .wall-sheet-panel::-webkit-scrollbar { display: none; }
 /* A sheet or takeover holds focus itself when no control in it has it
    (`wallLayers`); the whole layer is not a control, so it draws no ring. */

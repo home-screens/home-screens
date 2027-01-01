@@ -58,6 +58,8 @@ export interface LiveConfigOptions {
   initialDisplays?: DisplayDescriptor[];
   initialRules?: DisplayRule[];
   initialConfigEtag?: string;
+  /** The config the server rendered carried the first-setup mark (`ScreenConfiguration.setupPending`). */
+  initialSetupPending?: boolean;
   /** `preview` in the editor's Preview window, so a plugin reload keeps its dev builds. */
   pluginSurface?: PluginSurface;
 }
@@ -71,6 +73,7 @@ export function useLiveConfig({
   initialDisplays,
   initialRules,
   initialConfigEtag,
+  initialSetupPending = false,
   pluginSurface = 'display',
 }: LiveConfigOptions) {
   const [screens, setScreens] = useState(initialScreens);
@@ -81,6 +84,8 @@ export function useLiveConfig({
   const [profiles, setProfiles] = useState(initialProfiles);
   const [rules, setRules] = useState(initialRules);
   const [displays, setDisplays] = useState<DisplayDescriptor[]>(initialDisplays ?? []);
+  // A brand-new hub nobody has set up yet: the empty wall asks for setup.
+  const [setupPending, setSetupPending] = useState(initialSetupPending);
   const configJsonRef = useRef<string>('');
   const hubTimezoneRef = useRef(hubTimezone);
   // Starts as the identity of what the page rendered, so the first edit a wall
@@ -205,6 +210,7 @@ export function useLiveConfig({
             }
             // Update the displays registry for any module that needs it (e.g. display-control)
             setDisplays(displayDescriptors(cfg.displays));
+            setSetupPending(cfg.setupPending === true);
             // What this display runs. Multi-display mode filters through the
             // same pure function the server's per-display page uses, so the
             // two cannot drift; a single-display wall runs the whole config.
@@ -333,5 +339,5 @@ export function useLiveConfig({
     };
   }, [displayId, pluginSurface]);
 
-  return { screens, settings, timezoneSaved, profiles, rules, displays };
+  return { screens, settings, timezoneSaved, profiles, rules, displays, setupPending };
 }

@@ -13,6 +13,9 @@ import {
   buildAddProfileArgs,
   buildModifyProfileArgs,
   buildUpArgs,
+  buildRestoreSecurityArgs,
+  parseSavedSecurity,
+  readSavedSecurityArgs,
   WIFI_PROFILE_PRIORITY,
   WIFI_UP_WAIT_SECONDS,
 } from '@/lib/wifi-profile';
@@ -245,5 +248,40 @@ describe('joinFailureCode', () => {
 
   it('has no code for a failure it cannot name', () => {
     expect(joinFailureCode('Error: Connection activation failed: Device disconnected by user.')).toBeNull();
+  });
+});
+
+describe('the security a profile held before a join from the wall', () => {
+  it('asks for the three settings with the password shown and nothing escaped', () => {
+    expect(readSavedSecurityArgs('abc')).toEqual([
+      '-s', '-e', 'no', '-g', '802-11-wireless-security.key-mgmt,802-11-wireless-security.psk,802-11-wireless.hidden',
+      'connection', 'show', 'uuid', 'abc',
+    ]);
+  });
+
+  it('reads a secured profile, a password with colons and backslashes included', () => {
+    expect(parseSavedSecurity('wpa-psk\nit:is\\\\odd\nyes\n')).toEqual({ keyMgmt: 'wpa-psk', psk: 'it:is\\\\odd', hidden: true });
+    expect(parseSavedSecurity('sae\nsecret-pass\nno\n')).toEqual({ keyMgmt: 'sae', psk: 'secret-pass', hidden: false });
+  });
+
+  it('reads an open profile as no key management', () => {
+    expect(parseSavedSecurity('\n\nno\n')).toEqual({ keyMgmt: '', psk: '', hidden: false });
+    expect(parseSavedSecurity('none\n\nno\n')).toEqual({ keyMgmt: '', psk: '', hidden: false });
+  });
+
+  it('gives nothing to put back when the answer is not what was asked, or the password is missing', () => {
+    expect(parseSavedSecurity('')).toBeNull();
+    expect(parseSavedSecurity('wpa-psk\nno\n')).toBeNull();
+    expect(parseSavedSecurity('wpa-psk\n\nno\n')).toBeNull();
+  });
+
+  it('puts a secured profile back in one call and an open one by removing its security', () => {
+    expect(buildRestoreSecurityArgs('abc', { keyMgmt: 'wpa-psk', psk: 'old pass', hidden: false })).toEqual([
+      ['connection', 'modify', 'abc', '802-11-wireless-security.key-mgmt', 'wpa-psk', '802-11-wireless-security.psk', 'old pass', '802-11-wireless.hidden', 'no'],
+    ]);
+    expect(buildRestoreSecurityArgs('abc', { keyMgmt: '', psk: '', hidden: true })).toEqual([
+      ['connection', 'modify', 'abc', 'remove', '802-11-wireless-security'],
+      ['connection', 'modify', 'abc', '802-11-wireless.hidden', 'yes'],
+    ]);
   });
 });

@@ -50,7 +50,7 @@ export default function SudoPasswordPrompt({ onGranted, onCancel, compact }: Pro
         return;
       }
       if (res.status === 429) {
-        setError(t('sudoPrompt.tooManyTries', { minutes: data.retryAfterMinutes ?? 15 }));
+        setError(tCore('errors.tooManyTries', { minutes: data.retryAfterMinutes ?? 15 }));
       } else if (data.wrongPassword) {
         setError(t('sudoPrompt.wrongPassword'));
       } else {

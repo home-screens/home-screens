@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { TEMPLATE_CATALOG, TEMPLATE_CATEGORIES, loadTemplate, getDisplayOrientation } from '@/lib/templates';
+import { useEffect, useState } from 'react';
+import { TEMPLATE_CATALOG, TEMPLATE_CATEGORIES, loadTemplate, loadTemplateSketches, getDisplayOrientation } from '@/lib/templates';
+import type { TemplateSketchData } from '@/lib/template-sketch';
+import TemplateSketch from '@/components/templates/TemplateSketch';
 import type { TemplateMeta } from '@/lib/templates';
 import { anyModuleOffered } from '@/lib/module-manifest';
 import { useModuleOffer } from '@/hooks/useModuleOffer';
@@ -41,6 +43,13 @@ export default function TemplatePicker({ onSelect, onClose, size }: TemplatePick
   const displayWidth = dims.width;
   const displayHeight = dims.height;
   const orientation = getDisplayOrientation(displayWidth, displayHeight);
+  // Where each template's cards sit, drawn beside its name once the files are read.
+  const [sketches, setSketches] = useState<Record<string, TemplateSketchData>>({});
+  useEffect(() => {
+    let cancelled = false;
+    void loadTemplateSketches(orientation).then((found) => { if (!cancelled) setSketches(found); });
+    return () => { cancelled = true; };
+  }, [orientation]);
 
   // A template with none of its modules offered on this hub is not listed;
   // one with some of them comes in without the rest.
@@ -99,9 +108,15 @@ export default function TemplatePicker({ onSelect, onClose, size }: TemplatePick
                 key={template.id}
                 onClick={() => handleSelect(template)}
                 disabled={loading === template.id}
-                className="text-left rounded-lg border border-hs-border-strong bg-hs-hover p-4 hover:bg-hs-active transition-colors disabled:opacity-50"
+                className="flex gap-3 text-left rounded-lg border border-hs-border-strong bg-hs-hover p-4 hover:bg-hs-active transition-colors disabled:opacity-50"
               >
-                <div className="flex items-start justify-between mb-1.5">
+                {sketches[template.id] && (
+                  <div className={orientation === 'landscape' ? 'w-24 shrink-0' : 'w-14 shrink-0'}>
+                    <TemplateSketch sketch={sketches[template.id]} />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2 mb-1.5">
                   <span className="text-sm font-medium text-hs-text-body">
                     {nameOf(template)}
                   </span>
@@ -144,6 +159,7 @@ export default function TemplatePicker({ onSelect, onClose, size }: TemplatePick
                 {loading === template.id && (
                   <span className="text-xs text-hs-accent-hover mt-2 block">{tCore('loading')}</span>
                 )}
+                </div>
               </button>
             ))}
           </div>

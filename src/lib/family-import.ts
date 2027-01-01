@@ -1,3 +1,4 @@
+import { withSetupComplete } from '@/lib/setup-wizard';
 import { randomUUID } from 'node:crypto';
 import type { ScreenConfiguration } from '@/types/config';
 import type { FamilyData } from '@/types/family';
@@ -46,7 +47,9 @@ export async function planFamilyRestore(body: BackupContent, extraFiles?: Readon
   // corrupt. Never read/migrate a replaced input before planning the restore.
   const currentFamily = body.family === undefined ? parseSavedObject(familyBefore, { members: [] }, 'family.json') : undefined;
   const family = body.family ?? currentFamily as unknown as FamilyData;
-  const config = body.config ?? (configBefore === null ? await readConfig() : parseSavedObject(configBefore, {}, 'config.json') as unknown as ScreenConfiguration);
+  // A config out of a backup belongs to a home that is set up, whichever way it is restored:
+  // one made while setup was half done must not send the family back to the setup pages.
+  const config = (body.config && withSetupComplete(body.config)) ?? (configBefore === null ? await readConfig() : parseSavedObject(configBefore, {}, 'config.json') as unknown as ScreenConfiguration);
   const sourceConfig = json(config);
   const sourceConfigRaw = body.config ? sourceConfig : configBefore;
   if (!isRecord(config.settings) || !Array.isArray(config.screens)) throw new Error('The restored configuration needs settings and screens.');
@@ -199,8 +202,8 @@ async function keepPaidTickets(files: Map<string, unknown>, choresBefore: string
 }
 
 /** Imported calendar people and inline lists publish with their destination data. */
-export async function saveImportedConfig(config: ScreenConfiguration): Promise<ScreenConfiguration> {
-  const planned = await planFamilyRestore({ config });
+export async function saveImportedConfig(imported: ScreenConfiguration): Promise<ScreenConfiguration> {
+  const planned = await planFamilyRestore({ config: imported });
   await commitDataTransaction({ kind: 'config-import', changes: planned.changes, evidence: planned.evidence, rollbackOnError: true });
   return planned.config;
 }

@@ -7,9 +7,9 @@ import TemplateFlow from './TemplateFlow';
 
 /**
  * "Choose a template" button in front of the shared TemplateFlow. Used from
- * the empty-canvas placeholder and the first-run checklist, so a new user
- * reaches the template catalog from the two places they are actually
- * looking instead of the "+ ˅ > From template…" menu between the screen tabs.
+ * the empty-canvas placeholder, so a new user reaches the template catalog
+ * from the place they are actually looking instead of the
+ * "+ ˅ > From template…" menu between the screen tabs.
  *
  * `replaceEmptyScreenId` is the screen the user is standing on: when it is
  * still empty once the template lands it is dropped in the same edit, so
@@ -19,13 +19,11 @@ import TemplateFlow from './TemplateFlow';
 export default function StartFromTemplateButton({
   replaceEmptyScreenId,
   label,
-  size = 'md',
   variant = 'primary',
   className,
 }: {
   replaceEmptyScreenId?: string;
   label: string;
-  size?: 'sm' | 'md';
   variant?: 'primary' | 'secondary';
   className?: string;
 }) {
@@ -35,7 +33,6 @@ export default function StartFromTemplateButton({
     <>
       <Button
         variant={variant}
-        size={size}
         className={className}
         onClick={(e) => {
           e.stopPropagation();

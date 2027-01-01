@@ -1752,6 +1752,15 @@ export interface ScreenConfiguration {
    * Multi-display registry. Omitted = single-display mode, the default.
    */
   displays?: DisplayNode[];
+  /**
+   * Set on a brand-new install until its first setup is finished or skipped. Never add it by hand
+   *
+   * Only a config made from nothing carries it (`DEFAULT_CONFIG`, the seed in
+   * `scripts/install.sh`, the Pi image's seed). Absent means "not a fresh
+   * install": the setup pages never show, which is every updated install and
+   * every restored backup. Rules in `src/lib/setup-wizard.ts`.
+   */
+  setupPending?: true;
 }
 
 // Default style for new modules

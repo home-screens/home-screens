@@ -6,6 +6,10 @@ import { useInteractionHold } from '@/lib/interaction-hold';
 import { wallTakesTouch } from '@/lib/wall-touch-gate';
 import { wallLayerOnTop } from './wallLayers';
 import {
+  WALL_KEYBOARD_DIGITS,
+  WALL_KEYBOARD_LAST_MARKS,
+  WALL_KEYBOARD_MARK_ROWS,
+  WALL_KEYBOARD_MARKS_DELETE_KEYS,
   WALL_KEYBOARD_NUMBER_ROWS,
   shiftLetter,
   wallKeyboardAccents,
@@ -19,6 +23,9 @@ import { WallButton, type WallButtonProps } from './WallButton';
 import { wallPressProps } from './wallPress';
 
 import { mixSafe } from '@/lib/color-mix-safe';
+/** What the `password` keyboard's key to its marks page shows: three of the marks behind it. */
+const PASSWORD_MARKS_KEY = '#+=';
+
 /** A keyboard nobody has pressed for this long closes, so the screen can move on. */
 export const WALL_KEYBOARD_IDLE_MS = 60_000;
 
@@ -54,9 +61,11 @@ export interface WallKeyboardProps {
   /**
    * `search`: letters only, for the recipe search. `text`: Shift and a 123
    * page, for words someone will read (a list item, an event title).
+   * `password`: digits over the letters and a page of every mark, for a
+   * Wi-Fi password.
    */
   kind?: WallKeyboardKind;
-  /** Shift is lit (`text` only): the letters show, and type, as capitals. `useWallTyping` decides. */
+  /** Shift is lit (`text` and `password`): the letters show, and type, as capitals. `useWallTyping` decides. */
   shift?: boolean;
   onShift?: () => void;
   /** The action key's word; Done when not given. */
@@ -135,7 +144,8 @@ function DeleteKey({ onPress, ...rest }: Omit<WallButtonProps, 'onClick'> & { on
  * of the last letter row, a row of the language's accented letters on top
  * where it has any, and a 123 page of digits and marks behind the key bottom
  * left. The page stays where it is put, so a space after a number does
- * not flip back to the letters. Colours come from the `--wt-*` variables
+ * not flip back to the letters. A `password` keyboard keeps the digits over
+ * its letters and has every mark on its second page. Colours come from the `--wt-*` variables
  * (`wallTypingVars`) its opener sets. While it is open the screen holds still
  * and a sideways flick does not change screens; a minute without a key
  * closes it (`onIdle`), unless the sheet it sits in does its own closing.
@@ -163,7 +173,9 @@ export function WallKeyboard({
   const setPage = (next: 'letters' | 'numbers') => setPages({ page: next, round });
   useInteractionHold();
   const pressed = useAutoClose(onIdle ?? noIdle, WALL_KEYBOARD_IDLE_MS, { paused: paused || !onIdle });
-  const text = kind === 'text';
+  const password = kind === 'password';
+  // Shift and a second page: everything but the recipe search.
+  const text = kind !== 'search';
   const numbers = text && page === 'numbers';
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -258,7 +270,9 @@ export function WallKeyboard({
   );
 
   // Letter rows, or the 123 page's rows; delete closes the last one.
-  const charRows = numbers ? WALL_KEYBOARD_NUMBER_ROWS : layout.rows;
+  const charRows = password
+    ? (numbers ? WALL_KEYBOARD_MARK_ROWS : [WALL_KEYBOARD_DIGITS, ...layout.rows])
+    : numbers ? WALL_KEYBOARD_NUMBER_ROWS : layout.rows;
   const last = charRows.length - 1;
   // The language's accented letters, over both pages so the sheet keeps its
   // height when the page changes. Shift makes capitals of them on the letters.
@@ -281,7 +295,7 @@ export function WallKeyboard({
           <div key={chars} style={row}>
             {i === last && text && !numbers && shiftButton}
             {charKeys(chars)}
-            {i === last && deleteButton(text ? 1.5 : 1.6)}
+            {i === last && deleteButton(password && numbers ? WALL_KEYBOARD_MARKS_DELETE_KEYS : text ? 1.5 : 1.6)}
           </div>
         ))}
         <div style={row}>
@@ -294,10 +308,11 @@ export function WallKeyboard({
               onClick={press(() => setPage(numbers ? 'letters' : 'numbers'))}
               style={fnStyle(1.5)}
             >
-              {t(numbers ? 'wallKeyboard.lettersKey' : 'wallKeyboard.numbersKey')}
+              {numbers ? t('wallKeyboard.lettersKey') : password ? PASSWORD_MARKS_KEY : t('wallKeyboard.numbersKey')}
             </button>
           )}
-          <TypingKey data-key="space" onPress={press(() => onKey(' '))} style={keyStyle(text ? 5.5 : 6, { fontSize: P(28), color: 'var(--wt-text-3)' })}>
+          {password && numbers && charKeys(WALL_KEYBOARD_LAST_MARKS)}
+          <TypingKey data-key="space" onPress={press(() => onKey(' '))} style={keyStyle(!text ? 6 : password && numbers ? 2.5 : 5.5, { fontSize: P(28), color: 'var(--wt-text-3)' })}>
             {t('wallKeyboard.spaceKey')}
           </TypingKey>
           <button

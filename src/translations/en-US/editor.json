@@ -5256,7 +5256,6 @@
     "allowButton": "Allow",
     "workingButton": "Setting up…",
     "wrongPassword": "That password did not work.",
-    "tooManyTries": "Too many tries. Wait {minutes} minutes and try again.",
     "genericError": "Couldn't set this up. Try again."
   },
   "upgradeModal": {
@@ -7613,24 +7612,6 @@
     "noAnswer": {
       "title": "Couldn't get the address at home",
       "body": "Home Screens didn't answer when this page asked for its address at home, so there is nothing to scan or copy yet. This page keeps asking and fills in by itself."
-    }
-  },
-  "firstRun": {
-    "heading": "Getting started",
-    "intro": "Five quick steps to a working display.",
-    "dismiss": "Hide this checklist",
-    "steps": {
-      "template": "Pick a template or add modules to your first screen",
-      "templateButton": "Choose a template",
-      "family": "Add the people in your house",
-      "familyLink": "Open Family",
-      "location": "Set your town and time zone",
-      "locationLink": "Open Location & language",
-      "phone": "Open it on your phone",
-      "phoneLink": "See the phone addresses",
-      "password": "Set a password",
-      "passwordLink": "Open Security",
-      "locationZoneMissing": "Your town is set. The time zone is not."
     }
   },
   "homeTime": {

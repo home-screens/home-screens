@@ -267,8 +267,11 @@
     "headline": "Aún no hay nada en esta pantalla",
     "body": "En un móvil u ordenador conectado a la Wi-Fi de casa, abre",
     "offNetworkHeadline": "Aún no está en la red de casa",
-    "offNetworkBody": "Conecta un cable de red, o pon en la tarjeta de memoria un archivo wifi.txt con el nombre y la contraseña de tu Wi-Fi. Más ayuda:",
-    "hideHint": "¿Prefieres una pantalla en blanco? Desactiva el mensaje de configuración en {place}."
+    "hideHint": "¿Prefieres una pantalla en blanco? Desactiva el mensaje de configuración en {place}.",
+    "setupHeadline": "Vamos a configurar tu pantalla",
+    "setupBody": "Escanea el código con el móvil, o abre esta dirección en un ordenador conectado a la Wi-Fi de casa",
+    "offNetworkBodyTouch": "Conecta un cable de red, o la Wi-Fi aquí mismo.",
+    "offNetworkNoTouch": "¿No es una pantalla táctil? Conecta un ratón, o pon en la tarjeta de memoria un archivo wifi.txt con el nombre y la contraseña de tu Wi-Fi. Más ayuda:"
   },
   "openedScreen": {
     "backTo": "Volver a {name}",
@@ -374,7 +377,8 @@
     "codeExpired": "Ese código ha caducado. Vuelve a empezar el inicio de sesión.",
     "authorizationFailed": "Ese inicio de sesión no ha funcionado. Inténtalo de nuevo.",
     "deleteImageInUse": "Esta foto todavía se muestra en una pantalla, así que no se puede eliminar.",
-    "deleteImageInUseOn": "Esta foto todavía se usa en {where}, así que no se puede eliminar."
+    "deleteImageInUseOn": "Esta foto todavía se usa en {where}, así que no se puede eliminar.",
+    "tooManyTries": "Demasiados intentos. Espera {minutes} minutos y vuelve a intentarlo."
   },
   "days": {
     "sunday": "Domingo",
@@ -1248,5 +1252,173 @@
   "systemUpdate": {
     "title": "Actualizando",
     "line": "No desenchufes la pantalla, por favor. Volverá en unos minutos."
+  },
+  "setup": {
+    "pageTitle": "Configura Home Screens",
+    "skipAll": "Saltar la configuración",
+    "skipStep": "Saltar este paso",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "stepOf": "Paso {n} de {total}",
+    "saveFailed": "No se ha guardado. Revisa la conexión e inténtalo de nuevo.",
+    "names": {
+      "screen": "Tu pantalla",
+      "place": "Dónde vives",
+      "people": "Quién vive aquí",
+      "look": "Elige un diseño",
+      "lock": "Contraseña"
+    },
+    "welcome": {
+      "title": "Te damos la bienvenida a Home Screens",
+      "lede": "Vamos a dejar lista tu pantalla. Son unas pocas preguntas rápidas, unos dos minutos.",
+      "language": "Idioma",
+      "languageHint": "Lo hemos tomado de tu navegador. Si lo cambias, el resto de los pasos cambia también.",
+      "languageHintSaved": "Si lo cambias, el resto de los pasos cambia también.",
+      "ahead": "Lo que te vamos a preguntar",
+      "asks": {
+        "screen": "Cómo está colocada tu pantalla",
+        "place": "Dónde vives",
+        "people": "Quién vive contigo",
+        "look": "Qué se ve en tu pantalla",
+        "lock": "Una contraseña, si quieres"
+      },
+      "start": "Vamos allá",
+      "restoreLead": "¿Lo estás configurando otra vez?",
+      "restoreLink": "Restaurar una copia de seguridad"
+    },
+    "screen": {
+      "title": "¿Cómo está colocada tu pantalla?",
+      "lede": "Para que todo se lea del derecho.",
+      "portrait": "De pie",
+      "portraitHint": "Alta, como un póster",
+      "landscape": "Tumbada",
+      "landscapeHint": "Ancha, como una tele",
+      "flipped": "Está colgada boca abajo",
+      "flippedHint": "Le da la vuelta a todo.",
+      "tip": "Mira tu pantalla mientras eliges. Gira al momento.",
+      "size": "Tamaño de la pantalla: {width} × {height}."
+    },
+    "place": {
+      "title": "¿Dónde vives?",
+      "lede": "Para el tiempo, la hora a la que sale el sol y que el reloj vaya bien.",
+      "label": "Ciudad o código postal",
+      "placeholder": "Código postal o ciudad",
+      "lookUp": "Buscar",
+      "useMine": "Usar mi ubicación",
+      "useMineShort": "Mi ubicación",
+      "looking": "Buscando…",
+      "notFound": "No hemos encontrado ese sitio. Revisa cómo está escrito o prueba con una ciudad más grande que esté cerca.",
+      "lookupFailed": "La búsqueda no ha funcionado. Revisa la conexión a Internet e inténtalo de nuevo.",
+      "beforeHint": "De ahí salen tu zona horaria, los °F o °C y el reloj.",
+      "coords": "Cerca de {lat}, {lon}",
+      "zone": "Zona horaria: {zone}",
+      "zoneUnknown": "No hemos encontrado su zona horaria.",
+      "change": "Cambiar",
+      "pickZone": "Elige una zona horaria",
+      "zoneDefault": "Aún sin elegir",
+      "temperature": "Temperatura",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsius",
+      "clock": "Reloj",
+      "clock12": "12 horas",
+      "clock24": "24 horas",
+      "filledHint": "Lo hemos rellenado a partir de tu ciudad. Puedes cambiarlo todo más adelante en Ajustes."
+    },
+    "people": {
+      "title": "¿Quién vive contigo?",
+      "lede": "Añade a las personas que van a usar las tareas, las comidas y el calendario. Basta con el nombre de pila.",
+      "placeholder": "Nombre",
+      "add": "Añadir",
+      "remove": "Quitar a {name}",
+      "count": {
+        "one": "{count} persona",
+        "other": "{count} personas"
+      },
+      "full": "Ya están todas las personas que caben en esta casa ({max}).",
+      "laterHint": "Los iconos, los colores y los cumpleaños están en {place} para cuando quieras."
+    },
+    "look": {
+      "title": "Elige un diseño",
+      "lede": "Un punto de partida para tu pantalla. Más adelante puedes mover, añadir o quitar lo que quieras en el editor.",
+      "for": {
+        "portrait": "Diseños para una pantalla de pie",
+        "landscape": "Diseños para una pantalla tumbada"
+      },
+      "blank": "Pantalla en blanco",
+      "blankHint": "Empieza de cero y añade lo que quieras.",
+      "failed": "Ese diseño no se ha cargado. Inténtalo de nuevo o elige otro."
+    },
+    "lock": {
+      "title": "Protégelo con una contraseña",
+      "lede": "Ahora mismo, cualquiera conectado a la Wi-Fi de casa puede abrir esta página, cambiar tu pantalla y ver las listas de tu familia. Con una contraseña eso ya no pasa.",
+      "password": "Contraseña",
+      "minHint": "Al menos {min} caracteres.",
+      "again": "Escríbela otra vez",
+      "mismatch": "Las dos contraseñas no coinciden.",
+      "show": "Mostrar la contraseña",
+      "hide": "Ocultar la contraseña",
+      "keeps": "El monitor y la página de tareas de los niños siguen funcionando sin ella. En este dispositivo seguirás con la sesión iniciada.",
+      "notNow": "Ahora no",
+      "turnOn": "Activar la contraseña"
+    },
+    "done": {
+      "title": "Tu pantalla está lista",
+      "ledeLook": "Échale un vistazo: ahora muestra {look}.",
+      "ledeBlank": "Muestra su dirección hasta que le pongas algo.",
+      "rows": {
+        "screen": "Pantalla",
+        "home": "Casa",
+        "people": "Personas",
+        "look": "Diseño",
+        "password": "Contraseña"
+      },
+      "passwordOn": "Activada",
+      "notSet": "Aún sin indicar",
+      "nobody": "Aún no hay nadie",
+      "phoneTitle": "Llévalo en el móvil",
+      "phoneBody": "Los mayores pueden marcar tareas, planear comidas y añadir cosas a las listas desde el móvil. Escanea este código y luego añádelo a la pantalla de inicio.",
+      "openEditor": "Abrir el editor",
+      "openRemote": "Abrir el Mando familiar",
+      "laterLine": "Para cambiar cómo se ve, abre {address} en un ordenador."
+    }
+  },
+  "wallWifi": {
+    "label": "Conexión a la Wi-Fi",
+    "setUp": "Conectar la Wi-Fi",
+    "chooseTitle": "Elige tu Wi-Fi",
+    "chooseSub": "Las que mejor llegan, primero. Toca la tuya.",
+    "looking": "Buscando redes Wi-Fi…",
+    "lookAgain": "Volver a buscar",
+    "noneFound": "Aún no aparece ninguna Wi-Fi. Comprueba que el router está encendido y vuelve a buscar.",
+    "noPassword": "Sin contraseña",
+    "needsPassword": "Necesita contraseña",
+    "signal": {
+      "one": "Señal: {count} barra de 4",
+      "other": "Señal: {count} barras de 4"
+    },
+    "notInList": "Mi Wi-Fi no está en la lista",
+    "cancel": "Cancelar",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "nameTitle": "¿Cómo se llama tu Wi-Fi?",
+    "nameSub": "Escribe el nombre tal como aparece. Las mayúsculas y las minúsculas cuentan.",
+    "namePlaceholder": "Nombre de la Wi-Fi",
+    "next": "Siguiente",
+    "passwordTitle": "Contraseña de {name}",
+    "passwordSub": "Suele estar en una pegatina del router.",
+    "passwordNote": "Las mayúsculas y las minúsculas cuentan.",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "join": "Conectar",
+    "joiningTitle": "Conectando a {name}",
+    "joiningSub": "Puede tardar medio minuto.",
+    "joined": "Conectado a {name}",
+    "failed": "No ha funcionado. Revisa la contraseña e inténtalo de nuevo.",
+    "lookFailed": "Ahora mismo no se han podido buscar redes Wi-Fi. Inténtalo de nuevo dentro de un momento.",
+    "cannot": "Este monitor no puede configurar la Wi-Fi por sí solo. Pon en la tarjeta de memoria un archivo wifi.txt con el nombre y la contraseña de tu Wi-Fi. Más ayuda: {address}",
+    "noAdapter": "Este ordenador no tiene Wi-Fi propia. Conéctalo con un cable de red.",
+    "alreadyOnline": "Este monitor ya está en la red de casa.",
+    "lostTitle": "Sin Wi-Fi",
+    "lostAction": "Toca para conectarla"
   }
 }

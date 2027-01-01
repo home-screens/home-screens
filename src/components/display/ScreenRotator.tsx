@@ -9,6 +9,7 @@ import ScreenRenderer from './ScreenRenderer';
 import BackgroundProviderLayer from './BackgroundProviderLayer';
 import PinnedModuleLayer, { useShowingPinnedModules } from './PinnedModuleLayer';
 import EmptyDisplayHint from './EmptyDisplayHint';
+import LostWifiChip from './LostWifiChip';
 import { isScreenEmpty } from '@/lib/display-filter';
 import { selectRotatingScreens } from '@/lib/rotating-screens';
 import PluginServiceLayer from './PluginServiceLayer';
@@ -117,6 +118,8 @@ interface ScreenRotatorProps {
    * command polling or status reports. What the Preview button opens.
    */
   preview?: boolean;
+  /** The hub is brand new and not set up yet, so an empty wall asks for setup instead of saying it is empty. */
+  setupPending?: boolean;
   /**
    * The ETag a wall's config read would have been answered with when the
    * server rendered this page (`wallConfigEtag`). The live config starts from
@@ -136,10 +139,10 @@ const clearAlerts = () => useAlertStore.getState().clearAlerts();
 const hideShownPhoto = () => usePhotoShowStore.getState().hide();
 const hideShownRecipe = () => useRecipeShowStore.getState().hide();
 
-export default function ScreenRotator({ screens: initialScreens, settings: initialSettings, hubTimezone, profiles: initialProfiles, rules: initialRules, displayId, initialDisplays, initialScreenId, preview = false, configEtag, moduleOffer = null }: ScreenRotatorProps) {
+export default function ScreenRotator({ screens: initialScreens, settings: initialSettings, hubTimezone, profiles: initialProfiles, rules: initialRules, displayId, initialDisplays, initialScreenId, preview = false, configEtag, moduleOffer = null, setupPending: initialSetupPending = false }: ScreenRotatorProps) {
   // Once, and before any module below renders.
   useState(() => setModuleOffer(moduleOffer));
-  const { screens: allScreens, settings, timezoneSaved, profiles, rules, displays } = useLiveConfig({
+  const { screens: allScreens, settings, timezoneSaved, profiles, rules, displays, setupPending } = useLiveConfig({
     initialScreens,
     initialSettings,
     hubTimezone,
@@ -148,6 +151,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
     initialDisplays,
     initialRules,
     initialConfigEtag: configEtag,
+    initialSetupPending,
     pluginSurface: preview ? 'preview' : 'display',
   });
   useFollowLanguage(settings);
@@ -1025,7 +1029,7 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
           {showHint || !renderedScreen ? (
             settings.setupHintEnabled === false
               ? <div style={{ width: '100vw', height: '100vh', backgroundColor: '#000' }} />
-              : <EmptyDisplayHint deliberatelyEmpty={deliberatelyEmpty} />
+              : <EmptyDisplayHint deliberatelyEmpty={deliberatelyEmpty} setupPending={setupPending} />
           ) : (
             <div
               data-testid="display-canvas"
@@ -1056,6 +1060,9 @@ export default function ScreenRotator({ screens: initialScreens, settings: initi
               overlay: no z-index, later in the DOM than the canvas. Outside
               the hint branch: the flag follows the display, not the
               profile, so a profile of empty screens still shows them. */}
+          {/* A wall with something on it that lost its network: the empty
+              wall's hint has the button itself, and Preview is not the wall. */}
+          {!preview && !(showHint || !renderedScreen) && !canvasAsleep && <LostWifiChip />}
           <PinnedModuleLayer
             screens={allScreens}
             settings={settings}

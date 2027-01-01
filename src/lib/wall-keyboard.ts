@@ -2,7 +2,7 @@
  * The keys and typing rules of the wall's own keyboard. A Pi kiosk has no
  * on-screen keyboard of its own, so the wall draws one (`WallKeyboard`).
  *
- * Two kinds:
+ * Three kinds:
  * - `search`: letters, space, delete and the action key. No Shift and no
  *   numbers, since the recipe search ignores case and only ever looks for a
  *   few letters.
@@ -12,13 +12,18 @@
  *   line needs. Where the language's words need accented letters its letter
  *   rows lack, a row of them sits over the letters, since a word someone
  *   reads has to be spelled right.
+ * - `password`: a Wi-Fi password, where every character counts and none may
+ *   be changed for the typist. A row of digits stays over the letters, Shift
+ *   lights for one letter only when it is tapped, and the second page holds
+ *   every mark a password can have. No accent row: a Wi-Fi password is plain
+ *   letters, digits and marks.
  *
  * Each language gets the letter layout its family knows from their own
  * keyboards, with the letters it needs that English does not.
  */
 import { textLength } from './text-length';
 
-export type WallKeyboardKind = 'search' | 'text';
+export type WallKeyboardKind = 'search' | 'text' | 'password';
 
 export interface WallKeyboardLayout {
   /** Letter rows, top to bottom. Delete follows the last row. */
@@ -67,6 +72,19 @@ const LAYOUTS: Record<string, WallKeyboardLayout> = {
  */
 export const WALL_KEYBOARD_NUMBER_ROWS: readonly string[] = ['1234567890', "-/:()&@'", '.,!?'];
 
+/** The digits, which a `password` keyboard keeps over its letters. */
+export const WALL_KEYBOARD_DIGITS = '1234567890';
+
+/**
+ * The `password` keyboard's second page: the digits again, then all 32 marks
+ * a Wi-Fi password may hold. Delete follows the fourth row, and the last
+ * three marks sit in the bottom row beside the key that goes back to letters.
+ */
+export const WALL_KEYBOARD_MARK_ROWS: readonly string[] = [WALL_KEYBOARD_DIGITS, '-/:;()$&@"', ".,?!'#%^*+", '=_\\|~<>[]'];
+export const WALL_KEYBOARD_LAST_MARKS = '{}`';
+/** How wide delete is after the fourth row of marks, in keys: nine marks and delete make the ten of every other row. */
+export const WALL_KEYBOARD_MARKS_DELETE_KEYS = 1;
+
 /**
  * The accent row a keyboard of this kind draws over its letters, or '' for
  * none. Only `text` has one: the recipe search finds "pao" and "pão" alike,
@@ -90,13 +108,15 @@ export function wallKeyboardLayout(locale: string): WallKeyboardLayout {
  * the keyboard's width and rows line up like a real keyboard. The last letter
  * row carries delete (about two keys wide) on a `search` keyboard, and Shift
  * and delete (one and a half keys each) on a `text` one, which also fits its
- * accent row.
+ * accent row, and on a `password` one, which also fits its ten digits.
  */
 export function wallKeyboardColumns(layout: WallKeyboardLayout, kind: WallKeyboardKind = 'search'): number {
   const rows = layout.rows;
   const last = rows[rows.length - 1] ?? '';
-  const around = kind === 'text' ? 3 : 2;
-  return Math.max(...rows.slice(0, -1).map((r) => [...r].length), [...last].length + around, [...wallKeyboardAccents(layout, kind)].length);
+  const around = kind === 'search' ? 2 : 3;
+  // A password's digits and marks are ten to a row.
+  const digits = kind === 'password' ? WALL_KEYBOARD_DIGITS.length : 0;
+  return Math.max(...rows.slice(0, -1).map((r) => [...r].length), [...last].length + around, [...wallKeyboardAccents(layout, kind)].length, digits);
 }
 
 /**
@@ -106,6 +126,15 @@ export function wallKeyboardColumns(layout: WallKeyboardLayout, kind: WallKeyboa
  */
 export function typeKey(words: string, key: string, maxLength = WALL_SEARCH_MAX_LENGTH): string {
   if (key === ' ' && (words === '' || words.endsWith(' '))) return words;
+  if (textLength(words) + textLength(key) > maxLength) return words;
+  return `${words}${key}`;
+}
+
+/**
+ * A key typed onto a password: exactly the key, spaces and all, since a
+ * password is what it is. Nothing once it is at `maxLength` characters.
+ */
+export function typeExactKey(words: string, key: string, maxLength: number): string {
   if (textLength(words) + textLength(key) > maxLength) return words;
   return `${words}${key}`;
 }

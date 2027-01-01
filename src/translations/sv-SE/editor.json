@@ -5256,7 +5256,6 @@
     "allowButton": "Tillåt",
     "workingButton": "Ställer in…",
     "wrongPassword": "Det lösenordet fungerade inte.",
-    "tooManyTries": "För många försök. Vänta {minutes} minuter och försök igen.",
     "genericError": "Det gick inte att ställa in. Försök igen."
   },
   "upgradeModal": {
@@ -7613,24 +7612,6 @@
     "noAnswer": {
       "title": "Det gick inte att hämta adressen hemma",
       "body": "Home Screens svarade inte när sidan frågade efter adressen hemma, så det finns inget att skanna eller kopiera än. Sidan fortsätter att fråga och fylls i av sig själv."
-    }
-  },
-  "firstRun": {
-    "heading": "Kom igång",
-    "intro": "Fem snabba steg till en display som fungerar.",
-    "dismiss": "Dölj den här checklistan",
-    "steps": {
-      "template": "Välj en mall eller lägg till moduler på din första skärm",
-      "templateButton": "Välj en mall",
-      "family": "Lägg till dem som bor hemma hos dig",
-      "familyLink": "Öppna Familj",
-      "location": "Ange din ort och tidszon",
-      "locationLink": "Öppna Plats och språk",
-      "phone": "Öppna Home Screens på mobilen",
-      "phoneLink": "Se adresserna för mobilen",
-      "password": "Välj ett lösenord",
-      "passwordLink": "Öppna Säkerhet",
-      "locationZoneMissing": "Din ort är angiven. Tidszonen är det inte."
     }
   },
   "homeTime": {

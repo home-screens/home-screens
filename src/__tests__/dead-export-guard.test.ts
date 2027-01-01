@@ -21,6 +21,19 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
     exports: ['src/lib/module-manifest-file.ts#readManifestState', 'src/lib/wall-config.ts#withoutUnofferedModules'],
   },
   {
+    reason: 'the rules first-time setup is built from, which the tests ask by themselves: which questions a hub is asked, the size a turned screen is saved with, and the size a layout is drawn at while none has been read',
+    exports: ['src/lib/setup-wizard.ts#setupQuestions', 'src/lib/setup-wizard.ts#sizeForOrientation', 'src/lib/setup-wizard.ts#layoutSize'],
+  },
+  {
+    reason: 'the limits of Wi-Fi on the wall, which the tests hold the list, the password rule and the lost-network chip against',
+    exports: [
+      'src/lib/wall-wifi.ts#WALL_WIFI_MAX_NETWORKS',
+      'src/lib/wall-wifi.ts#WIFI_PASSWORD_MIN',
+      'src/lib/wall-wifi.ts#LOST_NETWORK_OFFER_AFTER_MS',
+      'src/lib/wall-wifi.ts#signalBars',
+    ],
+  },
+  {
     reason: 'the two picks a collage is built from, which the tests ask by themselves: every picture gets its turn before any repeats, and a swap never puts up one that is already out',
     exports: ['src/lib/photo-collage.ts#dealCollage', 'src/lib/photo-collage.ts#nextCollagePhoto'],
   },

@@ -8193,6 +8193,16 @@
             "text": "DisplayNode[]"
           },
           "description": "The multi-display registry (see DisplayNode). Omitted or empty means single-display mode"
+        },
+        {
+          "name": "setupPending",
+          "optional": true,
+          "type": {
+            "kind": "boolean",
+            "text": "true"
+          },
+          "description": "Set on a brand-new install until its first setup is finished or skipped. Never add it by hand",
+          "default": true
         }
       ]
     },
@@ -12553,6 +12563,19 @@
         {
           "method": "POST",
           "access": "session"
+        }
+      ]
+    },
+    {
+      "path": "/api/display/wifi",
+      "methods": [
+        {
+          "method": "GET",
+          "access": "display"
+        },
+        {
+          "method": "POST",
+          "access": "display"
         }
       ]
     },

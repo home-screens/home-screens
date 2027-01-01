@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { ScreenConfiguration, ChoreDefinition } from '@/types/config';
-import { planFamilyRestore } from '../family-import';
+import { planFamilyRestore, saveImportedConfig } from '../family-import';
 import type { BackupContent } from '../backup-sections';
 import { commitDataTransaction, withDataTransaction } from '../data-transaction';
 import { getLatestSchemaVersion } from '../migrations';
@@ -382,4 +382,37 @@ describe('family restore final state', () => {
     expect(plan.evidence).toBeUndefined();
   });
 
+});
+
+describe('a config brought in whole and the first-setup mark', () => {
+  const save = (incoming: ScreenConfiguration) => withDataTransaction(() => saveImportedConfig(incoming));
+
+  it('never carries the mark onto this hub, in the file or in the answer', async () => {
+    // A backup taken from a hub still in setup, restored onto one that is set up.
+    const saved = await save({ ...config(), setupPending: true });
+    expect('setupPending' in saved).toBe(false);
+    expect('setupPending' in (await read('config.json'))).toBe(false);
+  });
+
+  it('takes the mark off a new hub that a backup is restored onto, so setup is not asked over restored data', async () => {
+    await put('config.json', { ...config(), setupPending: true });
+    const incoming = { ...config(), screens: [{ id: 'restored', name: 'Restored', backgroundImage: '', modules: [] }] } as ScreenConfiguration;
+    await save(incoming);
+    const onDisk = await read('config.json');
+    expect('setupPending' in onDisk).toBe(false);
+    expect(onDisk.screens.map((s: { id: string }) => s.id)).toEqual(['restored']);
+  });
+
+  it('takes the mark off in the plan every restore is made from, so a full backup restore cannot bring setup back', async () => {
+    // A backup made while setup was half done, restored by the backup route, which plans the restore itself.
+    const planned = await restore({ config: { ...config(), setupPending: true } as ScreenConfiguration });
+    expect('setupPending' in planned.config).toBe(false);
+    expect('setupPending' in (await read('config.json'))).toBe(false);
+  });
+
+  it('leaves the config it was handed as it was', async () => {
+    const incoming = { ...config(), setupPending: true } as ScreenConfiguration;
+    await save(incoming);
+    expect(incoming.setupPending).toBe(true);
+  });
 });

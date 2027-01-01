@@ -5263,7 +5263,6 @@
     "allowButton": "Consenti",
     "workingButton": "Configurazione…",
     "wrongPassword": "Questa password non ha funzionato.",
-    "tooManyTries": "Troppi tentativi. Aspetta {minutes} min e riprova.",
     "genericError": "Configurazione non riuscita. Riprova."
   },
   "upgradeModal": {
@@ -7620,24 +7619,6 @@
     "noAnswer": {
       "title": "Impossibile ottenere l'indirizzo di Home Screens in casa",
       "body": "Home Screens non ha risposto quando questa pagina ha chiesto il suo indirizzo in casa, quindi non c'è ancora nulla da inquadrare o copiare. La pagina continua a chiedere e si completerà da sola."
-    }
-  },
-  "firstRun": {
-    "heading": "Per iniziare",
-    "intro": "Cinque rapidi passaggi per avere un display che funziona.",
-    "dismiss": "Nascondi questo elenco",
-    "steps": {
-      "template": "Scegli un modello o aggiungi moduli alla tua prima schermata",
-      "templateButton": "Scegli un modello",
-      "family": "Aggiungi le persone di casa",
-      "familyLink": "Apri Famiglia",
-      "location": "Imposta la tua città e il fuso orario",
-      "locationLink": "Apri Posizione e lingua",
-      "phone": "Apri Home Screens sul tuo telefono",
-      "phoneLink": "Vedi gli indirizzi per il telefono",
-      "password": "Imposta una password",
-      "passwordLink": "Apri Sicurezza",
-      "locationZoneMissing": "La città è impostata. Il fuso orario no."
     }
   },
   "homeTime": {

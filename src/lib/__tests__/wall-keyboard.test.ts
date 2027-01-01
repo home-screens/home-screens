@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  WALL_KEYBOARD_DIGITS,
+  WALL_KEYBOARD_LAST_MARKS,
+  WALL_KEYBOARD_MARK_ROWS,
+  WALL_KEYBOARD_MARKS_DELETE_KEYS,
   WALL_KEYBOARD_NUMBER_ROWS,
   deleteKey,
   shiftLetter,
   startsSentence,
+  typeExactKey,
   typeKey,
   wallKeyboardAccents,
   wallKeyboardColumns,
@@ -209,5 +214,89 @@ describe('shiftLetter', () => {
 
   it('keeps a letter whose capital is two letters', () => {
     expect(shiftLetter('ß', 'de-DE')).toBe('ß');
+  });
+});
+
+describe('the password keyboard', () => {
+  /** Every mark a Wi-Fi password may hold: printable ASCII that is not a letter, a digit or the space. */
+  const ASCII_MARKS = Array.from({ length: 0x7f - 0x21 }, (_, i) => String.fromCharCode(0x21 + i)).filter((c) => !/[a-z0-9]/i.test(c));
+  const [digitRow, ...markRows] = WALL_KEYBOARD_MARK_ROWS;
+  const marks = [...markRows.join(''), ...WALL_KEYBOARD_LAST_MARKS];
+
+  it('has every mark a password can hold on its second page, each exactly once', () => {
+    expect(ASCII_MARKS).toHaveLength(32);
+    expect(marks).toHaveLength(32);
+    expect([...marks].sort()).toEqual([...ASCII_MARKS].sort());
+  });
+
+  it('keeps the digits as the first row of the second page, and no letter or space among the marks', () => {
+    expect(digitRow).toBe(WALL_KEYBOARD_DIGITS);
+    expect([...WALL_KEYBOARD_DIGITS].sort().join('')).toBe('0123456789');
+    expect(marks.join('')).not.toMatch(/[a-z0-9\s]/i);
+  });
+
+  it('is at least ten keys wide in every language, so the digits and the full mark rows fit', () => {
+    const fullRows = WALL_KEYBOARD_MARK_ROWS.slice(0, -1);
+    for (const tag of Object.keys(LOCALES)) {
+      const columns = wallKeyboardColumns(wallKeyboardLayout(tag), 'password');
+      expect(columns, tag).toBeGreaterThanOrEqual(10);
+      expect(Math.max(...fullRows.map((r) => r.length)), tag).toBeLessThanOrEqual(columns);
+    }
+  });
+
+  it('fits the last mark row with the delete key that closes it', () => {
+    // Delete closes the last row of marks, one key wide there.
+    const lastRow = WALL_KEYBOARD_MARK_ROWS[WALL_KEYBOARD_MARK_ROWS.length - 1];
+    for (const tag of Object.keys(LOCALES)) {
+      expect(lastRow.length + WALL_KEYBOARD_MARKS_DELETE_KEYS, tag).toBeLessThanOrEqual(wallKeyboardColumns(wallKeyboardLayout(tag), 'password'));
+    }
+  });
+
+  it('is never narrower than its letters need: Shift and delete still sit either side of the last row', () => {
+    for (const tag of Object.keys(LOCALES)) {
+      const layout = wallKeyboardLayout(tag);
+      const lastRow = layout.rows[layout.rows.length - 1];
+      expect(wallKeyboardColumns(layout, 'password'), tag).toBeGreaterThanOrEqual([...lastRow].length + 3);
+    }
+    // French: six letters plus four accented ones in the last row, so 13.
+    expect(wallKeyboardColumns(wallKeyboardLayout('fr-FR'), 'password')).toBe(13);
+    expect(wallKeyboardColumns(wallKeyboardLayout('en-US'), 'password')).toBe(10);
+  });
+
+  it('is not widened by an accent row it does not draw', () => {
+    // Portuguese has eleven accented letters, which make its text keyboard eleven wide.
+    const pt = wallKeyboardLayout('pt-BR');
+    expect(wallKeyboardColumns(pt, 'text')).toBe(11);
+    expect(wallKeyboardColumns(pt, 'password')).toBe(10);
+  });
+
+  it('draws no accent row in any language', () => {
+    for (const tag of Object.keys(LOCALES)) {
+      expect(wallKeyboardAccents(wallKeyboardLayout(tag), 'password'), tag).toBe('');
+    }
+  });
+});
+
+describe('typeExactKey', () => {
+  it('keeps a leading space and doubled spaces, which typeKey would drop', () => {
+    let password = '';
+    for (const key of [' ', 'a', ' ', ' ', 'b', ' ']) password = typeExactKey(password, key, 63);
+    expect(password).toBe(' a  b ');
+    let words = '';
+    for (const key of [' ', 'a', ' ', ' ', 'b', ' ']) words = typeKey(words, key, 63);
+    expect(words).toBe('a b ');
+  });
+
+  it('keeps every mark and capital exactly as typed', () => {
+    let password = '';
+    const typed = 'Tr0ub4dor&3 {`~\\"}';
+    for (const key of [...typed]) password = typeExactKey(password, key, 63);
+    expect(password).toBe(typed);
+  });
+
+  it('types up to the cap and nothing past it, a space included', () => {
+    expect(typeExactKey('a'.repeat(62), 'b', 63)).toBe(`${'a'.repeat(62)}b`);
+    expect(typeExactKey('a'.repeat(63), 'b', 63)).toBe('a'.repeat(63));
+    expect(typeExactKey('a'.repeat(63), ' ', 63)).toBe('a'.repeat(63));
   });
 });

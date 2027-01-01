@@ -5266,7 +5266,6 @@
     "allowButton": "Permitir",
     "workingButton": "Configurando…",
     "wrongPassword": "Essa senha não funcionou.",
-    "tooManyTries": "Muitas tentativas. Aguarde {minutes} minutos e tente de novo.",
     "genericError": "Não foi possível configurar isso. Tente de novo."
   },
   "upgradeModal": {
@@ -7623,24 +7622,6 @@
     "noAnswer": {
       "title": "Não foi possível obter o endereço em casa",
       "body": "O Home Screens não respondeu quando esta página pediu o endereço em casa, então ainda não há nada para escanear ou copiar. A página continua perguntando e se completa sozinha."
-    }
-  },
-  "firstRun": {
-    "heading": "Primeiros passos",
-    "intro": "Cinco passos rápidos para um display funcionando.",
-    "dismiss": "Ocultar esta lista",
-    "steps": {
-      "template": "Escolha um modelo ou adicione módulos à sua primeira tela",
-      "templateButton": "Escolher um modelo",
-      "family": "Adicione as pessoas da sua casa",
-      "familyLink": "Abrir Família",
-      "location": "Defina sua cidade e seu fuso horário",
-      "locationLink": "Abrir Localização e idioma",
-      "phone": "Abra no seu celular",
-      "phoneLink": "Ver os endereços para o celular",
-      "password": "Defina uma senha",
-      "passwordLink": "Abrir Segurança",
-      "locationZoneMissing": "Sua cidade está definida. O fuso horário ainda não."
     }
   },
   "homeTime": {

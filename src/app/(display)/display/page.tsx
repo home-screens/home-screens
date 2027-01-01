@@ -1,3 +1,4 @@
+import { needsSetup } from '@/lib/setup-wizard';
 import { readConfig } from '@/lib/config';
 import { wallPageAccess } from '@/lib/wall-page-access';
 import WallGate from '@/components/display/WallGate';
@@ -61,6 +62,7 @@ export default async function DisplayPage({
           configEtag={wallConfigEtag(config)}
           moduleOffer={moduleManifest()}
           displayId={target.id}
+          setupPending={needsSetup(config)}
           initialDisplays={availableDisplays}
           {...preview}
         />
@@ -79,6 +81,7 @@ export default async function DisplayPage({
         hubTimezone={hubTimezone()}
         configEtag={wallConfigEtag(config)}
           moduleOffer={moduleManifest()}
+        setupPending={needsSetup(config)}
         initialDisplays={availableDisplays}
         {...preview}
       />

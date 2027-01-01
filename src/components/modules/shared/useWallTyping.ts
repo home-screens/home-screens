@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { deleteKey, startsSentence, typeKey, WALL_SEARCH_MAX_LENGTH } from '@/lib/wall-keyboard';
+import { deleteKey, startsSentence, typeExactKey, typeKey, WALL_SEARCH_MAX_LENGTH } from '@/lib/wall-keyboard';
 import { textLength } from '@/lib/text-length';
 
 /** "N left" shows once this many characters or fewer are left, so the count never nags. */
@@ -30,6 +30,8 @@ export interface WallTypingOptions {
   /** Light Shift by itself at the start and after the end of a sentence (`startsSentence`). */
   capitalize?: boolean;
   initial?: string;
+  /** Keep every key as typed, spaces too (`typeExactKey`): a password, never tidied like words. */
+  exact?: boolean;
 }
 
 /**
@@ -39,7 +41,7 @@ export interface WallTypingOptions {
  * which turns it the other way for one key; any key then hands it back to the
  * words. No caps lock.
  */
-export function useWallTyping({ maxLength = WALL_SEARCH_MAX_LENGTH, capitalize = false, initial = '' }: WallTypingOptions = {}): WallTyping {
+export function useWallTyping({ maxLength = WALL_SEARCH_MAX_LENGTH, capitalize = false, initial = '', exact = false }: WallTypingOptions = {}): WallTyping {
   const [text, setTextState] = useState(initial);
   // Shift as someone set it for the next key, or null to follow the words.
   const [forced, setForced] = useState<boolean | null>(null);
@@ -51,9 +53,9 @@ export function useWallTyping({ maxLength = WALL_SEARCH_MAX_LENGTH, capitalize =
     setTextState(next);
   }, []);
   const onKey = useCallback((key: string) => {
-    setText(typeKey(textRef.current, key, maxLength));
+    setText((exact ? typeExactKey : typeKey)(textRef.current, key, maxLength));
     setForced(null);
-  }, [maxLength, setText]);
+  }, [exact, maxLength, setText]);
   const onDelete = useCallback(() => {
     setText(deleteKey(textRef.current));
     setForced(null);

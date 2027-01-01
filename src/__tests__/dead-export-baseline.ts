@@ -169,7 +169,6 @@ export const DEAD_EXPORT_BASELINE: readonly string[] = [
   'src/lib/chore-bonus.ts#grabState',
   'src/lib/chore-client.ts#asChoreSnapshot',
   'src/lib/cidr.ts#isIPv4Text',
-  'src/lib/clock-time.ts#localeTimeFormat',
   'src/lib/condition-verdicts.ts#SNAPSHOT_FRESH_MS',
   'src/lib/config-redactor.ts#REDACTED',
   'src/lib/custom-icon-data.ts#CUSTOM_ICON_DIR',

@@ -5256,7 +5256,6 @@
     "allowButton": "Toestaan",
     "workingButton": "Bezig met instellen…",
     "wrongPassword": "Dat wachtwoord werkte niet.",
-    "tooManyTries": "Te veel pogingen. Wacht {minutes} minuten en probeer het opnieuw.",
     "genericError": "Kon dit niet instellen. Probeer het opnieuw."
   },
   "upgradeModal": {
@@ -7613,24 +7612,6 @@
     "noAnswer": {
       "title": "Het adres thuis ophalen is niet gelukt",
       "body": "Home Screens gaf geen antwoord toen deze pagina om het adres thuis vroeg, dus er is nog niets om te scannen of te kopiëren. De pagina blijft het vragen en vult zich vanzelf aan."
-    }
-  },
-  "firstRun": {
-    "heading": "Aan de slag",
-    "intro": "Vijf korte stappen naar een werkend scherm.",
-    "dismiss": "Deze checklist verbergen",
-    "steps": {
-      "template": "Kies een sjabloon of voeg modules toe aan je eerste scherm",
-      "templateButton": "Kies een sjabloon",
-      "family": "Voeg de mensen in je huis toe",
-      "familyLink": "Gezin openen",
-      "location": "Stel je plaats en tijdzone in",
-      "locationLink": "Locatie & taal openen",
-      "phone": "Open het op je telefoon",
-      "phoneLink": "Bekijk de adressen voor je telefoon",
-      "password": "Stel een wachtwoord in",
-      "passwordLink": "Beveiliging openen",
-      "locationZoneMissing": "Je plaats is ingesteld, de tijdzone nog niet."
     }
   },
   "homeTime": {

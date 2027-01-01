@@ -521,6 +521,83 @@ describe('proxy: auth enabled: /api/display/hw-stats is LAN-public', () => {
   });
 });
 
+describe('proxy: auth enabled: the setup pages take a sign-in', () => {
+  // Once a password exists, finishing setup is an editor's job like any other.
+  let proxy: ProxyFn;
+
+  beforeEach(async () => {
+    proxy = await loadProxyWithAuth('enabled');
+  });
+
+  it('redirects GET /setup to the sign-in page, remembering the step', () => {
+    const redirect = isRedirect(proxy(makeRequest('/setup', { search: '?step=place' })));
+    expect(redirect).not.toBeNull();
+    expect(redirect!.pathname).toBe('/login');
+    expect(redirect!.from).toBe('/setup?step=place');
+  });
+
+  it('protects a page under /setup too', () => {
+    expect(isRedirect(proxy(makeRequest('/setup/anything')))?.pathname).toBe('/login');
+  });
+
+  it('allows GET /setup with a valid session cookie', () => {
+    expect(isPassThrough(proxy(makeRequest('/setup', { cookie: signedIn() })))).toBe(true);
+  });
+
+  it('does not take a cookie nobody signed for', () => {
+    expect(isRedirect(proxy(makeRequest('/setup', { cookie: 'hs-session=made-up' })))?.pathname).toBe('/login');
+  });
+
+  it('does not sweep in a page that only starts with the same letters', () => {
+    expect(isPassThrough(proxy(makeRequest('/setups')))).toBe(true);
+  });
+
+  it('is open on a new hub, where there is no password to sign in with', async () => {
+    const open = await loadProxyWithAuth('no-file');
+    expect(isPassThrough(open(makeRequest('/setup')))).toBe(true);
+  });
+});
+
+describe('proxy: auth enabled: /api/display/wifi reaches its own gate', () => {
+  // The hub's own touchscreen joins Wi-Fi before anyone can sign in anywhere.
+  // The route answers that screen alone (src/lib/wall-wifi-join.ts), so the
+  // proxy lets the POST through, like a wall asking to be let in.
+  let proxy: ProxyFn;
+
+  beforeEach(async () => {
+    proxy = await loadProxyWithAuth('enabled');
+  });
+
+  it('POST /api/display/wifi passes through without a cookie, as /api/display/claim does', () => {
+    expect(isPassThrough(proxy(makeRequest('/api/display/claim', { method: 'POST' })))).toBe(true);
+    expect(isPassThrough(proxy(makeRequest('/api/display/wifi', { method: 'POST' })))).toBe(true);
+  });
+
+  it('POST to anything under it, or beside it, still requires a sign-in (no prefix match)', async () => {
+    for (const path of ['/api/display/wifi/anything-else', '/api/display/wifi/forget', '/api/display/wifi-admin', '/api/display/wifix']) {
+      expect(await is401(proxy(makeRequest(path, { method: 'POST' }))), path).toBe(true);
+    }
+  });
+
+  it('any other write to it still requires a sign-in (POST-only)', async () => {
+    for (const method of ['PUT', 'PATCH', 'DELETE']) {
+      expect(await is401(proxy(makeRequest('/api/display/wifi', { method }))), method).toBe(true);
+    }
+  });
+
+  it('leaves the signed-in Wi-Fi routes of Settings behind the sign-in', async () => {
+    for (const path of ['/api/system/network/wifi/connect', '/api/system/network/wifi/forget']) {
+      expect(await is401(proxy(makeRequest(path, { method: 'POST' }))), path).toBe(true);
+    }
+  });
+
+  it('is still refused from another website\'s page', () => {
+    const result = proxy(makeRequest('/api/display/wifi', { method: 'POST', origin: 'https://elsewhere.example' }));
+    expect(result).toBeInstanceOf(Response);
+    expect((result as Response).status).toBe(403);
+  });
+});
+
 describe('proxy: auth enabled: protected GET routes require authentication', () => {
   let proxy: ProxyFn;
 

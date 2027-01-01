@@ -8,6 +8,7 @@ import type { LayoutExport } from '@/types/layout-export';
 import {
   getDisplayOrientation,
   loadTemplate,
+  loadTemplateSketches,
   TEMPLATE_CATALOG,
   TEMPLATE_CATEGORIES,
 } from '@/lib/templates';
@@ -408,6 +409,90 @@ describe('template words', () => {
       expect(stringLeaves(layout, '').length, filename).toBe(before.size);
       // The fetched copy itself is left as it came.
       expect(JSON.stringify(original), filename).toBe(JSON.stringify(await readTemplate(filename)));
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// loadTemplateSketches
+// ---------------------------------------------------------------------------
+describe('loadTemplateSketches', () => {
+  const layoutFor = (file: string) => ({
+    _type: 'home-screens-layout',
+    _version: 1,
+    metadata: { name: file, exportedAt: '2026-01-01', configVersion: 1, sourceDisplay: { width: 1080, height: 1920 }, screenCount: 1, moduleCount: 1 },
+    visual: { rotationIntervalMs: 30000 },
+    screens: [{ id: 's', name: file, backgroundImage: '', modules: [{ id: 'm', type: 'clock', position: { x: 1, y: 2 }, size: { w: 3, h: 4 }, zIndex: 0, config: {}, style: {} }] }],
+  });
+
+  /** Answer each template file by name; `answer` may return a response or throw. */
+  function stubTemplateFiles(answer: (file: string) => { ok: boolean; status: number; json: () => Promise<unknown> }) {
+    const spy = vi.fn(async (url: string) => answer(url.replace('/templates/', '')));
+    vi.stubGlobal('fetch', spy);
+    return spy;
+  }
+  const good = (file: string) => ({ ok: true, status: 200, json: async () => layoutFor(file) });
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('pictures every template from the file for the screen shape asked for', async () => {
+    const spy = stubTemplateFiles(good);
+
+    const sketches = await loadTemplateSketches('landscape');
+
+    expect(Object.keys(sketches).sort()).toEqual(TEMPLATE_CATALOG.map((t) => t.id).sort());
+    expect(spy.mock.calls.map(([url]) => url).sort()).toEqual(TEMPLATE_CATALOG.map((t) => `/templates/${t.landscape}`).sort());
+    expect(sketches[TEMPLATE_CATALOG[0].id]).toEqual({ width: 1080, height: 1920, boxes: [{ type: 'clock', x: 1, y: 2, w: 3, h: 4 }] });
+  });
+
+  it('reads the portrait files for a standing screen', async () => {
+    const spy = stubTemplateFiles(good);
+    await loadTemplateSketches('portrait');
+    expect(spy.mock.calls.map(([url]) => url).sort()).toEqual(TEMPLATE_CATALOG.map((t) => `/templates/${t.portrait}`).sort());
+  });
+
+  it('leaves out a template whose file is missing, unreachable or not a layout, and still pictures the rest', async () => {
+    const [missing, unreachable, garbled, notLayout, ...rest] = TEMPLATE_CATALOG;
+    expect(rest.length).toBeGreaterThan(0);
+    stubTemplateFiles((file) => {
+      if (file === missing.portrait) return { ok: false, status: 404, json: async () => ({}) };
+      if (file === unreachable.portrait) throw new TypeError('Failed to fetch');
+      if (file === garbled.portrait) return { ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <'); } };
+      if (file === notLayout.portrait) return { ok: true, status: 200, json: async () => ({ error: 'nope' }) };
+      return good(file);
+    });
+
+    const sketches = await loadTemplateSketches('portrait');
+
+    expect(Object.keys(sketches).sort()).toEqual(rest.map((t) => t.id).sort());
+  });
+
+  it('answers no pictures, and does not throw, when the hub cannot be reached at all', async () => {
+    stubTemplateFiles(() => { throw new TypeError('Failed to fetch'); });
+    await expect(loadTemplateSketches('portrait')).resolves.toEqual({});
+  });
+
+  it('draws the real bundled files with every box inside the template and of a type the catalog lists', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const raw = await fs.readFile(path.join(process.cwd(), 'public', url), 'utf-8');
+      return { ok: true, status: 200, json: async () => JSON.parse(raw) };
+    }));
+
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      const sketches = await loadTemplateSketches(orientation);
+      for (const template of TEMPLATE_CATALOG) {
+        const sketch = sketches[template.id];
+        const label = `${template.id} ${orientation}`;
+        expect(sketch, label).toBeDefined();
+        expect(sketch.boxes.length, label).toBeGreaterThan(0);
+        expect(sketch.height > sketch.width ? 'portrait' : 'landscape', label).toBe(orientation);
+        for (const box of sketch.boxes) {
+          expect(template.moduleTypes, label).toContain(box.type);
+          expect(box.x >= 0 && box.y >= 0 && box.x + box.w <= sketch.width && box.y + box.h <= sketch.height, `${label} ${box.type}`).toBe(true);
+        }
+      }
     }
   });
 });

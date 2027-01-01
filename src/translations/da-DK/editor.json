@@ -5256,7 +5256,6 @@
     "allowButton": "Tillad",
     "workingButton": "Sætter op…",
     "wrongPassword": "Den adgangskode virkede ikke.",
-    "tooManyTries": "For mange forsøg. Vent {minutes} minutter og prøv igen.",
     "genericError": "Det kunne ikke sættes op. Prøv igen."
   },
   "upgradeModal": {
@@ -7613,24 +7612,6 @@
     "noAnswer": {
       "title": "Kunne ikke hente adressen derhjemme",
       "body": "Home Screens svarede ikke, da siden spurgte om adressen derhjemme, så der er ikke noget at scanne eller kopiere endnu. Siden bliver ved med at spørge og udfyldes af sig selv."
-    }
-  },
-  "firstRun": {
-    "heading": "Kom godt i gang",
-    "intro": "Fem hurtige trin til et display, der virker.",
-    "dismiss": "Skjul denne tjekliste",
-    "steps": {
-      "template": "Vælg en skabelon eller tilføj moduler til din første skærm",
-      "templateButton": "Vælg en skabelon",
-      "family": "Tilføj dem der bor i dit hjem",
-      "familyLink": "Åbn Familie",
-      "location": "Angiv din by og tidszone",
-      "locationLink": "Åbn Placering og sprog",
-      "phone": "Åbn den på din telefon",
-      "phoneLink": "Se adresserne til telefonen",
-      "password": "Vælg en adgangskode",
-      "passwordLink": "Åbn Sikkerhed",
-      "locationZoneMissing": "Din by er angivet. Tidszonen er ikke."
     }
   },
   "homeTime": {

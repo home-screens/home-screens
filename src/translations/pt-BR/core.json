@@ -267,8 +267,11 @@
     "headline": "Ainda não há nada nesta tela",
     "body": "No celular ou computador conectado ao seu Wi-Fi, abra",
     "offNetworkHeadline": "Ainda fora da sua rede de casa",
-    "offNetworkBody": "Conecte um cabo de rede ou coloque no cartão de memória um arquivo wifi.txt com o nome e a senha do seu Wi-Fi. Mais ajuda:",
-    "hideHint": "Prefere uma tela em branco? Desligue a mensagem de configuração em {place}."
+    "hideHint": "Prefere uma tela em branco? Desligue a mensagem de configuração em {place}.",
+    "setupHeadline": "Vamos configurar o seu painel",
+    "setupBody": "Escaneie o código com o celular ou abra este endereço em um computador conectado ao Wi-Fi de casa",
+    "offNetworkBodyTouch": "Conecte um cabo de rede ou configure o Wi-Fi aqui mesmo.",
+    "offNetworkNoTouch": "Sem tela sensível ao toque? Conecte um mouse ou coloque no cartão de memória um arquivo wifi.txt com o nome e a senha do seu Wi-Fi. Mais ajuda:"
   },
   "openedScreen": {
     "backTo": "Voltar para {name}",
@@ -374,7 +377,8 @@
     "codeExpired": "Esse código expirou. Comece o login de novo.",
     "authorizationFailed": "Esse login não funcionou. Tente de novo.",
     "deleteImageInUse": "Esta foto ainda aparece em uma tela, então não pode ser excluída.",
-    "deleteImageInUseOn": "Esta foto ainda é usada em {where}, então não pode ser excluída."
+    "deleteImageInUseOn": "Esta foto ainda é usada em {where}, então não pode ser excluída.",
+    "tooManyTries": "Muitas tentativas. Aguarde {minutes} minutos e tente de novo."
   },
   "days": {
     "sunday": "Domingo",
@@ -1250,5 +1254,173 @@
   "systemUpdate": {
     "title": "Atualizando",
     "line": "Por favor, não tire a tela da tomada. Ela volta em alguns minutos."
+  },
+  "setup": {
+    "pageTitle": "Configurar o Home Screens",
+    "skipAll": "Pular a configuração",
+    "skipStep": "Pular esta etapa",
+    "back": "Voltar",
+    "next": "Avançar",
+    "stepOf": "Etapa {n} de {total}",
+    "saveFailed": "Não deu para salvar. Confira a conexão e tente de novo.",
+    "names": {
+      "screen": "Sua tela",
+      "place": "Onde você mora",
+      "people": "Quem mora aqui",
+      "look": "Escolha um visual",
+      "lock": "Senha"
+    },
+    "welcome": {
+      "title": "Boas-vindas ao Home Screens",
+      "lede": "Vamos deixar seu painel pronto. São algumas perguntas rápidas, uns dois minutos.",
+      "language": "Idioma",
+      "languageHint": "Escolhido pelo seu navegador. Se você mudar, o resto da configuração acompanha.",
+      "languageHintSaved": "Se você mudar, o resto da configuração acompanha.",
+      "ahead": "O que vamos perguntar",
+      "asks": {
+        "screen": "Em que posição sua tela fica",
+        "place": "Onde você mora",
+        "people": "Quem mora com você",
+        "look": "O que sua tela mostra",
+        "lock": "Uma senha, se você quiser"
+      },
+      "start": "Vamos lá",
+      "restoreLead": "Configurando de novo?",
+      "restoreLink": "Restaurar um backup"
+    },
+    "screen": {
+      "title": "Em que posição sua tela fica?",
+      "lede": "Para tudo nela aparecer do lado certo.",
+      "portrait": "Em pé",
+      "portraitHint": "Alta, como um pôster",
+      "landscape": "Deitada",
+      "landscapeHint": "Larga, como uma TV",
+      "flipped": "Ela está instalada de cabeça para baixo",
+      "flippedHint": "Vira tudo de ponta-cabeça.",
+      "tip": "Olhe para o painel enquanto escolhe. Ele vira na hora.",
+      "size": "Tamanho da tela: {width} × {height}."
+    },
+    "place": {
+      "title": "Onde você mora?",
+      "lede": "Para a previsão do tempo, o horário do nascer do sol e a hora certa.",
+      "label": "Cidade ou CEP",
+      "placeholder": "CEP ou cidade",
+      "lookUp": "Buscar",
+      "useMine": "Usar minha localização",
+      "useMineShort": "Minha localização",
+      "looking": "Buscando…",
+      "notFound": "Não encontramos esse lugar. Confira como está escrito ou tente uma cidade maior por perto.",
+      "lookupFailed": "A busca não funcionou. Confira a conexão com a internet e tente de novo.",
+      "beforeHint": "O fuso horário, °F ou °C e o relógio são ajustados a partir daí.",
+      "coords": "Perto de {lat}, {lon}",
+      "zone": "Fuso horário: {zone}",
+      "zoneUnknown": "Nenhum fuso horário encontrado para esse lugar.",
+      "change": "Mudar",
+      "pickZone": "Escolher fuso horário",
+      "zoneDefault": "Ainda não escolhido",
+      "temperature": "Temperatura",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsius",
+      "clock": "Relógio",
+      "clock12": "12 horas",
+      "clock24": "24 horas",
+      "filledHint": "Preenchido a partir da sua cidade. Você pode mudar tudo isso depois em Configurações."
+    },
+    "people": {
+      "title": "Quem mora com você?",
+      "lede": "Adicione as pessoas que vão usar as tarefas, as refeições e o calendário. Só o primeiro nome já basta.",
+      "placeholder": "Nome",
+      "add": "Adicionar",
+      "remove": "Remover {name}",
+      "count": {
+        "one": "{count} pessoa",
+        "other": "{count} pessoas"
+      },
+      "full": "Esse é o máximo de pessoas que cabe nesta casa ({max}).",
+      "laterHint": "Ícones, cores e aniversários ficam em {place}, para quando você quiser."
+    },
+    "look": {
+      "title": "Escolha um visual",
+      "lede": "Um ponto de partida para a sua tela. Depois você pode mover, adicionar ou remover o que quiser no editor.",
+      "for": {
+        "portrait": "Visuais para uma tela em pé",
+        "landscape": "Visuais para uma tela deitada"
+      },
+      "blank": "Tela em branco",
+      "blankHint": "Comece do zero e adicione o que quiser.",
+      "failed": "Esse visual não carregou. Tente de novo ou escolha outro."
+    },
+    "lock": {
+      "title": "Proteja com uma senha",
+      "lede": "Agora, qualquer pessoa no Wi-Fi de casa pode abrir esta página, mudar o seu painel e ver as listas da sua família. Uma senha impede isso.",
+      "password": "Senha",
+      "minHint": "Pelo menos {min} caracteres.",
+      "again": "Digite de novo",
+      "mismatch": "As duas senhas não são iguais.",
+      "show": "Mostrar a senha",
+      "hide": "Ocultar a senha",
+      "keeps": "O painel e a página de tarefas das crianças continuam funcionando sem ela. Você continua conectado neste aparelho.",
+      "notNow": "Agora não",
+      "turnOn": "Ativar a senha"
+    },
+    "done": {
+      "title": "Seu painel está pronto",
+      "ledeLook": "Dê uma olhada: {look} já está nele.",
+      "ledeBlank": "Ele mostra o próprio endereço até você colocar alguma coisa nele.",
+      "rows": {
+        "screen": "Tela",
+        "home": "Casa",
+        "people": "Pessoas",
+        "look": "Visual",
+        "password": "Senha"
+      },
+      "passwordOn": "Ativada",
+      "notSet": "Ainda não definida",
+      "nobody": "Ninguém adicionado ainda",
+      "phoneTitle": "Coloque no seu celular",
+      "phoneBody": "Os adultos podem marcar tarefas, planejar refeições e adicionar itens às listas pelo celular. Escaneie este código e depois adicione à tela inicial.",
+      "openEditor": "Abrir o editor",
+      "openRemote": "Abrir o controle da família",
+      "laterLine": "Para mudar o visual, abra {address} em um computador."
+    }
+  },
+  "wallWifi": {
+    "label": "Configuração do Wi-Fi",
+    "setUp": "Configurar o Wi-Fi",
+    "chooseTitle": "Escolha o seu Wi-Fi",
+    "chooseSub": "O mais forte aparece primeiro. Toque no seu.",
+    "looking": "Procurando Wi-Fi…",
+    "lookAgain": "Procurar de novo",
+    "noneFound": "Nenhum Wi-Fi encontrado ainda. Veja se o roteador está ligado e procure de novo.",
+    "noPassword": "Sem senha",
+    "needsPassword": "Precisa de senha",
+    "signal": {
+      "one": "Sinal: {count} barra de 4",
+      "other": "Sinal: {count} barras de 4"
+    },
+    "notInList": "Meu Wi-Fi não está na lista",
+    "cancel": "Cancelar",
+    "back": "Voltar",
+    "close": "Fechar",
+    "nameTitle": "Como se chama o seu Wi-Fi?",
+    "nameSub": "Digite o nome exatamente como está escrito. Letras maiúsculas e minúsculas fazem diferença.",
+    "namePlaceholder": "Nome do Wi-Fi",
+    "next": "Avançar",
+    "passwordTitle": "Senha de {name}",
+    "passwordSub": "Ela costuma estar em um adesivo no roteador.",
+    "passwordNote": "Letras maiúsculas e minúsculas fazem diferença.",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "join": "Conectar",
+    "joiningTitle": "Conectando a {name}",
+    "joiningSub": "Isso pode levar meio minuto.",
+    "joined": "Conectado a {name}",
+    "failed": "Não deu certo. Confira a senha e tente de novo.",
+    "lookFailed": "Não deu para procurar Wi-Fi agora. Tente de novo daqui a pouco.",
+    "cannot": "Este painel não consegue configurar o Wi-Fi sozinho. Em vez disso, coloque no cartão de memória um arquivo wifi.txt com o nome e a senha do seu Wi-Fi. Mais ajuda: {address}",
+    "noAdapter": "Este computador não tem Wi-Fi próprio. Em vez disso, conecte um cabo de rede.",
+    "alreadyOnline": "Este painel já está na sua rede de casa.",
+    "lostTitle": "Sem Wi-Fi",
+    "lostAction": "Toque para configurar"
   }
 }

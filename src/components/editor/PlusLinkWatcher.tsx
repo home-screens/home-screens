@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useTranslate } from '@/i18n';
 import { editorFetch } from '@/lib/editor-fetch';
 import { settingsHref } from '@/lib/settings-route';
+import { PLUS_LINK_PARAM } from '@/lib/plus-link';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useEditorStore } from '@/stores/editor-store';
 import Toast from '@/components/ui/Toast';
 
-/** What the link a family is sent carries: `/editor?plus=on`. */
-const PARAM = 'plus';
+const PARAM = PLUS_LINK_PARAM;
 
 /** Takes the link's word out of the address, so loading the page again asks nothing. True when it was there. */
 function takeFromAddress(): boolean {

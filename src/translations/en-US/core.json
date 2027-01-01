@@ -267,8 +267,11 @@
     "headline": "Nothing on this screen yet",
     "body": "On a phone or computer on your home Wi-Fi, open",
     "offNetworkHeadline": "Not on your home network yet",
-    "offNetworkBody": "Plug in a network cable, or put a wifi.txt file with your Wi-Fi name and password on the memory card. More help:",
-    "hideHint": "Want a blank screen instead? Turn off the setup message in {place}."
+    "hideHint": "Want a blank screen instead? Turn off the setup message in {place}.",
+    "setupHeadline": "Let's set up your display",
+    "setupBody": "Scan the code with your phone, or open this address on a computer on your home Wi-Fi",
+    "offNetworkBodyTouch": "Plug in a network cable, or set up Wi-Fi right here.",
+    "offNetworkNoTouch": "No touchscreen? Plug in a mouse, or put a wifi.txt file with your Wi-Fi name and password on the memory card. More help:"
   },
   "openedScreen": {
     "backTo": "Back to {name}",
@@ -374,7 +377,8 @@
     "codeExpired": "That code ran out. Start the sign-in again.",
     "authorizationFailed": "That sign-in didn't work. Try again.",
     "deleteImageInUse": "This photo is still showing on a screen, so it can't be deleted.",
-    "deleteImageInUseOn": "This photo is still used on {where}, so it can't be deleted."
+    "deleteImageInUseOn": "This photo is still used on {where}, so it can't be deleted.",
+    "tooManyTries": "Too many tries. Wait {minutes} minutes and try again."
   },
   "days": {
     "sunday": "Sunday",
@@ -1248,5 +1252,173 @@
   "systemUpdate": {
     "title": "Updating",
     "line": "Please don't unplug the display. It will be back in a few minutes."
+  },
+  "setup": {
+    "pageTitle": "Set up Home Screens",
+    "skipAll": "Skip setup",
+    "skipStep": "Skip this step",
+    "back": "Back",
+    "next": "Next",
+    "stepOf": "Step {n} of {total}",
+    "saveFailed": "That didn't save. Check the connection and try again.",
+    "names": {
+      "screen": "Your screen",
+      "place": "Where you live",
+      "people": "Who lives here",
+      "look": "Pick a look",
+      "lock": "Password"
+    },
+    "welcome": {
+      "title": "Welcome to Home Screens",
+      "lede": "Let's get your display ready. A few quick questions, about two minutes.",
+      "language": "Language",
+      "languageHint": "Picked from your browser. Change it and the rest of setup follows.",
+      "languageHintSaved": "Change it and the rest of setup follows.",
+      "ahead": "What we'll ask",
+      "asks": {
+        "screen": "Which way your screen stands",
+        "place": "Where you live",
+        "people": "Who lives with you",
+        "look": "What your screen shows",
+        "lock": "A password, if you want one"
+      },
+      "start": "Let's go",
+      "restoreLead": "Setting up again?",
+      "restoreLink": "Restore a backup"
+    },
+    "screen": {
+      "title": "Which way does your screen stand?",
+      "lede": "So everything on it reads the right way up.",
+      "portrait": "Standing up",
+      "portraitHint": "Tall, like a poster",
+      "landscape": "Lying down",
+      "landscapeHint": "Wide, like a TV",
+      "flipped": "It's mounted upside down",
+      "flippedHint": "Turns everything all the way around.",
+      "tip": "Look at your display while you pick. It turns right away.",
+      "size": "Screen size {width} × {height}."
+    },
+    "place": {
+      "title": "Where do you live?",
+      "lede": "For the weather, sunrise times and the right clock.",
+      "label": "Town or zip code",
+      "placeholder": "Zip code or town",
+      "lookUp": "Look up",
+      "useMine": "Use my location",
+      "useMineShort": "My location",
+      "looking": "Looking…",
+      "notFound": "We couldn't find that place. Check the spelling, or try a bigger town nearby.",
+      "lookupFailed": "The lookup didn't work. Check the internet connection and try again.",
+      "beforeHint": "Your time zone, °F or °C and the clock follow from it.",
+      "coords": "Near {lat}, {lon}",
+      "zone": "Time zone: {zone}",
+      "zoneUnknown": "No time zone found for it.",
+      "change": "Change",
+      "pickZone": "Pick a time zone",
+      "zoneDefault": "Not picked yet",
+      "temperature": "Temperature",
+      "fahrenheit": "Fahrenheit",
+      "celsius": "Celsius",
+      "clock": "Clock",
+      "clock12": "12-hour",
+      "clock24": "24-hour",
+      "filledHint": "Filled in from your town. You can change any of this later in Settings."
+    },
+    "people": {
+      "title": "Who lives with you?",
+      "lede": "Add the people who'll use chores, meals and the calendar. First names are enough.",
+      "placeholder": "Name",
+      "add": "Add",
+      "remove": "Remove {name}",
+      "count": {
+        "one": "{count} person",
+        "other": "{count} people"
+      },
+      "full": "That's everyone this home has room for ({max}).",
+      "laterHint": "Icons, colors and birthdays are in {place} whenever you want them."
+    },
+    "look": {
+      "title": "Pick a look",
+      "lede": "A starting point for your screen. Move, add or remove anything later in the editor.",
+      "for": {
+        "portrait": "Layouts for a standing-up screen",
+        "landscape": "Layouts for a lying-down screen"
+      },
+      "blank": "Blank screen",
+      "blankHint": "Start from nothing and add your own.",
+      "failed": "That look didn't load. Try again, or pick another."
+    },
+    "lock": {
+      "title": "Lock it with a password",
+      "lede": "Right now anyone on your home Wi-Fi can open this page, change your display and see your family's lists. A password stops that.",
+      "password": "Password",
+      "minHint": "At least {min} characters.",
+      "again": "Type it again",
+      "mismatch": "The two passwords don't match.",
+      "show": "Show the password",
+      "hide": "Hide the password",
+      "keeps": "The wall display and the kids' chores page keep working without it. You'll stay signed in on this device.",
+      "notNow": "Not now",
+      "turnOn": "Turn on password"
+    },
+    "done": {
+      "title": "Your display is ready",
+      "ledeLook": "Take a look at it: {look} is on it now.",
+      "ledeBlank": "It shows its address until you put something on it.",
+      "rows": {
+        "screen": "Screen",
+        "home": "Home",
+        "people": "People",
+        "look": "Look",
+        "password": "Password"
+      },
+      "passwordOn": "On",
+      "notSet": "Not set yet",
+      "nobody": "Nobody added yet",
+      "phoneTitle": "Put it on your phone",
+      "phoneBody": "Grown-ups can tick off chores, plan meals and add to lists from their phone. Scan this, then add it to the home screen.",
+      "openEditor": "Open the editor",
+      "openRemote": "Open the family remote",
+      "laterLine": "To change how it looks, open {address} on a computer."
+    }
+  },
+  "wallWifi": {
+    "label": "Wi-Fi setup",
+    "setUp": "Set up Wi-Fi",
+    "chooseTitle": "Choose your Wi-Fi",
+    "chooseSub": "Strongest first. Tap yours.",
+    "looking": "Looking for Wi-Fi…",
+    "lookAgain": "Look again",
+    "noneFound": "No Wi-Fi found yet. Check that your router is on, then look again.",
+    "noPassword": "No password",
+    "needsPassword": "Needs a password",
+    "signal": {
+      "one": "Signal: {count} bar of 4",
+      "other": "Signal: {count} bars of 4"
+    },
+    "notInList": "My Wi-Fi isn't in the list",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "nameTitle": "What is your Wi-Fi called?",
+    "nameSub": "Type the name just as it is written. Capital and small letters count.",
+    "namePlaceholder": "Wi-Fi name",
+    "next": "Next",
+    "passwordTitle": "Password for {name}",
+    "passwordSub": "It is usually on a sticker on your router.",
+    "passwordNote": "Capital and small letters count.",
+    "hide": "Hide",
+    "show": "Show",
+    "join": "Join",
+    "joiningTitle": "Joining {name}",
+    "joiningSub": "This can take half a minute.",
+    "joined": "On {name}",
+    "failed": "That didn't work. Check the password and try again.",
+    "lookFailed": "Couldn't look for Wi-Fi just now. Try again in a moment.",
+    "cannot": "This wall can't set up Wi-Fi by itself. Put a wifi.txt file with your Wi-Fi name and password on the memory card instead. More help: {address}",
+    "noAdapter": "This computer has no Wi-Fi of its own. Plug in a network cable instead.",
+    "alreadyOnline": "This wall is already on your home network.",
+    "lostTitle": "No Wi-Fi",
+    "lostAction": "Tap to set it up"
   }
 }

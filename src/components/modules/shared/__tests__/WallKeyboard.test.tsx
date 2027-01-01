@@ -246,3 +246,86 @@ describe('WallKeyboard with a real keyboard plugged in', () => {
     expect(onKey).not.toHaveBeenCalled();
   });
 });
+
+describe('WallKeyboard for a password', () => {
+  /** A key by what it types: marks like { and " cannot go in a selector as they are. */
+  const keyOf = (root: HTMLElement, name: string) =>
+    [...root.querySelectorAll<HTMLElement>('[data-key]')].find((el) => el.getAttribute('data-key') === name) ?? null;
+  const typedKeys = (root: HTMLElement) =>
+    [...root.querySelectorAll('[data-key]')].map((el) => el.getAttribute('data-key')!).filter((k) => [...k].length === 1);
+
+  it('keeps the digits over the letters, so a password of both needs no page change', () => {
+    const { onKey, root, key } = keyboard('en-US', { kind: 'password' });
+    expect(root.getAttribute('data-page')).toBe('letters');
+    expect(typedKeys(root).join('')).toBe('1234567890qwertyuiopasdfghjklzxcvbnm');
+    fireEvent.click(key('7')!);
+    fireEvent.click(key('q')!);
+    expect(onKey.mock.calls.map(([k]) => k)).toEqual(['7', 'q']);
+  });
+
+  it('does not light Shift by itself: the first letter of a password is small unless Shift is tapped', () => {
+    const onShift = vi.fn();
+    const { onKey, key } = keyboard('en-US', { kind: 'password', onShift });
+    expect(key('shift')!.getAttribute('aria-pressed')).toBe('false');
+    expect(key('A')).toBeNull();
+    fireEvent.click(key('a')!);
+    expect(onKey).toHaveBeenCalledWith('a');
+    fireEvent.click(key('shift')!);
+    expect(onShift).toHaveBeenCalledTimes(1);
+  });
+
+  it('types capitals while Shift is lit, and leaves the digits as digits', () => {
+    const { onKey, key } = keyboard('de-DE', { kind: 'password', shift: true });
+    expect(key('shift')!.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(key('Ü')!);
+    fireEvent.click(key('4')!);
+    // One key types one character: ß has no single capital.
+    fireEvent.click(key('ß')!);
+    expect(onKey.mock.calls.map(([k]) => k)).toEqual(['Ü', '4', 'ß']);
+  });
+
+  it('draws no accent row, in a language whose text keyboard has one', () => {
+    const { root, key } = keyboard('pt-BR', { kind: 'password' });
+    expect(root.querySelector('[data-row="accents"]')).toBeNull();
+    expect(key('ã')).toBeNull();
+  });
+
+  it('names its second-page key by the marks behind it, and that page holds every mark', () => {
+    const { root, key } = keyboard('en-US', { kind: 'password' });
+    expect(key('numbers')!.textContent).toBe('#+=');
+    expect(keyOf(root, '{')).toBeNull();
+
+    fireEvent.click(key('numbers')!);
+
+    expect(root.getAttribute('data-page')).toBe('numbers');
+    for (const mark of ['{', '}', '`', '"', '\\', "'", '|', '~', '#']) expect(keyOf(root, mark), mark).not.toBeNull();
+    const marks = typedKeys(root).filter((k) => !/[0-9]/.test(k));
+    expect(marks).toHaveLength(32);
+    expect(new Set(marks).size).toBe(32);
+    // The digits stay, the letters and Shift go, and one key leads back.
+    expect(key('5')).not.toBeNull();
+    expect(key('q')).toBeNull();
+    expect(key('shift')).toBeNull();
+    expect(key('space')).not.toBeNull();
+    fireEvent.click(key('letters')!);
+    expect(root.getAttribute('data-page')).toBe('letters');
+    expect(key('q')).not.toBeNull();
+  });
+
+  it('reports the exact character of each mark pressed, Shift lit or not', () => {
+    const { onKey, root, key } = keyboard('en-US', { kind: 'password', shift: true });
+    fireEvent.click(key('numbers')!);
+    for (const mark of ['{', '}', '`', '\\', '"', '$']) fireEvent.click(keyOf(root, mark)!);
+    fireEvent.click(key('space')!);
+    expect(onKey.mock.calls.map(([k]) => k)).toEqual(['{', '}', '`', '\\', '"', '$', ' ']);
+  });
+
+  it('leaves the text keyboard its own second page', () => {
+    const { root, key } = keyboard('en-US', { kind: 'text' });
+    expect(key('1')).toBeNull();
+    expect(key('numbers')!.textContent).not.toBe('#+=');
+    fireEvent.click(key('numbers')!);
+    expect(keyOf(root, '{')).toBeNull();
+    expect(key('1')).not.toBeNull();
+  });
+});

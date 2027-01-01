@@ -43,7 +43,9 @@ describe('EmptyDisplayHint', () => {
     expect(dom.getByTestId('empty-display-help').textContent).toBe('homescreens.dev/docs/troubleshooting');
     expect(dom.queryByTestId('empty-display-origin')).toBeNull();
     expect(container.textContent).not.toContain('localhost');
-    expect(container.querySelector('svg')).toBeNull();
+    // The one picture is the Wi-Fi button's own: no QR code.
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    expect(dom.getByTestId('empty-display-wifi').querySelector('svg')).toBeTruthy();
   });
 
   it('prints no address and no QR code when the hub did not answer', async () => {

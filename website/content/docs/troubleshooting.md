@@ -58,11 +58,29 @@ Every answer here starts with what to check in the editor or on the phone, then 
 
 ### Wi-Fi did not connect on first boot
 
+<!-- unreleased: first-time setup -->
+If the wall says **"Not on your home network yet"**, the Pi has no network cable and no Wi-Fi. The quickest fix is on the wall itself:
+
+1. Tap **Set up Wi-Fi**. No touchscreen? Plug a mouse into the Pi and click it.
+2. Choose your Wi-Fi from the list. If it is not there, tap **Look again**, or **My Wi-Fi isn't in the list** to type its name just as it is written.
+3. Type the password on the on-screen keyboard (a keyboard plugged into the Pi works too) and tap **Join**. Capital and small letters count.
+
+When it connects, the wall shows its address and QR code. If it says **"That didn't work. Check the password and try again."**, what you typed is still there to fix.
+
+The button is only on the screen plugged into the Pi that runs Home Screens, and only while that Pi has no network at all. Once it is online, change Wi-Fi in the editor's **Settings > Network** page. A second screen that only shows the wall from another Pi does not have the button and uses `wifi.txt`.
+
+With no touchscreen and no mouse, or if you used `wifi.txt` and the Pi never came online:
+<!-- /unreleased -->
+<!-- until released: first-time setup -->
 If the wall says **"Not on your home network yet"**, or you used `wifi.txt` and the Pi never came online:
+<!-- /until released -->
 
 1. Put the card back in your computer. Is `wifi.txt` still there? Then the Pi could not use it. Check the name first: it must be exactly `wifi.txt`, not `wifi.txt.txt`, which Windows likes to create. Then check the `SSID=` and `PASSWORD=` lines for typos; the password must be at least 8 characters. The Pi tries the file again on every boot, so fix it, put the card back, and boot.
 2. Is `wifi.txt` gone? Then the Pi saved the network and is trying to join it. A wrong password looks like this. Boot with a cable, or write a new `wifi.txt` with the right password; the Pi replaces the saved one.
 3. **Use a cable for now.** Plug in a network cable. Within half a minute the wall shows its address and QR code by itself, with no restart needed. Then set up Wi-Fi from the editor's **Settings > Network** page.
+<!-- unreleased: first-time setup -->
+**The wall was working and then lost its Wi-Fi** (a new router, a new Wi-Fi password, a move). After about two minutes with no network, the screen plugged into the Pi that runs Home Screens shows a small **No Wi-Fi** chip that says **Tap to set it up**. Tap it and follow the same steps as above.
+<!-- /unreleased -->
 
 ### I cannot find my Pi on the network
 
@@ -79,7 +97,7 @@ If neither name opens (a few routers do not support these names), open your rout
 **Check in the editor first**
 
 1. **Is it asleep?** Home Screens dims and sleeps by drawing black over the picture, so the panel stays lit unless you turned on **Switch the screen's power off too**. Open **Settings > Screen > Sleep & dimming** and look at the timeline: if now is inside a sleep or dim window, that is what you are seeing. Wake it from the family remote to check.
-2. **Is it empty?** A display with nothing on it shows a faint "Nothing on this screen yet" with the address to open. That is not a fault; add a screen or turn one back on. (If you would rather an empty display stayed dark, turn off **Setup message on empty displays** under Settings > Screen > Rotation & appearance.)
+2. **Is it empty?** <!-- unreleased: first-time setup -->A display with nothing on it shows a faint "Nothing on this screen yet" with the address to open. That is not a fault; add a screen or turn one back on. A brand-new display says "Let's set up your display" instead: open the address and answer the setup questions.<!-- /unreleased --><!-- until released: first-time setup -->A display with nothing on it shows a faint "Nothing on this screen yet" with the address to open. That is not a fault; add a screen or turn one back on.<!-- /until released --> (If you would rather an empty display stayed dark, turn off **Setup message on empty displays** under Settings > Screen > Rotation & appearance.)
 3. **Does the hub still see it?** **Settings > Status** shows when the display last checked in. A display that has not been seen for minutes is off, unplugged from the network, or crashed. On a Raspberry Pi that shows the wall on its own screen, the same card says why when that screen is dark: the sign-in, the desktop or the browser is not running, or no screen is plugged in. It checks every five minutes.
 
 **Screen does not come back after sleep**

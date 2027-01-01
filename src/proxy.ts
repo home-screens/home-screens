@@ -139,6 +139,9 @@ function isDisplayAccessiblePost(pathname: string): boolean {
   if (pathname.startsWith('/api/plugins/proxy/')) return true;
   if (pathname === '/api/display/hw-stats') return true;
   if (pathname === '/api/display/claim') return true;
+  // Wi-Fi setup on the hub's own touchscreen. The route answers only that
+  // screen, and only while the hub has no network (src/lib/wall-wifi-join.ts).
+  if (pathname === '/api/display/wifi') return true;
   return false;
 }
 
@@ -216,8 +219,10 @@ const PROTECTED_GET_ROUTES = [
 ];
 
 function isProtectedRoute(pathname: string, method: string): boolean {
-  // Editor and remote pages: always protected
+  // Editor and remote pages: always protected. So are the setup pages: once
+  // a password exists, finishing setup takes a sign-in like everything else.
   if (pathname.startsWith('/editor') || pathname.startsWith('/remote')) return true;
+  if (pathname === '/setup' || pathname.startsWith('/setup/')) return true;
 
   // API write operations: protected (except public auth routes, display-accessible
   // POSTs, and the LAN-public kid-view POSTs the /chores route depends on).

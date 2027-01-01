@@ -5256,7 +5256,6 @@
     "allowButton": "Tillat",
     "workingButton": "Setter opp…",
     "wrongPassword": "Det passordet virket ikke.",
-    "tooManyTries": "For mange forsøk. Vent {minutes} min, og prøv igjen.",
     "genericError": "Kunne ikke sette opp dette. Prøv igjen."
   },
   "upgradeModal": {
@@ -7613,24 +7612,6 @@
     "noAnswer": {
       "title": "Fikk ikke hentet adressen hjemme",
       "body": "Home Screens svarte ikke da siden spurte om adressen hjemme, så det er ikke noe å skanne eller kopiere ennå. Siden fortsetter å spørre og fylles ut av seg selv."
-    }
-  },
-  "firstRun": {
-    "heading": "Kom i gang",
-    "intro": "Fem raske trinn til et display som virker.",
-    "dismiss": "Skjul denne sjekklisten",
-    "steps": {
-      "template": "Velg en mal, eller legg til moduler på den første skjermen din",
-      "templateButton": "Velg en mal",
-      "family": "Legg til personene i husstanden",
-      "familyLink": "Åpne Familie",
-      "location": "Velg hjemsted og tidssone",
-      "locationLink": "Åpne Sted og språk",
-      "phone": "Åpne Home Screens på telefonen",
-      "phoneLink": "Se adressene for telefonen",
-      "password": "Velg et passord",
-      "passwordLink": "Åpne Sikkerhet",
-      "locationZoneMissing": "Hjemstedet er valgt. Tidssonen mangler."
     }
   },
   "homeTime": {

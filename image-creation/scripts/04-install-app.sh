@@ -237,8 +237,10 @@ node -e "
   const f = process.argv[1];
   let c;
   try { c = JSON.parse(fs.readFileSync(f, 'utf-8')); } catch {
+    // A config made here, from nothing, is marked for first setup.
     c = {
       version: 1,
+      setupPending: true,
       settings: {
         rotationIntervalMs: 30000,
         displayWidth: 0, displayHeight: 0,

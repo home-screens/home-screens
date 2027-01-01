@@ -5263,7 +5263,6 @@
     "allowButton": "Autoriser",
     "workingButton": "Configuration…",
     "wrongPassword": "Ce mot de passe n'a pas fonctionné.",
-    "tooManyTries": "Trop de tentatives. Attendez {minutes} minutes et réessayez.",
     "genericError": "Impossible de configurer cela. Réessayez."
   },
   "upgradeModal": {
@@ -7620,24 +7619,6 @@
     "noAnswer": {
       "title": "Impossible d’obtenir l’adresse à la maison",
       "body": "Home Screens n’a pas répondu quand cette page a demandé son adresse à la maison. Il n’y a donc encore rien à scanner ni à copier. La page continue de demander et se complétera toute seule."
-    }
-  },
-  "firstRun": {
-    "heading": "Premiers pas",
-    "intro": "Cinq étapes rapides pour un affichage qui fonctionne.",
-    "dismiss": "Masquer cette liste",
-    "steps": {
-      "template": "Choisissez un modèle ou ajoutez des modules à votre premier écran",
-      "templateButton": "Choisir un modèle",
-      "family": "Ajoutez les personnes de votre foyer",
-      "familyLink": "Ouvrir Famille",
-      "location": "Indiquez votre ville et votre fuseau horaire",
-      "locationLink": "Ouvrir Lieu et langue",
-      "phone": "Ouvrez-le sur votre téléphone",
-      "phoneLink": "Voir les adresses pour le téléphone",
-      "password": "Définissez un mot de passe",
-      "passwordLink": "Ouvrir Sécurité",
-      "locationZoneMissing": "Votre ville est indiquée, mais pas encore le fuseau horaire."
     }
   },
   "homeTime": {

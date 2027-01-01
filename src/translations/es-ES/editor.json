@@ -5284,7 +5284,6 @@
     "allowButton": "Permitir",
     "workingButton": "Configurando…",
     "wrongPassword": "Esa contraseña no ha funcionado.",
-    "tooManyTries": "Demasiados intentos. Espera {minutes} minutos y vuelve a intentarlo.",
     "genericError": "No se pudo configurar. Inténtalo de nuevo."
   },
   "upgradeModal": {
@@ -7641,24 +7640,6 @@
     "noAnswer": {
       "title": "No se ha podido obtener la dirección de Home Screens en casa",
       "body": "Home Screens no ha respondido cuando esta página le ha pedido su dirección en casa, así que todavía no hay nada que escanear ni copiar. La página sigue preguntando y se completará sola."
-    }
-  },
-  "firstRun": {
-    "heading": "Primeros pasos",
-    "intro": "Cinco pasos rápidos para tener un display funcionando.",
-    "dismiss": "Ocultar esta lista",
-    "steps": {
-      "template": "Elige una plantilla o añade módulos a tu primera pantalla",
-      "templateButton": "Elegir una plantilla",
-      "family": "Añade a las personas de tu casa",
-      "familyLink": "Abrir Familia",
-      "location": "Indica tu ciudad y tu zona horaria",
-      "locationLink": "Abrir Ubicación e idioma",
-      "phone": "Ábrelo en tu móvil",
-      "phoneLink": "Ver las direcciones para el móvil",
-      "password": "Pon una contraseña",
-      "passwordLink": "Abrir Seguridad",
-      "locationZoneMissing": "Tu ciudad ya está. Falta la zona horaria."
     }
   },
   "homeTime": {

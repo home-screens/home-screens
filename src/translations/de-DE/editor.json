@@ -5256,7 +5256,6 @@
     "allowButton": "Erlauben",
     "workingButton": "Wird eingerichtet…",
     "wrongPassword": "Dieses Passwort hat nicht funktioniert.",
-    "tooManyTries": "Zu viele Versuche. Warte {minutes} Minuten und versuche es erneut.",
     "genericError": "Das ließ sich nicht einrichten. Versuch es noch einmal."
   },
   "upgradeModal": {
@@ -7613,24 +7612,6 @@
     "noAnswer": {
       "title": "Die Adresse zu Hause fehlt noch",
       "body": "Home Screens hat nicht geantwortet, als diese Seite nach der Adresse zu Hause gefragt hat. Deshalb gibt es noch nichts zum Scannen oder Kopieren. Die Seite fragt weiter nach und füllt sich von selbst."
-    }
-  },
-  "firstRun": {
-    "heading": "Erste Schritte",
-    "intro": "Fünf kurze Schritte bis zum fertigen Display.",
-    "dismiss": "Diese Checkliste ausblenden",
-    "steps": {
-      "template": "Wähle eine Vorlage oder füge Module zu deinem ersten Bildschirm hinzu",
-      "templateButton": "Vorlage wählen",
-      "family": "Füge die Menschen in deinem Haushalt hinzu",
-      "familyLink": "Familie öffnen",
-      "location": "Lege deinen Ort und deine Zeitzone fest",
-      "locationLink": "Standort & Sprache öffnen",
-      "phone": "Öffne es auf deinem Handy",
-      "phoneLink": "Adressen fürs Handy anzeigen",
-      "password": "Lege ein Passwort fest",
-      "passwordLink": "Sicherheit öffnen",
-      "locationZoneMissing": "Dein Ort ist festgelegt, die Zeitzone noch nicht."
     }
   },
   "homeTime": {

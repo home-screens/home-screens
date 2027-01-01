@@ -210,3 +210,46 @@ export function describeJoinFailure(raw: string): string {
   if (error) return error[1].trim() + '.';
   return text || 'Connection failed';
 }
+
+/** What a saved profile held before a join from the wall changed it. */
+export interface SavedWifiSecurity {
+  /** Empty for a network with no password. */
+  keyMgmt: string;
+  psk: string;
+  hidden: boolean;
+}
+
+/** The three settings `readSavedSecurityArgs` asks for, in order, one per line. */
+const SAVED_SECURITY_FIELDS = '802-11-wireless-security.key-mgmt,802-11-wireless-security.psk,802-11-wireless.hidden';
+
+/** The `nmcli` call that reads a profile's security with its password; it needs sudo to show the password. */
+export function readSavedSecurityArgs(uuid: string): string[] {
+  return ['-s', '-e', 'no', '-g', SAVED_SECURITY_FIELDS, 'connection', 'show', 'uuid', uuid];
+}
+
+/** What `readSavedSecurityArgs` printed, or null when it is not the three lines asked for. */
+export function parseSavedSecurity(stdout: string): SavedWifiSecurity | null {
+  const lines = stdout.replace(/\r/g, '').replace(/\n$/, '').split('\n');
+  if (lines.length !== 3) return null;
+  const [keyMgmt, psk, hidden] = lines;
+  // A secured profile whose password could not be read cannot be put back.
+  if (keyMgmt && keyMgmt !== 'none' && !psk) return null;
+  return { keyMgmt: keyMgmt === 'none' ? '' : keyMgmt, psk, hidden: hidden === 'yes' };
+}
+
+/** The `nmcli connection modify` calls that put a profile's security back as it was read. */
+export function buildRestoreSecurityArgs(uuid: string, saved: SavedWifiSecurity): string[][] {
+  const hidden = ['802-11-wireless.hidden', saved.hidden ? 'yes' : 'no'];
+  if (!saved.keyMgmt) {
+    return [
+      ['connection', 'modify', uuid, 'remove', '802-11-wireless-security'],
+      ['connection', 'modify', uuid, ...hidden],
+    ];
+  }
+  return [[
+    'connection', 'modify', uuid,
+    '802-11-wireless-security.key-mgmt', saved.keyMgmt,
+    '802-11-wireless-security.psk', saved.psk,
+    ...hidden,
+  ]];
+}

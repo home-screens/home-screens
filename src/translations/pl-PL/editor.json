@@ -5444,7 +5444,6 @@
     "allowButton": "Pozwól",
     "workingButton": "Konfigurowanie…",
     "wrongPassword": "To hasło nie zadziałało.",
-    "tooManyTries": "Za dużo prób. Odczekaj {minutes} min i spróbuj ponownie.",
     "genericError": "Nie udało się tego skonfigurować. Spróbuj ponownie."
   },
   "upgradeModal": {
@@ -7827,24 +7826,6 @@
     "noAnswer": {
       "title": "Nie udało się pobrać adresu w domu",
       "body": "Home Screens nie odpowiada na pytanie tej strony o adres w domu, więc na razie nie ma czego zeskanować ani skopiować. Strona pyta dalej i sama się uzupełni."
-    }
-  },
-  "firstRun": {
-    "heading": "Pierwsze kroki",
-    "intro": "Pięć szybkich kroków do działającego wyświetlacza.",
-    "dismiss": "Ukryj tę listę kroków",
-    "steps": {
-      "template": "Wybierz szablon albo dodaj moduły do pierwszego ekranu",
-      "templateButton": "Wybierz szablon",
-      "family": "Dodaj osoby ze swojego domu",
-      "familyLink": "Otwórz sekcję Rodzina",
-      "location": "Ustaw swoją miejscowość i strefę czasową",
-      "locationLink": "Otwórz sekcję Lokalizacja i język",
-      "phone": "Otwórz Home Screens na telefonie",
-      "phoneLink": "Zobacz adresy dla telefonu",
-      "password": "Ustaw hasło",
-      "passwordLink": "Otwórz sekcję Zabezpieczenia",
-      "locationZoneMissing": "Miejscowość jest ustawiona. Strefa czasowa jeszcze nie."
     }
   },
   "homeTime": {
