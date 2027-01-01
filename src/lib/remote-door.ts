@@ -29,6 +29,7 @@ import { setDoorSecret } from './remote-request';
 import { sessionCookieIn } from './session-cookie';
 import { normalizeIp } from './ip-allowlist';
 import { remoteVisitorIp } from './client-ip';
+import { STOPPING_MS } from './quick-stop';
 import { outsideGuessKey } from './guess-key';
 import { logger } from './logger';
 import { audit } from './audit';
@@ -370,13 +371,6 @@ export function createRemoteDoor(options: RemoteDoorOptions): http.Server {
   server.on('clientError', (_error, socket) => socket.destroy());
   return server;
 }
-
-/**
- * How long what is under way through the door gets to finish once the hub is
- * told to stop. Docker ends a container ten seconds after asking, and systemd
- * ends the hub after fifteen.
- */
-const STOPPING_MS = 3_000;
 
 /**
  * Close the door when the hub is told to stop. Next waits for every request

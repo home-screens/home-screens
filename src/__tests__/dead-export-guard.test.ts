@@ -95,6 +95,10 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
     ],
   },
   {
+    reason: 'closing connections as the hub stops, tested on one server and with made-up signals, without stopping the test run',
+    exports: ['src/lib/quick-stop.ts#closeConnectionsOnStop'],
+  },
+  {
     reason: 'each weather source\'s own list of condition phrases, read by the test that holds the weather dictionary to them',
     exports: [
       'src/lib/weather/metoffice.ts#WEATHER_CODE_DESCRIPTIONS',

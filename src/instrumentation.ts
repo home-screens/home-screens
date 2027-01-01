@@ -17,6 +17,9 @@ export async function register(): Promise<void> {
     pinDataRoot();
     const { installClientIpStamping } = await import('./lib/server-ip-patch');
     installClientIpStamping();
+    // And told to stop, the hub goes at once, not when the last browser lets go.
+    const { installQuickStop } = await import('./lib/quick-stop');
+    installQuickStop();
     // Requests from outside the home come in through a door of their own,
     // when the household has switched that on.
     if (process.env.HS_REMOTE_DOOR === '1') {
