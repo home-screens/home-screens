@@ -2,7 +2,6 @@ import type { MetadataRoute } from 'next'
 import fs from 'node:fs'
 import path from 'node:path'
 import { execSync } from 'node:child_process'
-import { getAllPosts } from '@/lib/blog'
 import { navigation } from '@/lib/docs-navigation'
 import { getChangelog, RECENT_ENTRY_LIMIT } from '@/lib/changelog'
 import { getDirectoryPlugins } from '@/lib/plugins'
@@ -121,20 +120,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: docPageLastModified(href),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
-    })),
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
-    },
-    ...getAllPosts().map((post) => ({
-      url: `${baseUrl}${post.href}`,
-      lastModified: getFileLastModified(
-        path.join(CONTENT_DIR, 'blog', `${post.slug}.md`),
-      ),
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
     })),
     ...['privacy', 'terms', 'support'].map((page) => ({
       url: `${baseUrl}/${page}`,

@@ -8,7 +8,6 @@ export const siteNavLinks = [
   { label: 'Plugins', href: '/plugins' },
   { label: 'Templates', href: '/#templates' },
   { label: 'Docs', href: '/docs' },
-  { label: 'Blog', href: '/blog' },
   { label: 'Changelog', href: '/changelog' },
 ];
 

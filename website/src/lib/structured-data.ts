@@ -77,7 +77,7 @@ type ArticleAuthor =
 interface ArticleSchemaInput {
   title: string
   description: string
-  /** Site-relative path, e.g. `/blog/my-post` or `/changelog`. */
+  /** Site-relative path, e.g. `/changelog`. */
   path: string
   datePublished?: string
   dateModified?: string
@@ -140,32 +140,5 @@ export function buildFaqSchema(entries: Array<FaqEntry>) {
         text: entry.answer,
       },
     })),
-  }
-}
-
-export function buildBreadcrumbSchema(title: string, slug: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: SITE_URL,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Blog',
-        item: `${SITE_URL}/blog`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: title,
-        item: `${SITE_URL}/blog/${slug}`,
-      },
-    ],
   }
 }

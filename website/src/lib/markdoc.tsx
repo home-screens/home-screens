@@ -98,7 +98,7 @@ export function readFrontmatter(collection: string, slug: string): Frontmatter {
 /**
  * Parse and transform one markdown file, then hand the result to the React
  * renderer. The schema's `document` node renders `MarkdocLayout`, so the
- * returned tree already includes the docs or blog chrome and the page component
+ * returned tree already includes the docs or legal chrome and the page component
  * only has to render it.
  */
 export function renderMarkdoc(collection: string, slug: string) {

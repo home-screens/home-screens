@@ -290,7 +290,7 @@ describe('em-dashes', () => {
 
   it('nothing on the website has an em-dash', () => {
     expect(WEBSITE_CODE.some((file) => file.endsWith('.js'))).toBe(true);
-    expect(WEBSITE_PAGES).toEqual(expect.arrayContaining(['website/content/docs/index.md', 'website/content/blog/introducing-home-screens.md', 'website/content/legal/privacy.md']));
+    expect(WEBSITE_PAGES).toEqual(expect.arrayContaining(['website/content/docs/index.md', 'website/content/legal/privacy.md']));
     const hits = [...scan(websiteCodeEmDashHits, WEBSITE_CODE), ...scan(pageEmDashHits, WEBSITE_PAGES)];
     expect(hits, `Instead of an em-dash, use " · " in a title and a colon, a comma, parentheses or a full stop elsewhere:\n${describeHits(hits)}`).toEqual([]);
   });

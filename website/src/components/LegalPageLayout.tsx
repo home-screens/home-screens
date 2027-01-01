@@ -12,7 +12,7 @@ function formatDate(dateStr: string): string {
   })
 }
 
-/** The privacy policy and terms: the blog article chrome without byline, image or structured data. */
+/** The privacy policy, the terms and the support page: a title, a date when there is one, and the text. */
 export function LegalPageLayout({
   children,
   frontmatter,

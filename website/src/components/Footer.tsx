@@ -23,7 +23,6 @@ const columns = [
     links: [
       { label: 'Documentation', href: '/docs' },
       { label: 'Quick Start', href: '/docs/getting-started' },
-      { label: 'Blog', href: '/blog' },
       { label: 'Changelog', href: '/changelog' },
     ],
   },

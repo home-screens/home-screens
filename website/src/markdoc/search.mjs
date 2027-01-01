@@ -135,8 +135,6 @@ function snippetOf(content) {
  * the index can be checked outside webpack (see scripts/check-search.mjs).
  */
 export function buildSearchData(contentDir, cache = new Map()) {
-  // Docs only: blog posts share words with every guide and were outranking
-  // the page that answers the question.
   let files = glob.sync('docs/**/*.md', { cwd: contentDir })
   // A page with generated tables changes when schema.json does, even if its
   // markdown did not.

@@ -6,7 +6,6 @@ import { ImageResponse } from 'next/og'
 import { createElement } from 'react'
 
 import { LogoMark } from '@/components/LogoMark'
-import { getAllPosts } from './blog'
 import { navigation } from './docs-navigation'
 import { loadIconNode } from './plugin-icon-data'
 import { getDirectoryPlugin } from './plugins'
@@ -44,21 +43,6 @@ export function createDocsOgImage(slug: string) {
 
   return async function OgImage() {
     return createOgImage({ title, section, sectionLabel: 'Documentation' })
-  }
-}
-
-function findBlogPostInfo(slug: string): { title: string; category: string } {
-  const posts = getAllPosts()
-  const post = posts.find((p) => p.slug === slug)
-  return post
-    ? { title: post.title, category: post.category }
-    : { title: 'Blog', category: '' }
-}
-
-export function createBlogOgImage(slug: string) {
-  const { title, category } = findBlogPostInfo(slug)
-  return async function OgImage() {
-    return createOgImage({ title, section: category, sectionLabel: 'Blog' })
   }
 }
 

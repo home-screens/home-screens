@@ -553,7 +553,6 @@ npm run build   # next build --webpack
 The `--webpack` flag is **required**, not optional: the docs search index is built by a webpack loader (`website/src/markdoc/search.mjs`), which Turbopack cannot run, so a bare `next build` fails. Both scripts in `website/package.json` already carry it, so use them rather than calling `next` directly.
 
 - Docs pages are Markdoc files at `website/content/docs/<slug>.md`, rendered by the `/docs/[slug]` route
-- Blog posts live alongside them at `website/content/blog/<slug>.md`
 - The sidebar order lives in `website/src/lib/docs-navigation.ts`
 - The plugin directory (`/plugins`, one page per plugin, and `/plugins/submit`) lives in `website/src/app/(marketing)/plugins/` and is built from the live registry in `home-screens/home-screens-plugins`, so a build needs network access, and a missing or broken `plugins.json` fails it.
 - The docs' image download link asks GitHub at build time for the newest release with an image attached, and falls back to the releases page when GitHub cannot be reached.
