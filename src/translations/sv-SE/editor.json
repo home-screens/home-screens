@@ -5088,6 +5088,8 @@
       "openWithButton": "Knappen",
       "openWithCard": "Ett tryck på kortet",
       "openWithCardHelp": "Ett tryck var som helst på kortet öppnar {name}. En liten pil i hörnet visar att det går att trycka på kortet.",
+      "openWithCardNoArrowHelp": "Ett tryck var som helst på kortet öppnar {name}. Inget på kortet visar att det går att trycka på det.",
+      "openCardArrow": "Visa pilen i hörnet",
       "openWithTakesTaps": "Det här kortet använder redan tryck till egna saker, så det öppnas med knappen."
     },
     "useLook": {

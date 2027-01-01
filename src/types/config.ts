@@ -389,6 +389,18 @@ export interface ModuleInstance {
    * has two meanings for one touch.
    */
   openWith?: 'button' | 'card';
+  /**
+   * With `openWith: 'card'`: show the small arrow in the card's corner. Switch it off for a card
+   * that already looks like something to tap, such as a picture used as a button
+   *
+   * Unset means shown. Read through `showsOpenArrow` in
+   * `src/lib/open-button.ts`; ignored while the card opens with the button.
+   * The editor canvas draws the arrow either way, faded when it is off, so
+   * the card can still be told from one that opens nothing.
+   *
+   * @default true
+   */
+  openCardArrow?: boolean;
 }
 
 /**

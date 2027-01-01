@@ -5088,6 +5088,8 @@
       "openWithButton": "The button",
       "openWithCard": "A tap on the card",
       "openWithCardHelp": "A tap anywhere on the card opens {name}. A small arrow in its corner shows the card can be tapped.",
+      "openWithCardNoArrowHelp": "A tap anywhere on the card opens {name}. Nothing on the card shows that it can be tapped.",
+      "openCardArrow": "Show the arrow in the corner",
       "openWithTakesTaps": "This card already uses taps for its own things, so it opens with the button."
     },
     "useLook": {

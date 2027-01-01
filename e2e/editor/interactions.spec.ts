@@ -549,6 +549,20 @@ test.describe('open button and screens that show only when opened', () => {
     await expect(page.locator('[data-module-id="kitchen-text"] [data-testid="open-screen-mark"]')).toBeVisible();
     await expect(page.locator('[data-module-id="kitchen-text"] [data-testid="open-screen-button"]')).toHaveCount(0);
 
+    // The arrow can be switched off: the wall then draws none, and the canvas
+    // keeps a faded one so the card can be told from one that opens nothing.
+    const arrow = page.locator('[data-field-id="openCardArrow"]').getByRole('switch', { name: 'Show the arrow in the corner' });
+    await expect(arrow).toBeChecked();
+    await arrow.click();
+    await pollConfig(request, (c) => c.screens[0].modules[0].openCardArrow).then((p) => p.toBe(false));
+    await expect(page.getByText('Nothing on the card shows that it can be tapped.', { exact: false })).toBeVisible();
+    await expect(page.locator('[data-module-id="kitchen-text"] [data-testid="open-screen-mark"]')).toHaveAttribute('data-hidden-on-wall', '');
+    // Switching it back on leaves nothing saved.
+    await arrow.click();
+    await pollConfig(request, (c) => c.screens[0].modules[0].openCardArrow).then((p) => p.toBeUndefined());
+    await arrow.click();
+    await pollConfig(request, (c) => c.screens[0].modules[0].openCardArrow).then((p) => p.toBe(false));
+
     // A calendar takes taps of its own: the card choice is offered but off, with the reason.
     // The corner: the unconfigured calendar's middle holds a link to its settings.
     await page.locator('[data-module-id="kitchen-cal"]').click({ position: { x: 12, y: 12 } });
@@ -559,6 +573,7 @@ test.describe('open button and screens that show only when opened', () => {
     await page.locator('[data-module-id="kitchen-text"]').click();
     await page.locator('#module-open-button-kitchen-text').selectOption('');
     await pollConfig(request, (c) => c.screens[0].modules[0].openWith).then((p) => p.toBeUndefined());
+    await pollConfig(request, (c) => c.screens[0].modules[0].openCardArrow).then((p) => p.toBeUndefined());
   });
 
   test('the open button lists only screens it can open, edits the target\'s quiet time in place, and the canvas draws it', async ({ page, request }) => {

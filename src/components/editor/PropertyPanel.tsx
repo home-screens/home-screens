@@ -55,7 +55,7 @@ import { PANEL_SECTION_CONDITIONS } from './panel-section-reveal';
 import FontFamilyPicker from '@/components/ui/FontFamilyPicker';
 import LabeledField from '@/components/ui/LabeledField';
 import SegmentedControl from '@/components/ui/SegmentedControl';
-import { canOpenWithCard, openWith } from '@/lib/open-button';
+import { canOpenWithCard, openWith, showsOpenArrow } from '@/lib/open-button';
 import { resolveTitleFontSize, displayTextPercent, moduleBaseFontSize, textSizeDefinitionFor, TEXT_SCALE_MIN, TEXT_SCALE_MAX } from '@/lib/module-style';
 
 import {
@@ -955,7 +955,7 @@ export default function PropertyPanel({
                     updateModule(selectedScreenId, selectedModule.id, {
                       // Omit the fields entirely for "Nothing" so configs stay clean.
                       openButtonScreen: next,
-                      ...(next ? {} : { openWith: undefined }),
+                      ...(next ? {} : { openWith: undefined, openCardArrow: undefined }),
                     });
                   }}
                   className={INPUT_CLASS}
@@ -975,7 +975,7 @@ export default function PropertyPanel({
                       <SegmentedControl
                         label={t('propertyPanel.openButton.openWith')}
                         value={openWith(selectedModule)}
-                        onChange={(v) => updateModule(selectedScreenId, selectedModule.id, { openWith: v === 'card' ? 'card' : undefined })}
+                        onChange={(v) => updateModule(selectedScreenId, selectedModule.id, v === 'card' ? { openWith: 'card' } : { openWith: undefined, openCardArrow: undefined })}
                         options={[
                           { value: 'button', label: t('propertyPanel.openButton.openWithButton') },
                           { value: 'card', label: t('propertyPanel.openButton.openWithCard') },
@@ -988,9 +988,19 @@ export default function PropertyPanel({
                     )}
                   </div>
                 )}
+                {target && openWith(selectedModule) === 'card' && (
+                  <div className="pt-1" data-field-id="openCardArrow">
+                    <Toggle
+                      label={t('propertyPanel.openButton.openCardArrow')}
+                      checked={showsOpenArrow(selectedModule)}
+                      // Omit the field while the arrow shows, so configs stay clean.
+                      onChange={(on) => updateModule(selectedScreenId, selectedModule.id, { openCardArrow: on ? undefined : false })}
+                    />
+                  </div>
+                )}
                 <FieldHint id={`module-open-button-help-${selectedModule.id}`}>
                   {target && openWith(selectedModule) === 'card'
-                    ? t('propertyPanel.openButton.openWithCardHelp', { name: target.name })
+                    ? t(showsOpenArrow(selectedModule) ? 'propertyPanel.openButton.openWithCardHelp' : 'propertyPanel.openButton.openWithCardNoArrowHelp', { name: target.name })
                     : t('propertyPanel.openButton.help')}
                 </FieldHint>
                 {orphaned?.moduleId === selectedModule.id && orphaned.screenId !== target?.id && (

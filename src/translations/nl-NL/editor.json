@@ -5088,6 +5088,8 @@
       "openWithButton": "De knop",
       "openWithCard": "Een tik op de module",
       "openWithCardHelp": "Een tik ergens op de module opent {name}. Een pijltje in de hoek laat zien dat je op de module kunt tikken.",
+      "openWithCardNoArrowHelp": "Een tik ergens op de module opent {name}. Niets op de module laat zien dat je erop kunt tikken.",
+      "openCardArrow": "Pijltje in de hoek tonen",
       "openWithTakesTaps": "Deze module doet zelf al iets bij een tik, dus het scherm opent met de knop."
     },
     "useLook": {

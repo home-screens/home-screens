@@ -5113,6 +5113,8 @@
       "openWithButton": "El botón",
       "openWithCard": "Un toque en la tarjeta",
       "openWithCardHelp": "Un toque en cualquier parte de la tarjeta abre {name}. Una flechita en su esquina indica que la tarjeta se puede tocar.",
+      "openWithCardNoArrowHelp": "Un toque en cualquier parte de la tarjeta abre {name}. Nada en la tarjeta indica que se puede tocar.",
+      "openCardArrow": "Mostrar la flechita en la esquina",
       "openWithTakesTaps": "Esta tarjeta ya usa los toques para sus propias cosas, así que se abre con el botón."
     },
     "useLook": {

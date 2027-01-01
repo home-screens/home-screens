@@ -5092,6 +5092,8 @@
       "openWithButton": "Il pulsante",
       "openWithCard": "Un tocco sulla scheda",
       "openWithCardHelp": "Un tocco in un punto qualsiasi della scheda apre la schermata {name}. Una piccola freccia nell'angolo indica che la scheda si può toccare.",
+      "openWithCardNoArrowHelp": "Un tocco in un punto qualsiasi della scheda apre la schermata {name}. Niente sulla scheda indica che si può toccare.",
+      "openCardArrow": "Mostra la freccia nell'angolo",
       "openWithTakesTaps": "Questa scheda usa già i tocchi per le sue funzioni, quindi si apre con il pulsante."
     },
     "useLook": {

@@ -5264,6 +5264,8 @@
       "openWithButton": "Przycisk",
       "openWithCard": "Dotknięcie karty",
       "openWithCardHelp": "Dotknięcie karty w dowolnym miejscu otwiera ekran {name}. Mała strzałka w rogu pokazuje, że kartę można dotknąć.",
+      "openWithCardNoArrowHelp": "Dotknięcie karty w dowolnym miejscu otwiera ekran {name}. Nic na karcie nie pokazuje, że można ją dotknąć.",
+      "openCardArrow": "Pokaż strzałkę w rogu",
       "openWithTakesTaps": "Ta karta używa już dotknięć do własnych rzeczy, więc otwiera się przyciskiem."
     },
     "useLook": {

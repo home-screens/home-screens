@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canOpenWithCard, openWith } from '@/lib/open-button';
+import { canOpenWithCard, openWith, showsOpenArrow } from '@/lib/open-button';
 import { getAllModuleDefinitions } from '@/lib/module-registry';
 
 describe('canOpenWithCard', () => {
@@ -34,5 +34,14 @@ describe('openWith', () => {
     expect(openWith({ type: 'weather', openWith: 'card' })).toBe('card');
     expect(openWith({ type: 'calendar', openWith: 'card' })).toBe('button');
     expect(openWith({ type: 'plugin:x', openWith: 'card' })).toBe('button');
+  });
+});
+
+describe('showsOpenArrow', () => {
+  it('shows the arrow unless it was switched off', () => {
+    // A card saved before the switch existed has no field and keeps its arrow.
+    expect(showsOpenArrow({})).toBe(true);
+    expect(showsOpenArrow({ openCardArrow: true })).toBe(true);
+    expect(showsOpenArrow({ openCardArrow: false })).toBe(false);
   });
 });

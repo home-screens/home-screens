@@ -5092,6 +5092,8 @@
       "openWithButton": "Le bouton",
       "openWithCard": "Un toucher sur le module",
       "openWithCardHelp": "Un toucher n’importe où sur le module ouvre {name}. Une petite flèche dans son coin montre qu’on peut le toucher.",
+      "openWithCardNoArrowHelp": "Un toucher n’importe où sur le module ouvre {name}. Rien sur le module ne montre qu’on peut le toucher.",
+      "openCardArrow": "Afficher la flèche dans le coin",
       "openWithTakesTaps": "Ce module utilise déjà le toucher pour ses propres actions, l’écran s’ouvre donc avec le bouton."
     },
     "useLook": {
