@@ -136,7 +136,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),
-    ...['privacy', 'terms'].map((page) => ({
+    ...['privacy', 'terms', 'support'].map((page) => ({
       url: `${baseUrl}/${page}`,
       lastModified: getFileLastModified(
         path.join(CONTENT_DIR, 'legal', `${page}.md`),
