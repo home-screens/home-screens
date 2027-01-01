@@ -17,3 +17,12 @@ export function canOpenWithCard(type: ModuleType): boolean {
 export function openWith(mod: Pick<ModuleInstance, 'type' | 'openWith'>): 'button' | 'card' {
   return mod.openWith === 'card' && canOpenWithCard(mod.type) ? 'card' : 'button';
 }
+
+/**
+ * Whether a card that opens with a tap anywhere draws its corner arrow on the
+ * wall. Shown unless it was switched off: a card saved before the switch
+ * existed keeps its arrow.
+ */
+export function showsOpenArrow(mod: Pick<ModuleInstance, 'openCardArrow'>): boolean {
+  return mod.openCardArrow !== false;
+}

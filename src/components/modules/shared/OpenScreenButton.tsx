@@ -9,7 +9,7 @@ import { useRotation } from '@/components/display/rotation-context';
 import { useModuleSurface } from '@/components/modules/module-surface';
 import { ModuleFrameProvider, type ModuleFrame } from '@/components/modules/module-frame';
 import { resolveFontStack } from '@/lib/font-registry';
-import { openWith } from '@/lib/open-button';
+import { openWith, showsOpenArrow } from '@/lib/open-button';
 import { TAP_SLOP_PX } from '@/lib/swipe-gesture';
 import { wallPressProps, wallRowPress } from './wallPress';
 import { PANEL_SECTION_OPEN_BUTTON, revealPanelSection } from '@/components/editor/panel-section-reveal';
@@ -35,7 +35,7 @@ export function openButtonHidden(config: Record<string, unknown>): boolean {
 }
 
 interface OpenButtonSlotProps {
-  mod: Pick<ModuleInstance, 'type' | 'openButtonScreen' | 'openWith' | 'size' | 'config'>;
+  mod: Pick<ModuleInstance, 'type' | 'openButtonScreen' | 'openWith' | 'openCardArrow' | 'size' | 'config'>;
   /** The module's resolved style: the pill takes its ink, font and inset from the card. */
   style: ModuleStyle;
   children: ReactNode;
@@ -70,6 +70,7 @@ export function OpenButtonSlot({ mod, style, children }: OpenButtonSlotProps) {
           screenId={target.id}
           name={target.name}
           unavailable={target.unavailable === true}
+          showMark={showsOpenArrow(mod)}
           markSize={height}
           inset={inset}
           radius={style.borderRadius}
@@ -201,6 +202,8 @@ interface OpenScreenCardProps {
   name: string;
   /** The editor's copy: the target is out of reach right now, so the wall opens nothing. */
   unavailable: boolean;
+  /** False when the arrow is switched off: the wall draws none, the editor canvas a faded one. */
+  showMark: boolean;
   /** The mark's size: the pill's height, so both read the same from the doorway. */
   markSize: number;
   /** The card's inset, where the pill would sit. */
@@ -215,12 +218,15 @@ interface OpenScreenCardProps {
  * A card that opens its screen with a tap anywhere on it (`openWith:
  * 'card'`): a see-through button over the whole box, tinted while pressed,
  * with a small arrow in the corner so a passer-by can tell the card goes
- * somewhere. A sideways swipe that starts on the card still changes screens
+ * somewhere. The arrow can be switched off for a card that already looks like
+ * a button; the whole card still opens the screen. A sideways swipe that starts on the card still changes screens
  * (the swipe listens on the window), and a drag that happens to end on the
  * card opens nothing. On the editor canvas only the mark is drawn, so a click
- * on the card selects the module and a click on the mark opens its section.
+ * on the card selects the module and a click on the mark opens its section;
+ * it is drawn there, faded, even when switched off, so the card can be told
+ * from one that opens nothing.
  */
-function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, ink }: OpenScreenCardProps) {
+function OpenScreenCard({ screenId, name, unavailable, showMark, markSize, inset, radius, ink }: OpenScreenCardProps) {
   const t = useTranslate('modules');
   const rotation = useRotation();
   const surface = useModuleSurface();
@@ -232,6 +238,7 @@ function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, 
     <span
       aria-hidden="true"
       data-testid="open-screen-mark"
+      data-hidden-on-wall={showMark ? undefined : ''}
       style={{
         position: 'absolute',
         right: inset,
@@ -244,7 +251,7 @@ function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        opacity: unavailable ? 0.45 : undefined,
+        opacity: unavailable || !showMark ? 0.45 : undefined,
         outline: unavailable ? '2px dashed currentColor' : undefined,
         outlineOffset: unavailable ? 3 : undefined,
       }}
@@ -303,7 +310,7 @@ function OpenScreenCard({ screenId, name, unavailable, markSize, inset, radius, 
         pointerEvents: 'auto',
       }}
     >
-      {mark}
+      {showMark && mark}
     </button>
   );
 }

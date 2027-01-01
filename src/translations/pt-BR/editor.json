@@ -5095,6 +5095,8 @@
       "openWithButton": "O botão",
       "openWithCard": "Um toque no módulo",
       "openWithCardHelp": "Um toque em qualquer lugar do módulo abre {name}. Uma setinha no canto mostra que dá para tocar nele.",
+      "openWithCardNoArrowHelp": "Um toque em qualquer lugar do módulo abre {name}. Nada no módulo mostra que dá para tocar nele.",
+      "openCardArrow": "Mostrar a setinha no canto",
       "openWithTakesTaps": "Este módulo já usa os toques para as coisas dele, então abre com o botão."
     },
     "useLook": {

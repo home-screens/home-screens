@@ -5088,6 +5088,8 @@
       "openWithButton": "Knappen",
       "openWithCard": "Et tryk på modulet",
       "openWithCardHelp": "Et tryk hvor som helst på modulet åbner {name}. En lille pil i hjørnet viser, at man kan trykke på det.",
+      "openWithCardNoArrowHelp": "Et tryk hvor som helst på modulet åbner {name}. Intet på modulet viser, at man kan trykke på det.",
+      "openCardArrow": "Vis pilen i hjørnet",
       "openWithTakesTaps": "Dette modul bruger allerede tryk til sine egne ting, så skærmen åbnes med knappen."
     },
     "useLook": {

@@ -9989,6 +9989,16 @@
             ]
           },
           "description": "How a tap opens `openButtonScreen`: `button` draws the button under the module, `card` makes a tap anywhere on the card open it, with a small arrow in the corner instead of a button. Unset means `button`"
+        },
+        {
+          "name": "openCardArrow",
+          "optional": true,
+          "type": {
+            "kind": "boolean",
+            "text": "boolean"
+          },
+          "description": "With `openWith: 'card'`: show the small arrow in the card's corner. Switch it off for a card that already looks like something to tap, such as a picture used as a button",
+          "defaultText": "true"
         }
       ]
     },

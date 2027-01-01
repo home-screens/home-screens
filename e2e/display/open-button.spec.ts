@@ -241,3 +241,18 @@ test('a flick that starts on a tap-to-open card changes screens and opens nothin
   await expect(page.getByText('WEATHER PAGE', { exact: true })).toBeVisible();
   await expect(page.getByText('RECIPE BOOK', { exact: true })).toBeHidden();
 });
+
+test('a card with its arrow switched off still opens its screen from anywhere on it, with no mark', async ({ page, request }) => {
+  const config = cardConfig();
+  const kitchen = config.screens[0];
+  kitchen.modules = kitchen.modules.map((m) => (m.type === 'text' ? { ...m, openCardArrow: false } : m));
+  await renderOnDisplay(page, request, config);
+  const textCard = page.locator('[data-module-id="text-kitchen"]');
+  await expect(textCard.getByText('KITCHEN', { exact: true })).toBeVisible();
+  const card = textCard.getByTestId('open-screen-card');
+  await expect(card).toHaveAttribute('aria-label', 'Open Recipe Book');
+  await expect(textCard.getByTestId('open-screen-mark')).toHaveCount(0);
+  await expect(textCard.getByTestId('open-screen-button')).toHaveCount(0);
+  await card.click({ position: { x: 40, y: 40 } });
+  await expect(page.getByText('RECIPE BOOK', { exact: true })).toBeVisible({ timeout: 10_000 });
+});
