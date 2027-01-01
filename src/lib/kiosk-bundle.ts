@@ -62,6 +62,14 @@ export const KIOSK_BUNDLE_ENTRIES: readonly KioskBundleEntry[] = [
   },
   { path: 'system/kiosk-update-privileged.sh', source: 'scripts/kiosk-update-privileged.sh', mode: 0o755 },
   { path: 'system/reporter.sh', source: 'scripts/reporter.sh', mode: 0o755 },
+  // The Wi-Fi settings a hub gets from setup-system.
+  { path: 'system/wifi-watchdog.sh', source: 'scripts/system-files/wifi-watchdog.sh', mode: 0o755 },
+  { path: 'system/wifi-watchdog.service', source: 'scripts/system-files/wifi-watchdog.service', mode: 0o644 },
+  { path: 'system/wifi-watchdog.timer', source: 'scripts/system-files/wifi-watchdog.timer', mode: 0o644 },
+  { path: 'system/networkmanager-99-wifi-autoconnect', source: 'scripts/system-files/networkmanager-99-wifi-autoconnect', mode: 0o755 },
+  { path: 'system/networkmanager-wifi-powersave.conf', source: 'scripts/system-files/networkmanager-wifi-powersave.conf', mode: 0o644 },
+  { path: 'system/modprobe-brcmfmac.conf', source: 'scripts/system-files/modprobe-brcmfmac.conf', mode: 0o644 },
+  { path: 'system/sysctl-98-wifi-memory.conf', source: 'scripts/system-files/sysctl-98-wifi-memory.conf', mode: 0o644 },
 ] as const;
 
 export interface KioskBundleManifestFile {

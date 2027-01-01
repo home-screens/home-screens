@@ -442,7 +442,7 @@ The install script applies several Wi-Fi reliability hardening measures for Rasp
 
 These changes are applied automatically by the full install and by the pre-built image. No manual configuration is needed.
 
-Note that display-only Pis installed with `--display-only` do **not** get these settings today; that install path finishes before the system-tuning step runs. Headless display-only Pis are exactly the machines that benefit most from it, so this is a known gap rather than a deliberate choice.
+Display-only Pis get them from the hub, with the update they check for every hour. One that was set up before this gets them about an hour after the update itself. The watchdog starts right away, and the settings for NetworkManager and the Wi-Fi driver take effect the next time the Pi restarts. If you turn the watchdog off on a display (`sudo systemctl disable --now wifi-watchdog.timer`), later updates leave it off.
 
 ### Offline indicator
 

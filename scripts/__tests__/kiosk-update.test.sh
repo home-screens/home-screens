@@ -309,6 +309,60 @@ grep -qx 'window open' "${HELPER_LOG}" || fail "the window did not open inside t
 [ ! -e "${CHANGED}" ] || fail "the changed file was not consumed"
 [ ! -e "${WINDOW}" ] || fail "the window file was left open"
 
+echo "Test 11f: Wi-Fi files an older helper passed over are fetched once more, without a restart"
+# The helper that installs an update is the one from before it. It passes over
+# the files it does not know and then replaces itself, so they need a second
+# go with the new one, and only one: some Pis never take them.
+FAKE_TIMER="${WORK}/wifi-watchdog.timer"
+WIFI_HELPER="${WORK}/wifi-helper.sh"
+wifi_helper() { printf '#!/usr/bin/env bash\necho ran >> "%s"\n%s\n' "${HELPER_LOG}" "$1" > "${WIFI_HELPER}"; chmod +x "${WIFI_HELPER}"; }
+wifi_tick() {
+  sed -e "s#^PRIV_HELPER=.*#PRIV_HELPER=\"${WIFI_HELPER}\"#" -e "s#sudo -n \"\${PRIV_HELPER}\"#\"\${PRIV_HELPER}\"#" \
+    -e "s#^WIFI_TIMER=.*#WIFI_TIMER=\"${FAKE_TIMER}\"#" "${SCRIPTS_DIR}/kiosk-update.sh" > "${APP_DIR}/scripts/kiosk-update-wifi.sh"
+  chmod +x "${APP_DIR}/scripts/kiosk-update-wifi.sh"
+  PATH="${STUBS}:${PATH}" "${APP_DIR}/scripts/kiosk-update-wifi.sh" --timeout 5 --restart-if-advised
+}
+offer_wifi() {
+  write_manifest "9.0.0" "$(bundle_sha)" "$1"
+  jq '.files += [{path: "system/wifi-watchdog.timer"}]' "${STATE}/manifest.json" > "${STATE}/manifest.new"
+  mv "${STATE}/manifest.new" "${STATE}/manifest.json"
+}
+wifi_helper "touch '${FAKE_TIMER}'"
+# A hub from before these files does not offer them.
+write_manifest "9.0.0" "$(bundle_sha)" "false"
+rc=0; wifi_tick || rc=$?
+[ "${rc}" -eq 0 ] || fail "reapplied for files the hub does not have (exit ${rc})"
+rm -f "${FAKE_TIMER}"
+# The display is in use: the files come, and no restart is asked for or left waiting.
+offer_wifi false
+rc=0; wifi_tick || rc=$?
+[ "${rc}" -eq 10 ] || fail "expected the missing Wi-Fi files to be fetched, got ${rc}"
+[ -e "${FAKE_TIMER}" ] || fail "the helper did not run with the files"
+[ ! -f "${PENDING}" ] || fail "the Wi-Fi files left a restart waiting"
+rc=0; wifi_tick || rc=$?
+[ "${rc}" -eq 0 ] || fail "expected a no-op once they are there, got ${rc}"
+# A helper that fails is asked again, one that leaves them out is not.
+rm -f "${FAKE_TIMER}" "${APP_DIR}/data/kiosk-wifi-retried"
+wifi_helper "exit 1"
+rc=0; wifi_tick || rc=$?
+rc=0; wifi_tick || rc=$?
+[ "${rc}" -eq 10 ] || fail "a failed helper was not asked again, got ${rc}"
+wifi_helper "exit 0"
+rc=0; wifi_tick || rc=$?
+[ "${rc}" -eq 10 ] || fail "expected one more go, got ${rc}"
+rc=0; wifi_tick || rc=$?
+[ "${rc}" -eq 0 ] || fail "asked every hour for files that never come, got ${rc}"
+# In quiet hours the files alone still restart nothing, but one that waited is carried out.
+rm -f "${APP_DIR}/data/kiosk-wifi-retried"
+offer_wifi true
+rc=0; wifi_tick || rc=$?
+[ "$(pkills)" -eq 3 ] || fail "restarted for the Wi-Fi files alone"
+rm -f "${APP_DIR}/data/kiosk-wifi-retried"
+: > "${PENDING}"
+rc=0; wifi_tick || rc=$?
+[ "$(pkills)" -eq 4 ] || fail "a restart that was waiting got lost"
+[ ! -f "${PENDING}" ] || fail "the restart is still waiting after it was done"
+
 echo "Test 12: an unreachable hub changes nothing"
 kill "${SERVER_PID}" 2>/dev/null || true
 wait "${SERVER_PID}" 2>/dev/null || true

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Behavioural test for the package pass in scripts/kiosk-update-privileged.sh
-# against stub apt-get, apt-mark, dpkg, dpkg-query, df, systemctl and logger.
+# Behavioural test for the package pass and the Wi-Fi files of
+# scripts/kiosk-update-privileged.sh against stub apt-get, apt-mark, dpkg, dpkg-query, df, systemctl and logger.
 #
 # The helper runs as root through one sudoers line and takes no input, so the
 # only thing the unprivileged updater can tell it is "the hub allows a restart
@@ -17,6 +17,7 @@ trap 'rm -rf "${WORK}"' EXIT
 
 APP_DIR="${WORK}/app"
 BIN="${WORK}/bin"
+ROOT="${WORK}/root"
 mkdir -p "${APP_DIR}/data" "${BIN}"
 HELPER="${WORK}/helper.sh"
 install -m 0755 "${SCRIPTS_DIR}/kiosk-update-privileged.sh" "${HELPER}"
@@ -68,10 +69,26 @@ cat > "${BIN}/timeout" <<'STUB'
 #!/usr/bin/env bash
 shift; exec "$@"
 STUB
-cat > "${BIN}/systemctl" <<'STUB'
+cat > "${BIN}/systemctl" <<STUB
 #!/usr/bin/env bash
+if [ "\$1" = "is-enabled" ]; then
+  if grep -qx "systemctl mask \$2" "${WORK}/masked" 2>/dev/null; then echo masked; exit 1; fi
+  echo static; exit 0
+fi
+echo "systemctl \$*" >> "${CALLS}"
+[ "\$1" = "mask" ] && echo "systemctl \$*" >> "${WORK}/masked"
 exit 0
 STUB
+# The real install, without the change of owner only root may make.
+cat > "${BIN}/install" <<'STUB'
+#!/usr/bin/env bash
+args=()
+while [ $# -gt 0 ]; do case "$1" in -o|-g) shift 2 ;; *) args+=("$1"); shift ;; esac; done
+exec /usr/bin/install "${args[@]}"
+STUB
+for tool in sysctl iw; do
+  printf '#!/usr/bin/env bash\necho "%s $*" >> "%s"\n' "${tool}" "${CALLS}" > "${BIN}/${tool}"
+done
 cat > "${BIN}/logger" <<STUB
 #!/usr/bin/env bash
 echo "\$*" >> "${LOGGER}"
@@ -91,7 +108,7 @@ reset_state() {
 # pointing here and only the stubs plus the system tools on PATH.
 run() {
   env -i PATH="${BIN}:/usr/bin:/bin" HOME="${WORK}" \
-    HS_HELPER_APP_DIR="${APP_DIR}" HS_HELPER_SELF="${HELPER}" "$@" \
+    HS_HELPER_APP_DIR="${APP_DIR}" HS_HELPER_SELF="${HELPER}" HS_HELPER_ROOT="${ROOT}" "$@" \
     bash "${HELPER}"
 }
 
@@ -177,5 +194,73 @@ if grep -q 'only-upgrade -y' "${CALLS}"; then fail "installed after an unfinishe
 grep -q '^chromium=150.0.1-1$' "${DB}" || fail "db changed"
 grep -q 'still downloading' "${LOGGER}" || fail "expected a journal line about the download"
 [ ! -e "${APP_DIR}/data/kiosk-session-packages-changed" ] || fail "reported a change with nothing installed"
+
+# --- Wi-Fi files ---
+STAGING="${APP_DIR}/data/kiosk-update-staging/system"
+WIFI_NAMES="wifi-watchdog.sh wifi-watchdog.service wifi-watchdog.timer networkmanager-99-wifi-autoconnect networkmanager-wifi-powersave.conf modprobe-brcmfmac.conf sysctl-98-wifi-memory.conf"
+NM="${ROOT}/etc/NetworkManager"
+TIMER="${ROOT}/etc/systemd/system/wifi-watchdog.timer"
+DRIVER="${ROOT}/etc/modprobe.d/brcmfmac.conf"
+stage_wifi() {
+  reset_state
+  rm -rf "${STAGING}"; mkdir -p "${STAGING}"
+  for name in ${WIFI_NAMES}; do cp "${SCRIPTS_DIR}/system-files/${name}" "${STAGING}/"; done
+}
+fresh_root() { rm -rf "${ROOT}" "${WORK}/masked"; mkdir -p "${ROOT}/etc/systemd/system"; }
+printf '#!/usr/bin/env bash\nexit 0\n' > "${BIN}/nmcli"; chmod +x "${BIN}/nmcli"
+
+echo "Test 10: the Wi-Fi files land in their places and the check is turned on"
+stage_wifi; fresh_root
+run
+cmp -s "${SCRIPTS_DIR}/system-files/wifi-watchdog.sh" "${ROOT}/usr/local/bin/wifi-watchdog.sh" || fail "the Wi-Fi check is not in place"
+[ -x "${ROOT}/usr/local/bin/wifi-watchdog.sh" ] || fail "the Wi-Fi check cannot be run"
+[ -x "${NM}/dispatcher.d/99-wifi-autoconnect" ] || fail "the NetworkManager script is not in place"
+for file in "${NM}/conf.d/wifi-powersave.conf" "${DRIVER}" "${ROOT}/etc/sysctl.d/98-wifi-memory.conf" "${ROOT}/etc/systemd/system/wifi-watchdog.service" "${TIMER}"; do
+  [ -f "${file}" ] || fail "missing ${file#"${ROOT}"}"
+done
+grep -qx 'systemctl daemon-reload' "${CALLS}" || fail "systemd was not told about the new units"
+grep -qx 'systemctl enable --now wifi-watchdog.timer' "${CALLS}" || fail "the timer was not turned on"
+grep -qx 'iw wlan0 set power_save off' "${CALLS}" || fail "power saving was left on"
+[ "$(grep -c '^systemctl mask ' "${CALLS}")" -eq 4 ] || fail "expected the four sleep targets to be masked"
+if grep -q 'NetworkManager' "${CALLS}"; then fail "NetworkManager was touched, which cuts the wall off"; fi
+
+echo "Test 11: the same files again do nothing at all"
+stage_wifi
+run
+if grep -qE '^(systemctl|iw|sysctl)' "${CALLS}"; then fail "did something with nothing new"; fi
+if grep -q 'installed' "${LOGGER}"; then fail "installed a file again"; fi
+
+echo "Test 12: a newer timer does not turn on a check somebody turned off"
+stage_wifi
+echo '# newer' >> "${STAGING}/wifi-watchdog.timer"
+run
+grep -q '# newer' "${TIMER}" || fail "the newer timer was not installed"
+if grep -q 'systemctl enable' "${CALLS}"; then fail "turned on a check somebody turned off"; fi
+
+echo "Test 13: a masked timer stays masked"
+stage_wifi; fresh_root
+ln -s /dev/null "${TIMER}"
+run
+[ "$(readlink "${TIMER}")" = "/dev/null" ] || fail "the mask was replaced"
+if grep -q 'systemctl enable' "${CALLS}"; then fail "turned on a masked timer"; fi
+
+echo "Test 14: a driver file somebody added to is left alone, one without our line is not"
+stage_wifi; fresh_root
+mkdir -p "$(dirname "${DRIVER}")"
+printf 'options brcmfmac roamoff=1 feature_disable=0x282000\noptions brcmfmac debug=1\n' > "${DRIVER}"
+run
+grep -q 'debug=1' "${DRIVER}" || fail "what a person added is gone"
+echo 'options brcmfmac debug=1' > "${DRIVER}"
+run
+grep -q 'feature_disable=0x282000' "${DRIVER}" || fail "the driver setting is missing"
+
+echo "Test 15: without NetworkManager none of it is installed, and the helper still exits 0"
+stage_wifi; fresh_root
+rm "${BIN}/nmcli"
+if ! PATH="${BIN}:/usr/bin:/bin" command -v nmcli >/dev/null 2>&1; then
+  rc=0; run || rc=$?
+  [ "${rc}" -eq 0 ] || fail "helper failed (exit ${rc})"
+  [ ! -e "${TIMER}" ] && [ ! -e "${NM}" ] && [ ! -e "${DRIVER}" ] || fail "installed Wi-Fi files with nothing to use them"
+fi
 
 echo "All kiosk-update-privileged tests passed."

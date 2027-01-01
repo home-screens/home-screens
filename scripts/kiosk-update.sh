@@ -47,6 +47,10 @@ STAGING_ROOT="${APP_DIR}/data/kiosk-update-staging"
 SYSTEM_STAGING="${STAGING_ROOT}/system"
 PREV_DIR="${APP_DIR}/scripts/.prev"
 PRIV_HELPER="/usr/local/lib/home-screens/kiosk-update-privileged.sh"
+# The last of the Wi-Fi files the helper installs, and the version this display
+# applied a second time to get them (see missing_wifi_files).
+WIFI_TIMER="/etc/systemd/system/wifi-watchdog.timer"
+WIFI_RETRIED="${APP_DIR}/data/kiosk-wifi-retried"
 LOCK_DIR="${APP_DIR}/data/.kiosk-update.lock"
 # Present while files have been applied that the running Chromium has not
 # picked up yet, because the hub said the display was in use at the time.
@@ -200,6 +204,18 @@ missing_file() {
   return 1
 }
 
+# The same for the Wi-Fi files, which the privileged helper installs: a helper
+# from before them passes them over and then replaces itself, so they need the
+# new one to run once more. Once for each version: a helper that leaves them
+# out for good, as on a Pi without NetworkManager, would be asked every hour.
+# A link counts as there: that is a unit somebody masked.
+missing_wifi_files() {
+  [ -x "${PRIV_HELPER}" ] || return 1
+  { [ ! -e "${WIFI_TIMER}" ] && [ ! -L "${WIFI_TIMER}" ]; } || return 1
+  [ "$(cat "${WIFI_RETRIED}" 2>/dev/null)" != "${REMOTE_VERSION}" ] || return 1
+  printf '%s' "${MANIFEST}" | jq -e 'any(.files[]?; .path == "system/wifi-watchdog.timer")' >/dev/null 2>&1
+}
+
 # New files on disk don't reach the screen until Chromium restarts. The
 # launcher-run path handles that itself by re-execing. The timer has to be
 # careful: nobody wants the family display to black-flash mid-evening, so the
@@ -239,10 +255,14 @@ run_privileged_helper() {
   return "${rc}"
 }
 SESSION_PACKAGES_CHANGED="false"
+WIFI_ONLY="false"
 
 if [ "${REMOTE_VERSION}" = "${LOCAL_VERSION}" ]; then
   if MISSING="$(missing_file)"; then
     log "display software ${LOCAL_VERSION} is missing ${MISSING}: reapplying"
+  elif missing_wifi_files; then
+    WIFI_ONLY="true"
+    log "display software ${LOCAL_VERSION} is missing its Wi-Fi files: reapplying"
   else
     # Current and complete. The timer tick still gives the privileged
     # helper a turn: it also installs any apt packages the shell layer has
@@ -390,13 +410,17 @@ if [ "${SYSTEM_RETRYABLE_FAILURE}" = "true" ]; then
   log "display software partly updated to ${REMOTE_VERSION}: will retry at the next check"
 else
   printf '%s\n' "${REMOTE_VERSION}" > "${STAMP_FILE}"
+  [ "${WIFI_ONLY}" != "true" ] || printf '%s\n' "${REMOTE_VERSION}" > "${WIFI_RETRIED}"
   log "display software updated to ${REMOTE_VERSION}"
 fi
 
 # --- 5. Restart policy ------------------------------------------------------
-# See restart_if_advised above.
+# See restart_if_advised above. Nothing on the screen changes for the Wi-Fi
+# files alone, so they ask for no restart, but one still waiting is kept.
 if [ "${RESTART_IF_ADVISED}" = "true" ]; then
-  restart_if_advised
+  if [ "${WIFI_ONLY}" != "true" ] || [ -f "${RESTART_PENDING}" ] || [ "${SESSION_PACKAGES_CHANGED}" = "true" ]; then
+    restart_if_advised
+  fi
 fi
 
 exit 10

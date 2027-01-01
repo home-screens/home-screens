@@ -18,13 +18,14 @@
 # paths, and that the sudoers line reads as a single reviewable capability.)
 set -euo pipefail
 
-# HS_HELPER_APP_DIR and HS_HELPER_SELF exist for
+# HS_HELPER_APP_DIR, HS_HELPER_SELF and HS_HELPER_ROOT exist for
 # scripts/__tests__/kiosk-update-privileged.test.sh. They cannot reach a
 # device's helper: sudo resets the environment, and the sudoers line above
 # grants the command with no SETENV.
 APP_DIR="${HS_HELPER_APP_DIR:-/opt/home-screens/current}"
 STAGING="${APP_DIR}/data/kiosk-update-staging/system"
 SELF="${HS_HELPER_SELF:-/usr/local/lib/home-screens/kiosk-update-privileged.sh}"
+ROOT="${HS_HELPER_ROOT:-}"
 
 log() {
   logger -t home-screens-kiosk-update "privileged: $*" 2>/dev/null || true
@@ -206,6 +207,7 @@ UNITS_CHANGED="false"
 for entry in "${SYSTEM_FILES[@]}"; do
   IFS='|' read -r name dest mode <<< "${entry}"
   src="${STAGING}/${name}"
+  dest="${ROOT}${dest}"
   [ -f "${src}" ] || continue
   # Skip unchanged files so a routine no-op update doesn't churn systemd.
   if [ -f "${dest}" ] && cmp -s "${src}" "${dest}"; then
@@ -214,7 +216,7 @@ for entry in "${SYSTEM_FILES[@]}"; do
   install -m "${mode}" -o root -g root "${src}" "${dest}"
   log "installed ${dest}"
   case "${dest}" in
-    /etc/systemd/system/*) UNITS_CHANGED="true" ;;
+    "${ROOT}"/etc/systemd/system/*) UNITS_CHANGED="true" ;;
   esac
 done
 
@@ -224,6 +226,72 @@ if [ "${UNITS_CHANGED}" = "true" ]; then
   # starts something the user disabled: it only re-arms what is already on.
   systemctl try-restart home-screens-reporter.timer 2>/dev/null || true
   systemctl try-restart home-screens-kiosk-update.timer 2>/dev/null || true
+fi
+
+# --- Wi-Fi --------------------------------------------------------------------
+# What setup-system gives a hub (hs_step_wifi_* and hs_step_mask_suspend in
+# scripts/lib/setup-system.sh); scripts/__tests__/kiosk-wifi-files.test.ts
+# keeps the two alike. NetworkManager is not restarted for it, which would cut
+# the wall off: what it and the driver read only at their start waits for the
+# next one.
+#
+# "<staged filename>|<destination>|<mode>|<text that says it is there already>"
+# A file with such a text is only written while the text is missing, so what a
+# person added stays. The timer is last: kiosk-update.sh takes it as the sign
+# that the rest is in place.
+WIFI_FILES=(
+  "modprobe-brcmfmac.conf|/etc/modprobe.d/brcmfmac.conf|0644|feature_disable=0x282000"
+  "sysctl-98-wifi-memory.conf|/etc/sysctl.d/98-wifi-memory.conf|0644|min_free_kbytes"
+  "networkmanager-wifi-powersave.conf|/etc/NetworkManager/conf.d/wifi-powersave.conf|0644|"
+  "networkmanager-99-wifi-autoconnect|/etc/NetworkManager/dispatcher.d/99-wifi-autoconnect|0755|"
+  "wifi-watchdog.sh|/usr/local/bin/wifi-watchdog.sh|0755|"
+  "wifi-watchdog.service|/etc/systemd/system/wifi-watchdog.service|0644|"
+  "wifi-watchdog.timer|/etc/systemd/system/wifi-watchdog.timer|0644|"
+)
+
+install_wifi_files() {
+  local entry name src dest mode mark state target new_timer="false" units="false"
+  for entry in "${WIFI_FILES[@]}"; do
+    IFS='|' read -r name dest mode mark <<< "${entry}"
+    src="${STAGING}/${name}"
+    dest="${ROOT}${dest}"
+    [ -f "${src}" ] || continue
+    # A masked unit is a link to /dev/null, and stays masked.
+    [ ! -L "${dest}" ] || continue
+    if [ -f "${dest}" ]; then
+      if cmp -s "${src}" "${dest}"; then continue; fi
+      if [ -n "${mark}" ] && grep -q "${mark}" "${dest}"; then continue; fi
+    elif [ "${name}" = "wifi-watchdog.timer" ]; then
+      new_timer="true"
+    fi
+    mkdir -p "$(dirname "${dest}")"
+    install -m "${mode}" -o root -g root "${src}" "${dest}"
+    log "installed ${dest}"
+    case "${name}" in
+      *.service|*.timer) units="true" ;;
+      # These two can take effect without touching the connection.
+      sysctl-98-wifi-memory.conf) sysctl -q -p "${dest}" >/dev/null 2>&1 || true ;;
+      networkmanager-wifi-powersave.conf) iw wlan0 set power_save off >/dev/null 2>&1 || true ;;
+    esac
+  done
+
+  if [ "${units}" = "true" ]; then systemctl daemon-reload; fi
+  # Turned on once, when it is new. One somebody turned off later stays off.
+  if [ "${new_timer}" = "true" ]; then
+    systemctl enable --now wifi-watchdog.timer >/dev/null 2>&1 || log "could not turn on the Wi-Fi check"
+  fi
+
+  # The Wi-Fi driver does not come back from sleep.
+  for target in sleep.target suspend.target hibernate.target hybrid-sleep.target; do
+    state="$(systemctl is-enabled "${target}" 2>/dev/null || true)"
+    [ "${state}" = "masked" ] || systemctl mask "${target}" >/dev/null 2>&1 || true
+  done
+}
+
+# A hub from before these files sends none of them, and without NetworkManager
+# there is nothing for them to do.
+if [ -f "${STAGING}/wifi-watchdog.timer" ] && command -v nmcli >/dev/null 2>&1; then
+  install_wifi_files
 fi
 
 # Replace ourselves last, and by rename rather than in-place write: the
