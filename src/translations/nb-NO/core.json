@@ -1188,7 +1188,52 @@
     "note": "Nytt notat",
     "noteFrom": "Nytt notat fra {name}",
     "drawing": "En tegning",
-    "timerWaiting": "Venter på et trykk"
+    "timerWaiting": "Venter på et trykk",
+    "summaryToday": {
+      "one": "I dag: 1 hendelse",
+      "other": "I dag: {count} hendelser"
+    },
+    "summaryTomorrow": {
+      "one": "I morgen: 1 hendelse",
+      "other": "I morgen: {count} hendelser"
+    },
+    "summaryTodayMaybe": {
+      "one": "I dag: 1 hendelse, kanskje flere",
+      "other": "I dag: {count} hendelser, kanskje flere"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "I morgen: 1 hendelse, kanskje flere",
+      "other": "I morgen: {count} hendelser, kanskje flere"
+    },
+    "summaryNothingToday": "Ingenting i kalenderen i dag",
+    "summaryNothingTomorrow": "Ingenting i kalenderen i morgen",
+    "summaryJustToday": "I dag",
+    "summaryJustTomorrow": "I morgen",
+    "summaryAllDay": "Hele dagen: {title}",
+    "summaryMore": {
+      "one": "og 1 til",
+      "other": "og {count} til"
+    },
+    "summaryUnread": "Kalenderen kunne ikke leses",
+    "summaryUnreadNamed": "Kunne ikke leses: {names}",
+    "summaryDinner": "Middag: {name}",
+    "summaryChores": "Plikter: {people}",
+    "summaryDue": "Skal gjøres: {items}",
+    "summaryDueMore": {
+      "one": "Skal gjøres: {items} og 1 til",
+      "other": "Skal gjøres: {items} og {count} til"
+    },
+    "eventInMinutes": {
+      "one": "{title} om 1 minutt",
+      "other": "{title} om {count} minutter"
+    },
+    "eventInHours": {
+      "one": "{title} om 1 time",
+      "other": "{title} om {count} timer"
+    },
+    "eventToday": "I dag kl. {time}: {title}",
+    "eventTomorrow": "I morgen kl. {time}: {title}",
+    "eventQuiet": "Du får den nå på grunn av stilletiden din."
   },
   "hubName": {
     "label": "Navn på huben",

@@ -14,7 +14,7 @@ import { listsOnTheWall } from '@/lib/todo-wall';
 import { readMealData } from '@/lib/meal-data';
 import { parseUpdateChannel } from '@/lib/semver';
 import { resolveBackupReminder } from '@/lib/backup-reminder';
-import { tabForAddress } from './components/remote-tabs';
+import { opensOnTomorrow, tabForAddress } from './components/remote-tabs';
 
 const MEAL_MODULE_TYPES = ['meal-planner', 'fullscreen-meal-planner'];
 const PHOTO_MODULE_TYPES = ['fullscreen-photo', 'photo-slideshow'];
@@ -23,7 +23,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function RemotePage({ searchParams }: { searchParams: Promise<{ tab?: string | string[]; settings?: string | string[] }> }) {
   // Drawn on the tab the address asks for, so a link to Lists never shows Today first.
-  const initialTab = tabForAddress(await searchParams);
+  const address = await searchParams;
+  const initialTab = tabForAddress(address);
   const config = await readConfig();
   const asked = await headers();
   const session = await sessionIn(asked).catch(() => null);
@@ -140,7 +141,7 @@ export default async function RemotePage({ searchParams }: { searchParams: Promi
 
   return (
     <RemoteClient
-      initialData={{ initialTab, signIn, screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
+      initialData={{ initialTab, opensOnTomorrow: opensOnTomorrow(address), signIn, screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
     />
   );
 }

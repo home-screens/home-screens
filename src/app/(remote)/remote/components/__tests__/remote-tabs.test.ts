@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_TABS, MORE_TABS, tabForAddress } from '../remote-tabs';
+import { BAR_TABS, MORE_TABS, opensOnTomorrow, tabForAddress } from '../remote-tabs';
 
 describe('the remote tabs', () => {
   it('keeps four on the phone bar, so with More there are five', () => {
@@ -14,5 +14,12 @@ describe('the remote tabs', () => {
     expect(tabForAddress({ tab: ['lists', 'meals'] })).toBe('today');
     expect(tabForAddress({ settings: '1' })).toBe('control');
     expect(tabForAddress({ tab: 'lists', settings: '1' })).toBe('control');
+  });
+
+  it('opens Today on Tomorrow for the tab an evening summary names', () => {
+    expect(tabForAddress({ tab: 'tomorrow' })).toBe('today');
+    expect(opensOnTomorrow({ tab: 'tomorrow' })).toBe(true);
+    expect(opensOnTomorrow({ tab: 'today' })).toBe(false);
+    expect(opensOnTomorrow({})).toBe(false);
   });
 });

@@ -44,8 +44,9 @@ interface WidgetsState {
   looking: Promise<void>;
   /** When the phones were told, in the last day. */
   told: number[];
+  stopListening: (() => void) | undefined;
 }
-const fresh = (): WidgetsState => ({ known: {}, calendars: null, timeout: undefined, looking: Promise.resolve(), told: [] });
+const fresh = (): WidgetsState => ({ known: {}, calendars: null, timeout: undefined, looking: Promise.resolve(), told: [], stopListening: undefined });
 const key = Symbol.for('home-screens.phone-widgets.v1');
 const globals = globalThis as typeof globalThis & { [key]?: WidgetsState };
 const state: WidgetsState = globals[key] ??= fresh();
@@ -71,7 +72,7 @@ function lookSoon(): void {
 const phonesWithWidgets = async () => phonesUnder(await currentSignInMark()).filter((phone) => phone.push?.widgets);
 
 /** Whether this is all of the household's calendars, for every day a phone hears about: a wall can ask for a few of them, or for another month. */
-function isWhole(read: CalendarsRead, now: Date, timezone: string, calendar: Config['settings']['calendar']): boolean {
+export function isWhole(read: CalendarsRead, now: Date, timezone: string, calendar: Config['settings']['calendar']): boolean {
   const ids = googleCalendarIdList(calendar);
   return ids.length === read.calendarIds.length && ids.every((id) => read.calendarIds.includes(id))
     && Date.parse(read.timeMin) <= now.getTime() && Date.parse(read.timeMax) >= householdDayStart(now, phoneDaysAhead(calendar) + 1, timezone).getTime();
@@ -127,7 +128,8 @@ async function renewForPhones(seen: CalendarsRead): Promise<void> {
 
 /** Called once by the boot hook, so a build or a test never is. */
 export function startPhoneWidgets(): void {
-  onTodayChange((calendars) => {
+  state.stopListening?.();
+  state.stopListening = onTodayChange((calendars) => {
     if (calendars) state.calendars = calendars;
     lookSoon();
   });
@@ -137,7 +139,7 @@ export function startPhoneWidgets(): void {
 
 /** @internal */
 export function __stopPhoneWidgetsForTests(): void {
-  onTodayChange(null);
+  state.stopListening?.();
   clearTimeout(state.timeout);
   Object.assign(state, fresh());
 }

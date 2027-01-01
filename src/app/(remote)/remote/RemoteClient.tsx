@@ -61,6 +61,8 @@ import type { UpdateChannel } from '@/lib/semver';
 interface RemoteInitialData {
   /** The tab the address asked for (`tabForAddress`). */
   initialTab: string;
+  /** Today opens on Tomorrow: the address was a tap on an evening summary. */
+  opensOnTomorrow: boolean;
   signIn: PhoneSignIn;
   screens: Array<{ id: string; name: string }>;
   /** Per-display screen lists, keyed by display id. Authoritative in multi-display mode. */
@@ -470,7 +472,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
           {activeTab === 'today' ? (
             <>
               <div className="px-4 pb-8 pt-4">
-                <TodayTab onOpenTab={setActiveTab} />
+                <TodayTab onOpenTab={setActiveTab} firstDay={initialData.opensOnTomorrow ? 'tomorrow' : 'today'} />
               </div>
               <div style={{ height: TAB_BAR_ROOM }} />
             </>

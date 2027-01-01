@@ -2,13 +2,16 @@ import { NextResponse } from 'next/server';
 import { parseJsonBody } from '@/lib/api-utils';
 import { audit } from '@/lib/audit';
 import { currentSignInMark, kidLock, phoneUnknown, type KidLock } from '@/lib/auth';
+import { readConfigCached } from '@/lib/config-cache';
 import { readFamilyData } from '@/lib/family-data';
 import { homeAddresses } from '@/lib/hub-address';
 import { withPhoneAuth } from '@/lib/phone-auth';
 import { changePhone, endHomeKey, removePhone } from '@/lib/phone-keys';
 import type { PhoneEntry } from '@/lib/phone-keys-file';
 import { kidMayActFor } from '@/lib/phone-session-policy';
+import { phoneCalendars, type PhoneCalendar } from '@/lib/phone-calendars';
 import { phoneChangeFrom, refuseBeyondKidView } from '@/lib/phone-settings';
+import { calendarsLastRead } from '@/lib/phone-today';
 import { plainEmoji } from '@/lib/plain-emoji';
 import { doorOf } from '@/lib/session-cookie';
 import { linkedService } from '@/lib/remote-access-link';
@@ -17,7 +20,8 @@ import type { FamilyMember } from '@/types/family';
 export const dynamic = 'force-dynamic';
 
 /** A phone as it sees itself. Its keys and where notifications find it are never in an answer. */
-function describe(phone: PhoneEntry, members: readonly FamilyMember[], hub: { lock: KidLock; canPush: boolean; home: string[] }) {
+function describe(phone: PhoneEntry, members: readonly FamilyMember[], hub: { lock: KidLock; canPush: boolean; home: string[]; calendars: PhoneCalendar[] }) {
+  const grownUp = phone.view.kind === 'grownUp';
   return {
     id: phone.id,
     name: phone.name,
@@ -27,6 +31,9 @@ function describe(phone: PhoneEntry, members: readonly FamilyMember[], hub: { lo
     people: members.filter(({ id }) => phone.view.kind === 'grownUp' || kidMayActFor(phone.view, id)).map(({ id, name, emoji }) => ({ id, name, emoji: plainEmoji(emoji) })),
     choices: phone.choices,
     quiet: phone.quiet,
+    // The daily summary and the event reminders, and the calendars a reminder can be for. A grown-up's phone only:
+    // in kid view neither is sent, whatever was asked for before, and the calendars are not a child's to see.
+    ...(grownUp ? { summary: phone.summary, reminders: phone.reminders, calendars: hub.calendars } : {}),
     view: phone.view,
     // Whether the hub has somewhere to send this phone's notifications. The address itself is never answered.
     // `can`: whether this hub can send any at all. They go out through the account's service, so a hub that is
@@ -41,7 +48,13 @@ function describe(phone: PhoneEntry, members: readonly FamilyMember[], hub: { lo
 }
 
 /** What the hub says about itself in that answer. */
-const aboutHub = async () => ({ lock: await kidLock(), canPush: (await linkedService()) !== null, home: homeAddresses() });
+const aboutHub = async () => ({ lock: await kidLock(), canPush: (await linkedService()) !== null, home: homeAddresses(), calendars: await calendars() });
+
+/** The calendars this household shows. Without one of them the answer still comes: a phone's own settings must not wait for a calendar. */
+async function calendars(): Promise<PhoneCalendar[]> {
+  const { settings } = await readConfigCached();
+  return phoneCalendars(settings.calendar, await calendarsLastRead().catch(() => null));
+}
 
 /** GET: what this phone is called, whose it is and what it wants to be told. */
 export const GET = withPhoneAuth(async (_request, phone) => {
@@ -56,10 +69,11 @@ export const PUT = withPhoneAuth(async (request, phone) => {
   const { members } = await readFamilyData();
   // Its view as it is now, not as it was before the body arrived.
   if (phone.view.kind === 'kid') refuseBeyondKidView(body);
-  const change = phoneChangeFrom(body, phone, new Set(members.map((member) => member.id)));
+  const hub = await aboutHub();
+  const change = phoneChangeFrom(body, phone, new Set(members.map((member) => member.id)), new Set(hub.calendars.map(({ id }) => id)));
   const changed = await changePhone(phone.id, await currentSignInMark(), change);
   if (!changed) throw phoneUnknown();
-  return NextResponse.json(describe(changed, members, await aboutHub()));
+  return NextResponse.json(describe(changed, members, hub));
 }, 'Failed to save this phone');
 
 /**

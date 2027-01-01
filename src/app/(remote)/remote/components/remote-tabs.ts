@@ -43,6 +43,14 @@ export function tabForAddress(asked: { tab?: string | string[]; settings?: strin
   return typeof asked.tab === 'string' && REMOTE_TABS.some((tab) => tab.id === asked.tab) ? asked.tab : FIRST_TAB;
 }
 
+/**
+ * `?tab=tomorrow` is Today on its other day: what a tap on an evening
+ * summary opens (`SCHEDULE_TABS`). A notification can name a tab and nothing
+ * more, so the day is a tab's name there.
+ */
+export const TOMORROW_TAB = 'tomorrow';
+export const opensOnTomorrow = (asked: { tab?: string | string[] }): boolean => asked.tab === TOMORROW_TAB;
+
 export const BAR_TABS: readonly RemoteTab[] = REMOTE_TABS.filter((tab) => tab.onBar);
 /** What More holds, in the order its sheet draws them. */
 export const MORE_TABS: readonly RemoteTab[] = REMOTE_TABS.filter((tab) => !tab.onBar);

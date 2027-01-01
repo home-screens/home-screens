@@ -1188,7 +1188,52 @@
     "note": "Nieuwe notitie",
     "noteFrom": "Nieuwe notitie van {name}",
     "drawing": "Een tekening",
-    "timerWaiting": "Wacht op een tik"
+    "timerWaiting": "Wacht op een tik",
+    "summaryToday": {
+      "one": "Vandaag: 1 afspraak",
+      "other": "Vandaag: {count} afspraken"
+    },
+    "summaryTomorrow": {
+      "one": "Morgen: 1 afspraak",
+      "other": "Morgen: {count} afspraken"
+    },
+    "summaryTodayMaybe": {
+      "one": "Vandaag: 1 afspraak, misschien meer",
+      "other": "Vandaag: {count} afspraken, misschien meer"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "Morgen: 1 afspraak, misschien meer",
+      "other": "Morgen: {count} afspraken, misschien meer"
+    },
+    "summaryNothingToday": "Vandaag niets in de kalender",
+    "summaryNothingTomorrow": "Morgen niets in de kalender",
+    "summaryJustToday": "Vandaag",
+    "summaryJustTomorrow": "Morgen",
+    "summaryAllDay": "Hele dag: {title}",
+    "summaryMore": {
+      "one": "en nog 1",
+      "other": "en nog {count}"
+    },
+    "summaryUnread": "De kalender kon niet worden gelezen",
+    "summaryUnreadNamed": "Niet gelezen: {names}",
+    "summaryDinner": "Avondeten: {name}",
+    "summaryChores": "Klusjes: {people}",
+    "summaryDue": "Te doen: {items}",
+    "summaryDueMore": {
+      "one": "Te doen: {items} en nog 1",
+      "other": "Te doen: {items} en nog {count}"
+    },
+    "eventInMinutes": {
+      "one": "{title} over 1 minuut",
+      "other": "{title} over {count} minuten"
+    },
+    "eventInHours": {
+      "one": "{title} over 1 uur",
+      "other": "{title} over {count} uur"
+    },
+    "eventToday": "Vandaag om {time}: {title}",
+    "eventTomorrow": "Morgen om {time}: {title}",
+    "eventQuiet": "Je krijgt het nu vanwege je stille tijd."
   },
   "hubName": {
     "label": "Naam van de hub",

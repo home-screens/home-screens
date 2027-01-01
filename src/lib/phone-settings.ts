@@ -1,6 +1,7 @@
 /** What a phone may say about itself, checked. Pure: the routes save what comes back. */
 import type { PhoneChange } from './phone-keys';
-import type { PhoneChoices, PhoneEntry, PushAddress, QuietTime } from './phone-keys-file';
+import type { PhoneChoices, PhoneEntry, PushAddress, QuietTime, ReminderChoice, SummaryChoice } from './phone-keys-file';
+import { MAX_REMINDER_CALENDARS, REMINDER_MINUTES } from './phone-schedule';
 import { isRecord } from './member-references/contract';
 import { limitedAnswer, type PhoneView } from './phone-session-policy';
 import { RefusalError } from './refusal';
@@ -57,6 +58,24 @@ function quietFrom(raw: unknown): QuietTime | null {
   return { from: raw.from, to: raw.to };
 }
 
+function summaryFrom(raw: unknown): SummaryChoice | null {
+  if (raw === null) return null;
+  if (!isRecord(raw) || typeof raw.at !== 'string' || !CLOCK_TIME.test(raw.at) || (raw.about !== 'today' && raw.about !== 'tomorrow')) {
+    throw bad('The daily summary needs a time, like 07:00, and whether it is about today or tomorrow.');
+  }
+  return { at: raw.at, about: raw.about };
+}
+
+/** A calendar that is gone since the phone last looked is left out, not refused: the person did nothing wrong. */
+function remindersFrom(raw: unknown, calendars: ReadonlySet<string>): ReminderChoice | null {
+  if (raw === null) return null;
+  const ids = isRecord(raw) ? raw.calendarIds : null;
+  if (!isRecord(raw) || !(REMINDER_MINUTES as readonly unknown[]).includes(raw.minutes) || !Array.isArray(ids) || ids.length > MAX_REMINDER_CALENDARS || !ids.every((id) => typeof id === 'string')) {
+    throw bad('Event reminders need how long before, and which calendars.');
+  }
+  return { minutes: raw.minutes as number, calendarIds: [...new Set(ids as string[])].filter((id) => calendars.has(id)) };
+}
+
 const personUnknown = () => new RefusalError(400, 'phone.personUnknown', 'That person is not in the family any more.');
 
 /** The view asked for: `{ kind: 'grownUp' }`, or `{ kind: 'kid' }` with a `memberId` or `everybody: true`, and never both. */
@@ -70,7 +89,7 @@ export function phoneViewFrom(raw: unknown, members: ReadonlySet<string>): Phone
   return { kind: 'kid', memberId: raw.memberId as string, everybody: false };
 }
 
-/** What a phone in kid view may still change about itself: when it is quiet, and the two notices children get. */
+/** What a phone in kid view may still change about itself: when it is quiet, and the two notices children get. Never the summary or reminders: the calendar is not a child's to see. */
 export function refuseBeyondKidView(body: unknown): void {
   if (!isRecord(body)) return;
   const choices = isRecord(body.choices) ? Object.keys(body.choices) : [];
@@ -81,8 +100,8 @@ export function refuseBeyondKidView(body: unknown): void {
   throw new RefusalError(403, code, error);
 }
 
-/** The change a phone asks for. Fields it leaves out stay as they are, and so do choices it does not name. */
-export function phoneChangeFrom(body: unknown, before: PhoneEntry, members: ReadonlySet<string>): PhoneChange {
+/** The change a phone asks for. Fields it leaves out stay as they are, and so do choices it does not name. `calendars` are the ones it may be reminded about. */
+export function phoneChangeFrom(body: unknown, before: PhoneEntry, members: ReadonlySet<string>, calendars: ReadonlySet<string>): PhoneChange {
   if (!isRecord(body)) throw bad('There is nothing here to save.');
   const change: PhoneChange = {};
   if (body.name !== undefined) change.name = cleanPhoneName(body.name);
@@ -94,6 +113,8 @@ export function phoneChangeFrom(body: unknown, before: PhoneEntry, members: Read
   }
   if (body.choices !== undefined) change.choices = choicesFrom(body.choices, before.choices);
   if (body.quiet !== undefined) change.quiet = quietFrom(body.quiet);
+  if (body.summary !== undefined) change.summary = summaryFrom(body.summary);
+  if (body.reminders !== undefined) change.reminders = remindersFrom(body.reminders, calendars);
   return change;
 }
 

@@ -48,6 +48,18 @@ export interface QuietTime {
   to: string;
 }
 
+/** One summary a day, at `at` (`HH:MM` in the household's time), about that day or the one after. */
+export interface SummaryChoice {
+  at: string;
+  about: 'today' | 'tomorrow';
+}
+
+/** A reminder this many minutes before an event starts, for the calendars named (source ids). */
+export interface ReminderChoice {
+  minutes: number;
+  calendarIds: string[];
+}
+
 /** Where notifications for this phone go: one of Apple's two services, or Google's for an Android phone. */
 export interface PushAddress {
   token: string;
@@ -82,6 +94,9 @@ export interface PhoneEntry {
   lastSeenAt: number;
   choices: PhoneChoices;
   quiet: QuietTime | null;
+  /** Null until the person asks for one. A phone in kid view is sent neither, whatever it asked for before. */
+  summary: SummaryChoice | null;
+  reminders: ReminderChoice | null;
   push: PushAddress | null;
   /** A grown-up's phone, or one in kid view and for whom. */
   view: PhoneView;
@@ -335,6 +350,10 @@ function cleanPhone(value: unknown): PhoneEntry | null {
       timers: phone.choices?.timers === true,
     },
     quiet: phone.quiet && isText(phone.quiet.from) && isText(phone.quiet.to) ? { from: phone.quiet.from, to: phone.quiet.to } : null,
+    summary: phone.summary && isText(phone.summary.at) ? { at: phone.summary.at, about: phone.summary.about === 'tomorrow' ? 'tomorrow' : 'today' } : null,
+    reminders: phone.reminders && Number.isSafeInteger(phone.reminders.minutes) && Array.isArray(phone.reminders.calendarIds)
+      ? { minutes: phone.reminders.minutes, calendarIds: phone.reminders.calendarIds.filter(isText) }
+      : null,
     push: phone.push && isText(phone.push.token)
       ? { token: phone.push.token, environment: phone.push.environment === 'sandbox' || phone.push.environment === 'android' ? phone.push.environment : 'production', ...(phone.push.widgets === true ? { widgets: true as const } : {}) }
       : null,

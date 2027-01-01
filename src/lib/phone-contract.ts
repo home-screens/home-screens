@@ -20,6 +20,8 @@ import { INSTALL_ID, MAX_PHONES, PHONE_BEARER } from './phone-keys';
 import { GONE_PHONE_LIFE_MS, HUB_ID, MAX_GONE_PHONES } from './phone-keys-file';
 import { NEWS_TAB, NEWS_TABS, TIMER_NEWS_TTL_SECONDS } from './phone-news';
 import { CLIENT_ID } from './phone-once';
+import { BEFORE_QUIET_MINUTES, MAX_REMINDERS_A_DAY, MAX_REMINDER_CALENDARS, MAX_SUMMARY_EARLY_MINUTES, REMINDER_LATE_MS, REMINDER_MINUTES, SUMMARY_LATE_MS } from './phone-schedule';
+import { MAX_SUMMARY_EVENTS, SCHEDULE_TABS } from './phone-schedule-words';
 import { GONE_USE, HOME_PROOF_USE, PROOF_NONCE, PROOF_USE, goneAnswer, goneKeyOf, proofForPhone } from './phone-proof';
 import { PHONE_REFUSALS } from './phone-refusals';
 import { ANDROID_PUSH_TOKEN, MAX_PHONE_NAME, PUSH_TOKEN } from './phone-settings';
@@ -105,6 +107,28 @@ export function phoneContract(sealVectors: unknown) {
       tabs: NEWS_TABS,
       tabPattern: NEWS_TAB.source,
       timerTtlSeconds: TIMER_NEWS_TTL_SECONDS,
+      /**
+       * The two a phone asks for at a time of its own, in `summary` and `reminders` of /api/phone/me: kinds `summary`
+       * and `event`. Sent to a grown-up's phone only. `tomorrow` opens Today on its other day.
+       */
+      scheduleTabs: SCHEDULE_TABS,
+      summary: {
+        about: ['today', 'tomorrow'],
+        /** A hub sends up to this many minutes early, the same every day, so that not every hub sends on the hour. */
+        earlyMinutesAtMost: MAX_SUMMARY_EARLY_MINUTES,
+        /** Missed at its time, it is still sent this long after, and then not at all. */
+        lateMinutesAtMost: SUMMARY_LATE_MS / 60_000,
+        eventsListed: MAX_SUMMARY_EVENTS,
+        quiet: 'Quiet time does not hold a summary back: its time was picked on purpose.',
+      },
+      reminders: {
+        minutes: [...REMINDER_MINUTES],
+        calendarsAtMost: MAX_REMINDER_CALENDARS,
+        aDayAtMost: MAX_REMINDERS_A_DAY,
+        lateMinutesAtMost: REMINDER_LATE_MS / 60_000,
+        /** `startsAt` in the message is when the event begins, in milliseconds. From then on a reminder is old news and is not shown. */
+        quiet: `A reminder that would fall in the phone's quiet time is sent ${BEFORE_QUIET_MINUTES} minutes before the quiet starts, and says the day and the time in its title.`,
+      },
     },
     /** What the hub asks of the remote access service on the phones' behalf. */
     service: {

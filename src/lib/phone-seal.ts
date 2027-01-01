@@ -11,12 +11,14 @@ export interface PhoneMessage {
   v: 1;
   id: string;
   /** `today` has no words and is never shown: the phone's widgets ask again when it comes. */
-  kind: 'reward' | 'allDone' | 'note' | 'timer' | 'today';
+  kind: 'reward' | 'allDone' | 'note' | 'timer' | 'today' | 'summary' | 'event';
   title: string;
   body: string;
   /** The tab of `/remote` a tap opens. */
   tab: string;
   requestId?: string;
+  /** `event` only: when it starts. A reminder is old news from then on, and the phone drops it. */
+  startsAt?: number;
   sentAt: number;
 }
 

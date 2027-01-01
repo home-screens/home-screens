@@ -68,6 +68,15 @@ test('Tomorrow shows its own to-dos and leaves chores out', async ({ page }) => 
   await expect(page.getByTestId('today-chores')).toHaveCount(0);
 });
 
+test('the address an evening summary opens shows Today on Tomorrow', async ({ page }) => {
+  await page.goto('/remote?tab=tomorrow');
+  await expect(page.getByTestId('today-tab')).toBeVisible();
+  await expect(page.getByTestId('today-due-item')).toHaveText(/Show and tell/);
+  await expect(page.getByTestId('today-due-item')).toHaveCount(1);
+  // Today is the bare address, whichever of its days is showing.
+  await expect(page).toHaveURL(/\/remote$/);
+});
+
 test('More holds the other tabs and says what is going on in them, and the button at the top opens Control', async ({ page }) => {
   await page.goto('/remote');
   await page.getByRole('button', { name: 'More', exact: true }).click();

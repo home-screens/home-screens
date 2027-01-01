@@ -270,6 +270,7 @@ describe('what a key opens', () => {
     const { key, id } = await addPhone();
     expect(await (await getMe(key)).json()).toEqual({
       id, name: 'Test iPhone', memberId: null, quiet: null, view: { kind: 'grownUp' },
+      summary: null, reminders: null, calendars: [],
       people: [{ id: 'm1', name: 'Dana', emoji: '⚽' }, { id: 'm2', name: 'Noah', emoji: null }],
       choices: { rewards: false, allDone: false, notes: false, timers: false },
       push: { on: false, can: false },

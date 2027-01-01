@@ -1188,7 +1188,52 @@
     "note": "Neue Notiz",
     "noteFrom": "Neue Notiz von {name}",
     "drawing": "Eine Zeichnung",
-    "timerWaiting": "Wartet auf einen Tipp"
+    "timerWaiting": "Wartet auf einen Tipp",
+    "summaryToday": {
+      "one": "Heute: 1 Termin",
+      "other": "Heute: {count} Termine"
+    },
+    "summaryTomorrow": {
+      "one": "Morgen: 1 Termin",
+      "other": "Morgen: {count} Termine"
+    },
+    "summaryTodayMaybe": {
+      "one": "Heute: 1 Termin, vielleicht mehr",
+      "other": "Heute: {count} Termine, vielleicht mehr"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "Morgen: 1 Termin, vielleicht mehr",
+      "other": "Morgen: {count} Termine, vielleicht mehr"
+    },
+    "summaryNothingToday": "Heute steht nichts im Kalender",
+    "summaryNothingTomorrow": "Morgen steht nichts im Kalender",
+    "summaryJustToday": "Heute",
+    "summaryJustTomorrow": "Morgen",
+    "summaryAllDay": "Ganztägig: {title}",
+    "summaryMore": {
+      "one": "und 1 weiterer",
+      "other": "und {count} weitere"
+    },
+    "summaryUnread": "Der Kalender konnte nicht gelesen werden",
+    "summaryUnreadNamed": "Nicht lesbar: {names}",
+    "summaryDinner": "Abendessen: {name}",
+    "summaryChores": "Aufgaben: {people}",
+    "summaryDue": "Fällig: {items}",
+    "summaryDueMore": {
+      "one": "Fällig: {items} und 1 weiteres",
+      "other": "Fällig: {items} und {count} weitere"
+    },
+    "eventInMinutes": {
+      "one": "{title} in 1 Minute",
+      "other": "{title} in {count} Minuten"
+    },
+    "eventInHours": {
+      "one": "{title} in 1 Stunde",
+      "other": "{title} in {count} Stunden"
+    },
+    "eventToday": "Heute um {time}: {title}",
+    "eventTomorrow": "Morgen um {time}: {title}",
+    "eventQuiet": "Du hörst es jetzt wegen deiner Ruhezeit."
   },
   "hubName": {
     "label": "Name des Hubs",

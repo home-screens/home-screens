@@ -214,7 +214,36 @@
       "timer": "timers"
     },
     "tabPattern": "^[a-z]{1,20}$",
-    "timerTtlSeconds": 300
+    "timerTtlSeconds": 300,
+    "scheduleTabs": {
+      "summaryToday": "today",
+      "summaryTomorrow": "tomorrow",
+      "event": "calendar"
+    },
+    "summary": {
+      "about": [
+        "today",
+        "tomorrow"
+      ],
+      "earlyMinutesAtMost": 4,
+      "lateMinutesAtMost": 120,
+      "eventsListed": 6,
+      "quiet": "Quiet time does not hold a summary back: its time was picked on purpose."
+    },
+    "reminders": {
+      "minutes": [
+        10,
+        15,
+        30,
+        45,
+        60,
+        120
+      ],
+      "calendarsAtMost": 100,
+      "aDayAtMost": 30,
+      "lateMinutesAtMost": 5,
+      "quiet": "A reminder that would fall in the phone's quiet time is sent 5 minutes before the quiet starts, and says the day and the time in its title."
+    }
   },
   "service": {
     "pushMessagesPerCall": 20,

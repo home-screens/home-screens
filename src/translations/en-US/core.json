@@ -1188,7 +1188,52 @@
     "note": "New note",
     "noteFrom": "New note from {name}",
     "drawing": "A drawing",
-    "timerWaiting": "Waiting for a tap"
+    "timerWaiting": "Waiting for a tap",
+    "summaryToday": {
+      "one": "Today: 1 event",
+      "other": "Today: {count} events"
+    },
+    "summaryTomorrow": {
+      "one": "Tomorrow: 1 event",
+      "other": "Tomorrow: {count} events"
+    },
+    "summaryTodayMaybe": {
+      "one": "Today: 1 event, maybe more",
+      "other": "Today: {count} events, maybe more"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "Tomorrow: 1 event, maybe more",
+      "other": "Tomorrow: {count} events, maybe more"
+    },
+    "summaryNothingToday": "Nothing on the calendar today",
+    "summaryNothingTomorrow": "Nothing on the calendar tomorrow",
+    "summaryJustToday": "Today",
+    "summaryJustTomorrow": "Tomorrow",
+    "summaryAllDay": "All day: {title}",
+    "summaryMore": {
+      "one": "and 1 more",
+      "other": "and {count} more"
+    },
+    "summaryUnread": "Could not read the calendar",
+    "summaryUnreadNamed": "Could not read: {names}",
+    "summaryDinner": "Dinner: {name}",
+    "summaryChores": "Chores: {people}",
+    "summaryDue": "Due: {items}",
+    "summaryDueMore": {
+      "one": "Due: {items} and 1 more",
+      "other": "Due: {items} and {count} more"
+    },
+    "eventInMinutes": {
+      "one": "{title} in 1 minute",
+      "other": "{title} in {count} minutes"
+    },
+    "eventInHours": {
+      "one": "{title} in 1 hour",
+      "other": "{title} in {count} hours"
+    },
+    "eventToday": "Today at {time}: {title}",
+    "eventTomorrow": "Tomorrow at {time}: {title}",
+    "eventQuiet": "You hear it now because of your quiet time."
   },
   "hubName": {
     "label": "Hub name",

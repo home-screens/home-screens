@@ -105,6 +105,12 @@ export async function readCalendarsForPhones(): Promise<Pick<CalendarPayload, 'e
   return inTime(read(), () => calendarReads.cache.getStale(key) ?? tooSlow());
 }
 
+/** What the calendars last answered, when the hub still has it. Asks nothing of them. */
+export async function calendarsLastRead(): Promise<Pick<CalendarPayload, 'events' | 'sourceStatus'> | null> {
+  const key = calendarCacheKey(await prepareCalendarRead());
+  return calendarReads.held(key) ?? calendarReads.cache.getStale(key);
+}
+
 async function readEvents(): Promise<readonly CalendarEvent[]> {
   const calendars = await readCalendarsForPhones();
   // No calendars at all is a household with nothing on, not one we cannot read.

@@ -1278,7 +1278,68 @@
     "note": "Nowa notatka",
     "noteFrom": "Nowa notatka od: {name}",
     "drawing": "Rysunek",
-    "timerWaiting": "Czeka na dotknięcie"
+    "timerWaiting": "Czeka na dotknięcie",
+    "summaryToday": {
+      "one": "Dzisiaj: 1 wydarzenie",
+      "few": "Dzisiaj: {count} wydarzenia",
+      "many": "Dzisiaj: {count} wydarzeń",
+      "other": "Dzisiaj: {count} wydarzenia"
+    },
+    "summaryTomorrow": {
+      "one": "Jutro: 1 wydarzenie",
+      "few": "Jutro: {count} wydarzenia",
+      "many": "Jutro: {count} wydarzeń",
+      "other": "Jutro: {count} wydarzenia"
+    },
+    "summaryTodayMaybe": {
+      "one": "Dzisiaj: 1 wydarzenie, może więcej",
+      "few": "Dzisiaj: {count} wydarzenia, może więcej",
+      "many": "Dzisiaj: {count} wydarzeń, może więcej",
+      "other": "Dzisiaj: {count} wydarzenia, może więcej"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "Jutro: 1 wydarzenie, może więcej",
+      "few": "Jutro: {count} wydarzenia, może więcej",
+      "many": "Jutro: {count} wydarzeń, może więcej",
+      "other": "Jutro: {count} wydarzenia, może więcej"
+    },
+    "summaryNothingToday": "Dzisiaj nic w kalendarzu",
+    "summaryNothingTomorrow": "Jutro nic w kalendarzu",
+    "summaryJustToday": "Dzisiaj",
+    "summaryJustTomorrow": "Jutro",
+    "summaryAllDay": "Cały dzień: {title}",
+    "summaryMore": {
+      "one": "i jeszcze 1",
+      "few": "i jeszcze {count}",
+      "many": "i jeszcze {count}",
+      "other": "i jeszcze {count}"
+    },
+    "summaryUnread": "Nie udało się odczytać kalendarza",
+    "summaryUnreadNamed": "Nie udało się odczytać: {names}",
+    "summaryDinner": "Kolacja: {name}",
+    "summaryChores": "Obowiązki: {people}",
+    "summaryDue": "Do zrobienia: {items}",
+    "summaryDueMore": {
+      "one": "Do zrobienia: {items} i jeszcze 1",
+      "few": "Do zrobienia: {items} i jeszcze {count}",
+      "many": "Do zrobienia: {items} i jeszcze {count}",
+      "other": "Do zrobienia: {items} i jeszcze {count}"
+    },
+    "eventInMinutes": {
+      "one": "{title} za 1 minutę",
+      "few": "{title} za {count} minuty",
+      "many": "{title} za {count} minut",
+      "other": "{title} za {count} minuty"
+    },
+    "eventInHours": {
+      "one": "{title} za 1 godzinę",
+      "few": "{title} za {count} godziny",
+      "many": "{title} za {count} godzin",
+      "other": "{title} za {count} godziny"
+    },
+    "eventToday": "Dzisiaj o {time}: {title}",
+    "eventTomorrow": "Jutro o {time}: {title}",
+    "eventQuiet": "Dostajesz to teraz z powodu czasu ciszy."
   },
   "hubName": {
     "label": "Nazwa huba",

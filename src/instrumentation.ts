@@ -71,6 +71,9 @@ export async function register(): Promise<void> {
     // And when something on the phones' widgets changes.
     const { startPhoneWidgets } = await import('./lib/phone-widgets');
     startPhoneWidgets();
+    // And the clock for the daily summary and the event reminders.
+    const { startPhoneSchedule } = await import('./lib/phone-schedule-watch');
+    startPhoneSchedule();
     // Installs updates at the owner's chosen time when that is switched on.
     // Does nothing outside a production server or with HS_DISABLE_AUTO_UPDATE=1.
     const { startAutoUpdateScheduler } = await import('./lib/auto-update-scheduler');

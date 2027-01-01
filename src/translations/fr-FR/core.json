@@ -1188,7 +1188,52 @@
     "note": "Nouvelle note",
     "noteFrom": "Nouvelle note de {name}",
     "drawing": "Un dessin",
-    "timerWaiting": "En attente d'un appui"
+    "timerWaiting": "En attente d'un appui",
+    "summaryToday": {
+      "one": "Aujourd'hui : {count} événement",
+      "other": "Aujourd'hui : {count} événements"
+    },
+    "summaryTomorrow": {
+      "one": "Demain : {count} événement",
+      "other": "Demain : {count} événements"
+    },
+    "summaryTodayMaybe": {
+      "one": "Aujourd'hui : {count} événement, peut-être plus",
+      "other": "Aujourd'hui : {count} événements, peut-être plus"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "Demain : {count} événement, peut-être plus",
+      "other": "Demain : {count} événements, peut-être plus"
+    },
+    "summaryNothingToday": "Rien au calendrier aujourd'hui",
+    "summaryNothingTomorrow": "Rien au calendrier demain",
+    "summaryJustToday": "Aujourd'hui",
+    "summaryJustTomorrow": "Demain",
+    "summaryAllDay": "Toute la journée : {title}",
+    "summaryMore": {
+      "one": "et {count} autre",
+      "other": "et {count} autres"
+    },
+    "summaryUnread": "Impossible de lire le calendrier",
+    "summaryUnreadNamed": "Impossible de lire : {names}",
+    "summaryDinner": "Dîner : {name}",
+    "summaryChores": "Tâches : {people}",
+    "summaryDue": "À faire : {items}",
+    "summaryDueMore": {
+      "one": "À faire : {items} et {count} autre",
+      "other": "À faire : {items} et {count} autres"
+    },
+    "eventInMinutes": {
+      "one": "{title} dans {count} minute",
+      "other": "{title} dans {count} minutes"
+    },
+    "eventInHours": {
+      "one": "{title} dans {count} heure",
+      "other": "{title} dans {count} heures"
+    },
+    "eventToday": "Aujourd'hui à {time} : {title}",
+    "eventTomorrow": "Demain à {time} : {title}",
+    "eventQuiet": "Vous le recevez maintenant à cause de votre période de silence."
   },
   "hubName": {
     "label": "Nom du hub",

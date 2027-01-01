@@ -48,6 +48,7 @@ test.beforeAll(async ({ playwright }) => {
     'family.json': { members: [{ id: 'mia', name: 'Mia', emoji: '🦊', color: '#f59e0b', createdAt: at, updatedAt: at }], migrated: true },
     'chores.json': { chores: [{ id: 'dishes', name: 'Dishes', emoji: '🍽️', points: 1, frequency: 'daily', daysOfWeek: [0, 1, 2, 3, 4, 5, 6], timeOfDay: 'anytime', assigneeIds: ['mia'], rotation: 'fixed', createdAt: at }] },
     'rewards.json': { rewards: [{ id: 'trip', name: 'Ice cream trip', cost: 25, emoji: '🍦', description: '', memberIds: [], enabled: true }], balances: { mia: 31 }, redemptions: [], askFirst: true },
+    'todos.json': { migratedFromConfig: true, lists: [{ id: 'school', name: 'School', slug: 'school', repeat: 'never', createdAt: at, updatedAt: at, items: [{ id: 'books', text: 'Library books', completed: false, createdAt: at, dueDate: '2026-01-02' }] }] },
     'remote-access.json': { linking: null, linked: { hubKey: STAND_IN_HUB_KEY, label: 'Home', linkedAt: 1 }, ended: null, access: null },
   }, { HS_REMOTE_ACCESS: '1', HS_REMOTE_SERVICE_URL: service.url, HS_REMOTE_HELPER_PATH: 'none' });
   api = await playwright.request.newContext({ baseURL: server.baseURL, extraHTTPHeaders: { origin: server.baseURL } });
@@ -117,4 +118,28 @@ test('a phone the app is gone from is not sent to again', async () => {
   await note('Two');
   await new Promise((resolve) => setTimeout(resolve, 1000));
   expect(service.pushes).toHaveLength(before);
+});
+
+test('a daily summary arrives once at the time a phone picked, also across a restart', async () => {
+  test.setTimeout(150_000);
+  const headers = { authorization: `Bearer ${sam.key}` };
+  // The household's clock, as the hub reads it.
+  const { timeZone } = await (await api.get('/api/today', { headers: { cookie: sam.cookie } })).json() as { timeZone: string };
+  const now = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  const saved = await api.put('/api/phone/me', { headers, data: { summary: { at: now, about: 'today' }, reminders: { minutes: 45, calendarIds: ['no-such-calendar'] } } });
+  expect(saved.status()).toBe(200);
+  expect(await saved.json()).toMatchObject({ summary: { at: now, about: 'today' }, reminders: { minutes: 45, calendarIds: [] }, calendars: [] });
+
+  // The hub looks once a minute.
+  const summaries = () => heard(sam).filter(({ kind }) => kind === 'summary');
+  await expect.poll(() => summaries().length, { timeout: 90_000 }).toBe(1);
+  expect(summaries()[0]).toMatchObject({ title: 'Nothing on the calendar today', body: 'Due: Library books', tab: 'today' });
+  const sent = service.pushes.findLast(({ token }) => token === sam.token)!;
+  expect(sent).toMatchObject({ ttlSeconds: 4 * 60 * 60 });
+  expect(sent).not.toHaveProperty('urgent');
+
+  // A minute later the hub looks again, and a restart forgets nothing.
+  await server.restart();
+  await new Promise((resolve) => setTimeout(resolve, 65_000));
+  expect(summaries()).toHaveLength(1);
 });

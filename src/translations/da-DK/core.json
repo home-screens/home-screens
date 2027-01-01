@@ -1188,7 +1188,52 @@
     "note": "Ny note",
     "noteFrom": "Ny note fra {name}",
     "drawing": "En tegning",
-    "timerWaiting": "Venter på et tryk"
+    "timerWaiting": "Venter på et tryk",
+    "summaryToday": {
+      "one": "I dag: 1 begivenhed",
+      "other": "I dag: {count} begivenheder"
+    },
+    "summaryTomorrow": {
+      "one": "I morgen: 1 begivenhed",
+      "other": "I morgen: {count} begivenheder"
+    },
+    "summaryTodayMaybe": {
+      "one": "I dag: 1 begivenhed, måske flere",
+      "other": "I dag: {count} begivenheder, måske flere"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "I morgen: 1 begivenhed, måske flere",
+      "other": "I morgen: {count} begivenheder, måske flere"
+    },
+    "summaryNothingToday": "Intet i kalenderen i dag",
+    "summaryNothingTomorrow": "Intet i kalenderen i morgen",
+    "summaryJustToday": "I dag",
+    "summaryJustTomorrow": "I morgen",
+    "summaryAllDay": "Hele dagen: {title}",
+    "summaryMore": {
+      "one": "og 1 mere",
+      "other": "og {count} mere"
+    },
+    "summaryUnread": "Kalenderen kunne ikke læses",
+    "summaryUnreadNamed": "Kunne ikke læses: {names}",
+    "summaryDinner": "Aftensmad: {name}",
+    "summaryChores": "Pligter: {people}",
+    "summaryDue": "Skal gøres: {items}",
+    "summaryDueMore": {
+      "one": "Skal gøres: {items} og 1 mere",
+      "other": "Skal gøres: {items} og {count} mere"
+    },
+    "eventInMinutes": {
+      "one": "{title} om 1 minut",
+      "other": "{title} om {count} minutter"
+    },
+    "eventInHours": {
+      "one": "{title} om 1 time",
+      "other": "{title} om {count} timer"
+    },
+    "eventToday": "I dag kl. {time}: {title}",
+    "eventTomorrow": "I morgen kl. {time}: {title}",
+    "eventQuiet": "Du får den nu på grund af din stilletid."
   },
   "hubName": {
     "label": "Hubbens navn",

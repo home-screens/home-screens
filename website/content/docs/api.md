@@ -1578,7 +1578,15 @@ The cookie opens `/remote`, `/chores` and exactly what those pages ask for. Anyt
 
 ### GET, PUT, DELETE /api/phone/me
 
-What the phone says about itself: `{ "id", "name", "memberId", "people": [{ "id", "name", "emoji" }], "choices": { "rewards", "allDone", "notes", "timers" }, "quiet": { "from": "21:00", "to": "07:00" }, "view": { "kind": "grownUp" } }`. `quiet` is `null` when it is off. In kid view `people` holds only whom the phone is for, and `PUT` takes only `quiet` and the `allDone` and `timers` choices. `PUT` takes any of `name`, `memberId`, `choices` and `quiet`, and leaves out what you leave out. `DELETE` signs the phone out.
+What the phone says about itself: `{ "id", "name", "memberId", "people": [{ "id", "name", "emoji" }], "choices": { "rewards", "allDone", "notes", "timers" }, "quiet": { "from": "21:00", "to": "07:00" }, "view": { "kind": "grownUp" } }`. `quiet` is `null` when it is off. In kid view `people` holds only whom the phone is for, and `PUT` takes only `quiet` and the `allDone` and `timers` choices. `PUT` takes any of `name`, `memberId`, `choices`, `quiet`, `summary` and `reminders`, and leaves out what you leave out. `DELETE` signs the phone out.
+
+A grown-up's phone is also answered `summary`, `reminders` and `calendars`:
+
+- `summary` is `{ "at": "07:00", "about": "today" | "tomorrow" }`, or `null` when the daily summary is off. `at` is in the household's time.
+- `reminders` is `{ "minutes": 45, "calendarIds": ["<id>"] }`, or `null` when event reminders are off. `minutes` is one of 10, 15, 30, 45, 60 and 120. A calendar that is gone is left out when it is saved, not refused.
+- `calendars` is the household's calendars to pick from: `[{ "id", "name", "color", "suggested" }]`. `suggested` is `true` for a calendar added with a link, which the app ticks until the person says otherwise. A calendar's address is never answered.
+
+A phone in kid view is answered none of the three and may set neither.
 
 ### PUT /api/phone/view
 
@@ -1591,6 +1599,13 @@ In kid view the key works only here and on `me`, `push`, `today` and `session`. 
 Where notifications for this phone go. **Body:** `{ "token": "<text>", "environment": "sandbox" | "production" | "android", "widgets": true }`. `widgets` can be left out. For an iPhone, `environment` is which of Apple's two services the token belongs to, and the token is hex. For an Android phone it is `android`, and the token is the one Firebase Cloud Messaging gives the app: 20 to 4,096 letters, digits, `_`, `-` and `:`, kept exactly as it came. The token is stored and never answered.
 
 With an address stored and a choice switched on, the hub tells the phone when somebody asks for a reward (`rewards`), when the last chore of the day is done (`allDone`, once a day), when there is a new note (`notes`), and when a timer is over or a step waits for a tap (`timers`). It never tells the phone that made the change, and in the `quiet` hours, which are in the household's time, only timers come through. Each message is locked on the hub for that one phone.
+
+A grown-up's phone that asked for them is also sent two messages at times of its own:
+
+- **The daily summary** (kind `summary`), once a day at `summary.at`: the day's events, then birthdays, dinner, the chores left and the to-dos that are due. It lists six events and counts the rest. A calendar that did not answer is named. Nothing is sent for a day with nothing at all on it. A hub sends up to four minutes early, the same every day. A summary that could not be sent at its time is sent up to two hours late, and then not at all. Quiet hours do not hold it back. A tap opens Today, on Tomorrow for a summary about tomorrow (`tab` is `tomorrow`).
+- **Event reminders** (kind `event`), `reminders.minutes` before an event on one of `reminders.calendarIds` starts. Events that last all day, birthdays and holidays are in the summary only. The message carries `startsAt`, and is not worth showing once the event has begun. A reminder that would fall in the quiet hours comes five minutes before they start, and says the day and the time. A reminder is sent at most five minutes late, each event once, and at most 30 a day to one phone.
+
+The hub reads no calendar for these beyond what its walls read already, except while no wall is reading: then once an hour for reminders, and once for a summary.
 
 An Android phone sends `"widgets": true` when its widgets show this home. Once it has, the hub sends it a locked message of the kind `today`, with no words in it, a few seconds after something on them changes: chores, events, dinner or shopping. The app shows nothing and asks for `GET /api/phone/today` again. These go out at most once a minute, and after 20 in a day at most every 20 minutes. A change made in the calendar itself is noticed when a wall next reads the calendars.
 

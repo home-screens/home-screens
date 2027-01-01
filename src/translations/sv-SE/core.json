@@ -1188,7 +1188,52 @@
     "note": "Ny lapp",
     "noteFrom": "Ny lapp från {name}",
     "drawing": "En teckning",
-    "timerWaiting": "Väntar på ett tryck"
+    "timerWaiting": "Väntar på ett tryck",
+    "summaryToday": {
+      "one": "I dag: 1 händelse",
+      "other": "I dag: {count} händelser"
+    },
+    "summaryTomorrow": {
+      "one": "I morgon: 1 händelse",
+      "other": "I morgon: {count} händelser"
+    },
+    "summaryTodayMaybe": {
+      "one": "I dag: 1 händelse, kanske fler",
+      "other": "I dag: {count} händelser, kanske fler"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "I morgon: 1 händelse, kanske fler",
+      "other": "I morgon: {count} händelser, kanske fler"
+    },
+    "summaryNothingToday": "Inget i kalendern i dag",
+    "summaryNothingTomorrow": "Inget i kalendern i morgon",
+    "summaryJustToday": "I dag",
+    "summaryJustTomorrow": "I morgon",
+    "summaryAllDay": "Hela dagen: {title}",
+    "summaryMore": {
+      "one": "och 1 till",
+      "other": "och {count} till"
+    },
+    "summaryUnread": "Kalendern kunde inte läsas",
+    "summaryUnreadNamed": "Kunde inte läsas: {names}",
+    "summaryDinner": "Middag: {name}",
+    "summaryChores": "Sysslor: {people}",
+    "summaryDue": "Ska göras: {items}",
+    "summaryDueMore": {
+      "one": "Ska göras: {items} och 1 till",
+      "other": "Ska göras: {items} och {count} till"
+    },
+    "eventInMinutes": {
+      "one": "{title} om 1 minut",
+      "other": "{title} om {count} minuter"
+    },
+    "eventInHours": {
+      "one": "{title} om 1 timme",
+      "other": "{title} om {count} timmar"
+    },
+    "eventToday": "I dag kl. {time}: {title}",
+    "eventTomorrow": "I morgon kl. {time}: {title}",
+    "eventQuiet": "Du får den nu på grund av din tysta tid."
   },
   "hubName": {
     "label": "Hubbens namn",

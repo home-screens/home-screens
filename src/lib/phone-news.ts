@@ -32,7 +32,7 @@ export function phonesListening(phones: readonly PhoneEntry[], kind: PhoneNews['
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
 /** Whether `minuteOfDay` is in the quiet hours. From 21:00 to 07:00 runs over midnight; at 07:00 it is over. */
-function isQuiet(quiet: QuietTime | null, minuteOfDay: number): boolean {
+export function isQuiet(quiet: QuietTime | null, minuteOfDay: number): boolean {
   if (!quiet) return false;
   const [from, to] = [minutes(quiet.from), minutes(quiet.to)];
   return from < to ? minuteOfDay >= from && minuteOfDay < to : minuteOfDay >= from || minuteOfDay < to;

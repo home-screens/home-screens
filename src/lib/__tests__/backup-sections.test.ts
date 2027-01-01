@@ -15,6 +15,7 @@ const NOT_IN_A_BACKUP: Record<string, string> = {
   'data/display-walls.json': 'which browsers this hub has let in as walls. It belongs to this hub and those browsers: on the same hub a restore leaves it alone, and on a rebuilt hub the restore that brings back the password starts the changeover window, so the same walls are let back in with no click',
   'data/phone-keys.json': "the phones signed in to this hub, with a hash of each one's key. A restore never brings one back, and one that changes the password signs them all out",
   'data/phone-news.json': 'the last day the signed-in phones were told that all chores are done, bookkeeping of the hub that told them',
+  'data/phone-schedule.json': 'which daily summaries and event reminders the signed-in phones were already sent in the last two days, bookkeeping of the hub that sent them',
   'data/remote-access.json': "this hub's link to the remote access service. The key in it names this one hub, so a restored or rebuilt hub links again and a backup never carries a key somebody else could use",
   'data/remote-access-offer.json': "a grown-up's yes to offering remote access on this hub. A rebuilt hub links again, so it is asked again by the same link",
   'data/grown-up-code.json': 'the grown-up code, kept with this hub like the password, so a restore keeps the code the household set here',

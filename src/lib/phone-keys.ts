@@ -404,6 +404,8 @@ export async function createPhone({ name, platform, mark, signIn = null, known =
     lastSeenAt: now,
     choices: { rewards: false, allDone: false, notes: false, timers: false },
     quiet: null,
+    summary: null,
+    reminders: null,
     push: null,
     view: kidBefore ?? { kind: 'grownUp' },
     viewChanges: 0,
@@ -660,7 +662,7 @@ export async function removeAllPhones(): Promise<void> {
   await save().catch((error) => log.error('the signed-out phones could not be cleared from the file', error));
 }
 
-export type PhoneChange = Partial<Pick<PhoneEntry, 'name' | 'memberId' | 'choices' | 'quiet' | 'push'>>;
+export type PhoneChange = Partial<Pick<PhoneEntry, 'name' | 'memberId' | 'choices' | 'quiet' | 'summary' | 'reminders' | 'push'>>;
 
 /** Change what a phone says about itself. Null when it was removed in the meantime. */
 export async function changePhone(id: string, mark: string | null, change: PhoneChange): Promise<PhoneEntry | null> {

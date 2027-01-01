@@ -58,7 +58,7 @@ function collapseId(news: PhoneNews, id: string): string {
   return /^[\w-]{1,64}$/.test(about) ? about : id;
 }
 
-function sealed(phone: PhoneEntry, text: string, kind: PhoneMessage['kind'], id: string): PushMessage[] {
+function sealed(phone: PhoneEntry, text: string, kind: PhoneNews['kind'] | 'today', id: string): PushMessage[] {
   if (!phone.push) return [];
   // Somebody is waiting for these two, and a later one can take an earlier one's place. The others may wait until the phone is awake.
   const ttlSeconds = newsTtlSeconds(kind);
@@ -122,6 +122,41 @@ export async function deliverToday(phones: readonly PhoneEntry[], now = new Date
   const id = randomUUID();
   const text = messageText({ v: 1, id, kind: 'today', title: '', body: '', tab: '', sentAt: now.getTime() });
   await send(phones.flatMap((phone) => sealed(phone, text, 'today', id)), hub);
+}
+
+/** Whether anything could be sent right now: the hub has a service, and it did not just say "not now". */
+export const canDeliver = async (): Promise<boolean> => (await openService()) !== null;
+
+/**
+ * One message for one phone, at a time the phone picked: its summary or a
+ * reminder (`phone-schedule-watch.ts`). Answers whether it was handed over,
+ * for this phone alone, so one that failed can be tried again without the
+ * others hearing theirs twice.
+ */
+export async function deliverToOne(
+  phone: PhoneEntry,
+  words: Pick<PhoneMessage, 'kind' | 'title' | 'body' | 'tab' | 'startsAt'>,
+  how: { urgent: boolean; ttlSeconds: number },
+  now = new Date(),
+): Promise<boolean> {
+  const hub = await openService();
+  if (!hub || !phone.push) return false;
+  const id = randomUUID();
+  const text = messageText({ v: 1, id, ...words, sentAt: now.getTime() });
+  try {
+    return await send([{
+      token: phone.push.token,
+      environment: phone.push.environment,
+      sealed: sealForPhone({ id: phone.id, sealKey: sealKeyInUse(phone) }, text),
+      // Nothing takes the place of one of these, and Google keeps only four with different ones (see `sealed`).
+      ...(phone.push.environment === 'android' ? {} : { collapseId: id }),
+      ...(how.urgent ? { urgent: true as const } : {}),
+      ttlSeconds: how.ttlSeconds,
+    }], hub);
+  } catch (error) {
+    log.error(`could not lock a notification for the phone ${phone.id}`, error);
+    return false;
+  }
 }
 
 /** Tell every phone that should hear it. `request` is what caused it, so the phone behind it is left out. */

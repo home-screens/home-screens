@@ -1,7 +1,8 @@
 /**
  * Word that something was saved or read which may change what a phone's
  * widgets show. Whoever saves or reads calls this and knows nothing of phones;
- * `phone-widgets.ts` listens and finds out whether anything really changed.
+ * `phone-widgets.ts` listens and finds out whether anything really changed,
+ * and `phone-schedule-watch.ts` keeps the calendars for its reminders.
  *
  * No imports, because the file writer itself calls it. On `globalThis`,
  * because the boot hook and each route are bundled apart.
@@ -21,17 +22,19 @@ export interface CalendarsRead {
 
 type Listener = (calendars?: CalendarsRead) => void;
 
-const key = Symbol.for('home-screens.today-changes.v1');
-const globals = globalThis as typeof globalThis & { [key]?: { listener: Listener | null } };
-const state = globals[key] ??= { listener: null };
+const key = Symbol.for('home-screens.today-changes.v2');
+const globals = globalThis as typeof globalThis & { [key]?: { listeners: Set<Listener> } };
+const state = globals[key] ??= { listeners: new Set() };
 
-export function onTodayChange(listener: Listener | null): void {
-  state.listener = listener;
+/** Listen from here on. What comes back stops it. */
+export function onTodayChange(listener: Listener): () => void {
+  state.listeners.add(listener);
+  return () => void state.listeners.delete(listener);
 }
 
 /** Something on a phone's widgets may be different now. Returns at once. */
 export function todayMayHaveChanged(calendars?: CalendarsRead): void {
-  state.listener?.(calendars);
+  for (const listener of state.listeners) listener(calendars);
 }
 
 /** The files that today's chores, dinner and shopping come from. */

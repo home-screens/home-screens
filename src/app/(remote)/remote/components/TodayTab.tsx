@@ -43,14 +43,14 @@ const LINK: CSSProperties = { border: 'none', background: 'none', padding: 0, co
  * calendar that could not be read is named, so "nothing on" is never said
  * about a calendar nobody could see.
  */
-export default function TodayTab({ onOpenTab }: { onOpenTab: (tab: string) => void }) {
+export default function TodayTab({ onOpenTab, firstDay = 'today' }: { onOpenTab: (tab: string) => void; firstDay?: OverviewDay }) {
   const t = useTranslate('remote');
   const locale = useFormattingLocale();
   const today = useHouseholdToday();
   const timezone = useHouseholdTimezone();
   const timeFormat = useHouseholdClockFormat();
   const clock = (at: number) => formatTimeOfDay(new Date(at), { timeFormat, locale, timezone });
-  const [day, setDay] = useState<OverviewDay>('today');
+  const [day, setDay] = useState<OverviewDay>(firstDay);
   const { data, failed, reload } = useDayOverview(day);
   const date = data?.date ?? addIsoDays(today, day === 'tomorrow' ? 1 : 0);
   const missing = new Set(data?.missing ?? []);

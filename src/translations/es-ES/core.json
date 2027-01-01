@@ -1188,7 +1188,52 @@
     "note": "Nueva nota",
     "noteFrom": "Nueva nota de {name}",
     "drawing": "Un dibujo",
-    "timerWaiting": "Esperando un toque"
+    "timerWaiting": "Esperando un toque",
+    "summaryToday": {
+      "one": "Hoy: 1 evento",
+      "other": "Hoy: {count} eventos"
+    },
+    "summaryTomorrow": {
+      "one": "Mañana: 1 evento",
+      "other": "Mañana: {count} eventos"
+    },
+    "summaryTodayMaybe": {
+      "one": "Hoy: 1 evento, quizá más",
+      "other": "Hoy: {count} eventos, quizá más"
+    },
+    "summaryTomorrowMaybe": {
+      "one": "Mañana: 1 evento, quizá más",
+      "other": "Mañana: {count} eventos, quizá más"
+    },
+    "summaryNothingToday": "Nada en el calendario hoy",
+    "summaryNothingTomorrow": "Nada en el calendario mañana",
+    "summaryJustToday": "Hoy",
+    "summaryJustTomorrow": "Mañana",
+    "summaryAllDay": "Todo el día: {title}",
+    "summaryMore": {
+      "one": "y 1 más",
+      "other": "y {count} más"
+    },
+    "summaryUnread": "No se pudo leer el calendario",
+    "summaryUnreadNamed": "No se pudo leer: {names}",
+    "summaryDinner": "Cena: {name}",
+    "summaryChores": "Tareas: {people}",
+    "summaryDue": "Pendiente: {items}",
+    "summaryDueMore": {
+      "one": "Pendiente: {items} y 1 más",
+      "other": "Pendiente: {items} y {count} más"
+    },
+    "eventInMinutes": {
+      "one": "{title} en 1 minuto",
+      "other": "{title} en {count} minutos"
+    },
+    "eventInHours": {
+      "one": "{title} en 1 hora",
+      "other": "{title} en {count} horas"
+    },
+    "eventToday": "Hoy a las {time}: {title}",
+    "eventTomorrow": "Mañana a las {time}: {title}",
+    "eventQuiet": "Te llega ahora por tu tiempo de silencio."
   },
   "hubName": {
     "label": "Nombre del hub",
