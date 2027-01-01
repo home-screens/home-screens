@@ -186,7 +186,8 @@
     },
     "zoomFit": "Anpassa",
     "zoomHint": "Ctrl+scrolla för att zooma, scrolla för att flytta runt",
-    "backChipTitle": "Visas på väggen så att man kan gå tillbaka"
+    "backChipTitle": "Visas på väggen så att man kan gå tillbaka",
+    "turnedOff": "Avstängd på det här Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Visas bara när villkoren är uppfyllda",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "Om det fortsätter, skicka med diagnostiken i din rapport:",
         "diagnosticsLink": "Ladda ner diagnostiken",
         "checked": "Kontrollerades för {age} sedan"
+      },
+      "moduleOffer": {
+        "heading": "Moduler och tjänster",
+        "limitedBy": "Begränsas av",
+        "fromData": "En modulfil i datamappen (data/modules.json)",
+        "fromOperator": "En modulfil som valts av den som sköter det här Home Screens",
+        "modulesOff": "Avstängda moduler",
+        "servicesOff": "Avstängda tjänster",
+        "unknown": "Namn som inte kändes igen",
+        "unreadable": "Modulfilen i datamappen (data/modules.json) gick inte att läsa, så ingenting är avstängt. Det här var fel:"
       }
     },
     "displaysIndex": {
@@ -5110,6 +5121,10 @@
         "one": "{count} lämnades som den är.",
         "other": "{count} lämnades som de är."
       }
+    },
+    "turnedOff": {
+      "notice": "Modulen {name} är avstängd på det här Home Screens och visas därför inte på väggen. Inställningarna finns kvar ifall den slås på igen.",
+      "remove": "Ta bort från den här skärmen"
     }
   },
   "sudoPrompt": {
@@ -5231,7 +5246,9 @@
     "screenPillSingular": "{name} · {count} modul",
     "screenPillPlural": "{name} · {count} moduler",
     "importedName": "{name} (import)",
-    "importedNameNumbered": "{name} (import {number})"
+    "importedNameNumbered": "{name} (import {number})",
+    "leftOutSingular": "1 av de här modulerna är avstängd på det här Home Screens och kommer inte med.",
+    "leftOutPlural": "{count} av de här modulerna är avstängda på det här Home Screens och kommer inte med."
   },
   "layoutImport": {
     "alerts": {

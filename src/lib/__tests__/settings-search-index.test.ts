@@ -194,6 +194,7 @@ describe('conditionally-rendered field gating', () => {
     systemSettings: true,
     hubScreen: true,
     remoteAccess: false,
+    offer: null,
   };
 
   it('offers the rotation switch always and the interval only while rotation is on', () => {
@@ -282,7 +283,7 @@ describe('conditionally-rendered field gating', () => {
     expect(
       isSettingsFieldReachable(entry, {
         advancedMode: true, isMultiDisplay: true, profileCount: 5, transitionEffect: 'none', dotDefaultsInUse: false, rotationOn: false,
-        selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false, remoteAccess: false,
+        selfUpdate: false, restartDevice: false, systemSettings: false, hubScreen: false, remoteAccess: false, offer: null,
       }),
     ).toBe(true);
   });

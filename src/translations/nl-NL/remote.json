@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Deze telefoon is nog voor niemand ingesteld",
       "body": "Vraag een volwassene om te kiezen van wie de klusjes te zien zijn."
-    }
+    },
+    "turnedOff": "De klusjes staan uit op deze Home Screens. Vraag het aan een volwassene als je denkt dat ze aan moeten staan."
   },
   "timers": {
     "title": "Timers",

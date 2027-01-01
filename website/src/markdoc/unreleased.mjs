@@ -37,6 +37,7 @@ export const PARTS = {
   'the rest of 1.18': { isOut: false, routes: /(?!)/ },
   'painting sizes': { isOut: false, routes: /(?!)/ },
   'events follow the module': { isOut: false, routes: /(?!)/ },
+  'modules file': { isOut: false, routes: /(?!)/ },
 }
 
 /** Whole pages that wait, by address, each with the part it comes out with. */

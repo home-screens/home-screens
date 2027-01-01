@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Este móvil aún no está preparado para nadie",
       "body": "Pídele a una persona mayor que elija de quién son las tareas que muestra."
-    }
+    },
+    "turnedOff": "Las tareas están desactivadas en este Home Screens. Si crees que deberían estar activadas, díselo a una persona mayor."
   },
   "timers": {
     "title": "Temporizadores",

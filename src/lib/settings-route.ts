@@ -61,14 +61,27 @@ export type DefaultPageId = (typeof DEFAULT_PAGE_IDS)[number];
 export interface SettingsPageOffers {
   /** Remote access (`remote-access-offer.ts`). */
   remoteAccess?: boolean;
+  /**
+   * False on a hub whose modules file leaves out every meal module
+   * (`module-manifest.ts`), which takes the Meals page with them. Unsaid
+   * means the page is there, as on every hub without such a file.
+   */
+  meals?: boolean;
 }
 
 const OFFERED_PAGES: Partial<Record<DefaultPageId, keyof SettingsPageOffers>> = {
   remoteAccess: 'remoteAccess',
 };
 
+/** Pages every hub has unless it says otherwise: gone only while the offer is false. */
+const WITHDRAWN_PAGES: Partial<Record<DefaultPageId, keyof SettingsPageOffers>> = {
+  meals: 'meals',
+};
+
 /** True for a page every hub has, and for a page behind an offer while the hub makes that offer. */
 function isSettingsPageOffered(page: DefaultPageId, offers: SettingsPageOffers = {}): boolean {
+  const withdrawn = WITHDRAWN_PAGES[page];
+  if (withdrawn && offers[withdrawn] === false) return false;
   const offer = OFFERED_PAGES[page];
   return !offer || offers[offer] === true;
 }

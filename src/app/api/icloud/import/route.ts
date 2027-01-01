@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
@@ -14,6 +15,7 @@ export const dynamic = 'force-dynamic';
  * editor-side management operation (same auth as background uploads).
  */
 export const POST = withAuth(async (request: NextRequest) => {
+  requireSource('icloud');
   const body = await parseJsonBody<{ url?: unknown; folder?: unknown }>(request);
   if (body instanceof NextResponse) return body;
 

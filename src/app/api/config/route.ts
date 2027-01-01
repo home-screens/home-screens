@@ -16,6 +16,8 @@ import { settleFamilyMigration } from '@/lib/family-data';
 import { withFamilyData, validateMemberReferences } from '@/lib/family-api';
 import { getAllScreens } from '@/lib/display-filter';
 import { answersFor, configForWall, wallBody, wallEtag } from '@/lib/wall-config';
+import { MODULE_OFFER_HEADER, manifestHeaderValue } from '@/lib/module-manifest';
+import { moduleManifest } from '@/lib/module-manifest-file';
 import { putHubPanelOnScreen } from '@/lib/hub-panel-sync';
 import { currentConfigSavedAt, keepWhatTheEditorReplaced } from '@/lib/earlier-saves';
 import { withAuth, withDisplayAuth, parseJsonBody } from '@/lib/api-utils';
@@ -45,7 +47,16 @@ const CONFIG_BODY_BYTES = 16 * 1024 * 1024;
  * a laptop asking `Intl` gets its own machine's zone instead.
  */
 function withRevision(config: ScreenConfiguration): Record<string, string> {
-  return { [CONFIG_REVISION_HEADER]: configRevision(config), [HUB_TIMEZONE_HEADER]: hubTimezone() };
+  return { [CONFIG_REVISION_HEADER]: configRevision(config), [HUB_TIMEZONE_HEADER]: hubTimezone(), ...offerHeader() };
+}
+
+/**
+ * Which modules and services this hub offers, on every config answer while a
+ * modules file is in force. A hub without one sends nothing about it.
+ */
+function offerHeader(): Record<string, string> {
+  const value = manifestHeaderValue(moduleManifest());
+  return value ? { [MODULE_OFFER_HEADER]: value } : {};
 }
 
 export const GET = withDisplayAuth(async (request: NextRequest) => {
@@ -99,6 +110,7 @@ export const GET = withDisplayAuth(async (request: NextRequest) => {
   const headers = {
     [CONFIG_REVISION_HEADER]: answers.revision,
     [HUB_TIMEZONE_HEADER]: zone,
+    ...offerHeader(),
     ETag: wallEtag(answers.revision, zone),
   };
   // The wall sends back the ETag of the answer it last applied.

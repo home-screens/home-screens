@@ -1,10 +1,11 @@
 'use client';
 
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import type { DayGlance } from '@/lib/day-overview-client';
 import { useTranslate } from '@/i18n';
 import BottomSheet from './BottomSheet';
 import { Settings } from 'lucide-react';
-import { MORE_TABS, type RemoteTab } from './remote-tabs';
+import { MORE_TABS, tabOffered, type RemoteTab } from './remote-tabs';
 
 /**
  * What More on the phone's bar opens: the tabs the bar has no room for, each
@@ -21,6 +22,7 @@ export default function MoreSheet({ activeTab, glance, onPick, onSettings, onClo
   onClose: () => void;
 }) {
   const t = useTranslate('remote');
+  const offer = useModuleOffer();
   const lines: Record<string, string | undefined> = {
     meals: glance?.dinner ? (glance.dinner.name ? t('more.tonight', { meal: glance.dinner.name }) : t('more.nothingTonight')) : undefined,
     notes: glance?.notes == null ? undefined : glance.notes > 0 ? t('more.onTheBoard', { count: glance.notes }) : t('more.boardEmpty'),
@@ -67,7 +69,7 @@ export default function MoreSheet({ activeTab, glance, onPick, onSettings, onClo
   return (
     <BottomSheet title={t('tabs.more')} onClose={onClose} testId="more-sheet">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
-        {MORE_TABS.map((tab) => tile(tab, () => onPick(tab.id)))}
+        {MORE_TABS.filter((tab) => tabOffered(offer, tab.id)).map((tab) => tile(tab, () => onPick(tab.id)))}
         {tile({ id: 'settings', labelKey: 'statusBar.settingsAriaLabel', icon: Settings }, onSettings, true)}
       </div>
     </BottomSheet>

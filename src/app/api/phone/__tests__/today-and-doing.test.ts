@@ -22,6 +22,7 @@ import { __resetForTests as resetDisplays, drainCommands, setDisplayStatus } fro
 import { libraryRoot } from '@/lib/library-files';
 import { __resetPhoneKeysForTests } from '@/lib/phone-keys-file';
 import { readMealData } from '@/lib/meal-data';
+import { forgetModuleManifestForTests, setModuleManifestForTests } from '@/lib/module-manifest-file';
 import { readRewardData, requestReward } from '@/lib/reward-data';
 import { readTodoData } from '@/lib/todo-data';
 import { startSession } from '@/lib/timer-logic';
@@ -123,6 +124,22 @@ describe('today', () => {
       // A drawn icon is no emoji, so the app is not handed its name.
       { id: 'mia', name: 'Mia', emoji: null, color: '#60a5fa', choresDone: 0, choresOwed: 1 },
     ]);
+  });
+
+  it('leaves out the chores and the dinner of a hub whose modules file turns them off', async () => {
+    const date = isoDateInTZ(new Date(), ZONE);
+    await seedDataFile('data/chores.json', { chores: [{ id: 'dishes', name: 'dishes', emoji: '🧹', points: 1, frequency: 'daily', daysOfWeek: [0, 1, 2, 3, 4, 5, 6], timeOfDay: 'anytime', assigneeIds: ['noah'], rotation: 'fixed', createdAt: at }] });
+    await seedDataFile('data/meals.json', { savedMeals: [{ id: 't', name: 'Tacos', emoji: '🌮' }], plan: [{ date, slot: 'dinner', mealId: 't', time: '18:00' }], groceryChecked: {}, settings: {} });
+    setModuleManifestForTests({ modules: { mode: 'except', names: ['chore-chart', 'fullscreen-chore-chart', 'meal-planner', 'fullscreen-meal-planner'] } });
+    try {
+      const answer = await readToday();
+      expect(answer.people).toEqual([]);
+      expect(answer.dinner).toBeNull();
+      expect(answer.missing).toBeUndefined();
+    } finally {
+      forgetModuleManifestForTests();
+    }
+    expect((await readToday()).people).toHaveLength(1);
   });
 
   it('says what is for dinner and when to start on it', async () => {

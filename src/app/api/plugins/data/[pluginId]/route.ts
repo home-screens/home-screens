@@ -1,3 +1,4 @@
+import { requirePluginOffered } from '@/lib/plugins';
 import { NextResponse } from 'next/server';
 import { parseJsonBody, withDisplayAuth } from '@/lib/api-utils';
 import { holdsEtag, revalidatedHeaders } from '@/lib/file-etag';
@@ -28,6 +29,7 @@ function countWrite(pluginId: string): void {
 /** `?key=` answers `{ entry }`, null when nothing is saved there. Without it, `{ entries }`, narrowed by `?prefix=`. */
 export const GET = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  await requirePluginOffered(pluginId);
   await requireStoragePlugin(pluginId);
   const asked = request.nextUrl.searchParams;
   const etag = await pluginDataEtag(pluginId, asked.toString());
@@ -40,6 +42,7 @@ export const GET = withDisplayAuth<RouteContext>(async (request, ctx) => {
 
 export const PUT = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  await requirePluginOffered(pluginId);
   await requireStoragePlugin(pluginId);
   const body = await parseJsonBody<{ key?: unknown; value?: unknown; ifRevision?: unknown }>(request, { maxBytes: DATA_BODY_BYTES });
   if (body instanceof NextResponse) return body;
@@ -55,6 +58,7 @@ export const PUT = withDisplayAuth<RouteContext>(async (request, ctx) => {
 
 export const DELETE = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  await requirePluginOffered(pluginId);
   await requireStoragePlugin(pluginId);
   await removePluginData(pluginId, requireStorageKey(request.nextUrl.searchParams.get('key')), () => countWrite(pluginId));
   return NextResponse.json({ ok: true });

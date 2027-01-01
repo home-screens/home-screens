@@ -1,3 +1,5 @@
+import { familyPageOffered, sourceOffered, type ModuleManifest } from '@/lib/module-manifest';
+import type { ModuleSourceId } from '@/lib/module-sources';
 import type {
   DefaultPageId,
   PanelIdFor,
@@ -52,6 +54,8 @@ export interface SettingsFieldVisibilityContext {
   hubScreen: boolean;
   /** The hub offers remote access, so its page exists at all. */
   remoteAccess: boolean;
+  /** The hub's modules file (`module-manifest.ts`), or null when everything is offered. */
+  offer: ModuleManifest | null;
 }
 
 /**
@@ -151,6 +155,10 @@ const selfUpdate = (ctx: SettingsFieldVisibilityContext) => ctx.selfUpdate;
 const restartDevice = (ctx: SettingsFieldVisibilityContext) => ctx.restartDevice;
 const systemSettings = (ctx: SettingsFieldVisibilityContext) => ctx.systemSettings;
 const remoteAccessOffered = (ctx: SettingsFieldVisibilityContext) => ctx.remoteAccess;
+const mealsOffered = (ctx: SettingsFieldVisibilityContext) => familyPageOffered(ctx.offer, 'meals');
+const choresOffered = (ctx: SettingsFieldVisibilityContext) => familyPageOffered(ctx.offer, 'chores');
+/** A card for a service the hub's modules file leaves out is not on the page. */
+const serviceOffered = (id: ModuleSourceId) => (ctx: SettingsFieldVisibilityContext) => sourceOffered(ctx.offer, id);
 const ownScreenOnHub = (ctx: SettingsFieldVisibilityContext) => !ctx.isMultiDisplay && ctx.hubScreen;
 
 export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
@@ -216,7 +224,7 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'weather', fieldId: 'weather.radarServer', labelKey: 'settings.weatherPage.radar.heading' },
   // One row per weather source, named as its card names it.
   ...WEATHER_PROVIDER_IDS.map((id): SettingsFieldEntry => (
-    { pageId: 'weather', fieldId: `weather.provider.${id}`, label: weatherProviderName(id) }
+    { pageId: 'weather', fieldId: `weather.provider.${id}`, label: weatherProviderName(id), visibleWhen: serviceOffered(id) }
   )),
 
   // Where an account or a link is added. Each block is on the page whether or
@@ -238,19 +246,19 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
 
   // The list has no heading of its own, so the row is named for what it is there to do.
   { pageId: 'family', fieldId: 'family.people', labelKey: 'settings.familyPage.people.searchLabel', keywordKeys: ['settings.familyPage.people.searchWords', 'settings.familyPage.description'] },
-  { pageId: 'family', fieldId: 'family.grabLimit', labelKey: 'settings.familyPage.chores.grabLimitLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'grab limit', 'up for grabs', 'chores', 'chore settings', 'extra tickets', 'at once'] },
-  { pageId: 'family', fieldId: 'family.grabHold', labelKey: 'settings.familyPage.chores.grabHoldLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'up for grabs', 'chores', 'chore settings', 'bedtime', 'extra tickets', 'comes back'] },
-  { pageId: 'family', fieldId: 'family.askFirst', labelKey: 'settings.familyPage.askFirst.label', keywordKeys: ['settings.familyPage.askFirst.heading'], keywords: ['reward', 'redeem', 'tickets', 'approve', 'approval', 'permission', 'kids', 'parental'] },
+  { pageId: 'family', fieldId: 'family.grabLimit', visibleWhen: choresOffered, labelKey: 'settings.familyPage.chores.grabLimitLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'grab limit', 'up for grabs', 'chores', 'chore settings', 'extra tickets', 'at once'] },
+  { pageId: 'family', fieldId: 'family.grabHold', visibleWhen: choresOffered, labelKey: 'settings.familyPage.chores.grabHoldLabel', keywordKeys: ['settings.familyPage.chores.heading', 'settings.familyPage.chores.description'], keywords: ['bonus', 'grab', 'up for grabs', 'chores', 'chore settings', 'bedtime', 'extra tickets', 'comes back'] },
+  { pageId: 'family', fieldId: 'family.askFirst', visibleWhen: choresOffered, labelKey: 'settings.familyPage.askFirst.label', keywordKeys: ['settings.familyPage.askFirst.heading'], keywords: ['reward', 'redeem', 'tickets', 'approve', 'approval', 'permission', 'kids', 'parental'] },
   { pageId: 'family', fieldId: 'family.grownUpCode', labelKey: 'settings.familyPage.grownUp.heading', keywordKeys: ['settings.familyPage.grownUp.description'], keywords: ['pin', 'code', 'parent', 'lock', 'kids', 'child lock', 'parental'] },
   { pageId: 'family', fieldId: 'family.grownUpJobs', labelKey: 'settings.familyPage.grownUp.jobsLabel', keywordKeys: ['settings.familyPage.grownUp.heading'], keywords: ['pin', 'redeem', 'rewards', 'untick', 'todoist', 'lock'] },
   { pageId: 'family', fieldId: 'family.grownUpUnlock', labelKey: 'settings.familyPage.grownUp.unlockLabel', keywordKeys: ['settings.familyPage.grownUp.heading'], keywords: ['pin', 'unlocked', 'minutes'] },
 
-  { pageId: 'meals', fieldId: 'meals.planSource', labelKey: 'settings.mealsPage.planSource.heading', keywordKeys: ['settings.mealsPage.planSource.description'], keywords: ['mealie', 'recipes', 'meal plan'] },
-  { pageId: 'meals', fieldId: 'meals.groceryExtrasList', labelKey: 'settings.mealsPage.groceryExtras.heading', keywordKeys: ['settings.mealsPage.groceryExtras.description'], keywords: ['grocery', 'shopping', 'shopping list', 'groceries', 'add on the wall'] },
-  { pageId: 'meals', fieldId: 'meals.enabledSlots', labelKey: 'settings.mealsPage.slots.heading' },
-  { pageId: 'meals', fieldId: 'meals.weekStartDay', labelKey: 'settings.mealsPage.weekStart.heading', keywordKeys: ['settings.mealsPage.weekStart.heading'] },
-  { pageId: 'meals', fieldId: 'meals.timeFormat', labelKey: 'settings.mealsPage.timeFormat.heading', keywordKeys: ['settings.mealsPage.timeFormat.description', 'settings.mealsPage.timeFormat.twelveHourLabel', 'settings.mealsPage.timeFormat.twentyFourHourLabel'], keywords: ['clock'] },
-  { pageId: 'meals', fieldId: 'meals.defaultSlotTimes', labelKey: 'settings.mealsPage.defaultTimes.heading' },
+  { pageId: 'meals', fieldId: 'meals.planSource', visibleWhen: mealsOffered, labelKey: 'settings.mealsPage.planSource.heading', keywordKeys: ['settings.mealsPage.planSource.description'], keywords: ['mealie', 'recipes', 'meal plan'] },
+  { pageId: 'meals', fieldId: 'meals.groceryExtrasList', visibleWhen: mealsOffered, labelKey: 'settings.mealsPage.groceryExtras.heading', keywordKeys: ['settings.mealsPage.groceryExtras.description'], keywords: ['grocery', 'shopping', 'shopping list', 'groceries', 'add on the wall'] },
+  { pageId: 'meals', fieldId: 'meals.enabledSlots', visibleWhen: mealsOffered, labelKey: 'settings.mealsPage.slots.heading' },
+  { pageId: 'meals', fieldId: 'meals.weekStartDay', visibleWhen: mealsOffered, labelKey: 'settings.mealsPage.weekStart.heading', keywordKeys: ['settings.mealsPage.weekStart.heading'] },
+  { pageId: 'meals', fieldId: 'meals.timeFormat', visibleWhen: mealsOffered, labelKey: 'settings.mealsPage.timeFormat.heading', keywordKeys: ['settings.mealsPage.timeFormat.description', 'settings.mealsPage.timeFormat.twelveHourLabel', 'settings.mealsPage.timeFormat.twentyFourHourLabel'], keywords: ['clock'] },
+  { pageId: 'meals', fieldId: 'meals.defaultSlotTimes', visibleWhen: mealsOffered, labelKey: 'settings.mealsPage.defaultTimes.heading' },
 
   // Found before a profile exists: the list is where the first one is made.
   { pageId: 'automation', fieldId: 'profiles.list', labelKey: 'settings.profilesPage.heading', panel: 'profiles', keywordKeys: ['settings.profilesPage.description', 'settings.searchWords.profiles'] },
@@ -268,12 +276,12 @@ export const SETTINGS_FIELD_INDEX: SettingsFieldEntry[] = [
   { pageId: 'media', fieldId: 'media.library', labelKey: 'photoSources.kinds.library', keywordKeys: ['settings.mediaPage.description', 'settings.searchWords.pictures', 'settings.mediaPage.pairButton'] },
 
   { pageId: 'integrations', fieldId: 'integrations.google', labelKey: 'settings.integrationsPage.google.name', keywordKeys: ['settings.integrationsPage.google.calendarBand.title', 'settings.integrationsPage.google.photosBand.title', 'settings.integrationsPage.google.mapsBand.title', 'settings.integrationsPage.google.clientIdLabel', 'settings.integrationsPage.google.mapsKeyLabel', 'settings.integrationsPage.google.ownApp.title'] },
-  { pageId: 'integrations', fieldId: 'integrations.immich', labelKey: 'settings.integrationsPage.immich.name' },
+  { pageId: 'integrations', fieldId: 'integrations.immich', visibleWhen: serviceOffered('immich'), labelKey: 'settings.integrationsPage.immich.name' },
   { pageId: 'integrations', fieldId: 'integrations.mealie', labelKey: 'settings.integrationsPage.mealie.name', keywordKeys: ['settings.integrationsPage.mealie.description', 'settings.integrationsPage.mealie.linkLabel'], keywords: ['recipes', 'meal plan', 'api token', 'docker'] },
   { pageId: 'integrations', fieldId: 'integrations.microsoft', labelKey: 'settings.integrationsPage.microsoft.name' },
-  { pageId: 'integrations', fieldId: 'integrations.unsplash', labelKey: 'settings.integrationsPage.unsplash.name' },
-  { pageId: 'integrations', fieldId: 'integrations.todoist', labelKey: 'settings.integrationsPage.todoist.name' },
-  { pageId: 'integrations', fieldId: 'integrations.tomtom', labelKey: 'settings.integrationsPage.tomtom.name', keywordKeys: ['settings.integrationsPage.tomtom.description'] },
+  { pageId: 'integrations', fieldId: 'integrations.unsplash', visibleWhen: serviceOffered('unsplash'), labelKey: 'settings.integrationsPage.unsplash.name' },
+  { pageId: 'integrations', fieldId: 'integrations.todoist', visibleWhen: serviceOffered('todoist'), labelKey: 'settings.integrationsPage.todoist.name' },
+  { pageId: 'integrations', fieldId: 'integrations.tomtom', visibleWhen: serviceOffered('tomtom'), labelKey: 'settings.integrationsPage.tomtom.name', keywordKeys: ['settings.integrationsPage.tomtom.description'] },
 
   { pageId: 'network', fieldId: 'network.hiddenNetworkConnect', labelKey: 'settings.networkPage.hiddenNetwork.connectButton', visibleWhen: systemSettings },
   // The three Wi-Fi rows need a Wi-Fi adapter, which search cannot see; the

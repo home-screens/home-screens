@@ -1,3 +1,6 @@
+import { sourceOffered } from '@/lib/module-manifest';
+import { getModuleOffer } from '@/lib/module-offer-store';
+import { isModuleSourceId } from '@/lib/module-sources';
 import type { ArtFrame, ArtGenre, ArtLabel, ArtOrientation, ArtSize, ArtWall, BackgroundRotation, PhotoSource, SlideshowMediaTypes } from '@/types/config';
 import { artMats } from '@/lib/art-presentation';
 import type { SecretKey } from '@/lib/secrets';
@@ -98,9 +101,22 @@ export function usesCount(kind: PhotoSourceKind): boolean {
  * the walls that come with Home Screens, which are no good as a slideshow.
  */
 export function offeredFor(use: PhotoSourceUse): readonly PhotoSourceKind[] {
+  return kindsFor(use).filter(kindOfferedHere);
+}
+
+function kindsFor(use: PhotoSourceUse): readonly PhotoSourceKind[] {
   if (use === 'pick') return ['library', 'immich', 'unsplash', 'nasa', 'art'];
   if (use === 'stream') return PHOTO_SOURCE_KINDS.filter((kind) => kind !== 'wall');
   return PHOTO_SOURCE_KINDS;
+}
+
+/**
+ * A kind that reaches outside the hub is left out on a hub whose modules
+ * file leaves its service out (`module-manifest.ts`). Read from what this
+ * page was told; the hub refuses the blocked ones itself either way.
+ */
+function kindOfferedHere(kind: PhotoSourceKind): boolean {
+  return !isModuleSourceId(kind) || sourceOffered(getModuleOffer(), kind);
 }
 
 /**

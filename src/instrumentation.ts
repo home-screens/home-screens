@@ -15,6 +15,11 @@ export async function register(): Promise<void> {
     }
     const { pinDataRoot } = await import('./lib/data-transaction');
     pinDataRoot();
+    // Which modules and services this hub offers, read once and before
+    // anything that could call one. A file from whoever runs the hub that
+    // cannot be read stops the start here.
+    const { startModuleManifest } = await import('./lib/module-manifest-file');
+    startModuleManifest();
     const { installClientIpStamping } = await import('./lib/server-ip-patch');
     installClientIpStamping();
     // And told to stop, the hub goes at once, not when the last browser lets go.

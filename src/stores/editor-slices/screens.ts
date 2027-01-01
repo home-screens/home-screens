@@ -1,3 +1,4 @@
+import { isModuleOfferedHere } from '@/lib/module-offer-store';
 import { uuid } from '@/lib/uuid';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { ModuleInstance, Screen } from '@/types/config';
@@ -44,7 +45,7 @@ export function createScreenSlice(
     addScreenOpenedFrom: (fromScreenId, moduleId, twin, name) => {
       const { config, selectedDisplayId } = get();
       const def = getModuleDefinition(twin.type);
-      if (!config || !def) return null;
+      if (!config || !def || !isModuleOfferedHere(twin.type)) return null;
       const dims = getActiveDimensions(config, selectedDisplayId);
       const twinModule: ModuleInstance = {
         id: uuid(),
@@ -133,7 +134,8 @@ export function createScreenSlice(
         ...cloned,
         id: uuid(),
         name: copyName ?? `${src.name} copy`,
-        modules: cloned.modules.map((m) => ({ ...m, id: uuid(), showOnEveryScreen: undefined })),
+        // A card this hub does not offer stays on the screen it is on and is not copied.
+        modules: cloned.modules.filter((m) => isModuleOfferedHere(m.type)).map((m) => ({ ...m, id: uuid(), showOnEveryScreen: undefined })),
       };
       mutateConfig((cfg) => {
         const screens = getActiveScreens(cfg, selectedDisplayId);
@@ -170,7 +172,7 @@ export function createScreenSlice(
           return {
             ...screen,
             id,
-            modules: screen.modules.map((m) => ({ ...fitModuleToDisplay(m, from, to), id: uuid() })),
+            modules: screen.modules.filter((m) => isModuleOfferedHere(m.type)).map((m) => ({ ...fitModuleToDisplay(m, from, to), id: uuid() })),
           };
         }),
         idMap,

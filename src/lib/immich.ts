@@ -1,3 +1,4 @@
+import { requireSource } from './module-offer-refusal';
 import { getSecret, onSecretChange } from './secrets';
 import { SetupError, type FetchRetryOptions } from './api-utils';
 import { upstreamError } from './upstream-error';
@@ -116,6 +117,7 @@ export async function immichFetch(
   path: string,
   init?: FetchRetryOptions,
 ): Promise<Response> {
+  requireSource('immich');
   const cfg = await getImmichConfig();
   if (!cfg) throw new SetupError('Immich not configured', 'connection', 'Immich');
   let res: Response;
@@ -142,6 +144,7 @@ export async function validateImmichConnection(): Promise<{
   authenticated: boolean;
   version?: string;
 }> {
+  requireSource('immich');
   const cfg = await getImmichConfig();
   if (!cfg) return { reachable: false, authenticated: false };
 

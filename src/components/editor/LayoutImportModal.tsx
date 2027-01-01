@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useEditorStore } from '@/stores/editor-store';
 import { getActiveDimensions } from '@/lib/editor-multi-display';
+import { layoutCardsLeftOut } from '@/lib/layout-export';
+import { moduleOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import type { LayoutExport } from '@/types/layout-export';
 import ModalFrame, { ModalBody, ModalFooter, ModalHeader, ModalPanel } from '@/components/ui/ModalFrame';
 import Notice from '@/components/ui/Notice';
@@ -68,6 +71,9 @@ export default function LayoutImportModal({
       setError(t('layoutImportModal.saveError'));
     }
   };
+
+  const offer = useModuleOffer();
+  const leftOut = layoutCardsLeftOut(layout, (type) => moduleOffered(offer, type));
 
   const exportedAtLabel =
     source === 'template'
@@ -135,6 +141,15 @@ export default function LayoutImportModal({
               ))}
             </div>
           </div>
+
+          {/* Cards of modules this hub does not offer stay behind. */}
+          {leftOut > 0 && (
+            <Notice tone="info" className="mb-4">
+              {leftOut === 1
+                ? t('layoutImportModal.leftOutSingular')
+                : t('layoutImportModal.leftOutPlural', { count: leftOut })}
+            </Notice>
+          )}
 
           {/* Dimension warning */}
           {dimensionMismatch && (

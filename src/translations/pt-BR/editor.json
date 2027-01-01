@@ -186,7 +186,8 @@
     },
     "zoomFit": "Ajustar",
     "zoomHint": "Segure Ctrl e role para dar zoom; role para se mover.",
-    "backChipTitle": "Aparece no painel para as pessoas poderem voltar"
+    "backChipTitle": "Aparece no painel para as pessoas poderem voltar",
+    "turnedOff": "Desligado neste Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Só aparece quando suas condições são atendidas",
@@ -3735,6 +3736,16 @@
         "keepsHappening": "Se continuar acontecendo, envie o diagnóstico com o seu relato:",
         "diagnosticsLink": "Baixar o diagnóstico",
         "checked": "Verificado há {age}"
+      },
+      "moduleOffer": {
+        "heading": "Módulos e serviços",
+        "limitedBy": "Limitados por",
+        "fromData": "Um arquivo de módulos na pasta de dados (data/modules.json)",
+        "fromOperator": "Um arquivo de módulos escolhido por quem cuida deste Home Screens",
+        "modulesOff": "Módulos desligados",
+        "servicesOff": "Serviços desligados",
+        "unknown": "Nomes não reconhecidos",
+        "unreadable": "Não foi possível ler o arquivo de módulos na pasta de dados (data/modules.json), então nada está desligado. O problema era este:"
       }
     },
     "displaysIndex": {
@@ -5120,6 +5131,10 @@
         "many": "{count} ficaram como estão.",
         "other": "{count} ficaram como estão."
       }
+    },
+    "turnedOff": {
+      "notice": "O módulo {name} está desligado neste Home Screens, então não aparece no painel. As configurações dele ficam guardadas caso seja ligado de novo.",
+      "remove": "Remover desta tela"
     }
   },
   "sudoPrompt": {
@@ -5241,7 +5256,9 @@
     "screenPillSingular": "{name} · {count} módulo",
     "screenPillPlural": "{name} · {count} módulos",
     "importedName": "{name} (importada)",
-    "importedNameNumbered": "{name} (importada {number})"
+    "importedNameNumbered": "{name} (importada {number})",
+    "leftOutSingular": "1 destes módulos está desligado neste Home Screens e vai ficar de fora.",
+    "leftOutPlural": "{count} destes módulos estão desligados neste Home Screens e vão ficar de fora."
   },
   "layoutImport": {
     "alerts": {

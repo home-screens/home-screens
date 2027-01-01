@@ -23,3 +23,15 @@ describe('the remote tabs', () => {
     expect(opensOnTomorrow({})).toBe(false);
   });
 });
+
+describe('tabs a hub does not have', () => {
+  it('drops a family tab only when every module behind it is off', async () => {
+    const { tabOffered } = await import('../remote-tabs');
+    const office = { modules: { mode: 'except' as const, names: ['chore-chart', 'fullscreen-chore-chart', 'meal-planner'] } };
+    expect(tabOffered(office, 'chores')).toBe(false);
+    expect(tabOffered(office, 'meals')).toBe(true);
+    expect(tabOffered(office, 'today')).toBe(true);
+    expect(tabOffered(office, 'calendar')).toBe(true);
+    expect(tabOffered(null, 'chores')).toBe(true);
+  });
+});

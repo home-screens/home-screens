@@ -106,8 +106,11 @@ const SETUP_FILES = `- \`config-redacted.json\`: user's configuration with secre
 /** The stats with what describes the family's setup taken out: what is on their screens, and the id telemetry knows them by. */
 function statsForSupport(stats: unknown): unknown {
   if (!stats || typeof stats !== 'object') return stats;
-  const { app: _app, telemetry: _telemetry, ...running } = stats as Record<string, unknown>;
-  return running;
+  const { app, telemetry: _telemetry, ...running } = stats as Record<string, unknown>;
+  // What the hub's modules file turns off says nothing about the family, and
+  // is the first thing to know about a module that "is missing".
+  const moduleOffer = (app as { moduleOffer?: unknown } | undefined)?.moduleOffer;
+  return moduleOffer ? { ...running, moduleOffer } : running;
 }
 
 /** A display's status without the names the family gave its screens and profiles. */

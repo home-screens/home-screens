@@ -1,5 +1,6 @@
 'use client';
 
+import { useSourceOffered } from '@/hooks/useModuleOffer';
 import { useMemo } from 'react';
 import { useTranslate } from '@/i18n';
 import type { MediaListItem, ModuleStyle, VideoConfig } from '@/types/config';
@@ -36,6 +37,7 @@ function PlayBadge() {
 export default function VideoModule({ config, style, screenId, moduleId }: VideoModuleProps) {
   const t = useTranslate('modules');
   const onRealDisplay = !!(screenId && moduleId);
+  const youTubeOffered = useSourceOffered('youtube');
 
   // YouTube links can't play through a <video> element: they render the
   // iframe embed player instead (thumbnail-only in the editor).
@@ -60,7 +62,9 @@ export default function VideoModule({ config, style, screenId, moduleId }: Video
     return '';
   }, [config.source, config.url, config.file, list]);
 
-  const notConfigured = config.source === 'url' ? !config.url : !config.file;
+  // A YouTube link on a hub whose modules file leaves YouTube out is never
+  // loaded: the card reads as one with no video yet.
+  const notConfigured = (config.source === 'url' ? !config.url : !config.file) || (!!youTubeId && !youTubeOffered);
   if (notConfigured) {
     return <ModuleEmptyState style={style} type="video" message={t('video.empty')} />;
   }

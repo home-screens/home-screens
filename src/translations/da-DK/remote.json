@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Denne telefon er ikke sat op til nogen endnu",
       "body": "Bed en voksen om at vælge, hvis pligter den viser."
-    }
+    },
+    "turnedOff": "Pligter er slået fra på denne Home Screens. Spørg en voksen, hvis du synes, de skal være slået til."
   },
   "timers": {
     "title": "Timere",

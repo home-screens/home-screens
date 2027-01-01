@@ -16,6 +16,7 @@ export const dynamic = 'force-dynamic';
  */
 const { GET, cache } = cachedProxyRoute<RadarIndexResponse, string>({
   auth: 'display',
+  offer: { source: 'librewxr', modules: ['rain-map', 'fullscreen-weather'] },
   ttlMs: 5 * 60 * 1000,
   prepare: async () => {
     let configured: string | undefined;

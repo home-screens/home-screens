@@ -1,3 +1,4 @@
+import { isPluginOffered, notOfferedError } from '@/lib/module-offer-refusal';
 import { durableWriteFile, onDataTransactionCommit } from './data-transaction';
 /**
  * Plugin auth engine: token storage, OAuth2 flows, and provider adapters.
@@ -459,6 +460,8 @@ export async function handleAuthorizationCodeCallback(code: string, state: strin
   const { pluginId, memberId } = flow;
 
   const manifest = await getPluginManifest(pluginId);
+  // A sign-in begun before the hub's modules file turned the plugin off ends here, before any code is traded.
+  if (manifest && !isPluginOffered(manifest.moduleType)) throw notOfferedError(pluginId);
   const auth = manifest?.auth;
   if (!auth || auth.type !== 'oauth2' || auth.flow !== 'authorization_code') {
     throw new Error('This plugin does not use a browser sign-in flow.');

@@ -1,3 +1,4 @@
+import { moduleOfferFacts } from '@/lib/module-offer-facts';
 import { getHostCapabilities } from '@/lib/host-capabilities';
 import { NextResponse } from 'next/server';
 import os from 'os';
@@ -144,6 +145,7 @@ export const GET = withAuth(async () => {
       modules: totalModules,
       moduleTypes: moduleTypeCounts,
       profiles: config ? getAllProfiles(config).length : 0,
+      ...moduleOfferFacts(),
       configuredSecrets,
       googleApps,
       attention,

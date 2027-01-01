@@ -188,7 +188,8 @@
     },
     "zoomFit": "Dopasuj",
     "zoomHint": "Ctrl+przewijanie powiększa, samo przewijanie przesuwa widok",
-    "backChipTitle": "Pokazywane na ścianie, żeby można było wrócić"
+    "backChipTitle": "Pokazywane na ścianie, żeby można było wrócić",
+    "turnedOff": "Wyłączone w tej kopii Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Pokazuje się tylko wtedy, gdy jego warunki są spełnione",
@@ -3814,6 +3815,16 @@
         "keepsHappening": "Jeśli to się powtarza, wyślij diagnostykę razem ze zgłoszeniem:",
         "diagnosticsLink": "Pobierz diagnostykę",
         "checked": "Sprawdzono {age} temu"
+      },
+      "moduleOffer": {
+        "heading": "Moduły i usługi",
+        "limitedBy": "Ograniczone przez",
+        "fromData": "Plik modułów w folderze danych (data/modules.json)",
+        "fromOperator": "Plik modułów wybrany przez osobę, która zarządza tą kopią Home Screens",
+        "modulesOff": "Wyłączone moduły",
+        "servicesOff": "Wyłączone usługi",
+        "unknown": "Nierozpoznane nazwy",
+        "unreadable": "Nie udało się odczytać pliku modułów w folderze danych (data/modules.json), więc nic nie jest wyłączone. Oto, co było nie tak:"
       }
     },
     "displaysIndex": {
@@ -5292,6 +5303,10 @@
         "many": "{count} zostało bez zmian.",
         "other": "{count} zostało bez zmian."
       }
+    },
+    "turnedOff": {
+      "notice": "Moduł {name} jest wyłączony w tej kopii Home Screens, więc nie pokazuje się na ścianie. Jego ustawienia zostają zachowane na wypadek, gdyby został znów włączony.",
+      "remove": "Usuń z tego ekranu"
     }
   },
   "sudoPrompt": {
@@ -5413,7 +5428,9 @@
     "screenPillSingular": "{name} · {count} moduł",
     "screenPillPlural": "{name} · moduły: {count}",
     "importedName": "{name} (import)",
-    "importedNameNumbered": "{name} (import {number})"
+    "importedNameNumbered": "{name} (import {number})",
+    "leftOutSingular": "1 z tych modułów jest wyłączony w tej kopii Home Screens i zostanie pominięty.",
+    "leftOutPlural": "Moduły wyłączone w tej kopii Home Screens, które zostaną pominięte: {count}."
   },
   "layoutImport": {
     "alerts": {

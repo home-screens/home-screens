@@ -1,3 +1,5 @@
+import { defaultWeatherSource } from '@/lib/module-manifest';
+import { getModuleOffer } from '@/lib/module-offer-store';
 import type { FamilyGroup, FamilyMember } from '@/types/family';
 import { type CalendarFetchStatus, type CalendarPerson, type CalendarSettings, type CalendarSourceStatus, type ModuleType, type TimeFormat } from '@/types/config';
 import { getModuleDefinition } from '@/lib/module-registry';
@@ -7,7 +9,7 @@ import { settingsPath } from './settings-route';
 import { isPinnedModule } from './pinned-modules';
 import type { FetchError } from './fetch-error';
 import type { DisplayDescriptor } from './display-filter';
-import { DEFAULT_WEATHER_PROVIDER, isWeatherProviderId, type WeatherProviderId } from './weather-providers';
+import { isWeatherProviderId, type WeatherProviderId } from './weather-providers';
 
 /**
  * Raw per-provider weather payloads plus the calendar payload, fetched once by
@@ -432,7 +434,7 @@ export function toEditorSource(
   /** The display being edited; null in single-display mode. */
   editedDisplayId: string | null = null,
 ): ModuleDataSource {
-  const globalProvider = settings?.globalProvider ?? DEFAULT_WEATHER_PROVIDER;
+  const globalProvider = settings?.globalProvider ?? defaultWeatherSource(getModuleOffer());
   return {
     surface: 'editor',
     timezone: settings?.timezone,

@@ -2,6 +2,9 @@ import type { GlobalSettings, ScreenConfiguration, DisplayNode } from '@/types/c
 import { configRevision } from './config';
 import { LEGACY_DISPLAY_ID } from './display-filter';
 import { hubTimezone } from './household-day';
+import { rewriteConfigModules, rewriteConfigScreens } from './config-modules';
+import { moduleOffered, type ModuleManifest } from './module-manifest';
+import { moduleManifest, moduleManifestState } from './module-manifest-file';
 
 /**
  * Trim every display except `displayId` down to the identity the display
@@ -42,10 +45,46 @@ export function settingsForWall(settings: GlobalSettings): GlobalSettings {
   };
 }
 
-/** The whole config as a caller that is not signed in may read it: every screen, no private addresses. */
+/**
+ * The config without the modules this hub does not offer, on every screen
+ * pool. A wall given this never mounts one, warms it up or fetches its code,
+ * since each module is its own `dynamic()` import.
+ *
+ * A screen the manifest leaves with nothing on it is switched off in the
+ * copy, which takes it out of the rotation, the open buttons, the dock and
+ * the rules in one go, the way a screen somebody switched off already is. A
+ * screen that had no modules to begin with is left as it was.
+ *
+ * Only ever for a copy that is sent to a wall. The editor saves the whole
+ * document back, so a filtered copy there would delete the cards for good.
+ */
+export function withoutUnofferedModules(config: ScreenConfiguration, manifest: ModuleManifest | null): ScreenConfiguration {
+  if (!manifest) return config;
+  const kept = rewriteConfigModules(config, (mod) => (moduleOffered(manifest, mod.type) ? mod : null));
+  if (kept === config) return config;
+  // Which screens lost their last module: compare each with the one it came from.
+  const before = new Map<string, number>();
+  rewriteConfigScreens(config, (screen, site, display) => {
+    if (screen && Array.isArray(screen.modules)) before.set(`${site}:${display?.id ?? ''}:${screen.id}`, screen.modules.length);
+    return screen;
+  });
+  return rewriteConfigScreens(kept, (screen, site, display) => {
+    if (!screen || !Array.isArray(screen.modules) || screen.modules.length > 0) return screen;
+    if (!before.get(`${site}:${display?.id ?? ''}:${screen.id}`)) return screen;
+    return { ...screen, enabled: false };
+  });
+}
+
+/** The config as this hub offers it: what a wall draws and the pages render. */
+export function offeredConfig(config: ScreenConfiguration): ScreenConfiguration {
+  return withoutUnofferedModules(config, moduleManifest());
+}
+
+/** The whole config as a caller that is not signed in may read it: every screen, no private addresses, no module this hub does not offer. */
 export function configForWall(config: ScreenConfiguration): ScreenConfiguration {
-  const settings = settingsForWall(config.settings);
-  return settings === config.settings ? config : { ...config, settings };
+  const offered = offeredConfig(config);
+  const settings = settingsForWall(offered.settings);
+  return settings === offered.settings ? offered : { ...offered, settings };
 }
 
 /**
@@ -83,12 +122,16 @@ export function wallBody(config: ScreenConfiguration, answers: WallAnswers, disp
 }
 
 /**
- * A wall's URL names its display, so the document's revision and the hub's
- * zone (the one header a wall reads besides the body) say what it would be
- * sent. URI-encoding keeps the zone inside the characters an ETag allows.
+ * A wall's URL names its display, so the document's revision, the hub's
+ * zone (a header a wall reads besides the body) and the modules file say
+ * what it would be sent. URI-encoding keeps the zone inside the characters an ETag allows.
  */
 export function wallEtag(revision: string, zone: string): string {
-  return `"${revision}.${encodeURIComponent(zone)}"`;
+  // The modules file changes neither, and a wall answered 304 would go on
+  // drawing what the hub no longer offers. With no file the ETag is the one
+  // it always was.
+  const { hash } = moduleManifestState();
+  return `"${revision}.${encodeURIComponent(zone)}${hash ? `.${hash}` : ''}"`;
 }
 
 /**

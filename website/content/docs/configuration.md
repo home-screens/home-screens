@@ -21,6 +21,9 @@ Home Screens stores all configuration as JSON files on disk. The main config fil
 | `data/config.json` | Screens, modules, profiles, global settings, multi-display registry | `/api/config` |
 | `data/earlier-saves/` | The config as it was before each of the editor's last 20 stretches of editing, one file each, named for when it was saved. In no backup | `/api/config/saves` |
 | `data/saved-notes/` | The notes and drawings the family keeps: `index.json` lists them, and each drawing's lines sit beside it in a file named for the note. In every backup; a restore adds to it and never removes | `/api/saved-notes` |
+<!-- unreleased: modules file -->
+| `data/modules.json` | Optional, and never written by Home Screens: which modules and outside services this hub offers. See [Choosing which modules a hub offers](#choosing-which-modules-a-hub-offers). In no backup | (internal) |
+<!-- /unreleased -->
 | `data/secrets.json` | API keys for external integrations (weather, calendar, photos, etc.) | `/api/secrets` |
 | `data/auth.json` | Password hash and session secret for editor authentication | (internal) |
 | `data/display-walls.json` | The wall browsers this hub has let in (a SHA-256 of each one's `hs-display` cookie secret, the display it last showed and how it was let in), the ids of removed walls, when the changeover window began and how many walls it has let in per display. Mode 600. A file that is there but cannot be read fails closed: no wall is known and no window is open. In no backup, and a restore leaves it alone | `/api/display/walls` |
@@ -110,8 +113,74 @@ A few behaviors are set in the Home Screens service's environment rather than in
 | `HS_ALLOWED_ORIGINS` | Other sites allowed to send changes to the API; see [Requests from other websites](/docs/networking#requests-from-other-websites) |
 | `HS_NO_HUB_SCREEN=1` | Nothing counts as the hub's own screen, so no browser is let in as a wall just because it loads `/display` from the hub itself (a loopback address with no forwarding header). The Docker image sets it. Set it on a hub with no screen of its own, or one behind a proxy on the same machine that cannot send `X-Forwarded-For`; see [Which displays are let in](/docs/networking#which-displays-are-let-in) |
 | `HS_PUBLIC_URL` | The address other devices reach Home Screens at, for example `http://192.168.1.20:3000`. Used for the phone links and codes shown when the editor or a wall is opened on the hub itself (`localhost`). A Raspberry Pi hub works this out by itself. A hub in Docker cannot, so set it there if you use the editor on the Docker computer itself |
+<!-- unreleased: modules file -->
+| `HS_MODULES_FILE` | The full path of a modules file that says which modules and outside services this hub offers. It wins over `data/modules.json`, and a hub whose file is missing or wrong does not start. See [Choosing which modules a hub offers](#choosing-which-modules-a-hub-offers) |
+<!-- /unreleased -->
 | `HOME_SCREENS_DIR` | Where an install that is not under `/opt/home-screens/current` lives, so updates and the data folder are found |
 
+<!-- unreleased: modules file -->
+## Choosing which modules a hub offers
+
+A hub offers every module unless you tell it otherwise. One small file can take some away: a lobby screen with no chores or meals, an office that allows no sports scores, a network where the hub may only talk to the services you have approved.
+
+Put the file at `data/modules.json` and restart Home Screens. It is read once, when the hub starts.
+
+```json
+{
+  "version": 1,
+  "modules": { "except": ["chore-chart", "fullscreen-chore-chart", "dad-joke"] },
+  "sources": { "except": ["espn"] }
+}
+```
+
+Both lists are optional, and each is one of two kinds:
+
+| Kind | Meaning |
+|---|---|
+| `except` | Everything is offered but the names listed. Modules added by a later release are offered too. Start here |
+| `only` | Nothing is offered but the names listed. A later release adds nothing until you add its name |
+
+**`modules`** takes module types, as listed in the [Module reference](/docs/module-reference) (`clock`, `sports`, `chore-chart`). A plugin's module is `plugin:` and its type, and `plugin:*` stands for every plugin.
+
+**`sources`** takes the outside services Home Screens can call:
+
+| Names | What they are |
+|---|---|
+| `open-meteo`, `openweathermap`, `weatherapi`, `pirateweather`, `noaa`, `yr`, `smhi`, `metoffice`, `envcanada` | The weather sources. `openweathermap` is also where air quality comes from, and `open-meteo` is what finds a place's time zone |
+| `librewxr`, `osm-tiles` | The rain map's radar and its map |
+| `nominatim`, `ip-api` | Looking up a place by name, and guessing where the hub is |
+| `espn` | Sports scores and standings |
+| `yahoo-finance`, `coingecko` | Stocks and crypto |
+| `zenquotes`, `icanhazdadjoke` | Quotes and dad jokes |
+| `muffinlabs`, `wikipedia` | Today in History |
+| `google-routes`, `tomtom` | Traffic |
+| `todoist` | Todoist |
+| `nager-date`, `openholidays` | Public holidays and school holidays |
+| `youtube` | YouTube links in the Video module |
+| `unsplash`, `nasa`, `art`, `icloud`, `onedrive`, `immich` | Picture sources |
+
+A module that needs a service goes with it. Turn off `espn` and Sports and Standings are off too. Weather stays offered while at least one weather source is left, but the source a household already chose is never swapped for another: if that one is turned off, its weather cards show an error until somebody picks a different source under **Settings > Weather**. Calendars, the accounts a household signs in to (Google, iCloud, Microsoft, Mealie) and news feeds are not services in this list: turn off the module instead.
+
+### What people see
+
+- The module is not in the editor's list, and a layout or template brought in leaves its cards out.
+- A card that is already on a screen is not drawn on the wall, and the wall asks the hub for none of its data. In the editor it is a box that says **Turned off on this Home Screens**, which can be removed. Its settings stay in `config.json`, so it comes back as it was if you offer the module again.
+- The hub itself refuses: a request for something that is off answers `403` with `code: "module.notOffered"`, and the outside service is never called.
+- With both chore modules off, Chores leaves the phone and the kids' page says it is turned off. The same goes for Meals (both meal modules), Notes (`notes`) and Lists (`todo`). Nothing the family saved is removed.
+- Settings that no longer apply are hidden: a weather source's card, an API key's card, the Meals page.
+- A plugin that is off cannot be installed. One that is already installed stays, with its settings, and is not loaded.
+
+**Settings > System status** shows what the file turns off, and any name in it that this release does not know. A name that is not known is skipped, so a file can name a module from a newer release.
+
+### When the file is wrong
+
+A `data/modules.json` that cannot be read, or holds something other than the shape above, is ignored: the hub offers everything, and **System status** and the hub's log say what was wrong.
+
+### A file the family cannot change
+
+Whoever runs the hub can keep the file outside the data folder and name it in `HS_MODULES_FILE` (see [Environment variables](#environment-variables)). That file wins and `data/modules.json` is not read. Because somebody chose it on purpose, a hub whose file is missing or wrong does not start: it says why in its log and stops, so a limit is never dropped without anybody noticing.
+
+<!-- /unreleased -->
 ## Schema
 
 The configuration has the following structure:

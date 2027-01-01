@@ -1,6 +1,7 @@
+import { defaultWeatherSource } from '@/lib/module-manifest';
+import { getModuleOffer } from '@/lib/module-offer-store';
 import { create } from 'zustand';
 import { useEditorStore } from '@/stores/editor-store';
-import { DEFAULT_WEATHER_PROVIDER } from '@/lib/weather-providers';
 
 /**
  * What the editor's weather preview learned about each source, kept where
@@ -52,6 +53,6 @@ export function useForecastHoursSent(provider: string): number | null {
  * and the editor says so. False while nothing has landed: never a guess.
  */
 export function useNoRainChance(): boolean {
-  const provider = useEditorStore((s) => s.config?.settings?.weather?.provider) ?? DEFAULT_WEATHER_PROVIDER;
+  const provider = useEditorStore((s) => s.config?.settings?.weather?.provider) ?? defaultWeatherSource(getModuleOffer());
   return usePreviewWeatherStore((s) => s.rainChance[provider] === false);
 }

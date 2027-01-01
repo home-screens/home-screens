@@ -4,6 +4,8 @@ import { useEffect, useState, useMemo } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, ChevronRight, Puzzle, PanelLeft, PanelLeftClose } from 'lucide-react';
+import { moduleOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { getModulesByCategory, categorySlug, resolveEnglishOnlyNote, resolveModuleDescription, resolveModuleKeywords, resolveModuleLabel } from '@/lib/module-registry';
 import type { ModuleDefinition } from '@/lib/module-registry';
 import { usePluginStore } from '@/stores/plugin-store';
@@ -151,12 +153,20 @@ export default function ModulePalette({
   const [closedCategories, setClosedCategories] = useState<Set<string>>(new Set());
   // Subscribe to plugin store size so the palette re-renders when plugins load/unload
   const pluginCount = usePluginStore((s) => s.plugins.size);
+  const offer = useModuleOffer();
   const grouped = useMemo(() => {
     // pluginCount is used as a dependency to invalidate this memo when plugins
     // load/unload, since getModulesByCategory() reads from the mutable registry.
     void pluginCount;
-    return getModulesByCategory();
-  }, [pluginCount]);
+    // Filtered here and not in the registry, which must still describe a
+    // card that is already on a screen. A group left empty goes too.
+    const offered: ReturnType<typeof getModulesByCategory> = new Map();
+    for (const [category, modules] of getModulesByCategory()) {
+      const kept = modules.filter((m) => moduleOffered(offer, m.type));
+      if (kept.length > 0) offered.set(category, kept);
+    }
+    return offered;
+  }, [pluginCount, offer]);
 
   const locale = useLocale();
   const resolvedGroups = useMemo(() => {

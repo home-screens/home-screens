@@ -65,6 +65,15 @@ export function createLayoutExport(
   };
 }
 
+/** How many of a layout's cards a hub would leave out on import, given which module types it offers. */
+export function layoutCardsLeftOut(layout: Pick<LayoutExport, 'screens'>, offered: (type: string) => boolean): number {
+  let count = 0;
+  for (const screen of layout.screens ?? []) {
+    for (const mod of screen?.modules ?? []) if (!offered(mod.type)) count++;
+  }
+  return count;
+}
+
 // ── Import ──────────────────────────────────────────────────────────
 
 interface ImportOptions {
@@ -76,6 +85,11 @@ interface ImportOptions {
    * English when the caller has no translations to hand.
    */
   importedName?: (name: string, number?: number) => string;
+  /**
+   * Whether this hub offers a module type. A card of a type it does not is
+   * left out of what comes in. Absent means everything is offered.
+   */
+  offered?: (type: string) => boolean;
 }
 
 export function importLayout(
@@ -128,7 +142,7 @@ export function importLayout(
       ...screen,
       id: newScreenId,
       name,
-      modules: screen.modules.map((m) => ({
+      modules: screen.modules.filter((m) => !options.offered || options.offered(m.type)).map((m) => ({
         ...fitModuleToDisplay(m, source, target),
         id: uuid(),
       })),

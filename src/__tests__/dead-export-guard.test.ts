@@ -17,6 +17,10 @@ import { DEAD_EXPORT_BASELINE } from './dead-export-baseline';
 /** Exports kept for a reason that is not a caller. Each is `file#name`. */
 const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
+    reason: 'the two steps of the modules file the tests ask by themselves: reading it from a place they choose, and taking modules out of a config under lists they choose',
+    exports: ['src/lib/module-manifest-file.ts#readManifestState', 'src/lib/wall-config.ts#withoutUnofferedModules'],
+  },
+  {
     reason: 'the two picks a collage is built from, which the tests ask by themselves: every picture gets its turn before any repeats, and a swap never puts up one that is already out',
     exports: ['src/lib/photo-collage.ts#dealCollage', 'src/lib/photo-collage.ts#nextCollagePhoto'],
   },
@@ -197,6 +201,8 @@ const ALLOWED: Array<{ reason: string; exports: string[] }> = [
   {
     reason: 'lets a test put a store or a buffer into a known state without going through a route',
     exports: [
+      'src/lib/module-manifest-file.ts#setModuleManifestForTests',
+      'src/lib/module-manifest-file.ts#forgetModuleManifestForTests',
       'src/lib/auto-backup-secrets.ts#autoBackupSecretsStore',
       'src/lib/meal-data.ts#writeMealData',
       'src/lib/server-log-tail.ts#__keepForTests',

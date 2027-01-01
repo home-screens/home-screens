@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { createResolverCache, fetchWithTimeout, isValidISODate } from '@/lib/api-utils';
 import { addIsoDays } from '@/lib/iso-date';
 import { createJsonStore } from '@/lib/json-store';
@@ -276,6 +277,7 @@ function nameKey(names: LocalizedText[]): string {
 async function fetchRows<T>(path: string, params: Record<string, string>): Promise<T[]> {
   const url = new URL(path, API_BASE);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  requireSource('openholidays');
   const res = await fetchWithTimeout(url.toString());
   if (!res.ok) throw new Error(`Failed to fetch ${path}: ${res.status}`);
   const data: unknown = await res.json();

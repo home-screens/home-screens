@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
@@ -14,6 +15,7 @@ const VALID_SIZES = new Set(['preview', 'thumbnail']);
 const VALID_TYPES = new Set(['asset', 'person']);
 
 export const GET = withDisplayAuth(async (request: NextRequest) => {
+  requireSource('immich');
   const params = request.nextUrl.searchParams;
   const assetId = params.get('assetId');
   if (!assetId) return NextResponse.json({ error: 'assetId required' }, { status: 400 });

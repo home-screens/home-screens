@@ -18,6 +18,7 @@ export const dynamic = 'force-dynamic';
 
 const { GET, cache } = cachedProxyRoute<{ groups: StandingsGroup[] }>({
   auth: 'display',
+  offer: { source: 'espn', modules: ['standings'] },
   ttlMs: 5 * 60 * 1000, // 5 minutes
   cacheKey: (req) => {
     const league = req.nextUrl.searchParams.get('league') || 'nfl';

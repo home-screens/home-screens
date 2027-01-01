@@ -1,3 +1,5 @@
+import { offeredConfig } from '@/lib/wall-config';
+import { moduleManifest } from '@/lib/module-manifest-file';
 import { headers } from 'next/headers';
 import { kidLock, sessionIn } from '@/lib/auth';
 import { hubName } from '@/lib/hub-name';
@@ -39,7 +41,11 @@ export default async function RemotePage({ searchParams }: { searchParams: Promi
   // Fallback flat list, used only in single-display mode. In
   // multi-display mode `displayScreens` below is authoritative, because the
   // rotation index this list is indexed by is per-display.
-  const screens = getAllScreens(config)
+  // The screens as the walls have them: a card the hub's modules file leaves
+  // out is not there, and a screen left with nothing is switched off, so the
+  // phone names and offers the same screens the wall rotates through.
+  const onWalls = offeredConfig(config);
+  const screens = getAllScreens(onWalls)
     .filter((s) => s.enabled !== false)
     .map((s) => ({ id: s.id, name: s.name }));
   const profiles = (config.profiles ?? []).map((p) => ({ id: p.id, name: p.name }));
@@ -67,7 +73,7 @@ export default async function RemotePage({ searchParams }: { searchParams: Promi
   // has to use that display's own screens: a flat list across displays would
   // resolve the wrong name at the same index.
   const displayScreens: Record<string, Array<{ id: string; name: string }>> = {};
-  for (const d of config.displays ?? []) {
+  for (const d of onWalls.displays ?? []) {
     displayScreens[d.id] = d.screens
       .filter((s) => s.enabled !== false)
       .map((s) => ({ id: s.id, name: s.name }));
@@ -80,7 +86,7 @@ export default async function RemotePage({ searchParams }: { searchParams: Promi
   const choreConfig = resolveChoreModuleConfig(config);
 
   // Detect meal and photo modules across every display.
-  const allScreens = getAllScreens(config);
+  const allScreens = getAllScreens(onWalls);
 
   const hasMeals = allScreens.some((s) =>
     s.modules.some((m) => MEAL_MODULE_TYPES.includes(m.type)),
@@ -141,7 +147,7 @@ export default async function RemotePage({ searchParams }: { searchParams: Promi
 
   return (
     <RemoteClient
-      initialData={{ initialTab, opensOnTomorrow: opensOnTomorrow(address), signIn, screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
+      initialData={{ initialTab, moduleOffer: moduleManifest(), opensOnTomorrow: opensOnTomorrow(address), signIn, screens, displayScreens, profiles, activeProfile, choreConfig, choreData, listsOnWall, hasNotes, hasDayNoteCalendar, hasMeals, hasPhotos, photoDirectory, slideshowScreens, calendarScreens, backupReminder, alertDefaultMs, displays, displayProfiles, updateNotification, updateChannel }}
     />
   );
 }

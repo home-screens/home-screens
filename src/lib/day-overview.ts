@@ -8,6 +8,8 @@
  * Parts are read side by side and fail alone, as there. A part this
  * household does not use is null, and the page leaves it out.
  */
+import { familyPageOffered } from './module-manifest';
+import { moduleManifest } from './module-manifest-file';
 import { ownerBySource, type EventOwner } from './calendar-people';
 import { householdDayStart } from './calendar-utils';
 import { readConfigCached } from './config-cache';
@@ -98,12 +100,15 @@ export async function dayOverview(day: OverviewDay, now = new Date()) {
     // "No dinner planned" is for a household that plans dinners.
     return of && planned ? { meal: null } : null;
   };
+  // Meals and chores that the hub's modules file turns off are left out by
+  // their readers (`phone-today.ts`); the lists are read here.
+  const listsOffered = familyPageOffered(moduleManifest(), 'lists');
   const [calendar, dinner, family, lists] = await Promise.all([
     part('calendar', readCalendarPart(window, timezone, ownerBySource(config.settings.calendar?.people)), { events: [], out: [], unread: true }),
     part('dinner', dinnerOf(), null),
     // Nobody can do tomorrow's chores yet.
     part('chores', day === 'today' ? readFamilyPart(date) : Promise.resolve(null), null),
-    part('due', inTime(readTodoData(), tooSlow), null),
+    listsOffered ? part('due', inTime(readTodoData(), tooSlow), null) : null,
   ]);
   const due = lists ? dueOn(lists.lists, date, today) : [];
   return {

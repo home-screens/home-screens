@@ -186,7 +186,8 @@
     },
     "zoomFit": "Anpassen",
     "zoomHint": "Strg+Scrollen zum Zoomen, Scrollen zum Verschieben",
-    "backChipTitle": "Erscheint am Display, damit man zurückkehren kann"
+    "backChipTitle": "Erscheint am Display, damit man zurückkehren kann",
+    "turnedOff": "Auf diesem Home Screens ausgeschaltet"
   },
   "draggableModule": {
     "conditionGatedTitle": "Wird nur angezeigt, wenn die Bedingungen erfüllt sind",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "Wenn es immer wieder passiert, schick die Diagnose mit deinem Bericht:",
         "diagnosticsLink": "Diagnose herunterladen",
         "checked": "Vor {age} geprüft"
+      },
+      "moduleOffer": {
+        "heading": "Module und Dienste",
+        "limitedBy": "Eingeschränkt durch",
+        "fromData": "Eine Moduldatei im Datenordner (data/modules.json)",
+        "fromOperator": "Eine Moduldatei, ausgewählt von der Person, die dieses Home Screens betreut",
+        "modulesOff": "Ausgeschaltete Module",
+        "servicesOff": "Ausgeschaltete Dienste",
+        "unknown": "Unbekannte Namen",
+        "unreadable": "Die Moduldatei im Datenordner (data/modules.json) konnte nicht gelesen werden, deshalb ist nichts ausgeschaltet. Das war das Problem:"
       }
     },
     "displaysIndex": {
@@ -5110,6 +5121,10 @@
         "one": "{count} blieb, wie es ist.",
         "other": "{count} blieben, wie sie sind."
       }
+    },
+    "turnedOff": {
+      "notice": "Das Modul „{name}“ ist auf diesem Home Screens ausgeschaltet und wird deshalb nicht an der Wand gezeigt. Die Einstellungen bleiben erhalten, falls es wieder eingeschaltet wird.",
+      "remove": "Von diesem Bildschirm entfernen"
     }
   },
   "sudoPrompt": {
@@ -5231,7 +5246,9 @@
     "screenPillSingular": "{name} · {count} Modul",
     "screenPillPlural": "{name} · {count} Module",
     "importedName": "{name} (importiert)",
-    "importedNameNumbered": "{name} (importiert {number})"
+    "importedNameNumbered": "{name} (importiert {number})",
+    "leftOutSingular": "1 dieser Module ist auf diesem Home Screens ausgeschaltet und wird weggelassen.",
+    "leftOutPlural": "{count} dieser Module sind auf diesem Home Screens ausgeschaltet und werden weggelassen."
   },
   "layoutImport": {
     "alerts": {

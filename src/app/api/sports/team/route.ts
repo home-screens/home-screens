@@ -136,6 +136,7 @@ function parseTeams(param: string | null): { league: string; abbr: string }[] {
 
 const { GET, cache } = cachedProxyRoute<{ cards: TeamCard[] }>({
   auth: 'display',
+  offer: { source: 'espn', modules: ['sports'] },
   ttlMs: 60 * 1000, // 1 minute, like the scoreboard
   // Request order is the favorites' priority order and the cards come back
   // in it, so the key keeps the order rather than sorting it away.

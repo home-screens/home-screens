@@ -1,3 +1,4 @@
+import { requirePluginOffered } from '@/lib/plugins';
 import { NextResponse } from 'next/server';
 import { promises as fs } from 'node:fs';
 import { withMediaTokenAuth } from '@/lib/api-utils';
@@ -18,6 +19,7 @@ const pluginIdIn = (pathname: string): string => decodeURIComponent(pathname.spl
  */
 export const GET = withMediaTokenAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  await requirePluginOffered(pluginId);
   const file = pluginImageFile(pluginId, request.nextUrl.searchParams.get('h') ?? '');
   if (!file) return NextResponse.json({ error: 'Invalid picture' }, { status: 400 });
   let data: Buffer;

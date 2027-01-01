@@ -4,6 +4,8 @@
  * two things. Parts are read side by side and fail alone: one that cannot be
  * read is named in `missing` and the rest is still answered.
  */
+import { familyPageOffered } from './module-manifest';
+import { moduleManifest } from './module-manifest-file';
 import { createHash } from 'node:crypto';
 import { calendarCacheKey, calendarReads, fetchCalendars, prepareCalendarRead, type CalendarPayload } from './calendar-read';
 import { compareEventStarts, householdDayStart, isAllDayEvent, parseEventInstant } from './calendar-utils';
@@ -125,6 +127,8 @@ async function readEvents(): Promise<readonly CalendarEvent[]> {
 
 /** Finds the dinner of any day around now. Null when this household plans none. */
 export async function readDinners(timezone: string) {
+  // A hub whose modules file turns meals off plans none, as far as a phone can tell.
+  if (!familyPageOffered(moduleManifest(), 'meals')) return null;
   const data = await readMealData();
   const { settings } = data;
   if (!settings.enabledSlots.includes('dinner')) return null;
@@ -183,6 +187,9 @@ export async function dinnerPhoto(mark: string, now = new Date()): Promise<Uint8
 // ── The family: chores and what is being asked for ──
 
 export async function readFamilyPart(date: string) {
+  // A hub whose modules file turns chores off answers as a household with
+  // none: nobody owes one and nobody is asking for a reward.
+  if (!familyPageOffered(moduleManifest(), 'chores')) return { people: [], requests: [] };
   // One look under the family lock, so nobody is counted who was just removed.
   const [family, chores, completions, rewards] = await withFamilyData(() => (
     Promise.all([readFamilyData(), readChoreData(), readCompletions(), readRewardData()])

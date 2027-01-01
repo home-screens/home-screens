@@ -66,6 +66,10 @@ If you have listed networks under **Settings > Security > Allowed networks** wit
 
 Every `POST`, `PUT`, `PATCH` and `DELETE` under `/api/` is refused with `403` when the request carries an `Origin` header that does not match the hub's own address. Browsers add that header to every cross-site request and page scripts cannot remove it, so a web page on some other site cannot make a browser in your house change your settings, even on an install with no password. Requests with no `Origin` header at all are allowed, so `curl`, Home Assistant, scripts and the per-Pi reporter are unaffected. `GET` and `HEAD` are never checked.
 
+<!-- unreleased: modules file -->
+On a hub with a [modules file](/docs/configuration#choosing-which-modules-a-hub-offers), a route that serves a module or outside service the file turns off answers `403` with `code: "module.notOffered"` and calls nothing outside. Every answer of `GET /api/config` carries the file in an `X-Hub-Offer` header, which is how a page learns what to leave out; a hub with no file sends no such header.
+<!-- /unreleased -->
+
 If you call the API from a page served somewhere else on purpose (a dashboard on another host, for example), list that page's origin in the `HS_ALLOWED_ORIGINS` environment variable of the Home Screens service, comma-separated. A full origin (`http://dashboard.local:8123`) or a bare host (`dashboard.local`) both work; the comparison is on the host.
 
 ---

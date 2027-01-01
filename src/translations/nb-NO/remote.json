@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Denne telefonen er ikke satt opp for noen ennå",
       "body": "Be en voksen velge hvem sine plikter den viser."
-    }
+    },
+    "turnedOff": "Plikter er slått av på denne Home Screens. Spør en voksen hvis du synes de burde være på."
   },
   "timers": {
     "title": "Timere",

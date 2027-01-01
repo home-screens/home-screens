@@ -298,6 +298,8 @@ export interface InstalledPlugin {
 export interface InstalledPluginListing extends InstalledPlugin {
   /** Absent when the plugin's manifest cannot be read. */
   name?: string;
+  /** True when this hub's modules file leaves the plugin out: it stays installed and is not loaded. */
+  notOffered?: boolean;
 }
 
 /**

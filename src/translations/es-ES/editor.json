@@ -186,7 +186,8 @@
     },
     "zoomFit": "Ajustar",
     "zoomHint": "Ctrl + rueda para hacer zoom, rueda para moverte",
-    "backChipTitle": "Aparece en el monitor para poder volver"
+    "backChipTitle": "Aparece en el monitor para poder volver",
+    "turnedOff": "Desactivado en este Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Solo se muestra cuando se cumplen sus condiciones",
@@ -3753,6 +3754,16 @@
         "keepsHappening": "Si sigue pasando, envía el diagnóstico con tu informe:",
         "diagnosticsLink": "Descargar el diagnóstico",
         "checked": "Comprobado hace {age}"
+      },
+      "moduleOffer": {
+        "heading": "Módulos y servicios",
+        "limitedBy": "Limitado por",
+        "fromData": "Un archivo de módulos en la carpeta de datos (data/modules.json)",
+        "fromOperator": "Un archivo de módulos elegido por quien gestiona este Home Screens",
+        "modulesOff": "Módulos desactivados",
+        "servicesOff": "Servicios desactivados",
+        "unknown": "Nombres no reconocidos",
+        "unreadable": "No se pudo leer el archivo de módulos de la carpeta de datos (data/modules.json), así que no hay nada desactivado. Esto es lo que fallaba:"
       }
     },
     "displaysIndex": {
@@ -5138,6 +5149,10 @@
         "many": "{count} se dejaron como están.",
         "other": "{count} se dejaron como están."
       }
+    },
+    "turnedOff": {
+      "notice": "El módulo {name} está desactivado en este Home Screens, así que no se ve en el monitor. Sus ajustes se guardan por si se vuelve a activar.",
+      "remove": "Quitar de esta pantalla"
     }
   },
   "sudoPrompt": {
@@ -5259,7 +5274,9 @@
     "screenPillSingular": "{name} · {count} módulo",
     "screenPillPlural": "{name} · {count} módulos",
     "importedName": "{name} (importada)",
-    "importedNameNumbered": "{name} (importada {number})"
+    "importedNameNumbered": "{name} (importada {number})",
+    "leftOutSingular": "1 de estos módulos está desactivado en este Home Screens y no se añadirá.",
+    "leftOutPlural": "{count} de estos módulos están desactivados en este Home Screens y no se añadirán."
   },
   "layoutImport": {
     "alerts": {

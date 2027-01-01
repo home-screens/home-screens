@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { TEMPLATE_CATALOG, TEMPLATE_CATEGORIES, loadTemplate, getDisplayOrientation } from '@/lib/templates';
 import type { TemplateMeta } from '@/lib/templates';
+import { anyModuleOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import type { LayoutExport } from '@/types/layout-export';
 import { getModuleDefinition, resolveModuleLabel } from '@/lib/module-registry';
 import { useEditorStore } from '@/stores/editor-store';
@@ -40,10 +42,14 @@ export default function TemplatePicker({ onSelect, onClose, size }: TemplatePick
   const displayHeight = dims.height;
   const orientation = getDisplayOrientation(displayWidth, displayHeight);
 
+  // A template with none of its modules offered on this hub is not listed;
+  // one with some of them comes in without the rest.
+  const offer = useModuleOffer();
+  const catalog = TEMPLATE_CATALOG.filter((t) => anyModuleOffered(offer, t.moduleTypes));
   const filtered =
     category === 'All'
-      ? TEMPLATE_CATALOG
-      : TEMPLATE_CATALOG.filter((t) => t.category === category);
+      ? catalog
+      : catalog.filter((t) => t.category === category);
 
   // The catalog's own names are English; the picker shows them in the
   // household's language.

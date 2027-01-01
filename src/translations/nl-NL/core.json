@@ -219,6 +219,9 @@
     "access": {
       "addressNotAllowed": "Home Screens laat alleen bepaalde netwerken binnen, en dat van jou staat niet op de lijst.",
       "crossOrigin": "Dat kwam van een andere website, dus Home Screens heeft het niet gedaan."
+    },
+    "module": {
+      "notOffered": "Dat is uitgezet op deze Home Screens."
     }
   },
   "today": "Vandaag",

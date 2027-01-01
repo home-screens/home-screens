@@ -1,3 +1,4 @@
+import { requirePluginOffered } from '@/lib/plugins';
 import { NextResponse } from 'next/server';
 import { withDisplayAuth } from '@/lib/api-utils';
 import { getPluginManifest } from '@/lib/plugin-utils';
@@ -17,6 +18,8 @@ type RouteContext = { params: Promise<{ pluginId: string }> };
  */
 export const GET = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  // A plugin this hub's modules file leaves out is refused here too, not only hidden.
+  await requirePluginOffered(pluginId);
   const manifest = await getPluginManifest(pluginId);
   if (!manifest?.auth) {
     return NextResponse.json({ error: 'Plugin does not declare an auth adapter' }, { status: 404 });

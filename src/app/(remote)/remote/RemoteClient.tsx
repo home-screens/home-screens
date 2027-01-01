@@ -1,5 +1,8 @@
 'use client';
 
+import { setModuleOffer } from '@/lib/module-offer-store';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
+import type { ModuleManifest } from '@/lib/module-manifest';
 import type { ListsOnTheWall } from '@/lib/todo-wall';
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
@@ -39,7 +42,7 @@ import UpdateAvailableBanner from './components/UpdateAvailableBanner';
 import { useUpdateNotification } from '@/hooks/useUpdateNotification';
 import BottomTabBar from './components/BottomTabBar';
 import SideTabBar from './components/SideTabBar';
-import { FIRST_TAB } from './components/remote-tabs';
+import { FIRST_TAB, tabOffered } from './components/remote-tabs';
 import TodayTab from './components/TodayTab';
 import { SIDE_TABS_WIDTH, aboveTabBar } from './components/remote-tab-layout';
 import RemoteToast from './components/RemoteToast';
@@ -61,6 +64,8 @@ import type { UpdateChannel } from '@/lib/semver';
 interface RemoteInitialData {
   /** The tab the address asked for (`tabForAddress`). */
   initialTab: string;
+  /** Which modules and services the hub offers, or null for everything. */
+  moduleOffer: ModuleManifest | null;
   /** Today opens on Tomorrow: the address was a tap on an evening summary. */
   opensOnTomorrow: boolean;
   signIn: PhoneSignIn;
@@ -140,7 +145,12 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   // targets: ListsTab unmounts on a tab switch and the pick should survive.
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<string>(initialData.initialTab);
+  // What the hub offers, kept before the first tab draws.
+  useState(() => setModuleOffer(initialData.moduleOffer));
+  const moduleOffer = useModuleOffer();
+  const [askedTab, setActiveTab] = useState<string>(initialData.initialTab);
+  // A tab this hub does not have (an old link, the tab kept from last time) is Today.
+  const activeTab = tabOffered(moduleOffer, askedTab) ? askedTab : FIRST_TAB;
 
   // Status poll picks up the per-display heartbeat when targeting a specific
   // display. Under "All" it follows the first registered display so hub

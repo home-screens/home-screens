@@ -1,8 +1,9 @@
 'use client';
 
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useTranslate } from '@/i18n';
 import { REMOTE_LAYERS } from './remote-layers';
-import { REMOTE_TABS } from './remote-tabs';
+import { REMOTE_TABS, tabOffered } from './remote-tabs';
 import { SIDE_TABS_WIDTH } from './remote-tab-layout';
 
 /**
@@ -16,6 +17,7 @@ export default function SideTabBar({ activeTab, onChange }: {
   onChange: (tab: string) => void;
 }) {
   const t = useTranslate('remote');
+  const offer = useModuleOffer();
 
   return (
     <nav
@@ -23,7 +25,7 @@ export default function SideTabBar({ activeTab, onChange }: {
       style={{ zIndex: REMOTE_LAYERS.pageChrome, width: SIDE_TABS_WIDTH }}
       className="fixed bottom-0 left-0 top-0 hidden flex-col gap-0.5 overflow-y-auto border-r border-hs-border-subtle bg-hs-body px-3 py-5 lg:flex"
     >
-      {REMOTE_TABS.map((tab) => {
+      {REMOTE_TABS.filter((tab) => tabOffered(offer, tab.id)).map((tab) => {
         const active = activeTab === tab.id;
         return (
           <button

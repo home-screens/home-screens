@@ -5,7 +5,8 @@ import KeepAsWallLine from '@/components/display/KeepAsWallLine';
 import { displayDescriptors, filterConfigForDisplay, findMainDisplay } from '@/lib/display-filter';
 import ScreenRotator from '@/components/display/ScreenRotator';
 import { hubTimezone } from '@/lib/household-day';
-import { settingsForWall, wallConfigEtag } from '@/lib/wall-config';
+import { offeredConfig, settingsForWall, wallConfigEtag } from '@/lib/wall-config';
+import { moduleManifest } from '@/lib/module-manifest-file';
 import DisplayNotFound from '@/components/display/DisplayNotFound';
 import { parseDisplaySearchParams, type DisplaySearchParams } from '@/lib/display-search-params';
 
@@ -35,6 +36,8 @@ export default async function DisplayPage({
   searchParams: Promise<DisplaySearchParams>;
 }) {
   const [config, access, preview] = await Promise.all([readConfig(), wallPageAccess(), searchParams.then(parseDisplaySearchParams)]);
+  // What the wall draws: the saved layout without the modules this hub does not offer.
+  const offered = offeredConfig(config);
 
   const availableDisplays = displayDescriptors(config.displays);
 
@@ -43,7 +46,7 @@ export default async function DisplayPage({
   // been let in gets the gate, which asks the hub and never sees the wall.
   if (!access.show) return <WallGate displayId={target?.id} known />;
   if (target) {
-    const filtered = filterConfigForDisplay(config, target.id);
+    const filtered = filterConfigForDisplay(offered, target.id);
     if (!filtered) {
       return <DisplayNotFound displayId={target.id} />;
     }
@@ -56,6 +59,7 @@ export default async function DisplayPage({
           rules={filtered.rules}
           hubTimezone={hubTimezone()}
           configEtag={wallConfigEtag(config)}
+          moduleOffer={moduleManifest()}
           displayId={target.id}
           initialDisplays={availableDisplays}
           {...preview}
@@ -68,12 +72,13 @@ export default async function DisplayPage({
   return (
     <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: '#000' }}>
       <ScreenRotator
-        screens={config.screens}
+        screens={offered.screens}
         settings={settingsForWall(config.settings)}
         profiles={config.profiles}
         rules={config.rules}
         hubTimezone={hubTimezone()}
         configEtag={wallConfigEtag(config)}
+          moduleOffer={moduleManifest()}
         initialDisplays={availableDisplays}
         {...preview}
       />

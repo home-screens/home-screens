@@ -44,6 +44,10 @@ Everything you make is in two folders next to the compose file. Keep both.
 
 If you start the container without a `data` folder, Home Screens still runs, and the editor and the phone warn you that nothing will be kept. There is no warning for a missing `backgrounds` folder, so check that both are in the compose file.
 
+<!-- unreleased: modules file -->
+To limit which modules a container offers, mount a modules file read-only and name it in `HS_MODULES_FILE`, for example `- ./modules.json:/config/modules.json:ro` under `volumes:` and `HS_MODULES_FILE: /config/modules.json` under `environment:`. A container started with a file it cannot use stops with the reason in `docker compose logs`. See [Choosing which modules a hub offers](/docs/configuration#choosing-which-modules-a-hub-offers).
+<!-- /unreleased -->
+
 Home Screens runs inside the container as user 1000. If the folders belong to someone else, nothing can be saved, and the editor and the phone tell you so. Either make the folders belong to user 1000, or set `user:` in the compose file to their owner (on Unraid that is usually `99:100`).
 
 ## Put it on a screen

@@ -8,6 +8,9 @@ import { getSecret, type SecretKey } from '@/lib/secrets';
 import { CLIENT_IP_HEADER, LOCAL_IP_HEADER } from '@/lib/client-ip';
 import { logger } from '@/lib/logger';
 import { isFamilyDataError } from './family-errors';
+import { isSourceOffered, notOfferedError, requireAnyModule, requireSource } from './module-offer-refusal';
+import { moduleSourceName, type ModuleSourceId } from './module-sources';
+import type { BuiltinModuleType } from '@/types/config';
 import { RefusalError, refusalBody } from './refusal';
 import { storageRefusal } from './storage-health';
 import { readCapped } from './read-capped';
@@ -768,6 +771,23 @@ interface CachedProxyRouteBase {
   errorMessage: string;
   /** Auth tier for this route. 'display' accepts session or display token; 'session' requires session only. */
   auth?: 'display' | 'session';
+  /**
+   * What the route needs this hub to offer (`module-manifest.ts`). Checked
+   * after sign-in and before the cache, so a hub whose modules file leaves
+   * the service out answers `403 module.notOffered` and never calls it.
+   * `source`: the one outside service it calls. `anySource`: it can use any
+   * of these, and refuses only when none is left (it must then leave out the
+   * blocked ones itself). `modules`: the modules it serves, for a route that
+   * serves nothing else; it refuses when every one of them is off.
+   */
+  offer?: { source?: ModuleSourceId; anySource?: readonly ModuleSourceId[]; modules?: readonly BuiltinModuleType[] };
+}
+
+function requireOffered(offer: CachedProxyRouteBase['offer']): void {
+  if (!offer) return;
+  if (offer.source) requireSource(offer.source);
+  if (offer.anySource && !offer.anySource.some(isSourceOffered)) throw notOfferedError(moduleSourceName(offer.anySource[0]!));
+  if (offer.modules) requireAnyModule(offer.modules, offer.modules[0]!);
 }
 
 interface CachedProxyRouteOptions<T> extends CachedProxyRouteBase {
@@ -838,6 +858,7 @@ export function cachedProxyRoute<T, P = never>(config: CachedProxyRouteConfig<T,
     try {
       if (config.auth === 'display') await requireDisplayAuth(request, getClientIP(request));
       else if (config.auth === 'session') await requireSession(request);
+      requireOffered(config.offer);
 
       if (isPreparedConfig(config)) {
         const prepared = await config.prepare(request);

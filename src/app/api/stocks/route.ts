@@ -328,6 +328,7 @@ async function fetchStock(symbol: string, charts: Chart[]): Promise<StockResult>
 
 const { GET, cache } = cachedProxyRoute<Record<string, unknown>>({
   auth: 'display',
+  offer: { source: 'yahoo-finance', modules: ['stock-ticker'] },
   ttlMs: 30 * 1000,
   cacheKey: (req) => {
     const symbolsParam = req.nextUrl.searchParams.get('symbols') || 'AAPL';

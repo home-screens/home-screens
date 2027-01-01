@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { fetchWithTimeout, withMediaTokenAuth } from '@/lib/api-utils';
@@ -18,6 +19,7 @@ export const dynamic = 'force-dynamic';
  * item, because a bare <video src> cannot send a Bearer header.
  */
 export const GET = withMediaTokenAuth(async (request: NextRequest) => {
+  requireSource('icloud');
   const params = request.nextUrl.searchParams;
   const link = params.get('link');
   const id = params.get('id');

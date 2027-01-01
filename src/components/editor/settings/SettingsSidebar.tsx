@@ -1,5 +1,6 @@
 'use client';
 
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslate, type TranslateFn } from '@/i18n';
@@ -283,6 +284,7 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
   }, [config?.displays, config?.profiles, selectedDisplayId]);
 
   const hostCapabilities = useEditorStore((s) => s.hostCapabilities);
+  const moduleOffer = useModuleOffer();
   const fieldVisibility: SettingsFieldVisibilityContext = useMemo(
     () => ({
       advancedMode: config?.settings?.advancedMode ?? false,
@@ -315,8 +317,9 @@ export default function SettingsSidebar({ onAddDisplay }: SettingsSidebarProps) 
       systemSettings: hostCapabilities.systemSettings,
       hubScreen: hostCapabilities.hubScreen,
       remoteAccess: offers.remoteAccess === true,
+      offer: moduleOffer,
     }),
-    [offers, hostCapabilities, config?.settings?.advancedMode, config?.settings?.transitionEffect, config?.settings?.showPaginationDots, config?.settings?.rotationIntervalMs, config?.displays, profilesForSelectedDisplay, isMultiDisplay],
+    [offers, moduleOffer, hostCapabilities, config?.settings?.advancedMode, config?.settings?.transitionEffect, config?.settings?.showPaginationDots, config?.settings?.rotationIntervalMs, config?.displays, profilesForSelectedDisplay, isMultiDisplay],
   );
   const filteredFields = useMemo(
     () =>

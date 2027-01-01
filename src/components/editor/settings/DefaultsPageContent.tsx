@@ -1,5 +1,7 @@
 'use client';
 
+import { familyPageOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { useTranslate } from '@/i18n';
 import { useEditorStore } from '@/stores/editor-store';
@@ -116,6 +118,7 @@ export default function DefaultsPageContent({
   onRollback,
 }: DefaultsPageContentProps) {
   const t = useTranslate('editor');
+  const choresOffered = familyPageOffered(useModuleOffer(), 'chores');
   const header = useDefaultsPageHeader(page);
 
   /**
@@ -191,8 +194,9 @@ export default function DefaultsPageContent({
     family: (
       <>
         <FamilyManager />
-        <ChoreSettingsSection />
-        <RewardAskSection />
+        {/* Chore settings go with the chore modules on a hub that offers neither. */}
+        {choresOffered && <ChoreSettingsSection />}
+        {choresOffered && <RewardAskSection />}
         <GrownUpCodeSection />
       </>
     ),

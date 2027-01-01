@@ -1,3 +1,5 @@
+import { isModuleSourceId } from '@/lib/module-sources';
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import { createWeatherProvider } from '@/lib/weather';
 import { rebuildTodayRow, reconcileTodayRange } from '@/lib/weather/derive';
@@ -61,6 +63,8 @@ const { GET, cache } = cachedProxyRoute<unknown, WeatherParams>({
     const ws = config?.settings?.weather;
 
     const provider = searchParams.get('provider') ?? ws?.provider ?? 'openweathermap';
+    // A source this hub's modules file leaves out is never called, whoever asks.
+    if (isModuleSourceId(provider)) requireSource(provider);
     const location = await getLocationFromConfig(searchParams, config);
     const units = searchParams.get('units') ?? ws?.units ?? 'imperial';
     const timezone = config?.settings?.timezone

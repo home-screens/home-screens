@@ -1,3 +1,4 @@
+import { familyPageOffered, type FamilyPage, type ModuleManifest } from '@/lib/module-manifest';
 import { Calendar, CircleCheck, Clock, ImageIcon, LayoutGrid, List, Server, Sun, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { NoteIcon } from '@/components/notes/NoteGlyph';
 
@@ -50,6 +51,16 @@ export function tabForAddress(asked: { tab?: string | string[]; settings?: strin
  */
 export const TOMORROW_TAB = 'tomorrow';
 export const opensOnTomorrow = (asked: { tab?: string | string[] }): boolean => asked.tab === TOMORROW_TAB;
+
+/**
+ * Whether a tab is on this hub at all. A family page whose wall modules are
+ * all left out by the hub's modules file (`module-manifest.ts`) has no tab;
+ * every other tab is always there.
+ */
+export function tabOffered(manifest: ModuleManifest | null, tabId: string): boolean {
+  return !(tabId in FAMILY_TAB_PAGES) || familyPageOffered(manifest, FAMILY_TAB_PAGES[tabId]!);
+}
+const FAMILY_TAB_PAGES: Record<string, FamilyPage> = { chores: 'chores', meals: 'meals', notes: 'notes', lists: 'lists' };
 
 export const BAR_TABS: readonly RemoteTab[] = REMOTE_TABS.filter((tab) => tab.onBar);
 /** What More holds, in the order its sheet draws them. */

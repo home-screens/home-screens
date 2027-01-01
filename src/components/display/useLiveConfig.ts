@@ -12,6 +12,8 @@ import { stableStringify } from '@/lib/stable-stringify';
 import { usePluginStore } from '@/stores/plugin-store';
 import { subscribeRevisions, type DisplayRevisions } from '@/lib/display-heartbeat';
 import { HUB_TIMEZONE_HEADER, withHouseholdTimezone } from '@/lib/timezone';
+import { MODULE_OFFER_HEADER, parseManifestHeader } from '@/lib/module-manifest';
+import { setModuleOffer } from '@/lib/module-offer-store';
 import { logger } from '@/lib/logger';
 
 const log = logger('display');
@@ -167,6 +169,9 @@ export function useLiveConfig({
         );
         // A 304 lands here too: nothing changed since the last answer applied.
         if (!res.ok || !mounted) return false;
+        // What the hub offers rides on every answer, so a wall that was open
+        // across a restart with a changed modules file learns of it here.
+        if (res.headers?.get) setModuleOffer(parseManifestHeader(res.headers.get(MODULE_OFFER_HEADER)));
         const text = await res.text();
         const hubZone = res.headers?.get?.(HUB_TIMEZONE_HEADER) || hubTimezoneRef.current;
         // Only update state when the JSON (or the hub's zone, which an unset

@@ -1,3 +1,4 @@
+import { isModuleOfferedHere } from '@/lib/module-offer-store';
 import type { GlobalSettings, ScreenConfiguration } from '@/types/config';
 import { pruneDanglingScreenRefs, isScreenEmpty } from '@/lib/display-filter';
 import {
@@ -39,7 +40,7 @@ export function createLayoutSlice(
         const activeScreens = getActiveScreens(config, selectedDisplayId);
         const profileTarget = resolveProfileTarget(config, selectedDisplayId);
         const tempConfig = activeDisplayView(config, selectedDisplayId);
-        const imported = importLayoutCore(layout, tempConfig, options);
+        const imported = importLayoutCore(layout, tempConfig, { ...options, offered: isModuleOfferedHere });
         // The empty screen the user chose "start from a template" on is
         // replaced by the imported screens rather than left blank beside
         // them. Only dropped while it is still empty: a screen that picked

@@ -186,7 +186,8 @@
     },
     "zoomFit": "Ajuster",
     "zoomHint": "Ctrl + molette pour zoomer, molette pour vous déplacer",
-    "backChipTitle": "Affiché sur le mur pour pouvoir revenir"
+    "backChipTitle": "Affiché sur le mur pour pouvoir revenir",
+    "turnedOff": "Désactivé sur ce Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Affiché uniquement lorsque ses conditions sont remplies",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "Si cela se reproduit, envoie le diagnostic avec ton signalement :",
         "diagnosticsLink": "Télécharger le diagnostic",
         "checked": "Vérifié il y a {age}"
+      },
+      "moduleOffer": {
+        "heading": "Modules et services",
+        "limitedBy": "Limités par",
+        "fromData": "Un fichier de modules dans le dossier de données (data/modules.json)",
+        "fromOperator": "Un fichier de modules choisi par la personne qui gère ce Home Screens",
+        "modulesOff": "Modules désactivés",
+        "servicesOff": "Services désactivés",
+        "unknown": "Noms non reconnus",
+        "unreadable": "Le fichier de modules du dossier de données (data/modules.json) n'a pas pu être lu, donc rien n'est désactivé. Voici ce qui n'allait pas :"
       }
     },
     "displaysIndex": {
@@ -5117,6 +5128,10 @@
         "many": "{count} sont restés tels quels.",
         "other": "{count} sont restés tels quels."
       }
+    },
+    "turnedOff": {
+      "notice": "Le module {name} est désactivé sur ce Home Screens et n'apparaît donc pas sur le mur. Ses réglages sont conservés au cas où il serait réactivé.",
+      "remove": "Retirer de cet écran"
     }
   },
   "sudoPrompt": {
@@ -5238,7 +5253,9 @@
     "screenPillSingular": "{name} · {count} module",
     "screenPillPlural": "{name} · {count} modules",
     "importedName": "{name} (importé)",
-    "importedNameNumbered": "{name} (importé {number})"
+    "importedNameNumbered": "{name} (importé {number})",
+    "leftOutSingular": "L'un de ces modules est désactivé sur ce Home Screens et ne sera pas ajouté.",
+    "leftOutPlural": "{count} de ces modules sont désactivés sur ce Home Screens et ne seront pas ajoutés."
   },
   "layoutImport": {
     "alerts": {

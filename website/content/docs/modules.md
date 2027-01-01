@@ -172,6 +172,10 @@ Need something that isn't built in? You have two options:
 - **Plugins**: extra modules such as Home Assistant, Garmin and Strava. Install with one click from the **Plugins** button in the editor toolbar, or from a link. See the [Plugins guide](/docs/plugins) for installing them and [Plugin development](/docs/plugin-development) for writing one.
 - **Custom built-in modules**: if you're forking Home Screens and want to add a module to the core, the [Development guide](/docs/development) has the **Adding a New Module** checklist.
 
+<!-- unreleased: modules file -->
+A hub can also be told to offer fewer modules than it ships with, for a lobby or an office: see [Choosing which modules a hub offers](/docs/configuration#choosing-which-modules-a-hub-offers).
+<!-- /unreleased -->
+
 Once installed, a plugin's modules sit right in the same palette with a violet **Plugin** badge, filed under whichever category the plugin declares, including a brand-new category of its own if it asks for one. From there they're placed, styled, scheduled, and switched on and off exactly like built-in modules.
 
 ---

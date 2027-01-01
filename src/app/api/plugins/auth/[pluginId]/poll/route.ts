@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withAuth, parseJsonBody } from '@/lib/api-utils';
-import { getInstalledPlugins } from '@/lib/plugins';
+import { getInstalledPlugins, requirePluginOffered } from '@/lib/plugins';
 import { getPluginManifest } from '@/lib/plugin-utils';
 import { audit } from '@/lib/audit';
 import { validateMemberReferences } from '@/lib/family-api';
@@ -26,6 +26,8 @@ interface PollBody {
  */
 export const PUT = withAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  // A plugin this hub's modules file leaves out is refused here too, not only hidden.
+  await requirePluginOffered(pluginId);
 
   const installed = await getInstalledPlugins();
   const plugin = installed.plugins.find((p) => p.id === pluginId && p.enabled);

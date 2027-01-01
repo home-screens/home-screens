@@ -1,5 +1,7 @@
 'use client';
 
+import { moduleOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useConfirmStore } from '@/stores/confirm-store';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Trash2, ToggleLeft, ToggleRight, AlertTriangle, CheckCircle, Code2, Users, ExternalLink, FileText, PackageSearch, Download, Settings2, Upload } from 'lucide-react';
@@ -520,6 +522,7 @@ function BrowseTab({
   onShowBetaChange: (v: boolean) => void;
 }) {
   const t = useTranslate('editor');
+  const offer = useModuleOffer();
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
@@ -626,6 +629,10 @@ function BrowseTab({
                       ? t('settings.pluginStorePanel.browse.installedBadgeVersion', { version: installedVersion ?? '' })
                       : t('settings.pluginStorePanel.browse.installedBadge')}
                   </span>
+                ) : !moduleOffered(offer, `plugin:${plugin.id}`) ? (
+                  // Plugins this hub does not offer are listed and not installed.
+                  // A plugin's module is named for the plugin; the hub has the last word either way.
+                  <StatusPill tone="neutral" size="sm">{t('canvas.turnedOff')}</StatusPill>
                 ) : (
                   <Button
                     variant="secondary"
@@ -842,6 +849,9 @@ function InstalledTab({
                 {isBeta && (
                   <StatusPill tone="info" size="sm">{t('settings.pluginStorePanel.beta.badge')}</StatusPill>
                 )}
+                {plugin.notOffered && (
+                  <StatusPill tone="neutral" size="sm">{t('canvas.turnedOff')}</StatusPill>
+                )}
               </div>
               {error && (
                 <div className="flex items-center gap-1 mt-1">
@@ -922,7 +932,8 @@ function InstalledTab({
                 {plugin.externalUrl ? <Download className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
               </button>
             )}
-            <button
+            {/* A plugin this hub does not offer has no switch: turning it on would do nothing. */}
+            {!plugin.notOffered && <button
               type="button"
               onClick={() => onToggle(plugin.id, !plugin.enabled)}
               disabled={actionInProgress === plugin.id}
@@ -939,7 +950,7 @@ function InstalledTab({
               ) : (
                 <ToggleLeft className="w-5 h-5 text-hs-text-faint" />
               )}
-            </button>
+            </button>}
             <button
               type="button"
               onClick={() => onUninstall(plugin.id)}

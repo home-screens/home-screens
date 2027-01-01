@@ -1,3 +1,4 @@
+import { isSourceOffered } from '@/lib/module-offer-refusal';
 import { createResolverCache, fetchWithTimeout } from './api-utils';
 import { isKnownTimezone } from './timezone';
 import { DAY_MS } from './iso-date';
@@ -40,6 +41,9 @@ export function isValidCoordinate(lat: number, lon: number): boolean {
  */
 export async function placeTimezone(lat: number, lon: number): Promise<string | null> {
   if (!isValidCoordinate(lat, lon)) return null;
+  // The lookup is Open-Meteo's. On a hub whose modules file leaves it out the
+  // zone cannot be told, which every caller already has a fallback for.
+  if (!isSourceOffered('open-meteo')) return null;
   try {
     return await zones.fetch(placeKey(lat, lon));
   } catch {

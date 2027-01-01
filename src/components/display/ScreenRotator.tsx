@@ -2,6 +2,8 @@
 
 import { rememberHouseholdPlace } from '@/lib/sun-clock';
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react';
+import type { ModuleManifest } from '@/lib/module-manifest';
+import { setModuleOffer } from '@/lib/module-offer-store';
 import type { Screen, GlobalSettings, Profile, DisplayRule } from '@/types/config';
 import ScreenRenderer from './ScreenRenderer';
 import BackgroundProviderLayer from './BackgroundProviderLayer';
@@ -120,6 +122,12 @@ interface ScreenRotatorProps {
    * it, so a freshly loaded wall fetches the config only if it changed since.
    */
   configEtag?: string;
+  /**
+   * Which modules and services the hub offers, as the server knew it when it
+   * rendered this page. Kept before the first module draws, so a part of a
+   * module that is not offered never flashes. Absent means everything.
+   */
+  moduleOffer?: ModuleManifest | null;
 }
 
 const clearAlerts = () => useAlertStore.getState().clearAlerts();
@@ -127,7 +135,9 @@ const clearAlerts = () => useAlertStore.getState().clearAlerts();
 const hideShownPhoto = () => usePhotoShowStore.getState().hide();
 const hideShownRecipe = () => useRecipeShowStore.getState().hide();
 
-export default function ScreenRotator({ screens: initialScreens, settings: initialSettings, hubTimezone, profiles: initialProfiles, rules: initialRules, displayId, initialDisplays, initialScreenId, preview = false, configEtag }: ScreenRotatorProps) {
+export default function ScreenRotator({ screens: initialScreens, settings: initialSettings, hubTimezone, profiles: initialProfiles, rules: initialRules, displayId, initialDisplays, initialScreenId, preview = false, configEtag, moduleOffer = null }: ScreenRotatorProps) {
+  // Once, and before any module below renders.
+  useState(() => setModuleOffer(moduleOffer));
   const { screens: allScreens, settings, timezoneSaved, profiles, rules, displays } = useLiveConfig({
     initialScreens,
     initialSettings,

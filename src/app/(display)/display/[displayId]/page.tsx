@@ -5,7 +5,8 @@ import KeepAsWallLine from '@/components/display/KeepAsWallLine';
 import { displayDescriptors, filterConfigForDisplay, findMainDisplay, isMainDisplay } from '@/lib/display-filter';
 import ScreenRotator from '@/components/display/ScreenRotator';
 import { hubTimezone } from '@/lib/household-day';
-import { settingsForWall, wallConfigEtag } from '@/lib/wall-config';
+import { offeredConfig, settingsForWall, wallConfigEtag } from '@/lib/wall-config';
+import { moduleManifest } from '@/lib/module-manifest-file';
 import DisplayNotFound from '@/components/display/DisplayNotFound';
 import { parseDisplaySearchParams, type DisplaySearchParams } from '@/lib/display-search-params';
 import { wallPageMetadata } from '@/lib/page-title';
@@ -52,10 +53,12 @@ export default async function DisplayPage({
 }) {
   const { displayId } = await params;
   const [config, access, preview] = await Promise.all([readConfig(), wallPageAccess(), searchParams.then(parseDisplaySearchParams)]);
+  // What the wall draws: the saved layout without the modules this hub does not offer.
+  const offered = offeredConfig(config);
 
   if (isMainDisplay(displayId) && !findMainDisplay(config.displays)) return OnlyWallPage({ searchParams });
 
-  const filtered = filterConfigForDisplay(config, displayId);
+  const filtered = filterConfigForDisplay(offered, displayId);
   // Before anything about the layout is rendered: a browser that has not
   // been let in gets the gate, which asks the hub and never sees the wall.
   // For a display the hub does not know yet, asking is also what puts it on
@@ -76,6 +79,7 @@ export default async function DisplayPage({
         rules={filtered.rules}
         hubTimezone={hubTimezone()}
         configEtag={wallConfigEtag(config)}
+          moduleOffer={moduleManifest()}
         displayId={displayId}
         initialDisplays={availableDisplays}
         {...preview}

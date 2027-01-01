@@ -1,5 +1,8 @@
 'use client';
 
+import { defaultWeatherSource, sourceOffered } from '@/lib/module-manifest';
+import { getModuleOffer } from '@/lib/module-offer-store';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import LabeledField from '@/components/ui/LabeledField';
@@ -10,7 +13,6 @@ import { useTranslate } from '@/i18n';
 import type { WeatherProviderOption } from '@/types/config';
 import { settingsPath } from '@/lib/settings-route';
 import {
-  DEFAULT_WEATHER_PROVIDER,
   WEATHER_PROVIDER_IDS,
   configuredWeatherProviders,
   weatherProviderCaps,
@@ -27,11 +29,13 @@ import Notice from '@/components/ui/Notice';
  */
 function useConfiguredWeatherProviders(): { providers: string[]; known: boolean } {
   const { status: secrets, loading, error, hasStatus } = useSecretStatus();
+  const offer = useModuleOffer();
   const providers = useMemo<string[]>(() => {
     // A failed refetch after a good status keeps using that last snapshot.
     if (loading || (error && !hasStatus)) return [];
-    return configuredWeatherProviders(secrets);
-  }, [secrets, loading, error, hasStatus]);
+    // And only the ones this hub's modules file offers.
+    return configuredWeatherProviders(secrets).filter((id) => sourceOffered(offer, id));
+  }, [secrets, loading, error, hasStatus, offer]);
   return { providers, known: hasStatus && !loading };
 }
 
@@ -61,7 +65,7 @@ export function useModuleWeatherSource(provider: WeatherProviderOption | undefin
   const globalProvider = useEditorStore((s) => s.config?.settings?.weather?.provider);
   const { providers: configuredProviders, known } = useConfiguredWeatherProviders();
   const followsHousehold = !provider || provider === 'global';
-  const effectiveProvider = followsHousehold ? (globalProvider ?? DEFAULT_WEATHER_PROVIDER) : provider;
+  const effectiveProvider = followsHousehold ? (globalProvider ?? defaultWeatherSource(getModuleOffer())) : provider;
   const apiKeyMissing = known
     && weatherProviderSecret(effectiveProvider) !== null
     && !configuredProviders.includes(effectiveProvider);

@@ -52,6 +52,18 @@ export interface SystemStats {
     modules: number;
     moduleTypes: Record<string, number>;
     profiles: number;
+    /**
+     * Present only while a modules file is in force or could not be read
+     * (`module-manifest-file.ts`): where it is, what it turns off, the names
+     * in it this release does not know, and why it could not be used.
+     */
+    moduleOffer?: {
+      from: 'operator' | 'data';
+      modulesOff: string[];
+      sourcesOff: string[];
+      unknown: string[];
+      error: string | null;
+    };
     configuredSecrets: string[];
     /** Which Google app Calendar and Photos sign in with; null when it couldn't be read. */
     googleApps: GoogleAppsStatus | null;

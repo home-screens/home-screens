@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Ce téléphone n'est encore réglé pour personne",
       "body": "Demande à un grand de choisir de qui il montre les tâches."
-    }
+    },
+    "turnedOff": "Les tâches sont désactivées sur ce Home Screens. Demande à un grand si tu penses qu'elles devraient être là."
   },
   "timers": {
     "title": "Minuteurs",

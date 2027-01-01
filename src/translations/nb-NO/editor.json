@@ -186,7 +186,8 @@
     },
     "zoomFit": "Tilpass",
     "zoomHint": "Ctrl+rull for å zoome, rull for å flytte deg rundt",
-    "backChipTitle": "Vises på veggen, så folk kan gå tilbake"
+    "backChipTitle": "Vises på veggen, så folk kan gå tilbake",
+    "turnedOff": "Slått av på denne Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Vises bare når betingelsene er oppfylt",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "Hvis det fortsetter, send diagnostikken med rapporten din:",
         "diagnosticsLink": "Last ned diagnostikken",
         "checked": "Sjekket for {age} siden"
+      },
+      "moduleOffer": {
+        "heading": "Moduler og tjenester",
+        "limitedBy": "Begrenset av",
+        "fromData": "En modulfil i datamappen (data/modules.json)",
+        "fromOperator": "En modulfil valgt av den som drifter denne Home Screens",
+        "modulesOff": "Moduler som er slått av",
+        "servicesOff": "Tjenester som er slått av",
+        "unknown": "Navn som ikke ble gjenkjent",
+        "unreadable": "Modulfilen i datamappen (data/modules.json) kunne ikke leses, så ingenting er slått av. Dette var galt:"
       }
     },
     "displaysIndex": {
@@ -5110,6 +5121,10 @@
         "one": "{count} ble stående som den er.",
         "other": "{count} ble stående som de er."
       }
+    },
+    "turnedOff": {
+      "notice": "{name} er slått av på denne Home Screens og vises derfor ikke på veggen. Innstillingene tas vare på i tilfelle den blir slått på igjen.",
+      "remove": "Fjern fra denne skjermen"
     }
   },
   "sudoPrompt": {
@@ -5231,7 +5246,9 @@
     "screenPillSingular": "{name} · {count} modul",
     "screenPillPlural": "{name} · {count} moduler",
     "importedName": "{name} (importert)",
-    "importedNameNumbered": "{name} (importert {number})"
+    "importedNameNumbered": "{name} (importert {number})",
+    "leftOutSingular": "1 av disse modulene er slått av på denne Home Screens og blir ikke med.",
+    "leftOutPlural": "{count} av disse modulene er slått av på denne Home Screens og blir ikke med."
   },
   "layoutImport": {
     "alerts": {

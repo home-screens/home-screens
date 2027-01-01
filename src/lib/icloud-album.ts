@@ -1,3 +1,4 @@
+import { requireSource } from './module-offer-refusal';
 import { createResolverCache, fetchWithTimeout } from './api-utils';
 import { createAlbumKeeper, type AlbumKeeper } from './icloud-album-keeper';
 import type { ICloudAlbumEntry, ICloudAlbumItem } from './icloud-types';
@@ -119,6 +120,7 @@ async function postSharedStreams(
   body: unknown,
   limits: { timeout: number; retries?: number },
 ): Promise<Response> {
+  requireSource('icloud');
   const post = (baseUrl: string) => fetchWithTimeout(`${baseUrl}${endpoint}`, {
     method: 'POST',
     headers: APPLE_HEADERS,

@@ -186,7 +186,8 @@
     },
     "zoomFit": "Fit",
     "zoomHint": "Ctrl+scroll to zoom, scroll to move around",
-    "backChipTitle": "Shown on the wall so people can go back"
+    "backChipTitle": "Shown on the wall so people can go back",
+    "turnedOff": "Turned off on this Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Shows only when its conditions are met",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "If it keeps happening, send the diagnostics with your report:",
         "diagnosticsLink": "Download the diagnostics",
         "checked": "Checked {age} ago"
+      },
+      "moduleOffer": {
+        "heading": "Modules and services",
+        "limitedBy": "Limited by",
+        "fromData": "A modules file in the data folder (data/modules.json)",
+        "fromOperator": "A modules file chosen by whoever runs this Home Screens",
+        "modulesOff": "Modules turned off",
+        "servicesOff": "Services turned off",
+        "unknown": "Names not recognized",
+        "unreadable": "The modules file in the data folder (data/modules.json) could not be read, so nothing is turned off. What was wrong with it:"
       }
     },
     "displaysIndex": {
@@ -5110,6 +5121,10 @@
         "one": "{count} was left as it is.",
         "other": "{count} were left as they are."
       }
+    },
+    "turnedOff": {
+      "notice": "{name} is turned off on this Home Screens, so it is not shown on the wall. Its settings are kept in case it is turned back on.",
+      "remove": "Remove from this screen"
     }
   },
   "sudoPrompt": {
@@ -5231,7 +5246,9 @@
     "screenPillSingular": "{name} · {count} module",
     "screenPillPlural": "{name} · {count} modules",
     "importedName": "{name} (imported)",
-    "importedNameNumbered": "{name} (imported {number})"
+    "importedNameNumbered": "{name} (imported {number})",
+    "leftOutSingular": "1 of these modules is turned off on this Home Screens and will be left out.",
+    "leftOutPlural": "{count} of these modules are turned off on this Home Screens and will be left out."
   },
   "layoutImport": {
     "alerts": {

@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { fetchWithTimeout, parseJsonBody, requireSecret, withDisplayAuth, SMALL_BODY_BYTES } from '@/lib/api-utils';
@@ -14,6 +15,7 @@ const TASK_ID_RE = /^[A-Za-z0-9]+$/;
 // user's external Todoist account. Stronger than /api/chores because this
 // endpoint causes irreversible-from-here side effects on a third-party service.
 export const POST = withDisplayAuth(async (request: NextRequest) => {
+  requireSource('todoist');
   const body = await parseJsonBody<{ taskId?: unknown }>(request, { maxBytes: SMALL_BODY_BYTES });
   if (body instanceof NextResponse) return body;
   const taskId = typeof body?.taskId === 'string' ? body.taskId : '';

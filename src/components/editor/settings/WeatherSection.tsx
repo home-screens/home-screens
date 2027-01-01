@@ -1,5 +1,7 @@
 'use client';
 
+import { sourceOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useSecretStatus } from '@/hooks/useSecretStatus';
 import { WEATHER_PROVIDERS } from './weather/providers';
 import { weatherProviderName } from '@/lib/weather-provider-names';
@@ -30,6 +32,7 @@ interface Props {
 export default function WeatherSection({ values, onChange }: Props) {
   const { provider, units, lat, lon, radarServerUrl } = values;
   const t = useTranslate('editor');
+  const offer = useModuleOffer();
   const tCore = useTranslate('core');
   // Blank means the public server; anything else must be a full http(s)
   // address or the hub silently falls back to the default, so say so here.
@@ -96,7 +99,9 @@ export default function WeatherSection({ values, onChange }: Props) {
         {loading ? (
           <FieldHint>{t('settings.weatherPage.loadingProviderStatus')}</FieldHint>
         ) : (
-          WEATHER_PROVIDERS.map((p) => (
+          // A source this hub's modules file leaves out is not listed, except the
+          // one already chosen, so the page still says what is saved.
+          WEATHER_PROVIDERS.filter((p) => sourceOffered(offer, p.id) || provider === p.id).map((p) => (
             <WeatherProviderCard
               key={p.id}
               provider={p}

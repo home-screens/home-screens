@@ -186,7 +186,8 @@
     },
     "zoomFit": "Tilpas",
     "zoomHint": "Ctrl+rul for at zoome, rul for at flytte rundt",
-    "backChipTitle": "Vises på væggen, så man kan gå tilbage"
+    "backChipTitle": "Vises på væggen, så man kan gå tilbage",
+    "turnedOff": "Slået fra på denne Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Vises kun, når betingelserne er opfyldt",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "Hvis det bliver ved, så send diagnosticeringen med din rapport:",
         "diagnosticsLink": "Hent diagnosticeringen",
         "checked": "Tjekket for {age} siden"
+      },
+      "moduleOffer": {
+        "heading": "Moduler og tjenester",
+        "limitedBy": "Begrænset af",
+        "fromData": "En modulfil i datamappen (data/modules.json)",
+        "fromOperator": "En modulfil valgt af den, der står for denne Home Screens",
+        "modulesOff": "Moduler slået fra",
+        "servicesOff": "Tjenester slået fra",
+        "unknown": "Navne, der ikke blev genkendt",
+        "unreadable": "Modulfilen i datamappen (data/modules.json) kunne ikke læses, så intet er slået fra. Det her var galt:"
       }
     },
     "displaysIndex": {
@@ -5110,6 +5121,10 @@
         "one": "{count} blev ladt, som det er.",
         "other": "{count} blev ladt, som de er."
       }
+    },
+    "turnedOff": {
+      "notice": "{name} er slået fra på denne Home Screens og vises derfor ikke på væggen. Indstillingerne bliver gemt, så de er klar, hvis modulet bliver slået til igen.",
+      "remove": "Fjern fra denne skærm"
     }
   },
   "sudoPrompt": {
@@ -5231,7 +5246,9 @@
     "screenPillSingular": "{name} · {count} modul",
     "screenPillPlural": "{name} · {count} moduler",
     "importedName": "{name} (importeret)",
-    "importedNameNumbered": "{name} (importeret {number})"
+    "importedNameNumbered": "{name} (importeret {number})",
+    "leftOutSingular": "1 af disse moduler er slået fra på denne Home Screens og kommer ikke med.",
+    "leftOutPlural": "{count} af disse moduler er slået fra på denne Home Screens og kommer ikke med."
   },
   "layoutImport": {
     "alerts": {

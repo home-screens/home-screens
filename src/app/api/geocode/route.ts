@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { fetchWithTimeout, withAuth } from '@/lib/api-utils';
@@ -19,6 +20,7 @@ export const dynamic = 'force-dynamic';
 export const GET = withAuth(async (request: NextRequest) => {
   // IP-based geolocation fallback (for non-HTTPS origins where browser geolocation is blocked)
   if (request.nextUrl.searchParams.get('detect') === 'ip') {
+    requireSource('ip-api');
     try {
       const res = await fetchWithTimeout('http://ip-api.com/json/?fields=lat,lon,city,region,regionName,countryCode,timezone');
       if (res.ok) {
@@ -75,6 +77,7 @@ export const GET = withAuth(async (request: NextRequest) => {
   const isZipCode = /^\d{5}(-\d{4})?$/.test(query.trim());
   const searchQuery = isZipCode ? `${query.trim()}, United States` : query;
 
+  requireSource('nominatim');
   // Nominatim (OpenStreetMap): no key required
   const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchQuery)}&format=json&limit=1&addressdetails=1`;
   const res = await fetchWithTimeout(url, {

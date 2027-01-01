@@ -86,6 +86,8 @@ Release schema markers, update floors and the upgrade pipeline's migrate step ar
 ### Module system
 Built-in module types plus runtime plugins, found through a registry. Adding a built-in module touches the places listed in `src/components/modules/CLAUDE.md`; the `meta` E2E project names the E2E ones still missing, and tsc and `npm test` name the rest.
 
+A hub can offer fewer modules and outside services than it ships with: one optional file, `data/modules.json` or the operator's `HS_MODULES_FILE` (which wins, and stops a hub that cannot use it from starting), read once at start by `src/lib/module-manifest-file.ts`; the rules are pure in `src/lib/module-manifest.ts` and the services are the one table in `src/lib/module-sources.ts`. With no file nothing changes. The wall's copy of the config leaves out what is off (`withoutUnofferedModules` in `wall-config.ts`; never the editor's read, which saves the whole document back), pages learn it from the `X-Hub-Offer` header on `/api/config` (`module-offer-store.ts`, `useModuleOffer`), and the hub refuses by itself with `403 module.notOffered`: `offer` on a `cachedProxyRoute`, `requireSource` / `requireAnyModule` / `requirePluginOffered` anywhere else. `src/__tests__/outside-hosts-guard.test.ts` fails for an outside host that is neither in the table nor listed there with a reason, and `module-offer-routes.test.ts` for a proxy route that names no `offer`.
+
 Every `ModuleInstance` has three AND-combined visibility gates: `enabled` (toggle), `schedule` (day/time window) and `visibility` (conditions over the shared state bus). A `backgroundProvider` flag mounts a module hidden in `BackgroundProviderLayer` so its data loop survives screen rotation.
 
 ### Shared state bus

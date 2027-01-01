@@ -5,6 +5,8 @@ import { Lock } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { usePluginSettingsFor, usePluginStore } from '@/stores/plugin-store';
 import { getModuleDefinition, moduleFailedText, resolveModuleLabel } from '@/lib/module-registry';
+import { moduleOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { getModuleComponent } from '@/lib/module-components';
 import ModuleErrorBoundary from '@/components/ModuleErrorBoundary';
 import { OpenButtonSlot } from '@/components/modules/shared/OpenScreenButton';
@@ -37,6 +39,26 @@ export const ModulePreview = memo(function ModulePreview({ mod, source }: { mod:
   // swapping the registration under the same type must trigger it directly.
   const plugins = usePluginStore((s) => s.plugins);
   const pluginSettings = usePluginSettingsFor(mod.type);
+  const tEditor = useTranslate('editor');
+  const offered = moduleOffered(useModuleOffer(), mod.type);
+  // A card of a module this hub does not offer: the wall draws nothing for
+  // it, and here it is a named box, so it can be found and removed. The real
+  // module is never loaded.
+  if (!offered) {
+    const Icon = getModuleDefinition(mod.type)?.icon;
+    const unit = Math.max(14, Math.min(mod.size.w, mod.size.h) / 12);
+    return (
+      <div
+        data-testid="module-turned-off"
+        className="flex h-full w-full flex-col items-center justify-center border-dashed border-hs-border-strong bg-hs-card text-center"
+        style={{ borderWidth: Math.max(2, unit / 10), borderRadius: mod.style.borderRadius, gap: unit / 3, padding: unit / 2 }}
+      >
+        {Icon && <Icon className="text-hs-text-muted" style={{ width: unit * 1.6, height: unit * 1.6 }} />}
+        <div className="font-semibold text-hs-text-body" style={{ fontSize: unit * 1.1 }}>{resolveModuleLabel(mod.type, tEditor)}</div>
+        <div className="text-hs-text-muted" style={{ fontSize: unit * 0.8 }}>{tEditor('canvas.turnedOff')}</div>
+      </div>
+    );
+  }
   const Component = mod.type.startsWith('plugin:')
     ? plugins.get(mod.type)?.component
     : getModuleComponent(mod.type);

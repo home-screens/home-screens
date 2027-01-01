@@ -1,5 +1,7 @@
 'use client';
 
+import { sourceOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -37,6 +39,8 @@ function UnsplashIcon() {
 /* ─── Main component ──────────────────────── */
 
 export default function IntegrationsSection() {
+  // A card for a service this hub's modules file leaves out is not shown: its key would never be used.
+  const offer = useModuleOffer();
   const t = useTranslate('editor');
   const { status, loading, refetch } = useSecretStatus();
   // The Meals page links here to the Mealie card; arriving that way opens it
@@ -124,36 +128,38 @@ export default function IntegrationsSection() {
           {t('settings.integrationsPage.groups.photosAndBackgrounds')}
         </SettingsSectionHeading>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 items-start">
-          <IntegrationCard
-            fieldId="integrations.immich"
-            icon={<Camera className="w-[18px] h-[18px] text-white" />}
-            iconBg="#4250af"
-            name={t('settings.integrationsPage.immich.name')}
-            description={t('settings.integrationsPage.immich.description')}
-            statusLabel={attention.immich ? t('settings.serviceAttention.needsAttention') : immich.label}
-            statusType={attention.immich ? 'attention' : immich.type}
-            defaultOpen={attention.immich ? true : undefined}
-          >
-            <div className="space-y-4">
-              {attention.immich && <ServiceAttentionNotice attention={attention.immich} name={t('settings.integrationsPage.immich.name')} />}
-              <SecretField
-                label={t('settings.integrationsPage.immich.urlLabel')}
-                secretKey="immich_url"
-                placeholder={t('settings.integrationsPage.immich.urlPlaceholder')}
-                helpText={t('settings.integrationsPage.immich.urlHelp')}
-                status={!!status.immich_url}
-                onSaved={refetchKeys}
-              />
-              <SecretField
-                label={t('common.apiKey')}
-                secretKey="immich_api_key"
-                placeholder={t('settings.integrationsPage.immich.apiKeyPlaceholder')}
-                helpText={t('settings.integrationsPage.immich.apiKeyHelp')}
-                status={!!status.immich_api_key}
-                onSaved={refetchKeys}
-              />
-            </div>
-          </IntegrationCard>
+          {sourceOffered(offer, 'immich') && (
+            <IntegrationCard
+              fieldId="integrations.immich"
+              icon={<Camera className="w-[18px] h-[18px] text-white" />}
+              iconBg="#4250af"
+              name={t('settings.integrationsPage.immich.name')}
+              description={t('settings.integrationsPage.immich.description')}
+              statusLabel={attention.immich ? t('settings.serviceAttention.needsAttention') : immich.label}
+              statusType={attention.immich ? 'attention' : immich.type}
+              defaultOpen={attention.immich ? true : undefined}
+            >
+              <div className="space-y-4">
+                {attention.immich && <ServiceAttentionNotice attention={attention.immich} name={t('settings.integrationsPage.immich.name')} />}
+                <SecretField
+                  label={t('settings.integrationsPage.immich.urlLabel')}
+                  secretKey="immich_url"
+                  placeholder={t('settings.integrationsPage.immich.urlPlaceholder')}
+                  helpText={t('settings.integrationsPage.immich.urlHelp')}
+                  status={!!status.immich_url}
+                  onSaved={refetchKeys}
+                />
+                <SecretField
+                  label={t('common.apiKey')}
+                  secretKey="immich_api_key"
+                  placeholder={t('settings.integrationsPage.immich.apiKeyPlaceholder')}
+                  helpText={t('settings.integrationsPage.immich.apiKeyHelp')}
+                  status={!!status.immich_api_key}
+                  onSaved={refetchKeys}
+                />
+              </div>
+            </IntegrationCard>
+          )}
 
           <IntegrationCard
             fieldId="integrations.microsoft"
@@ -174,24 +180,26 @@ export default function IntegrationsSection() {
             />
           </IntegrationCard>
 
-          <IntegrationCard
-            fieldId="integrations.unsplash"
-            icon={<UnsplashIcon />}
-            iconBg="#111111"
-            name={t('settings.integrationsPage.unsplash.name')}
-            description={t('settings.integrationsPage.unsplash.description')}
-            statusLabel={unsplash.label}
-            statusType={unsplash.type}
-          >
-            <SecretField
-              label={t('settings.integrationsPage.unsplash.accessKeyLabel')}
-              secretKey="unsplash_access_key"
-              placeholder={t('settings.integrationsPage.unsplash.accessKeyPlaceholder')}
-              helpText={t('settings.integrationsPage.unsplash.accessKeyHelp')}
-              status={!!status.unsplash_access_key}
-              onSaved={refetch}
-            />
-          </IntegrationCard>
+          {sourceOffered(offer, 'unsplash') && (
+            <IntegrationCard
+              fieldId="integrations.unsplash"
+              icon={<UnsplashIcon />}
+              iconBg="#111111"
+              name={t('settings.integrationsPage.unsplash.name')}
+              description={t('settings.integrationsPage.unsplash.description')}
+              statusLabel={unsplash.label}
+              statusType={unsplash.type}
+            >
+              <SecretField
+                label={t('settings.integrationsPage.unsplash.accessKeyLabel')}
+                secretKey="unsplash_access_key"
+                placeholder={t('settings.integrationsPage.unsplash.accessKeyPlaceholder')}
+                helpText={t('settings.integrationsPage.unsplash.accessKeyHelp')}
+                status={!!status.unsplash_access_key}
+                onSaved={refetch}
+              />
+            </IntegrationCard>
+          )}
         </div>
       </div>
 
@@ -207,43 +215,47 @@ export default function IntegrationsSection() {
             defaultOpen={arrivingAt === MEALIE_CARD_FIELD_ID}
           />
 
-          <IntegrationCard
-            fieldId="integrations.todoist"
-            icon={<CheckCircle2 className="w-[18px] h-[18px] text-white" />}
-            iconBg="#e44332"
-            name={t('settings.integrationsPage.todoist.name')}
-            description={t('settings.integrationsPage.todoist.description')}
-            statusLabel={todoist.label}
-            statusType={todoist.type}
-          >
-            <SecretField
-              label={t('settings.integrationsPage.todoist.tokenLabel')}
-              secretKey="todoist_token"
-              placeholder={t('settings.integrationsPage.todoist.tokenPlaceholder')}
-              helpText={t('settings.integrationsPage.todoist.tokenHelp')}
-              status={!!status.todoist_token}
-              onSaved={refetch}
-            />
-          </IntegrationCard>
+          {sourceOffered(offer, 'todoist') && (
+            <IntegrationCard
+              fieldId="integrations.todoist"
+              icon={<CheckCircle2 className="w-[18px] h-[18px] text-white" />}
+              iconBg="#e44332"
+              name={t('settings.integrationsPage.todoist.name')}
+              description={t('settings.integrationsPage.todoist.description')}
+              statusLabel={todoist.label}
+              statusType={todoist.type}
+            >
+              <SecretField
+                label={t('settings.integrationsPage.todoist.tokenLabel')}
+                secretKey="todoist_token"
+                placeholder={t('settings.integrationsPage.todoist.tokenPlaceholder')}
+                helpText={t('settings.integrationsPage.todoist.tokenHelp')}
+                status={!!status.todoist_token}
+                onSaved={refetch}
+              />
+            </IntegrationCard>
+          )}
 
-          <IntegrationCard
-            fieldId="integrations.tomtom"
-            icon={<Send className="w-[18px] h-[18px] text-white" />}
-            iconBg="#333333"
-            name={t('settings.integrationsPage.tomtom.name')}
-            description={t('settings.integrationsPage.tomtom.description')}
-            statusLabel={tomtom.label}
-            statusType={tomtom.type}
-          >
-            <SecretField
-              label={t('common.apiKey')}
-              secretKey="tomtom_key"
-              placeholder={t('settings.integrationsPage.tomtom.keyPlaceholder')}
-              helpText={t('settings.integrationsPage.tomtom.keyHelp')}
-              status={!!status.tomtom_key}
-              onSaved={refetch}
-            />
-          </IntegrationCard>
+          {sourceOffered(offer, 'tomtom') && (
+            <IntegrationCard
+              fieldId="integrations.tomtom"
+              icon={<Send className="w-[18px] h-[18px] text-white" />}
+              iconBg="#333333"
+              name={t('settings.integrationsPage.tomtom.name')}
+              description={t('settings.integrationsPage.tomtom.description')}
+              statusLabel={tomtom.label}
+              statusType={tomtom.type}
+            >
+              <SecretField
+                label={t('common.apiKey')}
+                secretKey="tomtom_key"
+                placeholder={t('settings.integrationsPage.tomtom.keyPlaceholder')}
+                helpText={t('settings.integrationsPage.tomtom.keyHelp')}
+                status={!!status.tomtom_key}
+                onSaved={refetch}
+              />
+            </IntegrationCard>
+          )}
         </div>
       </div>
     </section>

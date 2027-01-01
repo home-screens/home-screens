@@ -186,7 +186,8 @@
     },
     "zoomFit": "Adatta",
     "zoomHint": "Ctrl+rotellina per lo zoom, rotellina per spostarti",
-    "backChipTitle": "Si vede sulla parete, così si può tornare indietro"
+    "backChipTitle": "Si vede sulla parete, così si può tornare indietro",
+    "turnedOff": "Disattivato su questo Home Screens"
   },
   "draggableModule": {
     "conditionGatedTitle": "Si vede solo quando le sue condizioni sono soddisfatte",
@@ -3732,6 +3733,16 @@
         "keepsHappening": "Se continua a succedere, invia la diagnostica con la tua segnalazione:",
         "diagnosticsLink": "Scarica la diagnostica",
         "checked": "Controllato {age} fa"
+      },
+      "moduleOffer": {
+        "heading": "Moduli e servizi",
+        "limitedBy": "Limitati da",
+        "fromData": "Un file dei moduli nella cartella dei dati (data/modules.json)",
+        "fromOperator": "Un file dei moduli scelto da chi gestisce questo Home Screens",
+        "modulesOff": "Moduli disattivati",
+        "servicesOff": "Servizi disattivati",
+        "unknown": "Nomi non riconosciuti",
+        "unreadable": "Non è stato possibile leggere il file dei moduli nella cartella dei dati (data/modules.json), quindi non è disattivato nulla. Ecco cosa non andava:"
       }
     },
     "displaysIndex": {
@@ -5117,6 +5128,10 @@
         "many": "{count} sono rimasti come sono.",
         "other": "{count} sono rimasti come sono."
       }
+    },
+    "turnedOff": {
+      "notice": "Il modulo {name} è disattivato su questo Home Screens, quindi non viene mostrato sulla parete. Le sue impostazioni restano salvate nel caso venga riattivato.",
+      "remove": "Rimuovi da questa schermata"
     }
   },
   "sudoPrompt": {
@@ -5238,7 +5253,9 @@
     "screenPillSingular": "{name} · {count} modulo",
     "screenPillPlural": "{name} · {count} moduli",
     "importedName": "{name} (importazione)",
-    "importedNameNumbered": "{name} (importazione {number})"
+    "importedNameNumbered": "{name} (importazione {number})",
+    "leftOutSingular": "1 di questi moduli è disattivato su questo Home Screens e non verrà aggiunto.",
+    "leftOutPlural": "{count} di questi moduli sono disattivati su questo Home Screens e non verranno aggiunti."
   },
   "layoutImport": {
     "alerts": {

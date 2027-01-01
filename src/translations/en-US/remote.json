@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "This phone isn't set up for anyone yet",
       "body": "Ask a grown-up to choose whose chores it shows."
-    }
+    },
+    "turnedOff": "Chores are turned off on this Home Screens. If you think they should be on, tell a grown-up."
   },
   "timers": {
     "title": "Timers",

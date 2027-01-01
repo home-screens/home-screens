@@ -1,3 +1,4 @@
+import { isPluginOffered, notOfferedError } from './module-offer-refusal';
 import { promises as fs } from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -58,6 +59,17 @@ export async function getInstalledPlugins(): Promise<InstalledPluginsFile> {
 }
 
 /**
+ * Throws the hub's refusal when an installed plugin is one its modules file
+ * leaves out. A plugin that is not installed passes: its routes already
+ * answer for that themselves.
+ */
+export async function requirePluginOffered(pluginId: string): Promise<void> {
+  const wanted = pluginId.toLowerCase();
+  const plugin = (await getInstalledPlugins()).plugins.find((p) => p.id.toLowerCase() === wanted);
+  if (plugin && !isPluginOffered(plugin.moduleType)) throw notOfferedError(plugin.id);
+}
+
+/**
  * The installed list as the plugin manager and the walls read it: each
  * plugin with the name its own manifest gives it. The marketplace list only
  * names the plugins it offers, and may not be reachable at all.
@@ -66,7 +78,9 @@ export async function listInstalledPlugins(): Promise<Omit<InstalledPluginsFile,
   const installed = await getInstalledPlugins();
   const plugins = await Promise.all(installed.plugins.map(async (plugin): Promise<InstalledPluginListing> => {
     const name = (await getPluginManifest(plugin.id))?.name;
-    return typeof name === 'string' && name ? { ...plugin, name } : plugin;
+    const listed: InstalledPluginListing = typeof name === 'string' && name ? { ...plugin, name } : plugin;
+    // Its files and settings stay; no surface loads it while it is off.
+    return isPluginOffered(plugin.moduleType) ? listed : { ...listed, notOffered: true };
   }));
   return { ...installed, plugins };
 }
@@ -190,6 +204,9 @@ async function validateExtractedPlugin(tmpDir: string): Promise<PluginManifest> 
   if (manifestError) {
     throw new Error(`Plugin manifest is invalid: ${manifestError}`);
   }
+  // Every way of installing comes through here with the plugin's own
+  // manifest in hand, before anything is moved into place.
+  if (!isPluginOffered(manifest.moduleType)) throw notOfferedError(manifest.name);
   try {
     await fs.access(bundlePath);
   } catch {
@@ -640,7 +657,8 @@ export async function applyPluginRestore(
           ...(entry.settings ? { settings: entry.settings } : {}),
           ...(newerHere ? { previousVersion: entry.version } : previousVersion ? { previousVersion } : {}),
         };
-      } else {
+      } else if (isPluginOffered(entry.moduleType)) {
+        // A plugin this hub's modules file leaves out is not waited for: installing it would be refused.
         awaiting.push({
           moduleType: entry.moduleType,
           id: entry.id,
@@ -654,7 +672,7 @@ export async function applyPluginRestore(
     }
     const known = new Set([...plugins.map((p) => p.moduleType), ...awaiting.map((row) => row.moduleType)]);
     for (const moduleType of usedModuleTypes) {
-      if (known.has(moduleType)) continue;
+      if (known.has(moduleType) || !isPluginOffered(moduleType)) continue;
       known.add(moduleType);
       awaiting.push({ moduleType });
     }
@@ -849,6 +867,7 @@ export async function setPluginSettings(
  * Writes the manifest to disk and adds/updates an installed.json entry.
  */
 export async function registerDevPlugin(manifest: PluginManifest): Promise<void> {
+  if (!isPluginOffered(manifest.moduleType)) throw notOfferedError(manifest.name);
   const safeId = sanitizePluginId(manifest.id);
   const dir = pluginDir(safeId);
 
@@ -901,7 +920,10 @@ export async function getPluginHash(): Promise<string> {
   // new one, so a rebuilt bundle under the same version number still counts as
   // a change, without reading any bundle on a path every wall polls.
   const content = installed.plugins
-    .map((p) => `${p.id}:${p.version}:${p.enabled}:${p.installedAt}`)
+    // A plugin the hub's modules file leaves out is marked, so a wall left
+    // open across a restart with a changed file loads or drops it. Nothing is
+    // added for one that is offered, so a hub with no file keeps its hash.
+    .map((p) => `${p.id}:${p.version}:${p.enabled}:${p.installedAt}${isPluginOffered(p.moduleType) ? '' : ':off'}`)
     .sort()
     .join('|');
   return crypto.createHash('sha256').update(content).digest('hex').slice(0, 16);

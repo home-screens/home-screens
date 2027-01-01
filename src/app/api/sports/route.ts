@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 
 const { GET, cache } = cachedProxyRoute<{ games: Game[] }>({
   auth: 'display',
+  offer: { source: 'espn', modules: ['sports'] },
   ttlMs: 60 * 1000, // 1 minute
   cacheKey: (req) => {
     const leaguesParam = req.nextUrl.searchParams.get('leagues') || 'nfl,nba';

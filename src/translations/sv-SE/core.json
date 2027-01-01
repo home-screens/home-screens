@@ -219,6 +219,9 @@
     "access": {
       "addressNotAllowed": "Home Screens släpper bara in vissa nätverk, och det du är på finns inte på listan.",
       "crossOrigin": "Det kom från en annan webbplats, så Home Screens gjorde det inte."
+    },
+    "module": {
+      "notOffered": "Det är avstängt på det här Home Screens."
     }
   },
   "today": "I dag",

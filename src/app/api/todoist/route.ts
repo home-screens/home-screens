@@ -179,6 +179,7 @@ async function fetchTodoistList(
 
 const { GET, cache } = cachedProxyRoute<unknown>({
   auth: 'display',
+  offer: { source: 'todoist', modules: ['todoist'] },
   ttlMs: 60 * 1000, // 1 minute
   execute: async () => {
     const token = await requireSecret('todoist_token', 'Todoist');

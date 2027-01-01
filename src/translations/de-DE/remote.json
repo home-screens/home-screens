@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Dieses Handy ist noch für niemanden eingerichtet",
       "body": "Bitte einen Erwachsenen auszuwählen, wessen Aufgaben es zeigt."
-    }
+    },
+    "turnedOff": "Die Aufgaben sind auf diesem Home Screens ausgeschaltet. Frag einen Erwachsenen, wenn du meinst, dass sie an sein sollten."
   },
   "timers": {
     "title": "Timer",

@@ -1,11 +1,12 @@
 'use client';
 
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslate } from '@/i18n';
 import { REMOTE_LAYERS } from './remote-layers';
 import { useMoreGlance } from '../hooks/useMoreGlance';
 import MoreSheet from './MoreSheet';
-import { BAR_TABS, MORE_ICON, MORE_TABS } from './remote-tabs';
+import { BAR_TABS, MORE_ICON, MORE_TABS, tabOffered } from './remote-tabs';
 
 interface BottomTabBarProps {
   activeTab: string;
@@ -36,10 +37,11 @@ export default function BottomTabBar({ activeTab, onChange, onSettings }: Bottom
   const t = useTranslate('remote');
   const [moreOpen, setMoreOpen] = useState(false);
   const { glance, again } = useMoreGlance();
+  const offer = useModuleOffer();
   const inMore = MORE_TABS.some((tab) => tab.id === activeTab);
   const news = Boolean(glance?.timer) || (glance?.rewardsWaiting ?? 0) > 0;
   const tabs = [
-    ...BAR_TABS.map((tab) => ({ id: tab.id, label: t(tab.labelKey), icon: tab.icon, on: !moreOpen && activeTab === tab.id, press: () => onChange(tab.id) })),
+    ...BAR_TABS.filter((tab) => tabOffered(offer, tab.id)).map((tab) => ({ id: tab.id, label: t(tab.labelKey), icon: tab.icon, on: !moreOpen && activeTab === tab.id, press: () => onChange(tab.id) })),
     { id: 'more', label: t('tabs.more'), icon: MORE_ICON, on: moreOpen || inMore, press: () => { again(); setMoreOpen(true); } },
   ];
   const labels = tabs.map((tab) => tab.label);

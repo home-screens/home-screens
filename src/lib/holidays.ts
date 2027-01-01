@@ -1,3 +1,4 @@
+import { isSourceOffered, requireSource } from '@/lib/module-offer-refusal';
 import { fetchWithTimeout, createTTLCache } from '@/lib/api-utils';
 import type { CalendarEvent } from '@/types/config';
 import { parseEventInstant } from '@/lib/calendar-utils';
@@ -21,6 +22,7 @@ export async function fetchAvailableCountries(): Promise<{ countryCode: string; 
   const cached = countriesCache.get('countries');
   if (cached) return cached;
 
+  requireSource('nager-date');
   const res = await fetchWithTimeout(`${NAGER_BASE}/AvailableCountries`);
   if (!res.ok) throw new Error(`Failed to fetch countries: ${res.status}`);
   const data = await res.json();
@@ -33,6 +35,7 @@ async function fetchHolidays(countryCode: string, year: number): Promise<NagerHo
   const cached = holidaysCache.get(key);
   if (cached) return cached;
 
+  requireSource('nager-date');
   const res = await fetchWithTimeout(`${NAGER_BASE}/PublicHolidays/${year}/${countryCode}`);
   if (!res.ok) throw new Error(`Failed to fetch holidays: ${res.status}`);
   const data: NagerHoliday[] = await res.json();
@@ -90,6 +93,9 @@ export async function fetchHolidayEvents(
   timeMax: string,
   timezone?: string,
 ): Promise<CalendarEvent[]> {
+  // A hub whose modules file leaves the holiday service out has no public
+  // holidays to show, which is not a failure of the calendar.
+  if (!isSourceOffered('nager-date')) return [];
   const dayOf = (bound: string) => isoDateInTZ(parseEventInstant(bound, timezone), timezone);
   const minDate = dayOf(timeMin);  // YYYY-MM-DD
   const maxDate = dayOf(timeMax);

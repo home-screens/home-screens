@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { fetchWithTimeout, withDisplayAuth } from '@/lib/api-utils';
@@ -21,6 +22,7 @@ const MAX_GUID_LENGTH = 200;
  * slideshow skips.
  */
 export const GET = withDisplayAuth(async (request: NextRequest) => {
+  requireSource('icloud');
   const params = request.nextUrl.searchParams;
   const link = params.get('link');
   const id = params.get('id');

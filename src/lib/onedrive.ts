@@ -1,3 +1,4 @@
+import { requireSource } from './module-offer-refusal';
 import { getSecret } from './secrets';
 import { fetchWithTimeout, createTTLCache, type FetchRetryOptions } from './api-utils';
 import { createPictureBytesCache } from './picture-proxy';
@@ -150,6 +151,7 @@ export interface DeviceFlowStart {
 }
 
 export async function startDeviceFlow(): Promise<DeviceFlowStart> {
+  requireSource('onedrive');
   const clientId = await getMicrosoftClientId();
   if (!clientId) throw new OneDriveError('Add your Microsoft Application ID in Settings, API keys first', 400, 'credentials_missing');
 
@@ -184,6 +186,7 @@ export interface DevicePollResult {
 
 /** One poll attempt of the pending flow. Callers space calls at the start's intervalMs. */
 export async function pollDeviceFlow(): Promise<DevicePollResult> {
+  requireSource('onedrive');
   const pending = pendingDeviceFlow;
   if (!pending) return { state: 'idle' };
   if (Date.now() > pending.expiresAt) {
@@ -249,6 +252,7 @@ export async function pollDeviceFlow(): Promise<DevicePollResult> {
 // ── Graph calls ───────────────────────────────────────────────────────
 
 async function onedriveFetch(path: string, init?: FetchRetryOptions): Promise<Response> {
+  requireSource('onedrive');
   const token = await tokenStore.getAccessToken();
   if (!token) throw new OneDriveError('Not connected to OneDrive', 401);
   // Absolute URLs come from @odata.nextLink pagination; paths join onto GRAPH.

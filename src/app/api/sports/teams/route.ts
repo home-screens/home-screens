@@ -12,6 +12,7 @@ function parseLeagues(param: string | null): string[] {
 
 const { GET, cache } = cachedProxyRoute<{ teams: TeamOption[] }>({
   auth: 'session',
+  offer: { source: 'espn', modules: ['sports', 'standings'] },
   ttlMs: ROSTER_TTL_MS,
   cacheKey: (req) => parseLeagues(req.nextUrl.searchParams.get('leagues')).join(','),
   execute: async (req) => {

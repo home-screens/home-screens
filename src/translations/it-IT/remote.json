@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Questo telefono non è ancora impostato per nessuno",
       "body": "Chiedi a un grande di scegliere di chi mostrare le faccende."
-    }
+    },
+    "turnedOff": "Le faccende sono disattivate su questo Home Screens. Chiedi a un grande se pensi che dovrebbero esserci."
   },
   "timers": {
     "title": "Timer",

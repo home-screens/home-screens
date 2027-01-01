@@ -1,3 +1,5 @@
+import { isModuleSourceId } from '@/lib/module-sources';
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import { createWeatherProvider } from '@/lib/weather';
 import { SetupError, withAuth, parseJsonBody, SMALL_BODY_BYTES } from '@/lib/api-utils';
@@ -35,6 +37,7 @@ export const POST = withAuth(async (request) => {
   if (!key) {
     return NextResponse.json({ error: 'Missing required field: key' }, { status: 400 });
   }
+  if (isModuleSourceId(provider)) requireSource(provider);
 
   const name = weatherProviderName(provider);
   try {

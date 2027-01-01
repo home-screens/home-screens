@@ -1,3 +1,6 @@
+import { sourceOffered } from '@/lib/module-manifest';
+import { getModuleOffer } from '@/lib/module-offer-store';
+import { isModuleSourceId } from '@/lib/module-sources';
 import type { GlobalSettings, ModuleType, Screen } from '@/types/config';
 import { getAllModuleDefinitions, getModuleDefinition, type ProvidedStateKey } from '@/lib/module-registry';
 import { calendarProvidedStateKeys } from '@/lib/calendar-state';
@@ -54,7 +57,10 @@ export interface HostStateKeyContext {
 function collectHostStateKeys(host: HostStateKeyContext): ProvidedStateKey[] {
   const out: ProvidedStateKey[] = [];
   if (hasAnyCalendarSource(host.settings?.calendar)) out.push(...calendarProvidedStateKeys(host.t));
-  if (getLocation(host.settings)) {
+  // Nor are weather keys ever produced from a source this hub does not offer.
+  const weatherSource = host.settings?.weather?.provider;
+  const weatherOffered = !isModuleSourceId(weatherSource) || sourceOffered(getModuleOffer(), weatherSource);
+  if (getLocation(host.settings) && weatherOffered) {
     out.push(...weatherProvidedStateKeys(host.t, { alerts: providerSendsWeatherAlerts(host.settings?.weather?.provider) }));
   }
   // The notes board needs no setting: the shell reads it on every display,

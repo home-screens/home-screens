@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { withDisplayAuth, parseJsonBody, createTTLCache } from '@/lib/api-utils';
-import { getInstalledPlugins } from '@/lib/plugins';
+import { getInstalledPlugins, requirePluginOffered } from '@/lib/plugins';
 import { sanitizePluginId, getPluginManifest } from '@/lib/plugin-utils';
 import { readBoundedBody } from '@/lib/guarded-fetch';
 import type { ProxyRequestBody } from '@/lib/plugin-proxy';
@@ -48,6 +48,8 @@ type RouteContext = { params: Promise<{ pluginId: string }> };
 
 export const POST = withDisplayAuth<RouteContext>(async (request, ctx) => {
   const { pluginId } = await ctx.params;
+  // A plugin this hub's modules file leaves out is refused here too, not only hidden.
+  await requirePluginOffered(pluginId);
   // sanitizePluginId validates and strips unsafe chars (throws on empty)
   const safeId = sanitizePluginId(pluginId);
 

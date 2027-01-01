@@ -1112,7 +1112,8 @@
     "nobody": {
       "title": "Este celular ainda não está configurado para ninguém",
       "body": "Peça a um adulto para escolher de quem são as tarefas que ele mostra."
-    }
+    },
+    "turnedOff": "As tarefas estão desligadas neste Home Screens. Se você acha que elas deveriam estar ligadas, fale com um adulto."
   },
   "timers": {
     "title": "Timers",

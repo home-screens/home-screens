@@ -1,5 +1,7 @@
 'use client';
 
+import { sourceOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { useMemo, useRef } from 'react';
 import SunCalc from 'suncalc';
 import { sunTimesFor } from '@/lib/weather/sun-times';
@@ -98,7 +100,7 @@ const TYPE_FIT_EXPONENT = 0.6;
 const STRUCTURE_FIT_EXPONENT = 1.6;
 
 export default function FullscreenWeatherModule({
-  config,
+  config: savedConfig,
   style,
   hourly: rawHourly,
   forecast: rawForecast,
@@ -117,6 +119,12 @@ export default function FullscreenWeatherModule({
 }: FullscreenWeatherModuleProps) {
   const t = useTranslate('modules');
   const locale = useFormattingLocale();
+  // The map is a radar picture over map tiles. On a hub that offers one
+  // without the other, or neither, the card is left out as if switched off.
+  const offer = useModuleOffer();
+  const mapOffered = sourceOffered(offer, 'librewxr') && sourceOffered(offer, 'osm-tiles');
+  const airQualityOffered = sourceOffered(offer, 'openweathermap');
+  const config = useMemo(() => (mapOffered ? savedConfig : { ...savedConfig, showMap: false }), [savedConfig, mapOffered]);
   const { containerRef, dims } = useFullscreenDims();
   // The real instant, not the tz-shifted wall clock: it feeds SunCalc and is
   // formatted with an explicit `timeZone` everywhere below, so a shifted date
@@ -146,7 +154,7 @@ export default function FullscreenWeatherModule({
   // The Forecast and Conditions views' air quality card. Only they ask, and only with a
   // location (the route reads the household's). A missing OpenWeatherMap
   // key answers with a setup error, which simply leaves the card hidden.
-  const wantAirQuality = cardView && resolveWeatherCards(config).includes('airQuality') && latitude != null && longitude != null;
+  const wantAirQuality = airQualityOffered && cardView && resolveWeatherCards(config).includes('airQuality') && latitude != null && longitude != null;
   const [airQuality] = useFetchData<{ aqi: number }>(wantAirQuality ? airQualityUrl() : '', AIR_QUALITY_REFRESH_MS);
 
   // Counts, not array identities: a refetch that returns the same shape must

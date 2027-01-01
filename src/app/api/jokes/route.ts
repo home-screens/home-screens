@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 const { GET, cache } = cachedProxyRoute({
   auth: 'display',
+  offer: { source: 'icanhazdadjoke', modules: ['dad-joke'] },
   ttlMs: 60 * 1000,
   url: 'https://icanhazdadjoke.com',
   fetchInit: { headers: { Accept: 'application/json' } },

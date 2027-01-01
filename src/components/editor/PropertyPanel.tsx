@@ -43,6 +43,8 @@ import { getModuleDefinition, resolveEnglishOnlyNote, resolveModuleDescription, 
 import { buildModuleDeleteConfirm } from '@/lib/delete-confirmations';
 import { layoutLockOf, type LayoutLock } from '@/lib/layout-lock';
 import Notice from '@/components/ui/Notice';
+import { moduleOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import StatusPill from '@/components/ui/StatusPill';
 import { moduleDocsUrl } from '@/lib/module-docs';
 import { useFormattingLocale, useLocale, useTranslate, type TranslateFn } from '@/i18n';
@@ -625,6 +627,7 @@ export default function PropertyPanel({
   useEffect(() => { if (panelScrollRef.current) panelScrollRef.current.scrollTop = 0; }, [selectedModuleId, selectedScreenId]);
   const [orphaned, setOrphaned] = useState<{ moduleId: string; screenId: string; name: string } | null>(null);
   const pluginMap = usePluginStore((s) => s.plugins);
+  const moduleOffer = useModuleOffer();
   // Same clock and live values the canvas badges use, so the chip here and the
   // badge over there always agree. The poll is armed only while the selected
   // module actually has conditions: the shared-state GET also switches the
@@ -693,6 +696,35 @@ export default function PropertyPanel({
             <ScreenSettingsSection />
           </div>
         )}
+      </div>
+    );
+  }
+
+  // A card of a module this hub does not offer has nothing to set: the panel
+  // says why it is not on the wall and offers the one thing left to do.
+  if (!moduleOffered(moduleOffer, selectedModule.type)) {
+    const name = resolveModuleLabel(selectedModule.type, t);
+    return (
+      <div ref={panelScrollRef} className="w-72 flex-shrink-0 bg-hs-panel border-l border-hs-border-strong p-4 overflow-y-auto" data-testid="property-panel-turned-off">
+        <PanelCollapseButton onCollapse={onCollapse} t={t} />
+        <EditingDisplayRow />
+        <button
+          type="button"
+          onClick={() => selectModule(null)}
+          className="mb-2 -ml-1 flex items-center gap-0.5 rounded px-1 py-0.5 text-xs text-hs-text-muted hover:bg-hs-hover hover:text-hs-text-body"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          {t('propertyPanel.screenSettingsLink')}
+        </button>
+        <h3 className="mb-3 text-sm font-semibold text-hs-text-body">{t('propertyPanel.moduleHeading', { name })}</h3>
+        <Notice tone="warning">{t('propertyPanel.turnedOff.notice', { name })}</Notice>
+        <button
+          type="button"
+          onClick={() => removeModule(selectedScreenId, selectedModule.id)}
+          className="mt-4 rounded-md border border-hs-danger/40 px-3 py-1.5 text-sm text-hs-danger hover:bg-hs-danger/10"
+        >
+          {t('propertyPanel.turnedOff.remove')}
+        </button>
       </div>
     );
   }

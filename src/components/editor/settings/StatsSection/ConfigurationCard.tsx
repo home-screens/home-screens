@@ -1,5 +1,6 @@
 'use client';
 
+import { ModuleOfferCard } from './ModuleOfferCard';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslate } from '@/i18n';
 import { SectionHeading } from './shared/SectionHeading';
@@ -21,6 +22,7 @@ export function ConfigurationCard({ stats }: { stats: SystemStats }) {
       </div>
 
       <ModulesCard stats={stats} />
+      <ModuleOfferCard stats={stats} />
       <IntegrationsCard stats={stats} />
     </section>
   );

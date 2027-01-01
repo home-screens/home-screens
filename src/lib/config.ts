@@ -1,3 +1,5 @@
+import { defaultWeatherSource } from './module-manifest';
+import { moduleManifest } from './module-manifest-file';
 import { createHash } from 'crypto';
 import path from 'node:path';
 import type { ScreenConfiguration } from '@/types/config';
@@ -36,7 +38,9 @@ export const DEFAULT_CONFIG: ScreenConfiguration = {
       // Open-Meteo needs no API key, so a fresh install renders weather as
       // soon as the user sets their location. Every keyed provider would
       // show an error until a key is entered.
-      provider: 'open-meteo',
+      // (Or the first such source this hub offers, when its modules file
+      // leaves Open-Meteo out.)
+      provider: defaultWeatherSource(moduleManifest()),
       units: 'imperial',
     },
     calendar: {

@@ -1,3 +1,4 @@
+import { isModuleOfferedHere } from '@/lib/module-offer-store';
 import { uuid } from '@/lib/uuid';
 import type { ModuleInstance } from '@/types/config';
 import { addedModuleSize, addsAtOrigin, buildDefaultModule, getModuleDefinition } from '@/lib/module-registry';
@@ -63,6 +64,9 @@ export function createModuleSlice(
     addModule: (screenId, type, position, t) => {
       const def = getModuleDefinition(type);
       if (!def) return;
+      // The picker leaves these out; this is for every other way in (a
+      // keyboard shortcut, an old tab, a plugin's own button).
+      if (!isModuleOfferedHere(type)) return;
       if (refusedByLock(get, screenId)) return;
       const state = get();
       const cfg = state.config;
@@ -120,6 +124,7 @@ export function createModuleSlice(
       const src = getActiveScreens(cfg, state.selectedDisplayId)
         .find((s) => s.id === screenId)?.modules.find((m) => m.id === moduleId);
       if (!src) return;
+      if (!isModuleOfferedHere(src.type)) return;
       const fillsCanvas = getModuleDefinition(src.type)?.fillsCanvas;
       const copy: Omit<ModuleInstance, 'zIndex'> = {
         ...structuredClone(src),

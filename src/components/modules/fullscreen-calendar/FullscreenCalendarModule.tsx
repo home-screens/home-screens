@@ -1,5 +1,7 @@
 'use client';
 
+import { familyPageOffered } from '@/lib/module-manifest';
+import { useModuleOffer } from '@/hooks/useModuleOffer';
 import { PAGINATION_BOTTOM_PX, PAGINATION_HIT_PX } from '@/lib/constants';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { startOfWeek, addDays, startOfDay } from 'date-fns';
@@ -383,8 +385,13 @@ export default function FullscreenCalendarModule({
     return Array.from({ length: 7 }, (_, i) => toISODate(addDays(weekStart, i)));
   }, [anchor, weekStartsOn]);
   const wantsExtras = config.view === 'week-list';
+  // Meals and chores are left out on a hub that offers neither of that page's own modules.
+  const offer = useModuleOffer();
   const extras = useCalendarExtras(
-    { meals: wantsExtras && config.showMeals === true, chores: wantsExtras && config.showChores === true },
+    {
+      meals: wantsExtras && config.showMeals === true && familyPageOffered(offer, 'meals'),
+      chores: wantsExtras && config.showChores === true && familyPageOffered(offer, 'chores'),
+    },
     weekDates,
   );
 

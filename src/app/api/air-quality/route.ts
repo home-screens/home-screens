@@ -13,6 +13,7 @@ interface AirQualityParams {
 
 const { GET, cache } = cachedProxyRoute<Record<string, unknown>, AirQualityParams>({
   auth: 'display',
+  offer: { source: 'openweathermap', modules: ['air-quality', 'fullscreen-weather'] },
   ttlMs: 5 * 60 * 1000,
   prepare: async () => {
     const location = await getLocationFromConfig();

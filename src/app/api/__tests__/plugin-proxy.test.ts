@@ -5,6 +5,7 @@ import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/plugins', () => ({
   getInstalledPlugins: vi.fn(),
+  requirePluginOffered: vi.fn(),
 }));
 
 vi.mock('@/lib/plugin-utils', () => ({

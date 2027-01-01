@@ -1111,7 +1111,8 @@
     "nobody": {
       "title": "Den här mobilen är inte inställd för någon än",
       "body": "Be en vuxen välja vems sysslor den visar."
-    }
+    },
+    "turnedOff": "Sysslorna är avstängda på det här Home Screens. Säg till en vuxen om du tycker att de borde vara på."
   },
   "timers": {
     "title": "Timrar",

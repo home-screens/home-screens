@@ -12,6 +12,8 @@ import { syncEditorUrl } from '@/stores/editor-url';
 import { CONFIG_REVISION_HEADER } from '@/lib/config-revision';
 import { HUB_TIMEZONE_HEADER } from '@/lib/timezone';
 import { HOST_CAPABILITIES_HEADER, parseHostCapabilities } from '@/lib/host-capabilities';
+import { MODULE_OFFER_HEADER, parseManifestHeader } from '@/lib/module-manifest';
+import { setModuleOffer } from '@/lib/module-offer-store';
 import { REMOTE_ACCESS_HEADER, parseRemoteAccessOffered } from '@/lib/remote-access-offer';
 import { logger } from '@/lib/logger';
 import type { ConfigActions, EditorGet, EditorSet, SaveConflict, SaveErrorKind } from './types';
@@ -78,6 +80,9 @@ export function createConfigSlice(set: EditorSet, get: EditorGet): ConfigActions
         const configRevision = readRevision(res);
         const hubTimezone = res.headers?.get?.(HUB_TIMEZONE_HEADER) || null;
         const hostCapabilities = parseHostCapabilities(res.headers?.get?.(HOST_CAPABILITIES_HEADER));
+        // Which modules and services the hub offers. Kept beside the store,
+        // where the canvas's modules and the store's own actions both read it.
+        setModuleOffer(parseManifestHeader(res.headers?.get?.(MODULE_OFFER_HEADER)));
         const remoteAccessOffered = parseRemoteAccessOffered(res.headers?.get?.(REMOTE_ACCESS_HEADER));
 
         // Restore which display the editor was operating on from the URL.

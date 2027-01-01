@@ -1,3 +1,4 @@
+import { requireSource } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { withMediaTokenAuth } from '@/lib/api-utils';
@@ -19,6 +20,7 @@ export const dynamic = 'force-dynamic';
  * only videos a list handed out or that belong to a source on a screen.
  */
 export const GET = withMediaTokenAuth(async (request: NextRequest) => {
+  requireSource('immich');
   const assetId = request.nextUrl.searchParams.get('assetId');
   if (!assetId) return NextResponse.json({ error: 'assetId required' }, { status: 400 });
   if (!isImmichAssetId(assetId)) return NextResponse.json({ error: 'Invalid assetId' }, { status: 400 });

@@ -10,6 +10,8 @@ import UpdateBadgeWatcher from '@/components/editor/UpdateBadgeWatcher';
 import StorageProblemToast from '@/components/editor/StorageProblemToast';
 import PlusLinkWatcher from '@/components/editor/PlusLinkWatcher';
 import { readConfig } from '@/lib/config';
+import ModuleOfferSeed from '@/components/ModuleOfferSeed';
+import { moduleManifest } from '@/lib/module-manifest-file';
 import { I18nProvider, resolveShippedLocale } from '@/i18n';
 import { DEFAULT_LOCALE } from '@/i18n/manifest';
 import { buildLocaleBlob } from '@/i18n/server-blob';
@@ -52,6 +54,7 @@ export default async function EditorLayout({ children }: { children: React.React
       formattingLocale={formattingLocale}
       blob={blob}
     >
+      <ModuleOfferSeed offer={moduleManifest()}>
       <div className="bg-hs-body text-hs-text-primary font-sans antialiased h-screen overflow-hidden">
         {/* Inside the provider so `useLocale()` (captured by SDK.translate)
             sees the active locale. Order matters: PluginGlobals installs
@@ -79,6 +82,7 @@ export default async function EditorLayout({ children }: { children: React.React
         <StorageProblemToast />
         <PlusLinkWatcher />
       </div>
+      </ModuleOfferSeed>
     </I18nProvider>
   );
 }

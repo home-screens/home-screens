@@ -1,3 +1,5 @@
+import { familyPageOffered } from '@/lib/module-manifest';
+import { moduleManifest } from '@/lib/module-manifest-file';
 import { headers } from 'next/headers';
 import { kidLock, sessionIn } from '@/lib/auth';
 import { isPhoneApp } from '@/lib/phone-app';
@@ -47,8 +49,11 @@ export default async function ChoresPage() {
   // What a grown-up gets it back with: the password, or on a hub with none the household's PIN.
   const withPin = (await kidLock().catch(() => 'password')) !== 'password';
 
-  if (!choreConfig) {
-    return <ChoresEmptyState inApp={inApp} inKidView={inKidView} withPin={withPin} />;
+  // A hub whose modules file leaves out both chore modules has no chores
+  // page, whatever cards an earlier layout still holds.
+  const turnedOff = !familyPageOffered(moduleManifest(), 'chores');
+  if (!choreConfig || turnedOff) {
+    return <ChoresEmptyState inApp={inApp} inKidView={inKidView} withPin={withPin} turnedOff={turnedOff} />;
   }
 
   // Same 16px gutter /remote gives the tab, plus the phone's own safe areas so

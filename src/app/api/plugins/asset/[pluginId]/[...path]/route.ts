@@ -1,3 +1,4 @@
+import { requirePluginOffered } from '@/lib/plugins';
 import { NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -27,6 +28,7 @@ async function handler(
   ctx: RouteContext,
 ): Promise<NextResponse> {
   const { pluginId, path: pathSegments } = await ctx.params;
+  await requirePluginOffered(pluginId);
 
   if (typeof pluginId !== 'string' || !PLUGIN_ID_PATTERN.test(pluginId)) {
     return NextResponse.json({ error: 'Invalid plugin id' }, { status: 400 });

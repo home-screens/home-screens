@@ -1,3 +1,4 @@
+import { isSourceOffered } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import { cachedProxyRoute, fetchWithTimeout, createTTLCache, SetupError } from '@/lib/api-utils';
 import { upstreamError, UpstreamError } from '@/lib/upstream-error';
@@ -147,6 +148,7 @@ function mockData(routes: RouteInput[]) {
 
 const { GET, cache } = cachedProxyRoute<Record<string, unknown>>({
   auth: 'display',
+  offer: { anySource: ['google-routes', 'tomtom'], modules: ['traffic'] },
   ttlMs: 5 * 60 * 1000, // 5 minutes
   cacheKey: (req) => req.nextUrl.searchParams.get('routes') || '',
   execute: async (req) => {
@@ -166,8 +168,9 @@ const { GET, cache } = cachedProxyRoute<Record<string, unknown>>({
       return NextResponse.json({ error: 'Routes must be a non-empty array' }, { status: 400 });
     }
 
-    const googleKey = await getSecret('google_maps_key');
-    const tomtomKey = await getSecret('tomtom_key');
+    // A service this hub's modules file leaves out is passed over, as if it had no key.
+    const googleKey = isSourceOffered('google-routes') ? await getSecret('google_maps_key') : null;
+    const tomtomKey = isSourceOffered('tomtom') ? await getSecret('tomtom_key') : null;
 
     let lookUp: (route: RouteInput) => Promise<TrafficTimes>;
     if (googleKey) {

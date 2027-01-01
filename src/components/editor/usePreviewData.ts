@@ -1,5 +1,7 @@
 'use client';
 
+import { defaultWeatherSource } from '@/lib/module-manifest';
+import { getModuleOffer } from '@/lib/module-offer-store';
 import { useState, useEffect, useMemo } from 'react';
 import { editorFetch } from '@/lib/editor-fetch';
 import { useSecretStatus } from '@/hooks/useSecretStatus';
@@ -24,7 +26,7 @@ import { readFetchError, setupError, type FetchError } from '@/lib/fetch-error';
 import { weatherProviderName } from '@/lib/weather-provider-names';
 import { sendsRainChance } from '@/lib/weather/precipitation';
 import { previewWeatherProviders } from '@/lib/weather-preview-providers';
-import { DEFAULT_WEATHER_PROVIDER, WEATHER_PROVIDER_IDS, configuredWeatherProviders } from '@/lib/weather-providers';
+import { WEATHER_PROVIDER_IDS, configuredWeatherProviders } from '@/lib/weather-providers';
 
 const log = logger('preview-data');
 
@@ -203,7 +205,7 @@ export function usePreviewData(): PreviewData {
   // "{calendar.next_title}" or "{notes.count}" token stayed blank. The editor
   // never reports a heartbeat, so nothing here reaches the hub or a display,
   // and a fresh display snapshot still wins for the verdict chips.
-  const globalProvider = provider ?? DEFAULT_WEATHER_PROVIDER;
+  const globalProvider = provider ?? defaultWeatherSource(getModuleOffer());
   // The household's zone, as the wall resolves it: never this laptop's own.
   const timezone = useEditorStore(selectHouseholdTimezone);
   const savedTimeFormat = useEditorStore((s) => s.config?.settings?.timeFormat);

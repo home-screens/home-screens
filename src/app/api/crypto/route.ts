@@ -16,6 +16,7 @@ interface CoinGeckoMarket {
 
 const { GET, cache } = cachedProxyRoute({
   auth: 'display',
+  offer: { source: 'coingecko', modules: ['crypto'] },
   ttlMs: 30 * 1000,
   cacheKey: (req) => parseIds(req),
   url: (req) => {

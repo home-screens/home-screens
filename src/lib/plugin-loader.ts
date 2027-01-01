@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { PluginManifest, InstalledPlugin, PluginConfigSectionProps, StateProviderProps, SearchStateKeys } from '@/types/plugins';
+import type { PluginManifest, InstalledPlugin, InstalledPluginListing, PluginConfigSectionProps, StateProviderProps, SearchStateKeys } from '@/types/plugins';
 import type { ProvidedStateKey } from '@/lib/shared-state-types';
 import { usePluginStore } from '@/stores/plugin-store';
 import { registerPluginModule } from '@/lib/module-registry';
@@ -327,7 +327,7 @@ async function fetchEnabledPlugins(): Promise<{ plugins: InstalledPlugin[]; hash
     if (!res.ok) return null;
     const data = await res.json();
     usePluginStore.getState().setUnloadedPlugins(data);
-    return { plugins: (data.plugins ?? []).filter((p: InstalledPlugin) => p.enabled), hash: data.pluginHash ?? '' };
+    return { plugins: (data.plugins ?? []).filter((p: InstalledPluginListing) => p.enabled && !p.notOffered), hash: data.pluginHash ?? '' };
   } catch {
     return null;
   }

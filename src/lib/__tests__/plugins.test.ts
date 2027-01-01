@@ -941,4 +941,23 @@ describe('getInstalledRevision', () => {
     expect(await getInstalledRevision()).not.toBe(revision);
     expect(await getPluginHash()).toBe(hash);
   });
+
+  it('moves the hash when the modules file turns a plugin off, and waits for none it turns off after a restore', async () => {
+    await fs.writeFile(installedPath, installed({ url: 'http://a' }));
+    const hash = await getPluginHash();
+    const listed = JSON.parse(await fs.readFile(installedPath, 'utf8')) as { plugins: Array<{ moduleType: string }> };
+    const { setModuleManifestForTests, forgetModuleManifestForTests } = await import('../module-manifest-file');
+    setModuleManifestForTests({ modules: { mode: 'except', names: [`plugin:${listed.plugins[0].moduleType}`, 'plugin:tides'] } });
+    try {
+      // A wall left open across the restart compares this hash to know it must drop the plugin.
+      expect(await getPluginHash()).not.toBe(hash);
+      const { applyPluginRestore } = await import('../plugins');
+      const entry = (id: string) => ({ id, name: id, version: '1.0.0', moduleType: id, enabled: true });
+      const report = await applyPluginRestore([], [entry('tides'), entry('radar')] as never, ['tides', 'sonar']);
+      expect(report.awaiting.map((row) => row.moduleType).sort()).toEqual(['radar', 'sonar']);
+    } finally {
+      forgetModuleManifestForTests();
+    }
+    expect(await getPluginHash()).toBe(hash);
+  });
 });

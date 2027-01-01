@@ -1,3 +1,5 @@
+import { isModuleSourceId } from '@/lib/module-sources';
+import { isSourceOffered } from '@/lib/module-offer-refusal';
 import { NextResponse } from 'next/server';
 import { cachedProxyRoute, fetchWithTimeout } from '@/lib/api-utils';
 import { householdToday } from '@/lib/household-day';
@@ -86,10 +88,11 @@ function dayToServe(asked: string | null, today: string): string {
 // (Muffin Labs) cached one day's events under the next day's key for 24 h.
 const { GET, cache } = cachedProxyRoute<HistoryResponse, { date: string; sources: string[] }>({
   auth: 'display',
+  offer: { anySource: ['muffinlabs', 'wikipedia'], modules: ['history'] },
   ttlMs: 24 * 60 * 60 * 1000,
   prepare: async (request) => {
     const sourcesParam = request.nextUrl.searchParams.get('sources') ?? 'muffinlabs,wikipedia';
-    return { date: dayToServe(request.nextUrl.searchParams.get('day'), await householdToday()), sources: sourcesParam.split(',') };
+    return { date: dayToServe(request.nextUrl.searchParams.get('day'), await householdToday()), sources: sourcesParam.split(',').filter((source) => !isModuleSourceId(source) || isSourceOffered(source)) };
   },
   cacheKey: ({ date, sources }) => `${date}:${sources.join(',')}`,
   execute: async ({ date, sources }) => {
