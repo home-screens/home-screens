@@ -17,12 +17,13 @@ export const FIRST_TAB = 'today';
 // features were not included; Lists now works from the start, and the others
 // open on a TabNotSetUp panel explaining the gap.
 /**
- * The remote's tabs in order. A phone's bottom bar has room for five large
- * ones, so it shows the four a family opens most and More, which holds the
- * rest. The wide window's side list has room for all nine.
+ * The remote's tabs in order. A phone's bottom bar has room for six, so it
+ * shows Today, Control and the three a family opens most, and More, which
+ * holds the rest and Settings. The wide window's side list has room for all nine.
  */
 export const REMOTE_TABS: RemoteTab[] = [
   { id: 'today', labelKey: 'tabs.today', icon: Sun, onBar: true },
+  { id: 'control', labelKey: 'tabs.control', icon: Server, onBar: true },
   { id: 'calendar', labelKey: 'tabs.calendar', icon: Calendar, onBar: true },
   { id: 'chores', labelKey: 'tabs.chores', icon: CircleCheck, onBar: true },
   { id: 'lists', labelKey: 'tabs.lists', icon: List, onBar: true },
@@ -30,7 +31,6 @@ export const REMOTE_TABS: RemoteTab[] = [
   { id: 'notes', labelKey: 'tabs.notes', icon: NoteIcon },
   { id: 'timers', labelKey: 'tabs.timers', icon: Clock },
   { id: 'photos', labelKey: 'tabs.photos', icon: ImageIcon },
-  { id: 'control', labelKey: 'tabs.control', icon: Server },
 ];
 
 /**

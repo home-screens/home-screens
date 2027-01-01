@@ -222,6 +222,11 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     setSettingsOpen(false);
     setAlertOpen(false);
   }, [activeTab]);
+  // Settings is on Control, so its tile in More opens Control with the sheet up.
+  const openSettings = useCallback(() => {
+    setActiveTab('control');
+    setSettingsOpen(true);
+  }, []);
   // `?settings=1`: back from typing the password for "More settings", which
   // would look like nothing had happened with the sheet closed.
   useEffect(() => {
@@ -360,14 +365,6 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
             : status.currentScreen,
       }
     : null;
-
-  // What the wall is doing, in a line, for Control's tile behind More.
-  const watchedWall = hasMultipleDisplays ? initialData.displays.find((d) => d.id === statusPollTarget)?.name : undefined;
-  const wallLine = !effectiveStatus ? undefined
-    : isOfflineSince(effectiveStatus.lastSeen) ? t('displayHero.stateOffline')
-      : effectiveStatus.currentScreen.index >= 0 ? t('displayHero.screenIndex', { current: effectiveStatus.currentScreen.index + 1, total: effectiveStatus.screenCount })
-        : undefined;
-  const controlLine = wallLine && watchedWall ? `${watchedWall}: ${wallLine}` : wallLine;
 
   const handleNav = useCallback((direction: 'next' | 'prev') => {
     if (!status) return;
@@ -636,7 +633,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
         <RemoteToast
           raisedBy={activeTab === 'lists' || (activeTab === 'notes' && hasNotes && notesPage === 'board') ? ADD_BAR_HEIGHT : 0}
         />
-        <BottomTabBar activeTab={activeTab} onChange={setActiveTab} controlLine={controlLine} />
+        <BottomTabBar activeTab={activeTab} onChange={setActiveTab} onSettings={openSettings} />
         <SideTabBar activeTab={activeTab} onChange={setActiveTab} />
       </div>
     </DisplayTargetContext.Provider>

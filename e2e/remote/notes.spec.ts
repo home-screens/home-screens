@@ -55,7 +55,7 @@ test.beforeEach(async ({ request, sandboxDir }) => {
 test('Notes opens from More, which stays lit while it is open', async ({ page }) => {
   await page.goto('/remote');
   const bar = page.locator('nav').filter({ has: page.getByRole('button', { name: 'More', exact: true }) });
-  await expect(bar.getByRole('button')).toHaveText(['Today', 'Calendar', 'Chores', 'Lists', 'More']);
+  await expect(bar.getByRole('button')).toHaveText(['Today', 'Control', 'Calendar', 'Chores', 'Lists', 'More']);
 
   await openTab(page, 'Notes');
   await expect(bar.getByRole('button', { name: 'More', exact: true })).toHaveClass(/text-hs-accent/);

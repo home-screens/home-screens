@@ -10,8 +10,8 @@ import { BAR_TABS, MORE_ICON, MORE_TABS } from './remote-tabs';
 interface BottomTabBarProps {
   activeTab: string;
   onChange: (tab: string) => void;
-  /** What the wall is doing, for Control's tile in More. */
-  controlLine?: string;
+  /** Settings, from its tile in More. */
+  onSettings: () => void;
 }
 
 /** `--remote-tabs-bottom` in `globals.css`. */
@@ -26,13 +26,13 @@ const TAB_ROOM_PX = 8;
 const LETTER_EM = 0.53;
 
 /**
- * The tabs on a phone and any window under 1024px: the four a family opens
- * most, large, and More, which opens the rest as a sheet of tiles
+ * The tabs on a phone and any window under 1024px: Today, Control and the
+ * three a family opens most, and More, which opens the rest as a sheet of tiles
  * (`MoreSheet`). More is lit while one of its tabs is open, and carries a dot
  * while a timer runs or somebody waits for a reward. A wider window shows
  * every tab down the left side instead (`SideTabBar`), and this bar is hidden.
  */
-export default function BottomTabBar({ activeTab, onChange, controlLine }: BottomTabBarProps) {
+export default function BottomTabBar({ activeTab, onChange, onSettings }: BottomTabBarProps) {
   const t = useTranslate('remote');
   const [moreOpen, setMoreOpen] = useState(false);
   const { glance, again } = useMoreGlance();
@@ -44,7 +44,7 @@ export default function BottomTabBar({ activeTab, onChange, controlLine }: Botto
   ];
   const labels = tabs.map((tab) => tab.label);
   // 12px on most phones; smaller only on a narrow one in a language whose
-  // words are long, so all five fit across a 320px phone with room between them.
+  // words are long, so all six fit across a 320px phone with room between them.
   const letters = Math.max(labels.join('').length, 1);
   const fontSize = `clamp(9px, min(3.2vw, (100vw - ${tabs.length * TAB_ROOM_PX}px) / ${(letters * LETTER_EM).toFixed(2)}), 12px)`;
 
@@ -97,7 +97,7 @@ export default function BottomTabBar({ activeTab, onChange, controlLine }: Botto
               type="button"
               onClick={tab.press}
               data-testid={`tab-${tab.id}`}
-              // Five equal tabs that meet edge to edge, so a tap anywhere on
+              // Equal tabs that meet edge to edge, so a tap anywhere on
               // the bar lands on one. A word is never cut: a tab is at least
               // as wide as its own.
               className={`press-btn flex-1 basis-0 min-w-max max-w-[160px] min-h-[44px] flex flex-col items-center gap-[3px] pt-[9px] pb-[9px] px-1 transition-colors ${
@@ -109,7 +109,7 @@ export default function BottomTabBar({ activeTab, onChange, controlLine }: Botto
               aria-expanded={tab.id === 'more' ? moreOpen : undefined}
             >
               <span className="relative block">
-                <tab.icon className="block w-[27px] h-[27px]" strokeWidth={1.8} aria-hidden="true" />
+                <tab.icon className="block w-[25px] h-[25px]" strokeWidth={1.8} aria-hidden="true" />
                 {tab.id === 'more' && news && (
                   <span data-testid="more-dot" aria-hidden="true" className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-hs-body bg-hs-accent" />
                 )}
@@ -127,7 +127,7 @@ export default function BottomTabBar({ activeTab, onChange, controlLine }: Botto
       <MoreSheet
         activeTab={activeTab}
         glance={glance}
-        controlLine={controlLine}
+        onSettings={() => { setMoreOpen(false); onSettings(); }}
         onClose={() => setMoreOpen(false)}
         onPick={(tab) => { setMoreOpen(false); onChange(tab); }}
       />

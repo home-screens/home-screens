@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Server, Sun } from 'lucide-react';
+import { Sun } from 'lucide-react';
 import { useFormattingLocale, useTranslate } from '@/i18n';
 import type { DayOverview, OverviewDay, OverviewEvent } from '@/lib/day-overview-client';
 import { dueWhen, isOver, longDay } from '@/lib/day-overview-words';
@@ -17,7 +17,7 @@ import EmptyState from './EmptyState';
 import PhoneSpinner from './PhoneSpinner';
 import { LoadFailed } from './RetryButton';
 import SegmentedTabs from './SegmentedTabs';
-import TabHeader, { HEADER_BUTTON } from './TabHeader';
+import TabHeader from './TabHeader';
 import TickRow, { TICK_DONE_OPACITY } from './TickRow';
 
 const BOX: CSSProperties = {
@@ -61,11 +61,6 @@ export default function TodayTab({ onOpenTab, firstDay = 'today' }: { onOpenTab:
       <TabHeader
         eyebrow={longDay(date, locale)}
         title={day === 'tomorrow' ? t('today.tomorrow') : t('today.title')}
-        actions={(
-          <button type="button" className="press-btn" style={HEADER_BUTTON} aria-label={t('today.control')} data-testid="today-control" onClick={() => onOpenTab('control')}>
-            <Server size={22} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        )}
       />
       <SegmentedTabs
         ariaLabel={t('today.whichDay')}

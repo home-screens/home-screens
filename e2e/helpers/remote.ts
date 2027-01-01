@@ -23,8 +23,8 @@ export function formOverlay(page: Page): Locator {
 
 /**
  * Open one of the remote's tabs by its English name, the way a person does at
- * this width. A phone's bar holds Today, Calendar, Chores and Lists; Meals,
- * Notes, Timers, Photos and Control are tiles behind More. A wide window lists
+ * this width. A phone's bar holds Today, Control, Calendar, Chores and Lists;
+ * Meals, Notes, Timers and Photos are tiles behind More. A wide window lists
  * every tab down its left side.
  */
 export async function openTab(page: Page, name: string): Promise<void> {
@@ -34,7 +34,7 @@ export async function openTab(page: Page, name: string): Promise<void> {
     return;
   }
   const onBar = page.getByRole('button', { name, exact: true });
-  if (['Today', 'Calendar', 'Chores', 'Lists'].includes(name)) {
+  if (['Today', 'Control', 'Calendar', 'Chores', 'Lists'].includes(name)) {
     await onBar.click();
     return;
   }

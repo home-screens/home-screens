@@ -77,11 +77,11 @@ test('the address an evening summary opens shows Today on Tomorrow', async ({ pa
   await expect(page).toHaveURL(/\/remote$/);
 });
 
-test('More holds the other tabs and says what is going on in them, and the button at the top opens Control', async ({ page }) => {
+test('More holds the other tabs and Settings and says what is going on in them, and Control is on the bar', async ({ page }) => {
   await page.goto('/remote');
   await page.getByRole('button', { name: 'More', exact: true }).click();
   const sheet = page.getByTestId('more-sheet');
-  await expect(sheet.getByRole('button')).toContainText(['Meals', 'Notes', 'Timers', 'Photos', 'Control']);
+  await expect(sheet.getByRole('button')).toContainText(['Meals', 'Notes', 'Timers', 'Photos', 'Settings']);
   await expect(page.getByTestId('more-meals')).toContainText(`Tonight: ${mealData().savedMeals[0].name}`);
   await expect(page.getByTestId('more-timers')).toContainText('None running');
 
@@ -90,7 +90,14 @@ test('More holds the other tabs and says what is going on in them, and the butto
   await expect(sheet).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
 
-  await page.getByTestId('today-control').click();
+  await page.getByRole('button', { name: 'Control', exact: true }).click();
   await expect(page).toHaveURL(/tab=control/);
   await expect(page.getByRole('button', { name: 'Put the wall to sleep' })).toBeVisible();
+
+  // Settings is on Control: its tile opens Control with the sheet up, from any tab.
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByTestId('more-settings').click();
+  await expect(page).toHaveURL(/tab=control/);
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
 });

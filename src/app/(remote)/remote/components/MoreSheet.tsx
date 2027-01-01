@@ -3,20 +3,21 @@
 import type { DayGlance } from '@/lib/day-overview-client';
 import { useTranslate } from '@/i18n';
 import BottomSheet from './BottomSheet';
+import { Settings } from 'lucide-react';
 import { MORE_TABS, type RemoteTab } from './remote-tabs';
 
 /**
  * What More on the phone's bar opens: the tabs the bar has no room for, each
  * a large tile that says what is going on in it ("Tonight: Tacos", "3 on the
- * board"), so the answer is often there without opening the tab. Control is
- * the wide one along the bottom. A line nobody could work out is left off.
+ * board"), so the answer is often there without opening the tab. Settings is
+ * the wide one along the bottom: it is no tab, and opens on Control, where its
+ * gear is. A line nobody could work out is left off.
  */
-export default function MoreSheet({ activeTab, glance, controlLine, onPick, onClose }: {
+export default function MoreSheet({ activeTab, glance, onPick, onSettings, onClose }: {
   activeTab: string;
   glance: DayGlance | null;
-  /** What the wall is doing, from the page that already watches it. */
-  controlLine?: string;
   onPick: (tab: string) => void;
+  onSettings: () => void;
   onClose: () => void;
 }) {
   const t = useTranslate('remote');
@@ -24,10 +25,8 @@ export default function MoreSheet({ activeTab, glance, controlLine, onPick, onCl
     meals: glance?.dinner ? (glance.dinner.name ? t('more.tonight', { meal: glance.dinner.name }) : t('more.nothingTonight')) : undefined,
     notes: glance?.notes == null ? undefined : glance.notes > 0 ? t('more.onTheBoard', { count: glance.notes }) : t('more.boardEmpty'),
     timers: glance ? glance.timer ?? t('more.noTimer') : undefined,
-    control: controlLine,
   };
-  const tile = (tab: RemoteTab) => {
-    const wide = tab.id === 'control';
+  const tile = (tab: Pick<RemoteTab, 'id' | 'labelKey' | 'icon'>, press: () => void, wide = false) => {
     const on = tab.id === activeTab;
     const line = lines[tab.id];
     return (
@@ -37,7 +36,7 @@ export default function MoreSheet({ activeTab, glance, controlLine, onPick, onCl
         className="press-scale"
         data-testid={`more-${tab.id}`}
         aria-current={on ? 'page' : undefined}
-        onClick={() => onPick(tab.id)}
+        onClick={press}
         style={{
           gridColumn: wide ? '1 / -1' : undefined,
           minHeight: wide ? 64 : 92,
@@ -68,7 +67,8 @@ export default function MoreSheet({ activeTab, glance, controlLine, onPick, onCl
   return (
     <BottomSheet title={t('tabs.more')} onClose={onClose} testId="more-sheet">
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
-        {MORE_TABS.map(tile)}
+        {MORE_TABS.map((tab) => tile(tab, () => onPick(tab.id)))}
+        {tile({ id: 'settings', labelKey: 'statusBar.settingsAriaLabel', icon: Settings }, onSettings, true)}
       </div>
     </BottomSheet>
   );
