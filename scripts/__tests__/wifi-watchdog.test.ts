@@ -38,6 +38,8 @@ function stub(name: string, body: string) {
 
 const HOME = '11111111-1111-1111-1111-111111111111';
 const CABIN = '22222222-2222-2222-2222-222222222222';
+const KITCHEN = 'AA:AA:AA:AA:AA:01';
+const ATTIC = 'AA:AA:AA:AA:AA:02';
 const WIFI_ROUTE = 'default via 192.168.1.1 dev wlan0 proto dhcp metric 600';
 const CABLE_ROUTE = 'default via 192.168.1.1 dev eth0 proto dhcp metric 100';
 
@@ -58,6 +60,15 @@ interface Scene {
   /** lsmod's last column for brcmfmac: what keeps it in use. */
   driverUsedBy?: string;
   driverStays?: boolean;
+  /** How long ago each drop was, in seconds. */
+  drops?: number[];
+  dropReason?: string;
+  signal?: number;
+  /** nmcli's BSSID:SIGNAL:SSID lines for what is in range. */
+  near?: string[];
+  /** What the connection is held to, in memory or on the card; left as the last run had it when not given. */
+  heldTo?: string;
+  boot?: string;
 }
 
 /** Run the watchdog once. Its state folder stays for a second run in the same test. */
@@ -72,6 +83,12 @@ function run({
   pausedFor,
   driverUsedBy = '',
   driverStays = false,
+  drops = [],
+  dropReason = 'reason=3 locally_generated=1',
+  signal = -63,
+  near = [`${KITCHEN}:80:Home`, `${ATTIC}:72:Home`],
+  heldTo,
+  boot = 'boot-1',
 }: Scene = {}) {
   const file = (name: string, lines: string[]) => {
     writeFileSync(path.join(root, name), lines.map((line) => `${line}\n`).join(''));
@@ -89,7 +106,19 @@ function run({
     `line=$(head -n 1 "${from}"); ${keep ? `[ "$(wc -l < "${from}")" -gt 1 ] && ` : ''}{ tail -n +2 "${from}" > "${from}.next"; mv "${from}.next" "${from}"; }`;
   stub('ip', `${next(routeFile, true)}; [ -n "$line" ] && echo "$line"; exit 0`);
   stub('ping', `${next(pingFile, false)}; exit "\${line:-1}"`);
+  // The journal answers by the time it is asked from, as the real one does.
+  const now = Math.floor(Date.now() / 1000);
+  const dropFile = file('drops', drops.map((ago) => `${now - ago} wlan0: CTRL-EVENT-DISCONNECTED bssid=aa ${dropReason}`));
+  stub('journalctl', `for a in "$@"; do case "$a" in @*) from="\${a#@}" ;; esac; done; awk -v from="$from" '$1 >= from {sub(/^[0-9]+ /, ""); print}' "${dropFile}"`);
+  stub('iw', `printf 'Connected to ${KITCHEN.toLowerCase()} (on wlan0)\\n\\tSSID: Home\\n\\tsignal: ${signal} dBm\\n'`);
+  const held = path.join(root, 'held');
+  if (heldTo !== undefined) writeFileSync(held, heldTo);
+  const escaped = `sed 's/:/\\\\:/g' "${held}" 2>/dev/null`;
   stub('nmcli', `case "$*" in
+  "connection modify "*) printf '%s' "\${@: -1}" > "${held}" ;;
+  "-g 802-11-wireless.bssid connection show "*) ${escaped} ;;
+  "-g 802-11-wireless.ssid connection show "*) echo Home ;;
+  "-t -e no -f BSSID,SIGNAL,SSID device wifi list ifname wlan0 --rescan no") cat "${file('near', near)}" ;;
   "-t -f DEVICE,TYPE device") cat "${file('devices', devices)}" ;;
   "-t -f WIFI radio") echo "${radio}" ;;
   "-g GENERAL.REASON device show wlan0") echo "${reason}" ;;
@@ -103,14 +132,23 @@ exit 0`);
 
   const result = spawnSync('bash', [WATCHDOG], {
     encoding: 'utf-8',
-    env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, WIFI_WATCHDOG_STATE_DIR: root, WIFI_WATCHDOG_PAUSE_FILE: pauseFile },
+    env: {
+      ...process.env,
+      PATH: `${bin}:/usr/bin:/bin`,
+      WIFI_WATCHDOG_STATE_DIR: root,
+      WIFI_WATCHDOG_PAUSE_FILE: pauseFile,
+      WIFI_WATCHDOG_HOLD_FILE: path.join(root, 'hold'),
+      WIFI_WATCHDOG_BOOT_ID_FILE: file('boot', [boot]),
+    },
   });
   const calls = existsSync(log) ? readFileSync(log, 'utf-8').trim().split('\n') : [];
   return {
     status: result.status,
     stderr: result.stderr,
     /** What it did to the network, without what it only looked at. */
-    acts: calls.filter((c) => /^(modprobe|nmcli (connection up|device (disconnect|connect|set)))/.test(c)),
+    acts: calls.filter((c) => /^(modprobe|nmcli (connection up|connection modify|device (disconnect|connect|set)))/.test(c)).map((c) => c.trimEnd()),
+    /** The access point the connection is held to now. */
+    held: existsSync(held) ? readFileSync(held, 'utf-8') : '',
     messages: calls.filter((c) => c.startsWith('logger ')).map((c) => c.replace(/^logger -t wifi-watchdog /, '')),
   };
 }
@@ -122,7 +160,7 @@ const BY_A_PERSON = '39 (Device disconnected by user or client)';
 
 describe('wifi-watchdog.sh', () => {
   it('is quiet while the gateway answers', () => {
-    expect(run({ pings: [true] })).toEqual({ status: 0, stderr: '', acts: [], messages: [] });
+    expect(run({ pings: [true] })).toEqual({ status: 0, stderr: '', acts: [], held: '', messages: [] });
   });
 
   it('reconnects through NetworkManager first', () => {
@@ -245,6 +283,100 @@ describe('wifi-watchdog.sh', () => {
 
     it('does not take a pause no editor would write', () => {
       expect(run({ pausedFor: 86_400, pings: [false, true] }).acts).toEqual([UP]);
+    });
+  });
+
+  describe('between two access points', () => {
+    const HOLD = `nmcli connection modify --temporary ${HOME} 802-11-wireless.bssid ${KITCHEN}`;
+    const FREE = `nmcli connection modify ${HOME} 802-11-wireless.bssid`;
+    const restless: Scene = { pings: [true, true], drops: [3000, 1500, 60] };
+    const aWhileAgo = (name: string, seconds: number) =>
+      writeFileSync(path.join(root, name), String(Math.floor(Date.now() / 1000) - seconds));
+
+    it('stays with the one it is on after three drops in an hour', () => {
+      const { acts, held, messages } = run(restless);
+      expect(acts).toEqual([HOLD, UP]);
+      expect(held).toBe(KITCHEN);
+      expect(messages).toEqual([`WiFi dropped 3 times in an hour, staying with access point ${KITCHEN}`]);
+    });
+
+    it.each<[string, Scene]>([
+      ['after two drops', { drops: [1500, 60] }],
+      ['when one of three was longer ago', { drops: [3700, 1500, 60] }],
+      ['when it was the access point that ended it', { dropReason: 'reason=7' }],
+      ['with only one access point in range', { near: [`${KITCHEN}:80:Home`, `${ATTIC}:90:Home: upstairs`] }],
+      ['with a weak signal', { signal: -71 }],
+      ['when somebody chose an access point', { heldTo: ATTIC }],
+      ['on a cable', { routes: [CABLE_ROUTE] }],
+      ['while the editor changes the network', { pausedFor: 180 }],
+    ])('does not stay %s', (_, scene) => {
+      expect(run({ ...restless, ...scene }).acts).toEqual([]);
+    });
+
+    it('does not count what it did itself', () => {
+      aWhileAgo('wifi-watchdog-acted', 1000);
+      expect(run(restless).acts).toEqual([]);
+    });
+
+    it('lets go at once when the one it stays with does not answer after all', () => {
+      const { acts, held } = run({ ...restless, pings: [true, false] });
+      expect(acts).toEqual([HOLD, UP, FREE, UP]);
+      expect(held).toBe('');
+    });
+
+    it('is quiet while that one works', () => {
+      run(restless);
+      expect(run({ pings: [true] })).toMatchObject({ acts: [], held: KITCHEN, messages: [] });
+    });
+
+    it('lets go before anything else when the WiFi is down', () => {
+      run(restless);
+      const { acts, held, messages } = run({ routes: ['', '', WIFI_ROUTE], active: [], pings: [true] });
+      expect(acts).toEqual([FREE, UP]);
+      expect(held).toBe('');
+      expect(messages[0]).toBe(`Letting go of access point ${KITCHEN}: WiFi is down`);
+    });
+
+    it('lets go when the router does not answer', () => {
+      run(restless);
+      expect(run({ pings: [false, true] })).toMatchObject({ acts: [FREE, UP], held: '' });
+    });
+
+    it('stays free for an hour after letting go', () => {
+      run(restless);
+      run({ pings: [false, true] });
+      rmSync(path.join(root, 'wifi-watchdog-acted'));
+      expect(run(restless).acts).toEqual([]);
+      aWhileAgo('wifi-watchdog-let-go', 3601);
+      expect(run(restless).acts).toEqual([HOLD, UP]);
+    });
+
+    it('lets go of one that is weak three times in a row', () => {
+      run(restless);
+      const weak: Scene = { pings: [true], signal: -76 };
+      expect(run(weak).acts).toEqual([]);
+      expect(run(weak).acts).toEqual([]);
+      expect(run({ pings: [true] }).acts).toEqual([]);
+      expect(run(weak).acts).toEqual([]);
+      expect(run(weak).acts).toEqual([]);
+      expect(run(weak).acts).toEqual([FREE, UP]);
+    });
+
+    it('starts free after a restart, also when a saved change put the hold on the card', () => {
+      run(restless);
+      expect(run({ pings: [true], boot: 'boot-2' })).toMatchObject({ acts: [FREE], held: '' });
+      expect(run({ pings: [true], boot: 'boot-2' }).acts).toEqual([]);
+    });
+
+    it('leaves a choice somebody made since alone', () => {
+      run(restless);
+      expect(run({ pings: [true], heldTo: ATTIC })).toMatchObject({ acts: [], held: ATTIC });
+      expect(run({ pings: [false, true] })).toMatchObject({ acts: [UP], held: ATTIC });
+    });
+
+    it('frees the connection it held when another network is in use', () => {
+      run(restless);
+      expect(run({ pings: [true], active: [`${CABIN}:802-11-wireless:wlan0`] })).toMatchObject({ acts: [FREE], held: '' });
     });
   });
 });

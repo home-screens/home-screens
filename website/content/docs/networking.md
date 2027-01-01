@@ -437,7 +437,8 @@ The install script applies several Wi-Fi reliability hardening measures for Rasp
 - **Disabled scan MAC randomization**: random MACs confuse mesh access points and can prevent reconnection
 - **Disabled IPv6 on Wi-Fi**: the Broadcom Wi-Fi driver (`brcmfmac`) handles IPv6 multicast poorly, which can cause intermittent drops
 - **Masked suspend/hibernate**: `brcmfmac` cannot recover Wi-Fi after suspend, so power management sleep states are disabled
-- **Connectivity watchdog**: a timer checks connectivity every 2 minutes and escalates through three recovery steps: NetworkManager reconnect, interface cycle, and driver reload
+- **Connectivity watchdog**: a timer checks connectivity every 2 minutes and escalates through three recovery steps: NetworkManager reconnect, interface cycle, and driver reload. It leaves alone a Pi on a cable, and Wi-Fi you turned off or disconnected yourself
+- **Staying with one access point**: a Pi between two access points of a mesh network can keep leaving one that works to try the other. If it drops its Wi-Fi that way three times in an hour, the watchdog keeps it on the access point it is using. It lets go when that access point stops answering or gets weak, and after a restart
 
 These changes are applied automatically by the full install and by the pre-built image. No manual configuration is needed.
 

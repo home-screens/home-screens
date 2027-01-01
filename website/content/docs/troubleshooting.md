@@ -494,7 +494,7 @@ A running hub answers with its version, for example `{"ok":true,"version":"1.13.
 
 ### Wi-Fi keeps disconnecting
 
-1. The installer sets up a connectivity watchdog that recovers on its own. Check it is active: `systemctl list-timers | grep wifi`.
+1. The installer sets up a connectivity watchdog that recovers on its own. Check it is active: `systemctl list-timers | grep wifi`. What it did is in the log: `journalctl -t wifi-watchdog`.
 2. See whether NetworkManager thinks it is online: `nmcli general status` and `nmcli device wifi list`.
 3. The Broadcom Wi-Fi driver on the Pi can be flaky; look for firmware errors: `dmesg | grep brcmfmac | tail -20`.
 4. Restart the connection if it is stuck: `sudo nmcli device disconnect wlan0 && sudo nmcli device connect wlan0`.

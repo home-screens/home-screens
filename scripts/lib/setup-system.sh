@@ -398,14 +398,14 @@ hs_step_wifi_driver() {
 }
 
 # WiFi reliability in NetworkManager: power management, MAC randomization,
-# IPv6 and bgscan. brcmfmac aggressively sleeps the radio (500-800 ms latency
-# spikes), randomized scan MACs confuse mesh APs, IPv6 multicast triggers
-# radio issues, and background scanning takes the radio off-channel. Then the
-# active connection itself: infinite retries, relaxed bgscan, no IPv6. On
-# mesh networks (Google/Nest WiFi), AP steering causes brief disconnects, and
-# the NM default of 4 retries burns through instantly, leaving the Pi
-# offline. bgscan takes the radio off-channel; for a stationary device, scan
-# about never.
+# and IPv6. brcmfmac aggressively sleeps the radio (500-800 ms latency
+# spikes), randomized scan MACs confuse mesh APs, and IPv6 multicast triggers
+# radio issues. Then the active connection itself: infinite retries, no IPv6.
+# On mesh networks (Google/Nest WiFi), AP steering causes brief disconnects,
+# and the NM default of 4 retries burns through instantly, leaving the Pi
+# offline. NM also looks for a better access point every five minutes where it
+# sees more than one and the signal is below -65; the watchdog below sees to a
+# Pi that keeps losing its WiFi over that.
 hs_step_wifi_network_manager() {
   local wifi_conn current_retries
   if hs_install_file /etc/NetworkManager/conf.d/wifi-powersave.conf 0644 wifi-nm-conf < "${HS_SYSTEM_FILES}/networkmanager-wifi-powersave.conf"; then
@@ -444,7 +444,8 @@ hs_step_mask_suspend() {
 
 # WiFi watchdog: monitors connectivity and recovers from drops. Pings the
 # gateway every 2 minutes; escalates through NM reconnect, interface cycle,
-# and driver reload if needed.
+# and driver reload if needed. Holds a Pi that keeps dropping between two
+# access points to one of them, until that one fails.
 hs_step_wifi_watchdog() {
   hs_install_file /usr/local/bin/wifi-watchdog.sh 0755 wifi-watchdog < "${HS_SYSTEM_FILES}/wifi-watchdog.sh" || true
   hs_install_file /etc/systemd/system/wifi-watchdog.service 0644 wifi-watchdog-service < "${HS_SYSTEM_FILES}/wifi-watchdog.service" || true
