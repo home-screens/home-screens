@@ -2123,7 +2123,7 @@ export interface FullscreenCalendarConfig {
   weatherPlacement?: WeatherPlacement;
   /** Show a line indicating the current time */
   showNowLine: boolean;
-  /** Calendar source IDs to display (empty = all) */
+  /** Calendar source IDs to display (empty = all). New events added from this module go on these calendars only */
   sourceFilter?: string[];
   /**
    * Keyword filter on event titles: `{ mode, terms }` where `mode` is `include` (keep only matching
@@ -2167,7 +2167,8 @@ export interface FullscreenCalendarConfig {
   eventTapDetails?: boolean;
   /**
    * Show "Add event" when a day is tapped, and Change and Remove on an event, once adding events
-   * is on in the Calendar settings. Absent means on
+   * is on in the Calendar settings. A new event is offered only the calendars this module shows.
+   * Absent means on
    */
   addEvents?: boolean;
   /**
@@ -2610,7 +2611,8 @@ export interface CalendarConfig {
   gridDayLabelScale?: number;
   /**
    * Calendar source IDs this module shows (empty or unset = all sources merged). Use it to give one
-   * screen a single family member's calendar
+   * screen a single family member's calendar. New events added from this module go on these
+   * calendars only
    *
    * undefined or empty = all sources (merged)
    */
@@ -2643,7 +2645,8 @@ export interface CalendarConfig {
   eventTapDetails?: boolean;
   /**
    * Show "Add event" when a day is tapped, and Change and Remove on an event, once adding events
-   * is on in the Calendar settings. Absent means on
+   * is on in the Calendar settings. A new event is offered only the calendars this module shows.
+   * Absent means on
    */
   addEvents?: boolean;
   /**
@@ -4386,14 +4389,16 @@ export interface MultiMonthConfig {
   eventTapDetails?: boolean;
   /**
    * Show "Add event" when a day is tapped, and Change and Remove on an event, once adding events
-   * is on in the Calendar settings. Absent means on
+   * is on in the Calendar settings. A new event is offered only the calendars this module shows.
+   * Absent means on
    *
    * The same switch as `CalendarConfig.addEvents`. While adding is offered
    * here every day opens, including one with nothing on it.
    */
   addEvents?: boolean;
   /**
-   * Which calendars count. Empty or omitted means all of them
+   * Which calendars count. Empty or omitted means all of them. New events added from this module go
+   * on these calendars only
    *
    * Source ids, the same shape and meaning as `CalendarConfig.sourceFilter`.
    */

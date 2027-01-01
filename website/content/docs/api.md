@@ -1263,6 +1263,10 @@ A refusal answers `{ "error", "code" }`, with `code` one of `calendarWrite.*`: `
 
 What the forms offer: `{ "enabled", "google", "calendars": [{ "id", "name", "color", "source": "google" | "icloud" }], "defaultCalendarId", "defaultMinutes", "timezone", "wallDefault" }`. `calendars` lists the calendars a new event can go on now; empty means no "Add event". `google` is where Google stands: `ready`, `off`, `needsSignIn`, `scopeMissing` (Google's "View and edit events" box was left empty), `needsWebClient` (an own Google app with no web sign-in saved), `notOffered`, or `null` on a hub with no Google calendars. `googleIfOn` is where Google would stand with adding switched on, whatever is saved now, so Settings can show the sign-in step the moment the switch flips. `googleUnreachable: true` means Google is signed in but could not be asked about the calendars ticked for adding, so none of them is listed. `readOnlyShown` names the shown calendars left out of `calendars` because they can only be read: `links` (calendar links), `readOnly` (a read-only Google calendar or iCloud's birthdays), or `both`; it is absent when there are none.
 
+<!-- unreleased: events follow the module -->
+`?module=<id>` narrows `calendars` and `defaultCalendarId` to the calendars that calendar module shows (its Calendars choice and "Show only these people"), and leaves `readOnlyShown` out once that narrows the list. The phone's form asks this way when a wall's "Type on your phone" code opened it. An id that is not a calendar module on any screen answers as with no `module`.
+<!-- /unreleased -->
+
 ### POST /api/calendar/events
 
 Adds an event. **Body:** `{ "calendarId", "draft" }`. **Response:** `201 { "id" }`, the event's id as `/api/calendar` carries it.

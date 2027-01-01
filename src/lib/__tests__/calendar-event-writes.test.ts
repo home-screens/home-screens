@@ -6,6 +6,8 @@ import type { LoadedEvent } from '@/lib/calendar-event-form';
 let config: ScreenConfiguration;
 vi.mock('@/lib/config', () => ({ readConfig: vi.fn(async () => config) }));
 vi.mock('@/lib/household-day', () => ({ householdTimezone: vi.fn(async () => 'America/Chicago') }));
+let family: { members: { id: string; name: string; color: string }[]; groups: { id: string; name: string; memberIds: string[] }[] } = { members: [], groups: [] };
+vi.mock('@/lib/family-data', () => ({ readFamilyData: vi.fn(async () => family) }));
 
 let signedIn = true;
 vi.mock('@/lib/auth', () => ({
@@ -28,7 +30,7 @@ vi.mock('@/lib/google-calendar', () => ({ googleCalendarLabels }));
 const bump = vi.fn();
 vi.mock('@/lib/calendar-revision', () => ({ bumpCalendarRevision: () => bump() }));
 
-const { addEvent, changeEvent, removeEvent, clearWriteLimits, calendarEntryInfo } = await import('../calendar-event-writes');
+const { addEvent, changeEvent, removeEvent, clearWriteLimits, calendarEntryInfo, entryInfoForModule } = await import('../calendar-event-writes');
 const { CalendarWriteError } = await import('../calendar-write');
 const { saveScope, changeRequestBody } = await import('../calendar-event-form');
 
@@ -319,5 +321,64 @@ describe('what the forms offer', () => {
       // Only what the form draws: never the calendar's address or account.
       { id: 'ic-home', name: 'Our house', color: '#ef4444', source: 'icloud' },
     ]);
+  });
+});
+
+describe('entryInfoForModule', () => {
+  const FAMILY = 'family@group.calendar.google.com';
+  const KIDS = 'kids@group.calendar.google.com';
+  const ids = (info: { calendars: { id: string }[] }) => info.calendars.map((c) => c.id);
+  /** Two calendars that take events, and one screen with the modules a test names. */
+  function withModules(...modules: { id: string; type: string; config: Record<string, unknown> }[]) {
+    const calendar = config.settings.calendar;
+    calendar.googleCalendarIds = [FAMILY, KIDS];
+    calendar.eventEntry = { enabled: true, calendarIds: [FAMILY, KIDS] };
+    (config as unknown as { screens: unknown[] }).screens = [{ id: 'screen-1', name: 'Home', modules }];
+  }
+  beforeEach(() => {
+    family = { members: [], groups: [] };
+  });
+
+  it('offers only the calendars that calendar module shows', async () => {
+    withModules({ id: 'mod-kids', type: 'calendar', config: { sourceFilter: [KIDS] } });
+    const info = await entryInfoForModule(await calendarEntryInfo(), 'mod-kids');
+    expect(ids(info)).toEqual([KIDS]);
+    expect(info.defaultCalendarId).toBe(KIDS);
+  });
+
+  it('follows the full-screen calendar and Multi-Month the same way', async () => {
+    withModules(
+      { id: 'mod-full', type: 'fullscreen-calendar', config: { sourceFilter: [FAMILY] } },
+      { id: 'mod-months', type: 'multi-month', config: { sourceFilter: [KIDS] } },
+    );
+    const all = await calendarEntryInfo();
+    expect(ids(await entryInfoForModule(all, 'mod-full'))).toEqual([FAMILY]);
+    expect(ids(await entryInfoForModule(all, 'mod-months'))).toEqual([KIDS]);
+  });
+
+  it('follows "Show only these people" as that module saved it', async () => {
+    family = { members: [{ id: 'mia', name: 'Mia', color: '#16a34a' }, { id: 'dana', name: 'Dana', color: '#8e24aa' }], groups: [] };
+    config.settings.calendar.personSources = { mia: [KIDS], dana: [FAMILY] };
+    withModules({ id: 'mod-mia', type: 'calendar', config: { peopleFilter: { groupIds: [], memberIds: ['mia'], includeShared: false } } });
+    expect(ids(await entryInfoForModule(await calendarEntryInfo(), 'mod-mia'))).toEqual([KIDS]);
+  });
+
+  it('reads the module a display shows, not the copy of it left behind when displays were added', async () => {
+    // The top-level screens stay as they were on the day the second display
+    // was added; the display's own screens hold the module that was edited since.
+    withModules({ id: 'mod-cal', type: 'calendar', config: {} });
+    config.displays = [{ id: 'main', name: 'Main', screens: [{ id: 'screen-1', name: 'Home', modules: [{ id: 'mod-cal', type: 'calendar', config: { sourceFilter: [KIDS] } }] }] }] as never;
+    try {
+      expect(ids(await entryInfoForModule(await calendarEntryInfo(), 'mod-cal'))).toEqual([KIDS]);
+    } finally {
+      config.displays = [];
+    }
+  });
+
+  it('changes nothing for a module the layout no longer has, or one that is not a calendar', async () => {
+    withModules({ id: 'mod-clock', type: 'clock', config: { sourceFilter: [KIDS] } });
+    const all = await calendarEntryInfo();
+    expect(await entryInfoForModule(all, 'gone')).toBe(all);
+    expect(await entryInfoForModule(all, 'mod-clock')).toBe(all);
   });
 });

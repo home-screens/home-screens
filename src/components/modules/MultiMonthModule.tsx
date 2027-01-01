@@ -40,6 +40,8 @@ interface MultiMonthModuleProps {
   /** The family's calendar events, for the day marks and the day sheet. */
   events?: CalendarEvent[];
   timeFormat?: TimeFormat;
+  /** Only on a real display (see the registry's `needsInstanceAddress`); the editor preview has none. */
+  moduleId?: string;
 }
 
 const EMPTY_EVENTS: CalendarEvent[] = [];
@@ -382,7 +384,7 @@ function MonthGrid({
   );
 }
 
-export default function MultiMonthModule({ config, style, timezone, events, timeFormat }: MultiMonthModuleProps) {
+export default function MultiMonthModule({ config, style, timezone, events, timeFormat, moduleId }: MultiMonthModuleProps) {
   const now = useTZClock(timezone);
   const locale = useFormattingLocale();
   const t = useTranslate('modules');
@@ -425,8 +427,8 @@ export default function MultiMonthModule({ config, style, timezone, events, time
   const dayNotes: DayNotes = useDayNotes(withNotes);
   // Add, Change and Remove from the wall, as on the Calendar card; while it is
   // offered every day opens, so an empty one can take an event.
-  const adding = useWallCalendarAdding(taps && config.addEvents !== false);
-  const daySheet = useDaySheet(sourced, taps, withNotes ? dayNotes : undefined, adding !== null);
+  const adding = useWallCalendarAdding(taps && config.addEvents !== false, sourceFilter);
+  const daySheet = useDaySheet(sourced, taps, withNotes ? dayNotes : undefined, adding?.canAdd === true);
   const { detailEvent, open: openDetail, close: closeDetail } = useEventTapDetail(sourced, taps);
   const eventsOn = useMemo(() => {
     const cache = new Map<number, CalendarEvent[]>();
@@ -540,6 +542,7 @@ export default function MultiMonthModule({ config, style, timezone, events, time
         timezone={timezone}
         now={now}
         adding={adding}
+        moduleId={moduleId}
       />
     </ModuleWrapper>
   );

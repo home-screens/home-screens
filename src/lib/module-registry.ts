@@ -945,6 +945,8 @@ const MODULE_DEFINITIONS: ModuleDefinition[] = [
   {
     type: 'multi-month',
     takesTaps: true,
+    // The phone code of its add form names the module, so the phone offers the calendars it shows.
+    needsInstanceAddress: true,
     autoSizesText: true,
     // Off (or absent, on calendars from before the toggle existed) the grid
     // renders its literal pixel size, so Text size is a percent of the base.

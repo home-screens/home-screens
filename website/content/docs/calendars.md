@@ -196,6 +196,19 @@ On the wall, with **Tap an event to see details** on (**Tap a day to see its eve
 - **Moving an event to another calendar** is done in Google Calendar or Apple Calendar; here an event stays on its calendar.
 - **Changed somewhere else:** if someone changed the event in the meantime, saving shows you the newest version instead of overwriting it.
 
+<!-- unreleased: events follow the module -->
+### A screen for one calendar {% #one-calendar-screen %}
+
+A new event is offered only the calendars its calendar module shows. So a screen set up for one calendar adds to that calendar and nothing else:
+
+1. Select the calendar module and open **Calendars** in its settings.
+2. Tick the one calendar this screen is for.
+
+**Add event** on that screen then names the calendar, with nothing to pick, and **Type on your phone** opens the phone's form the same way. Tick several and only those are offered. **Show only these people** narrows the choice as well: a screen for one person offers that person's calendars.
+
+A module with nothing ticked shows every calendar and offers every calendar, as before. A module that shows only calendars that can't take events, such as a calendar link or public holidays, has no **Add event**; **Change** and **Remove** still work on an event that allows it. The phone's own **Add event** always offers every calendar that takes events.
+<!-- /unreleased -->
+
 **Let the wall add, change and remove events** is on for every wall once adding is on. Turn it off here for all of them, or for one display: on its page in Settings, open **Overrides** and override **Add, change and remove events on this wall**. Each calendar module also has **Add events from a day** in its settings, on unless you turn it off.
 
 To keep little hands off, tick **Removing a calendar event** or **Changing every day of a repeating event** under the [grown-up code](/docs/chores#what-kids-can-and-cannot-do) in **Settings > Family**. The wall then asks for the code first, and so does a phone when Home Screens has no password.

@@ -22,7 +22,7 @@ import {
   type RepeatReading,
   type RepeatRule,
 } from '@/lib/calendar-write';
-import { draftToSend, newEventDraft, preselectedCalendar, repeatEditable as mayChangeRepeat, repeatWasChanged, timesWereChanged } from '@/lib/calendar-event-form';
+import { calendarToSend, draftToSend, newEventDraft, preselectedCalendar, repeatEditable as mayChangeRepeat, repeatWasChanged, timesWereChanged } from '@/lib/calendar-event-form';
 import type { CalendarEntryInfo, EntryCalendar } from '@/lib/calendar-event-writes';
 import { useHouseholdClockFormat } from '../household-clock';
 import { withAlpha } from '@/lib/hex-color';
@@ -101,7 +101,9 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
   // Locked while the event still runs over days: shortened to one day here,
   // switching All day off loses nothing.
   const shapeLocked = Boolean(initial && spansDays(initial) && spansDays(draft));
-  const [calendarId, setCalendarId] = useState(() => preselectedCalendar(entry, lastCalendar()));
+  const [pickedCalendar, setCalendarId] = useState(() => preselectedCalendar(entry, lastCalendar()));
+  // The calendars offered are read again every minute, under an open form too.
+  const calendarId = calendarToSend(entry, pickedCalendar, lastCalendar());
   const [repeatOpen, setRepeatOpen] = useState(false);
 
   const set = (patch: Partial<EventDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -307,7 +309,20 @@ export default function EventFormOverlay({ mode, entry, date, initial, repeat, c
 
         <div style={gap}>
           {label('calendarTab.form.calendar')}
-          {mode === 'new' ? (
+          {mode === 'new' && entry.calendars.length === 1 ? (
+            // One calendar and nothing to pick, drawn as Change draws the calendar an event stays on.
+            <>
+              <div data-testid="event-form-one-calendar" style={{ ...FIELD, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: entry.calendars[0].color }} />{entry.calendars[0].name}
+              </div>
+              {/* The household's only calendar that takes events: say why the others are not here. */}
+              {entry.readOnlyShown && (
+                <p data-testid="event-form-read-only" style={{ fontSize: 12, color: 'var(--hs-text-faint)', marginTop: 8 }}>
+                  {tCore(`calendarChange.onlySome.${entry.readOnlyShown}`)}
+                </p>
+              )}
+            </>
+          ) : mode === 'new' ? (
             <>
               <div role="radiogroup" aria-label={t('calendarTab.form.calendar')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {entry.calendars.map((c) => (

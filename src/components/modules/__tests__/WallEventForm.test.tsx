@@ -9,12 +9,16 @@ import { I18nProvider } from '@/i18n/provider';
 import enUSModules from '@/translations/en-US/modules.json';
 import enUSCore from '@/translations/en-US/core.json';
 import { getThemeTokens } from '@/lib/fullscreen-themes';
+import { makeLocalStorage } from '@/test-utils';
 
 const displayFetch = vi.fn();
 vi.mock('@/lib/display-fetch', () => ({ displayFetch: (...args: unknown[]) => displayFetch(...args) }));
 const refreshWhere = vi.fn();
 vi.mock('@/lib/display-cache', () => ({ displayCache: { refreshWhere: (...args: unknown[]) => refreshWhere(...args) } }));
 vi.mock('@/hooks/useDisplayId', () => ({ useDisplayId: () => 'main' }));
+vi.mock('@/hooks/useOrigin', () => ({ useOrigin: () => 'http://hub.local:3000' }));
+// The code as the address it holds, so a test can read what the phone is sent to.
+vi.mock('qrcode.react', () => ({ QRCodeSVG: ({ value }: { value: string }) => <div data-testid="code" data-value={value} /> }));
 
 import { WallEventForm } from '../shared/WallEventForm';
 import { WALL_KEYBOARD_IDLE_MS } from '../shared/WallKeyboard';
@@ -39,6 +43,12 @@ const entry: CalendarEntryInfo = {
   timezone: TZ,
   wallDefault: true,
 };
+const KIDS = 'kids@group.calendar.google.com';
+/** Two calendars that take events: a form with a real choice. */
+const TWO: CalendarEntryInfo['calendars'] = [
+  { id: CAL, name: 'Family', color: '#10b981', source: 'google' },
+  { id: KIDS, name: 'Kids activities', color: '#16a34a', source: 'google' },
+];
 const event: CalendarEvent = {
   id: `${CAL}:trip`,
   title: 'Cabin trip',
@@ -233,9 +243,83 @@ describe('WallEventForm: a new event', () => {
   });
 
   it('says nothing about it when every shown calendar can take events', () => {
-    renderNew();
+    renderNew({ calendars: TWO });
     expect(screen.getByTestId('wall-event-calendar')).toBeTruthy();
     expect(screen.queryByTestId('wall-event-read-only')).toBeNull();
+  });
+
+  describe('the calendars its module shows', () => {
+    const posted = () => {
+      const call = displayFetch.mock.calls.find(([url, init]) => url === '/api/calendar/events' && (init as RequestInit).method === 'POST');
+      return call ? (JSON.parse(String((call[1] as RequestInit).body)) as { calendarId: string }).calendarId : undefined;
+    };
+    const save = async () => {
+      displayFetch.mockResolvedValue(answer(200, { ok: true }));
+      await act(async () => { fireEvent.click(screen.getByTestId('wall-event-save')); });
+    };
+    beforeEach(() => {
+      vi.stubGlobal('localStorage', makeLocalStorage());
+      displayFetch.mockReset();
+    });
+
+    it('one calendar is named in a row with nothing to pick, and the event goes there', async () => {
+      // The wall last used Family; this module shows only Kids.
+      localStorage.setItem('hs.wall.lastCalendar', CAL);
+      renderNew({ calendars: [TWO[1]], defaultCalendarId: KIDS });
+      expect(screen.queryByTestId('wall-event-calendar')).toBeNull();
+      const row = screen.getByTestId('wall-event-one-calendar');
+      expect(row.textContent).toBe('Kids activities');
+      await save();
+      expect(posted()).toBe(KIDS);
+    });
+
+    it('nothing is remembered from a form that had no choice', async () => {
+      localStorage.setItem('hs.wall.lastCalendar', CAL);
+      renderNew({ calendars: [TWO[1]], defaultCalendarId: KIDS });
+      await save();
+      expect(localStorage.getItem('hs.wall.lastCalendar')).toBe(CAL);
+    });
+
+    it('a choice among several is remembered, as before', async () => {
+      renderNew({ calendars: TWO });
+      fireEvent.click(document.querySelector<HTMLElement>(`[data-testid="wall-event-calendar"] [data-choice="${KIDS}"]`)!);
+      await save();
+      expect(posted()).toBe(KIDS);
+      expect(localStorage.getItem('hs.wall.lastCalendar')).toBe(KIDS);
+    });
+
+    it('the household with one calendar keeps the line about the ones that can only be read', () => {
+      renderNew({ readOnlyShown: 'links' });
+      expect(screen.getByTestId('wall-event-one-calendar').textContent).toBe('Family');
+      expect(screen.getByTestId('wall-event-read-only').textContent).toBe(enUSCore.calendarChange.onlySome.links);
+    });
+
+    it('moves off a calendar the module stops showing while the form is open, and never sends it', async () => {
+      const form = (calendars: CalendarEntryInfo['calendars'], defaultCalendarId: string) => (
+        <Wrapper>
+          <WallEventForm mode="new" date="2026-11-27" entry={{ ...entry, calendars, defaultCalendarId }} theme={getThemeTokens('linen')} accent="#10b981" timeFormat="12h" onDone={vi.fn()} onClose={vi.fn()} />
+        </Wrapper>
+      );
+      const view = render(form(TWO, CAL));
+      const key = (name: string) => document.querySelector<HTMLElement>(`[data-testid="wall-keyboard"] [data-key="${name}"]`);
+      fireEvent.click(key('A') ?? key('a')!);
+      fireEvent.click(key('action')!);
+      expect(document.querySelector(`[data-choice="${CAL}"]`)?.getAttribute('aria-checked')).toBe('true');
+      view.rerender(form([TWO[1]], KIDS));
+      expect(screen.getByTestId('wall-event-one-calendar').textContent).toBe('Kids activities');
+      await save();
+      expect(posted()).toBe(KIDS);
+    });
+
+    it('puts the module in the phone code, so the phone offers the same calendars', () => {
+      render(
+        <Wrapper>
+          <WallEventForm mode="new" date="2026-11-27" entry={entry} fromModule="mod-kids" theme={getThemeTokens('linen')} accent="#10b981" timeFormat="12h" onDone={vi.fn()} onClose={vi.fn()} />
+        </Wrapper>,
+      );
+      fireEvent.click(screen.getByTestId('wall-event-handoff'));
+      expect(screen.getByTestId('code').getAttribute('data-value')).toMatch(/\/remote\?tab=calendar&add=2026-11-27&wall=main&from=mod-kids$/);
+    });
   });
 
   it("writes the hours and minutes the household's own way", () => {

@@ -210,7 +210,7 @@ test('the wall\'s "Type on your phone" code opens the phone form at an address a
   const hub = (await (await request.get('/api/system/address')).json()) as { origin: string | null };
   const expected = `${hub.origin ?? new URL(page.url()).origin}/remote?tab=calendar&add=${day}`;
   const escaped = expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await expect(page.getByTestId('wall-event-phone-link')).toHaveAttribute('data-url', new RegExp(`^${escaped}(&wall=[^&]+)?$`));
+  await expect(page.getByTestId('wall-event-phone-link')).toHaveAttribute('data-url', new RegExp(`^${escaped}(&wall=[^&]+)?&from=[^&]+$`));
   if (hub.origin) expect(expected).not.toMatch(/localhost|127\.0\.0\.1/);
 });
 
@@ -293,4 +293,79 @@ test('a calendar with "Add events from a day" off offers no adding, while the ph
   await expect(page.locator(`[data-open-day="${localDate(5)}"]`)).toHaveCount(0);
   await request.put('/api/config', { data: config(true) });
 });
+});
+
+/** The wall's calendar showing only `shown`, as a family sets up a screen for one calendar. */
+const showing = (shown: string[]): ScreenConfiguration => ({
+  ...config(),
+  screens: [makeScreen('wall', 'Wall', [{ ...buildModuleInstance('fullscreen-calendar'), id: 'kids-calendar', config: { view: 'rolling', rollingWeeksToShow: 2, eventTapDetails: true, sourceFilter: shown } }])],
+});
+
+test('a calendar that shows one calendar adds there from the wall and from its phone code, whatever was used last', async ({ page, request, google }) => {
+  await request.put('/api/config', { data: showing([KIDS]) });
+  // This wall and this phone both added to Family last time.
+  await page.addInitScript((family) => {
+    localStorage.setItem('hs.wall.lastCalendar', family);
+    localStorage.setItem('hs.calendarTab.lastCalendar', family);
+  }, FAMILY);
+  const day = localDate(8);
+  await page.goto('/display?screen=wall');
+  const cell = page.locator(`[data-open-day="${day}"]`).first();
+  await expect(cell).toBeVisible({ timeout: 30_000 });
+  await cell.click();
+  await page.getByTestId('day-sheet-add-event').click();
+  const form = page.getByTestId('wall-event-form');
+  for (const key of ['G', 'y', 'm']) await form.locator(`[data-key="${key}"]`).click();
+  await form.locator('[data-key="action"]').click();
+  // One calendar, named, with nothing to pick.
+  await expect(page.getByTestId('wall-event-one-calendar')).toHaveText('Kids activities');
+  await expect(page.getByTestId('wall-event-calendar')).toHaveCount(0);
+  await form.locator('[data-hour="10"]').click();
+  await page.getByTestId('wall-event-save').click();
+  await expect(form).toHaveCount(0);
+  expect(writes(google, 'POST').at(-1)!.path).toBe(`/calendar/v3/calendars/${KIDS}/events`);
+  // Nothing to remember from a form with no choice: the family screen still starts on Family.
+  expect(await page.evaluate(() => localStorage.getItem('hs.wall.lastCalendar'))).toBe(FAMILY);
+
+  // The code names the module, and the phone's form offers what that module shows.
+  await cell.click();
+  await page.getByTestId('day-sheet-add-event').click();
+  await page.getByTestId('wall-event-handoff').click();
+  const url = new URL((await page.getByTestId('wall-event-phone-link').getAttribute('data-url'))!);
+  expect(url.searchParams.get('from')).toBe('kids-calendar');
+  await page.goto(`/remote${url.search}`);
+  await expect(page.getByTestId('event-form-one-calendar')).toHaveText('Kids activities');
+  await expect(page.locator('[data-calendar]')).toHaveCount(0);
+  // The code is used once: the module is gone from the address with the day.
+  await expect.poll(() => new URL(page.url()).search).toBe('?tab=calendar');
+  await page.getByTestId('event-form-title').fill('Dentist');
+  await page.getByTestId('event-form-save').click();
+  await expect(page.getByTestId('event-form')).toHaveCount(0);
+  expect(writes(google, 'POST').at(-1)!.path).toBe(`/calendar/v3/calendars/${KIDS}/events`);
+
+  // The phone's own Add event still offers every calendar that takes events.
+  await page.getByTestId('calendar-add-event').first().click();
+  await expect(page.locator('[data-calendar]')).toHaveCount(2);
+  await request.put('/api/config', { data: config(true) });
+});
+
+test('a calendar that shows only a calendar that cannot take events offers no adding, and still opens its days', async ({ page, request }) => {
+  await request.put('/api/config', { data: showing([TEAM]) });
+  await page.goto('/display?screen=wall');
+  const gameDay = page.locator(`[data-open-day="${localDate(1)}"]`).first();
+  await expect(gameDay).toBeVisible({ timeout: 30_000 });
+  await gameDay.click();
+  await expect(page.locator('[data-day-sheet-style]')).toBeVisible();
+  await expect(page.getByTestId('day-sheet-add-event')).toHaveCount(0);
+  // An empty day stays plain, as with adding off.
+  await expect(page.locator(`[data-open-day="${localDate(5)}"]`)).toHaveCount(0);
+
+  // The editor says so under the switch, in place of its help. Its canvas needs a computer's width.
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await page.goto('/editor');
+  await expect(page.getByTestId('editor-canvas')).toBeVisible();
+  await page.locator('[data-module-id="kids-calendar"]').click();
+  await page.getByRole('button', { name: /^Touch/i }).first().click();
+  await expect(page.getByTestId('add-events-none')).toHaveText('None of the calendars shown here can take new events.');
+  await request.put('/api/config', { data: config(true) });
 });

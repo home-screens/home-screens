@@ -33,6 +33,8 @@ import {
   draftToSend,
   newEventDraft,
   preselectedCalendar,
+  calendarToSend,
+  shouldRememberCalendar,
   repeatEditable as mayChangeRepeat,
   repeatWasChanged,
   saveScope,
@@ -97,13 +99,16 @@ function remembered(): string | null {
  * search. An event of a day or more shows its day and times and does not
  * change them: the grids cannot say which day it ends.
  */
-export function WallEventForm({ mode, date, event, entry, theme, accent, timeFormat, onDone, onClose }: {
+export function WallEventForm({ mode, date, event, entry, fromModule, theme, accent, timeFormat, onDone, onClose }: {
   mode: 'new' | 'change';
   /** The day tapped (new). */
   date: string;
   /** The event being changed. */
   event?: CalendarEvent;
+  /** What this form offers: the calendars the module it was opened from shows (`entryForModule`). */
   entry: CalendarEntryInfo;
+  /** The module it was opened from, so the phone's form, reached by the code, offers the same calendars. */
+  fromModule?: string;
   theme: FullscreenThemeTokens;
   accent: string;
   timeFormat: TimeFormat;
@@ -141,7 +146,9 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
   /** With Other picked, which time has its grid open; the other folds to one line. */
   const [otherOpen, setOtherOpen] = useState<'start' | 'end'>('end');
   const [repeat, setRepeat] = useState<RepeatRule | null>(null);
-  const [calendarId, setCalendarId] = useState(() => preselectedCalendar(entry, remembered()));
+  const [pickedCalendar, setCalendarId] = useState(() => preselectedCalendar(entry, remembered()));
+  // The module's calendars can change under an open form (a save in the editor).
+  const calendarId = calendarToSend(entry, pickedCalendar, remembered());
 
   const editUrl = event
     ? `/api/calendar/events/${encodeURIComponent(event.id)}${event.sourceRef ? `?ref=${encodeURIComponent(event.sourceRef)}` : ''}`
@@ -235,7 +242,7 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calendarId, draft: sent }),
         });
       if (res.ok) {
-        if (mode === 'new') {
+        if (mode === 'new' && shouldRememberCalendar(entry)) {
           try { localStorage.setItem(LAST_CALENDAR_KEY, calendarId); } catch { /* nothing to remember */ }
         }
         return finish();
@@ -380,7 +387,7 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
     );
   } else if (step === 'handoff') {
     // The phone opens its own form for this day, saying which wall sent it.
-    const url = origin ? `${origin}/remote?tab=calendar&add=${day}${displayId ? `&wall=${encodeURIComponent(displayId)}` : ''}` : null;
+    const url = origin ? `${origin}/remote?tab=calendar&add=${day}${displayId ? `&wall=${encodeURIComponent(displayId)}` : ''}${fromModule ? `&from=${encodeURIComponent(fromModule)}` : ''}` : null;
     body = (
       <>
         {header()}
@@ -563,7 +570,7 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
         )}
 
         <div style={label}>{t('calendar.eventForm.calendar')}</div>
-        {mode === 'new' ? (
+        {mode === 'new' && entry.calendars.length !== 1 ? (
           <>
           <WallChoiceChips
             P={P}
@@ -581,14 +588,22 @@ export function WallEventForm({ mode, date, event, entry, theme, accent, timeFor
           )}
           </>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: P(16), padding: `${P(22)}px ${P(26)}px`, borderRadius: P(20), background: mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'), border: '1px solid var(--wt-border)', fontSize: P(30), fontWeight: 600 }}>
-            <span aria-hidden="true" style={{ width: P(22), height: P(22), borderRadius: '50%', background: event?.calendarColor ?? calendar?.color }} />
-            {event?.sourceName ?? calendar?.name}
-            <small style={{ marginLeft: 'auto', fontSize: P(22), color: 'var(--wt-text-3)', fontWeight: 500 }}>{t('calendar.eventForm.staysOn')}</small>
+          // One calendar and nothing to pick: a new event on the only calendar
+          // offered here, or a changed one, which stays where it is.
+          <div data-testid="wall-event-one-calendar" style={{ display: 'flex', alignItems: 'center', gap: P(16), padding: `${P(22)}px ${P(26)}px`, borderRadius: P(20), background: mixSafe('color-mix(in srgb, var(--wt-text) 4%, var(--wt-surface))'), border: '1px solid var(--wt-border)', fontSize: P(30), fontWeight: 600 }}>
+            <span aria-hidden="true" style={{ width: P(22), height: P(22), borderRadius: '50%', background: mode === 'new' ? calendar?.color : event?.calendarColor ?? calendar?.color }} />
+            {mode === 'new' ? calendar?.name : event?.sourceName ?? calendar?.name}
+            {mode === 'change' && <small style={{ marginLeft: 'auto', fontSize: P(22), color: 'var(--wt-text-3)', fontWeight: 500 }}>{t('calendar.eventForm.staysOn')}</small>}
           </div>
         )}
+        {/* The household's only calendar that takes events: say why the others are not here. */}
+        {mode === 'new' && entry.calendars.length === 1 && entry.readOnlyShown && (
+          <p data-testid="wall-event-read-only" style={{ margin: `${P(14)}px 0 0`, fontSize: P(22), lineHeight: 1.35, color: 'var(--wt-text-3)' }}>
+            {tCore(`calendarChange.onlySome.${entry.readOnlyShown}`)}
+          </p>
+        )}
         <div style={{ display: 'flex', gap: P(16), marginTop: P(36) }}>
-          <button type="button" {...wallPressProps} data-testid="wall-event-save" disabled={Boolean(problem) || busy} onClick={save} style={bigButton(true)}>
+          <button type="button" {...wallPressProps} data-testid="wall-event-save" disabled={Boolean(problem) || busy || (mode === 'new' && !calendarId)} onClick={save} style={bigButton(true)}>
             {notice?.tone === 'error' ? t('calendar.eventForm.tryAgain') : mode === 'new' ? t('calendar.eventForm.add') : t('calendar.eventForm.save')}
           </button>
           <button type="button" {...wallPressProps} onClick={onClose} style={bigButton(false)}>{t('calendar.eventForm.cancel')}</button>

@@ -101,7 +101,7 @@ export function MultiMonthConfigSection({ mod, screenId }: { mod: ModuleInstance
           onChange={(v) => set({ eventTapDetails: v })}
           description={t('configSections.multi-month.eventTapDetailsHint')}
         />
-        {c.eventTapDetails === true && <AddEventsToggle checked={c.addEvents !== false} onChange={(v) => set({ addEvents: v })} />}
+        {c.eventTapDetails === true && <AddEventsToggle checked={c.addEvents !== false} onChange={(v) => set({ addEvents: v })} sourceFilter={c.sourceFilter} />}
       </CalendarGroup>
     </>
   );

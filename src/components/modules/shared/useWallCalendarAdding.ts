@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { displayFetch } from '@/lib/display-fetch';
 import { grownUpFetch, isGrownUpCancelled } from '@/lib/grown-up-client';
 import { displayCache } from '@/lib/display-cache';
@@ -9,6 +9,8 @@ import { isCalendarReadUrl } from '@/lib/calendar-sources';
 import { useWallCalendarEntry } from '@/components/display/wall-calendar-entry-context';
 import type { CalendarEntryInfo } from '@/lib/calendar-event-writes';
 import type { ChangeScope } from '@/lib/calendar-write';
+import { entryForModule } from '@/lib/calendar-event-form';
+import type { PeopleSelection } from '@/lib/calendar-people';
 import type { CalendarEvent } from '@/types/config';
 
 /** How a Remove pressed on the wall ended. */
@@ -23,7 +25,14 @@ export type WallRemoveResult =
 
 /** What a calendar module on this wall may do with events, once the hub says adding is on. */
 export interface WallCalendarAdding {
+  /** What the form offers from this module: the calendars it shows, out of the ones that take events. */
   entry: CalendarEntryInfo;
+  /**
+   * A new event can be added from this module: one of the calendars it shows
+   * takes events. False leaves Change and Remove as they were, for an event
+   * on a calendar that does.
+   */
+  canAdd: boolean;
   /**
    * Remove one event, or every time for a repeating one. An event that was
    * already gone counts as removed. `why` is what the grown-up code pad
@@ -38,8 +47,17 @@ export interface WallCalendarAdding {
  * household's) and the module shows it (`moduleAllows`, the module's "Add
  * events from a day" option). Read again when the calendar revision moves,
  * which a change of the household's settings or a sign-in does.
+ *
+ * `sourceFilter` and `people` are the module's own Calendars choice and its
+ * saved "Show only these people": a new event is offered only the calendars
+ * that pass both (`entryForModule`). They narrow what was already read, so a
+ * change in the editor applies with no second request.
  */
-export function useWallCalendarAdding(moduleAllows: boolean): WallCalendarAdding | null {
+export function useWallCalendarAdding(
+  moduleAllows: boolean,
+  sourceFilter?: readonly string[],
+  people?: PeopleSelection | null,
+): WallCalendarAdding | null {
   const wallAllows = useWallCalendarEntry();
   const wanted = wallAllows && moduleAllows;
   const [entry, setEntry] = useState<CalendarEntryInfo | null>(null);
@@ -85,6 +103,9 @@ export function useWallCalendarAdding(moduleAllows: boolean): WallCalendarAdding
     }
   }, []);
 
-  if (!wanted || !entry || entry.calendars.length === 0) return null;
-  return { entry, remove };
+  const offered = useMemo(() => (entry ? entryForModule(entry, { sourceFilter, people }) : null), [entry, sourceFilter, people]);
+  return useMemo(
+    () => (!wanted || !entry || !offered || entry.calendars.length === 0 ? null : { entry: offered, canAdd: offered.calendars.length > 0, remove }),
+    [wanted, entry, offered, remove],
+  );
 }

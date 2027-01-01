@@ -4,16 +4,20 @@ import {
   changeRequestBody,
   defaultStartMinutes,
   draftToSend,
+  entryForModule,
   newEventDraft,
   preselectedCalendar,
   repeatEditable,
   repeatWasChanged,
   saveScope,
   seriesStartAfterMove,
+  shouldRememberCalendar,
+  calendarToSend,
   timesWereChanged,
   type LoadedEvent,
 } from '../calendar-event-form';
 import type { EventDraft } from '../calendar-write';
+import { peopleSelection } from '../calendar-people';
 
 const TZ = 'America/Chicago';
 
@@ -228,5 +232,97 @@ describe('seriesStartAfterMove', () => {
     expect(seriesStartAfterMove({ draft: day('09:00') }, day('10:00'))).toBeNull();
     expect(seriesStartAfterMove({ seriesStartTime: '23:30', draft: day('21:00') }, day('22:00'))).toBeNull();
     expect(seriesStartAfterMove({ seriesStartTime: '09:30', draft: day('09:00') }, { title: 'Practice', date: '2026-11-23', allDay: true })).toBeNull();
+  });
+});
+
+describe('entryForModule', () => {
+  const cal = (id: string) => ({ id, name: id, color: '#000', source: 'google' as const });
+  const entry = { calendars: [cal('family'), cal('kids'), cal('dana'), cal('home')], defaultCalendarId: 'family' as string | null, readOnlyShown: 'links' as const, timezone: TZ };
+  const ids = (e: { calendars: readonly { id: string }[] }) => e.calendars.map((c) => c.id);
+  // Dana owns her own calendar and Mia owns Kids; Family and Home are shared.
+  const people = [
+    { id: 'dana', name: 'Dana', color: '#8e24aa', sourceIds: ['dana'] },
+    { id: 'mia', name: 'Mia', color: '#16a34a', sourceIds: ['kids'] },
+  ];
+
+  it('hands the entry back untouched when the module shows every calendar', () => {
+    expect(entryForModule(entry, {})).toBe(entry);
+    expect(entryForModule(entry, { sourceFilter: [], people: null })).toBe(entry);
+  });
+
+  it('hands it back untouched when the choice leaves nothing out', () => {
+    expect(entryForModule(entry, { sourceFilter: ['family', 'kids', 'dana', 'home', 'holidays'] })).toBe(entry);
+  });
+
+  it('offers only the one calendar a module shows, and makes it the one the form starts on', () => {
+    const one = entryForModule(entry, { sourceFilter: ['kids'] });
+    expect(ids(one)).toEqual(['kids']);
+    expect(one.defaultCalendarId).toBe('kids');
+    expect(preselectedCalendar(one, 'family')).toBe('kids');
+    expect(one.timezone).toBe(TZ);
+  });
+
+  it('offers several in the household order, and keeps the default while it is still one of them', () => {
+    const some = entryForModule(entry, { sourceFilter: ['dana', 'family', 'holidays'] });
+    expect(ids(some)).toEqual(['family', 'dana']);
+    expect(some.defaultCalendarId).toBe('family');
+  });
+
+  it('offers nothing when the module shows only calendars that cannot take events', () => {
+    const none = entryForModule(entry, { sourceFilter: ['holidays'] });
+    expect(ids(none)).toEqual([]);
+    expect(none.defaultCalendarId).toBeNull();
+  });
+
+  it('drops the read-only note once the list is narrowed: it was about the whole household', () => {
+    expect(entryForModule(entry, { sourceFilter: ['kids'] })).not.toHaveProperty('readOnlyShown');
+  });
+
+  it('follows "Show only these people": their own calendars and the shared ones', () => {
+    const selection = peopleSelection({ groupIds: [], memberIds: ['mia'], includeShared: true }, people, []);
+    expect(ids(entryForModule(entry, { people: selection }))).toEqual(['family', 'kids', 'home']);
+  });
+
+  it('leaves the shared calendars out when the people filter does', () => {
+    const selection = peopleSelection({ groupIds: [], memberIds: ['mia'], includeShared: false }, people, []);
+    const only = entryForModule(entry, { people: selection });
+    expect(ids(only)).toEqual(['kids']);
+    expect(only.defaultCalendarId).toBe('kids');
+  });
+
+  it('needs a calendar to pass both choices', () => {
+    const selection = peopleSelection({ groupIds: [], memberIds: ['mia'], includeShared: false }, people, []);
+    expect(ids(entryForModule(entry, { sourceFilter: ['family', 'dana'], people: selection }))).toEqual([]);
+    expect(ids(entryForModule(entry, { sourceFilter: ['family', 'kids'], people: selection }))).toEqual(['kids']);
+  });
+
+  it('offers nothing while the family list has not arrived, as the module shows no events then', () => {
+    const pending = peopleSelection({ groupIds: [], memberIds: ['mia'], includeShared: true }, undefined, [], 'loading');
+    expect(ids(entryForModule(entry, { people: pending }))).toEqual([]);
+  });
+});
+
+describe('calendarToSend', () => {
+  const two = { calendars: [{ id: 'family' }, { id: 'kids' }], defaultCalendarId: 'family' };
+  it('sends the calendar picked while it is still offered', () => {
+    expect(calendarToSend(two, 'kids', 'family')).toBe('kids');
+  });
+  it('moves to the calendar the form would have started on once the picked one is gone', () => {
+    expect(calendarToSend({ calendars: [{ id: 'kids' }, { id: 'dana' }], defaultCalendarId: 'kids' }, 'family', 'dana')).toBe('dana');
+    expect(calendarToSend({ calendars: [{ id: 'kids' }], defaultCalendarId: 'kids' }, 'family', 'family')).toBe('kids');
+  });
+  it('never sends a default that is not offered either', () => {
+    expect(calendarToSend({ calendars: [{ id: 'kids' }], defaultCalendarId: 'family' }, 'family', null)).toBe('kids');
+  });
+  it('sends nothing when nothing is offered', () => {
+    expect(calendarToSend({ calendars: [], defaultCalendarId: null }, 'family', 'family')).toBe('');
+  });
+});
+
+describe('shouldRememberCalendar', () => {
+  it('remembers only where there was a choice', () => {
+    expect(shouldRememberCalendar({ calendars: [1, 2] })).toBe(true);
+    expect(shouldRememberCalendar({ calendars: [1] })).toBe(false);
+    expect(shouldRememberCalendar({ calendars: [] })).toBe(false);
   });
 });

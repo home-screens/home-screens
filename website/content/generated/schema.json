@@ -142,7 +142,7 @@
             "kind": "array",
             "text": "string[]"
           },
-          "description": "Calendar source IDs to display (empty = all)"
+          "description": "Calendar source IDs to display (empty = all). New events added from this module go on these calendars only"
         },
         {
           "name": "titleFilter",
@@ -219,7 +219,7 @@
             "kind": "boolean",
             "text": "boolean"
           },
-          "description": "Show \"Add event\" when a day is tapped, and Change and Remove on an event, once adding events is on in the Calendar settings. Absent means on"
+          "description": "Show \"Add event\" when a day is tapped, and Change and Remove on an event, once adding events is on in the Calendar settings. A new event is offered only the calendars this module shows. Absent means on"
         },
         {
           "name": "wallViews",
@@ -2542,7 +2542,7 @@
             "kind": "array",
             "text": "string[]"
           },
-          "description": "Calendar source IDs this module shows (empty or unset = all sources merged). Use it to give one screen a single family member's calendar"
+          "description": "Calendar source IDs this module shows (empty or unset = all sources merged). Use it to give one screen a single family member's calendar. New events added from this module go on these calendars only"
         },
         {
           "name": "titleFilter",
@@ -2600,7 +2600,7 @@
             "kind": "boolean",
             "text": "boolean"
           },
-          "description": "Show \"Add event\" when a day is tapped, and Change and Remove on an event, once adding events is on in the Calendar settings. Absent means on"
+          "description": "Show \"Add event\" when a day is tapped, and Change and Remove on an event, once adding events is on in the Calendar settings. A new event is offered only the calendars this module shows. Absent means on"
         },
         {
           "name": "wallViews",
@@ -3253,7 +3253,7 @@
             "kind": "boolean",
             "text": "boolean"
           },
-          "description": "Show \"Add event\" when a day is tapped, and Change and Remove on an event, once adding events is on in the Calendar settings. Absent means on"
+          "description": "Show \"Add event\" when a day is tapped, and Change and Remove on an event, once adding events is on in the Calendar settings. A new event is offered only the calendars this module shows. Absent means on"
         },
         {
           "name": "sourceFilter",
@@ -3262,7 +3262,7 @@
             "kind": "array",
             "text": "string[]"
           },
-          "description": "Which calendars count. Empty or omitted means all of them"
+          "description": "Which calendars count. Empty or omitted means all of them. New events added from this module go on these calendars only"
         },
         {
           "name": "showDayNotes",

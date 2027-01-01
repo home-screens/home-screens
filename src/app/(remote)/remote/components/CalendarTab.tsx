@@ -11,7 +11,7 @@ import { capitalize } from '@/lib/meal-constants';
 import { daySheetHeading, daySheetRows, daySheetTime } from '@/lib/calendar-day-sheet';
 import { DEFAULT_EVENT_COLOR } from '@/lib/calendar-color';
 import { refusalText } from '@/lib/hub-request';
-import { afterChangeRefusal, changeRequestBody, saveScope, seriesStartAfterMove } from '@/lib/calendar-event-form';
+import { afterChangeRefusal, changeRequestBody, saveScope, seriesStartAfterMove, shouldRememberCalendar } from '@/lib/calendar-event-form';
 import type { EditableGoogleEvent } from '@/lib/google-calendar-write';
 import type { EditableICloudEvent } from '@/lib/icloud-calendar-write';
 import type { EntryCalendar } from '@/lib/calendar-event-writes';
@@ -23,6 +23,7 @@ import { useHouseholdClockFormat, useHouseholdTimezone, useHouseholdToday } from
 import { showToast } from '../remote-toast';
 import DayNotesPage from './DayNotesPage';
 import EventFormOverlay, { rememberCalendar, type EventFormSubmit } from './EventFormOverlay';
+import type { CalendarEntryInfo } from '@/lib/calendar-event-writes';
 import EventChoiceSheet from './EventChoiceSheet';
 import EventPeekSheet from './EventPeekSheet';
 import HiddenEventsSheet from './HiddenEventsSheet';
@@ -42,7 +43,7 @@ const ROW: CSSProperties = {
 type EditableEvent = EditableGoogleEvent | EditableICloudEvent;
 
 type Form =
-  | { mode: 'new'; date: string; fromWall?: string }
+  | { mode: 'new'; date: string; fromWall?: string; offered?: CalendarEntryInfo }
   | { mode: 'change'; event: CalendarEvent; editable: EditableEvent; calendar: Pick<EntryCalendar, 'name' | 'color' | 'source'>; notice?: 'changedElsewhere' };
 
 type Ask =
@@ -57,8 +58,12 @@ type Ask =
  * forms. Notes > Calendar shows the same days and notes without the events.
  */
 export default function CalendarTab({ openAdd, onOpenedAdd }: {
-  /** A wall's "Type on your phone" code: open a new event for that day. */
-  openAdd?: { date: string; wall?: string } | null;
+  /**
+   * A wall's "Type on your phone" code: open a new event for that day. `from`
+   * is the calendar module it was started on, and that one form offers only
+   * the calendars that module shows; the page's own Add event keeps them all.
+   */
+  openAdd?: { date: string; wall?: string; from?: string } | null;
   onOpenedAdd?: () => void;
 }) {
   const t = useTranslate('remote');
@@ -99,11 +104,31 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
   const editUrl = (event: CalendarEvent) =>
     `/api/calendar/events/${encodeURIComponent(event.id)}${event.sourceRef ? `?ref=${encodeURIComponent(event.sourceRef)}` : ''}`;
 
+  // False once the tab is gone, so a late answer opens and says nothing.
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   useEffect(() => {
     if (!openAdd || !entry) return;
-    if (canAdd) setForm({ mode: 'new', date: openAdd.date, ...(openAdd.wall ? { fromWall: openAdd.wall } : {}) });
+    const { date, wall, from } = openAdd;
+    const open = (offered?: CalendarEntryInfo) => {
+      if ((offered ?? entry).calendars.length === 0) return;
+      // The answer about a module can come after the person opened something themselves: that stays.
+      setForm((now) => now ?? { mode: 'new', date, ...(wall ? { fromWall: wall } : {}), ...(offered ? { offered } : {}) });
+    };
+    // The code is used once, whatever comes of it.
     onOpenedAdd?.();
-  }, [openAdd, entry, canAdd, onOpenedAdd]);
+    if (!from) return open();
+    // Ask which calendars that module shows before anything opens: a form
+    // with every calendar is the mix-up the module was set up to prevent.
+    void write(`/api/calendar/entry?module=${encodeURIComponent(from)}`, 'GET').then((result) => {
+      if (!here.current) return;
+      if (result.ok) return open(result.json as CalendarEntryInfo);
+      if ('cancelled' in result) return;
+      showToast('unreachable' in result ? t('calendarTab.unreachable') : refusalText(result.json, tCore, 'refusals.hubUnreachable', 'refusals.hubUnreachable'), 'error');
+    });
+  }, [openAdd, entry, onOpenedAdd, write, t, tCore]);
+  // What the open form offers: the calendars of the module its code came from, else everything.
+  const offered = form?.mode === 'new' ? form.offered : undefined;
 
   const sourceWords = (source: 'google' | 'icloud') => (source === 'icloud' ? t('calendarTab.appleCalendar') : t('calendarTab.googleCalendar'));
   const failed = (result: CalendarWriteResult) => {
@@ -139,7 +164,7 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
     const result = await write('/api/calendar/events', 'POST', { calendarId: value.calendarId, draft: value.draft });
     end();
     if (!result.ok) return failed(result);
-    rememberCalendar(value.calendarId);
+    if (shouldRememberCalendar(offered ?? entry ?? { calendars: [] })) rememberCalendar(value.calendarId);
     const name = entry?.calendars.find((c) => c.id === value.calendarId)?.name ?? '';
     close();
     showToast(t('calendarTab.added', { calendar: name }));
@@ -402,7 +427,7 @@ export default function CalendarTab({ openAdd, onOpenedAdd }: {
         <EventFormOverlay
           key={formKey}
           mode={form.mode}
-          entry={entry}
+          entry={offered ?? entry}
           date={form.mode === 'new' ? form.date : form.editable.draft.date}
           {...(form.mode === 'change'
             ? { initial: form.editable.draft, repeat: form.editable.repeat, calendar: form.calendar, notice: form.notice ?? null, onRemove: () => setAsk({ kind: 'remove' }), onHide: () => askHide(form.event, form.editable.draft.date) }

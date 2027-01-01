@@ -112,12 +112,12 @@ vi.mock('@/hooks/useTZClock', () => ({
   useTZClock: () => clock.now,
 }));
 // Whether this wall may add events: off unless a test turns it on.
-const wallAdding = vi.hoisted(() => ({ on: false, asked: [] as boolean[] }));
+const wallAdding = vi.hoisted(() => ({ on: false, canAdd: true, asked: [] as boolean[] }));
 vi.mock('@/components/modules/shared/useWallCalendarAdding', () => ({
   useWallCalendarAdding: (moduleAllows: boolean) => {
     wallAdding.asked.push(moduleAllows);
     return wallAdding.on && moduleAllows
-      ? { entry: { enabled: true, google: null, calendars: [{ id: 'family', name: 'Family', color: '#4073ff', source: 'google' }], defaultCalendarId: 'family', defaultMinutes: 60, timezone: 'UTC', wallDefault: true }, remove: async () => true }
+      ? { entry: { enabled: true, google: null, calendars: [{ id: 'family', name: 'Family', color: '#4073ff', source: 'google' }], defaultCalendarId: 'family', defaultMinutes: 60, timezone: 'UTC', wallDefault: true }, canAdd: wallAdding.canAdd, remove: async () => true }
       : null;
   },
 }));
@@ -254,7 +254,21 @@ describe('MultiMonthModule day marks and taps', () => {
   describe('while this wall may add events', () => {
     afterEach(() => {
       wallAdding.on = false;
+      wallAdding.canAdd = true;
       wallAdding.asked.length = 0;
+    });
+
+    it('closes an open add form when the card stops showing any calendar that takes events', () => {
+      wallAdding.on = true;
+      const shown = renderModule(FEB, { eventTapDetails: true }, events);
+      fireEvent.click(shown.container.querySelector<HTMLElement>('[data-day-cell="2026-02-11"]')!);
+      fireEvent.click(document.querySelector<HTMLElement>('[data-testid="day-sheet-add-event"]')!);
+      expect(document.querySelector('[data-testid="wall-event-form"]')).not.toBeNull();
+      // A save in the editor leaves the card with only calendars that can be read.
+      wallAdding.canAdd = false;
+      const config = { view: 'vertical', monthCount: 1, startDay: 'sunday', showWeekNumbers: false, highlightWeekends: true, showAdjacentDays: true, eventTapDetails: true, sourceFilter: ['holidays'] } as MultiMonthConfig;
+      shown.rerender(<Wrapper><MultiMonthModule config={config} style={style} events={events} /></Wrapper>);
+      expect(document.querySelector('[data-testid="wall-event-form"]')).toBeNull();
     });
 
     it('opens an empty day too, with Add event, and Change and Remove on an event', () => {

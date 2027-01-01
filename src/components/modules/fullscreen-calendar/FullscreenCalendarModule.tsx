@@ -497,8 +497,9 @@ export default function FullscreenCalendarModule({
   const { detailEvent, onRootClick, open: openDetail, close: closeDetail } = useEventTapDetail(visibleEvents, tapDetails);
   // "+N more" and the grid day numbers open the whole day (see useDaySheet).
   // Add, Change and Remove from the wall, once the household turned adding on (the module can say no).
-  const adding = useWallCalendarAdding(tapDetails && config.addEvents !== false);
-  const daySheet = useDaySheet(visibleEvents, tapDetails, dayNotes, adding !== null);
+  // A new event goes on the calendars this module was set up to show, not the person borrowed for a minute.
+  const adding = useWallCalendarAdding(tapDetails && config.addEvents !== false, savedConfig.sourceFilter, editorSelection);
+  const daySheet = useDaySheet(visibleEvents, tapDetails, dayNotes, adding?.canAdd === true);
 
   // The picker's counts: each person's events in what the view shows, before
   // any one person is picked. Worked out only while the picker is open.
@@ -778,6 +779,7 @@ export default function FullscreenCalendarModule({
         timezone={timezone}
         now={now}
         adding={adding}
+        moduleId={moduleId}
       />
       {peopleOpen && personOffered && (
         <WallPersonSheet

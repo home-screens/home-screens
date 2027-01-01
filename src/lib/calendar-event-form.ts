@@ -1,6 +1,7 @@
 import { minutesToClockTime, parseTimeToMinutes } from './clock-time';
 import { wallClockParts, isoDateInTZ } from './timezone';
 import type { ChangeScope, EventDraft, RepeatReading, RepeatRule, TimeWasInput } from './calendar-write';
+import { eventPassesPeople, type PeopleSelection } from './calendar-people';
 
 /**
  * What the phone's and the wall's event forms decide the same way: what
@@ -60,6 +61,67 @@ export function preselectedCalendar(
 ): string {
   if (remembered && entry.calendars.some((c) => c.id === remembered)) return remembered;
   return entry.defaultCalendarId ?? '';
+}
+
+/**
+ * The calendar a new event is sent to. The calendars offered can change
+ * under an open form (the household's setting, a module's Calendars choice),
+ * so the one picked counts only while it is still offered; after that the
+ * form is on the one it would have started on. Empty when nothing is offered,
+ * and a form must not save then.
+ */
+export function calendarToSend(
+  entry: { calendars: readonly { id: string }[]; defaultCalendarId?: string | null },
+  picked: string,
+  remembered: string | null | undefined,
+): string {
+  if (entry.calendars.some((c) => c.id === picked)) return picked;
+  const start = preselectedCalendar(entry, remembered);
+  return entry.calendars.some((c) => c.id === start) ? start : entry.calendars[0]?.id ?? '';
+}
+
+/** What a calendar module shows, as far as it decides where a new event can go. */
+export interface ModuleCalendarChoice {
+  /** The module's Calendars choice; absent or empty means every calendar. */
+  sourceFilter?: readonly string[];
+  /** "Show only these people" as the editor saved it (`peopleSelection`), never the person borrowed on the wall for a minute. */
+  people?: PeopleSelection | null;
+}
+
+/**
+ * The calendars a new event is offered from one calendar module: only the
+ * ones that module shows, so an event never leaves the screen it was added
+ * on. A calendar is offered exactly when its events would be drawn, which is
+ * why the people test is the one the events get, and why nothing is offered
+ * while the family list is still loading. The household's default stays
+ * while it is still offered, else the first one left stands in, since
+ * `preselectedCalendar` hands the default back without looking for it. The
+ * note about read-only calendars is about the whole household and goes once
+ * the list is narrowed. A module that shows everything gets `entry` back as
+ * it came.
+ */
+export function entryForModule<T extends { calendars: readonly { id: string }[]; defaultCalendarId?: string | null; readOnlyShown?: unknown }>(
+  entry: T,
+  choice: ModuleCalendarChoice,
+): T {
+  const sources = choice.sourceFilter && choice.sourceFilter.length > 0 ? choice.sourceFilter : null;
+  const people = choice.people ?? null;
+  if (!sources && !people) return entry;
+  const calendars = entry.calendars.filter((c) => (!sources || sources.includes(c.id)) && (!people || eventPassesPeople({ sourceId: c.id }, people)));
+  if (calendars.length === entry.calendars.length) return entry;
+  const defaultCalendarId = calendars.some((c) => c.id === entry.defaultCalendarId) ? entry.defaultCalendarId : calendars[0]?.id ?? null;
+  const narrowed: T = { ...entry, calendars, defaultCalendarId };
+  delete (narrowed as { readOnlyShown?: unknown }).readOnlyShown;
+  return narrowed;
+}
+
+/**
+ * Whether a device should remember the calendar a new event went on: only
+ * when there was a choice. An event added from a screen for one calendar
+ * says nothing about where the next one, added elsewhere, should start.
+ */
+export function shouldRememberCalendar(entry: { calendars: readonly unknown[] }): boolean {
+  return entry.calendars.length > 1;
 }
 
 /** The event loaded for Change, as far as the forms' shared rules read it (the Google and iCloud shapes both fit). */

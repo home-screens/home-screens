@@ -281,3 +281,92 @@ describe('CalendarTab: what it says it could not load or cannot offer', () => {
     expect(screen.queryByTestId('event-form-read-only')).toBeNull();
   });
 });
+
+describe("CalendarTab: a wall's code that names the module it came from", () => {
+  const KIDS = 'kids@group.calendar.google.com';
+  const BOTH: CalendarEntryInfo = { ...ENTRY, calendars: [...ENTRY.calendars, { id: KIDS, name: 'Kids activities', color: '#16a34a', source: 'google' }] };
+  const KIDS_ONLY: CalendarEntryInfo = { ...BOTH, calendars: [BOTH.calendars[1]], defaultCalendarId: KIDS };
+  const asked = () => sent('GET').map((call) => call[0]);
+  const settle = async () => { for (let i = 0; i < 3; i++) await act(async () => {}); };
+  beforeEach(() => {
+    entry = BOTH;
+    events = [];
+  });
+
+  it('asks which calendars that module shows, and the form offers only those', async () => {
+    write.mockResolvedValue({ ok: true, json: KIDS_ONLY });
+    render(<CalendarTab openAdd={{ date: '2026-11-24', wall: 'Kids', from: 'mod kids' }} />);
+    await settle();
+    expect(asked()).toEqual(['/api/calendar/entry?module=mod%20kids']);
+    expect(screen.getByTestId('event-form-one-calendar').textContent).toBe('Kids activities');
+    expect(document.querySelector(`[data-calendar="${CAL}"]`)).toBeNull();
+  });
+
+  it('puts the event on that calendar and does not remember it as the last one used', async () => {
+    write.mockImplementation(async (_url: string, method: string) => (method === 'GET' ? { ok: true, json: KIDS_ONLY } : { ok: true, json: { id: 'new' } }));
+    const remembered = vi.spyOn(Storage.prototype, 'setItem');
+    render(<CalendarTab openAdd={{ date: '2026-11-24', from: 'mod-kids' }} />);
+    await settle();
+    fireEvent.change(screen.getByTestId('event-form-title'), { target: { value: 'Piano' } });
+    await act(async () => { fireEvent.click(screen.getByTestId('event-form-save')); });
+    expect(sent('POST')[0][2]).toMatchObject({ calendarId: KIDS });
+    expect(remembered.mock.calls.some(([key]) => key === 'hs.calendarTab.lastCalendar')).toBe(false);
+    remembered.mockRestore();
+  });
+
+  it('leaves alone a form the person opened themselves before the answer came', async () => {
+    let answer: (value: unknown) => void = () => {};
+    write.mockImplementation((_url: string, method: string) => (method === 'GET' ? new Promise((resolve) => { answer = resolve; }) : Promise.resolve({ ok: true, json: { id: 'new' } })));
+    const shown = render(<CalendarTab openAdd={{ date: '2026-11-24', from: 'mod-kids' }} />);
+    await settle();
+    expect(screen.queryByTestId('event-form')).toBeNull();
+    // Their own Add event, on a slow link, before the hub has said which calendars.
+    shown.rerender(<CalendarTab openAdd={{ date: '2026-11-25' }} />);
+    await settle();
+    fireEvent.change(screen.getByTestId('event-form-title'), { target: { value: 'Piano' } });
+    await act(async () => { answer({ ok: true, json: KIDS_ONLY }); });
+    await settle();
+    expect(screen.queryByTestId('event-form-one-calendar')).toBeNull();
+    expect(document.querySelectorAll('[data-calendar]').length).toBe(2);
+    expect((screen.getByTestId('event-form-title') as HTMLInputElement).value).toBe('Piano');
+    await act(async () => { fireEvent.click(screen.getByTestId('event-form-save')); });
+    expect(sent('POST')[0][2]).toMatchObject({ calendarId: CAL });
+  });
+
+  it('sends the calendar the form names when the calendars change under an open form', async () => {
+    write.mockResolvedValue({ ok: true, json: { id: 'new' } });
+    const shown = render(<CalendarTab openAdd={{ date: '2026-11-24' }} />);
+    await settle();
+    expect(document.querySelector(`[data-calendar="${CAL}"]`)?.getAttribute('aria-checked')).toBe('true');
+    // A grown-up unticks Family for adding; the next read leaves one calendar.
+    entry = KIDS_ONLY;
+    shown.rerender(<CalendarTab />);
+    await settle();
+    expect(screen.getByTestId('event-form-one-calendar').textContent).toBe('Kids activities');
+    fireEvent.change(screen.getByTestId('event-form-title'), { target: { value: 'Piano' } });
+    await act(async () => { fireEvent.click(screen.getByTestId('event-form-save')); });
+    expect(sent('POST')[0][2]).toMatchObject({ calendarId: KIDS });
+  });
+
+  it('opens nothing when the hub cannot say, rather than a form with every calendar', async () => {
+    write.mockResolvedValue({ ok: false, unreachable: true });
+    render(<CalendarTab openAdd={{ date: '2026-11-24', from: 'mod-kids' }} />);
+    await settle();
+    expect(screen.queryByTestId('event-form')).toBeNull();
+  });
+
+  it('opens nothing when that module shows no calendar that takes events', async () => {
+    write.mockResolvedValue({ ok: true, json: { ...BOTH, calendars: [], defaultCalendarId: null } });
+    render(<CalendarTab openAdd={{ date: '2026-11-24', from: 'mod-holidays' }} />);
+    await settle();
+    expect(screen.queryByTestId('event-form')).toBeNull();
+  });
+
+  it("leaves the page's own Add event with every calendar", async () => {
+    render(<CalendarTab openAdd={{ date: '2026-11-24' }} />);
+    await settle();
+    expect(asked()).toEqual([]);
+    expect(document.querySelector(`[data-calendar="${CAL}"]`)).not.toBeNull();
+    expect(document.querySelector(`[data-calendar="${KIDS}"]`)).not.toBeNull();
+  });
+});

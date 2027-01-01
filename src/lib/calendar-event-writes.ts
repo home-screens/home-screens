@@ -25,7 +25,13 @@ import {
 } from '@/lib/calendar-write';
 import { isoDateInTZ } from '@/lib/timezone';
 import { logger } from '@/lib/logger';
-import type { ScreenConfiguration } from '@/types/config';
+import type { CalendarPeopleFilter, ModuleInstance, ScreenConfiguration } from '@/types/config';
+import { forEachConfigModule } from '@/lib/config-modules';
+import { entryForModule } from '@/lib/calendar-event-form';
+import { peopleSelection } from '@/lib/calendar-people';
+import { hasPeopleFilter } from '@/lib/family-groups';
+import { calendarPeopleForFamily } from '@/lib/module-props';
+import { readFamilyData } from '@/lib/family-data';
 
 /**
  * The hub's side of adding, changing and removing calendar events: who is
@@ -303,6 +309,36 @@ export interface CalendarEntryInfo {
 }
 
 const DEFAULT_MINUTES = 60;
+
+/** The module types that add events, whose Calendars choice decides where a new one can go. */
+const CALENDAR_MODULE_TYPES: ReadonlySet<string> = new Set(['calendar', 'fullscreen-calendar', 'multi-month']);
+
+/**
+ * `info` as one calendar module offers it: only the calendars that module
+ * shows (`entryForModule`, the rule the wall runs on what it already holds).
+ * For the phone's form when it was opened by a wall's code, which names the
+ * module and not the calendars. A module the config does not have, or one
+ * that is not a calendar, changes nothing: the code was made by a layout
+ * that has since been edited, and the form still has to open.
+ */
+export async function entryInfoForModule(info: CalendarEntryInfo, moduleId: string): Promise<CalendarEntryInfo> {
+  const config = await readConfig();
+  let found: ModuleInstance | undefined;
+  // With displays the top-level screens are a copy nothing renders, whose
+  // modules keep the ids of the ones a display shows: only a live one counts.
+  forEachConfigModule(config, (mod, site) => {
+    if (!found && site.live && mod.id === moduleId && CALENDAR_MODULE_TYPES.has(mod.type)) found = mod;
+  });
+  if (!found) return info;
+  const choice = found.config as { sourceFilter?: string[]; peopleFilter?: CalendarPeopleFilter };
+  // Multi-Month has no people filter, and a stray one in its saved config must not count.
+  const filter = found.type === 'multi-month' ? undefined : choice.peopleFilter;
+  if (!hasPeopleFilter(filter)) return entryForModule(info, { sourceFilter: choice.sourceFilter });
+  const family = await readFamilyData();
+  const people = calendarPeopleForFamily(family.members, config.settings.calendar);
+  return entryForModule(info, { sourceFilter: choice.sourceFilter, people: peopleSelection(filter, people, family.groups) });
+}
+
 
 export async function calendarEntryInfo(): Promise<CalendarEntryInfo> {
   const ctx = await writeContext();

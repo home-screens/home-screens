@@ -170,9 +170,10 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
   // Today makes the reader hunt. The server draws that tab from the start
   // (`tabForAddress`), and the tab is mirrored back into the address so a
   // reload or a shared link keeps it.
-  // A wall's "Type on your phone" code: `?tab=calendar&add=<day>&wall=<id>` opens a new event for that day.
+  // A wall's "Type on your phone" code: `?tab=calendar&add=<day>&wall=<id>&from=<module>` opens a new event for
+  // that day, on the calendars the module it was started from shows.
   const displays = initialData.displays;
-  const [calendarAdd, setCalendarAdd] = useState<{ date: string; wall?: string } | null>(null);
+  const [calendarAdd, setCalendarAdd] = useState<{ date: string; wall?: string; from?: string } | null>(null);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('tab');
@@ -181,7 +182,8 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
       // The wall sends its id; say its name, as the rest of the phone does.
       const wallId = params.get('wall')?.slice(0, 60);
       const wall = wallId ? displays.find((d) => d.id === wallId)?.name ?? wallId : undefined;
-      setCalendarAdd({ date: add, ...(wall ? { wall } : {}) });
+      const from = params.get('from')?.slice(0, 120);
+      setCalendarAdd({ date: add, ...(wall ? { wall } : {}), ...(from ? { from } : {}) });
     }
     // The page's own address, once: `displays` is the server's answer and never changes.
   }, [displays]);
@@ -191,6 +193,7 @@ export default function RemoteClient({ initialData }: { initialData: RemoteIniti
     const url = new URL(window.location.href);
     url.searchParams.delete('add');
     url.searchParams.delete('wall');
+    url.searchParams.delete('from');
     // The entry's state stays: an overlay that is up holds its Back entry through it.
     window.history.replaceState(window.history.state, '', url);
   }, []);

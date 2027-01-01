@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import AccordionSection from '@/components/editor/AccordionSection';
 import LabeledSelect from '@/components/ui/LabeledSelect';
@@ -22,6 +22,12 @@ import { CalendarSourceFilter, type CalendarSource } from './CalendarSourceFilte
 import { CalendarTitleFilterControl } from './CalendarTitleFilter';
 import Notice from '@/components/ui/Notice';
 import { settingsPlaceText } from '@/lib/settings-route';
+import { editorFetch } from '@/lib/editor-fetch';
+import { entryForModule } from '@/lib/calendar-event-form';
+import { peopleSelection } from '@/lib/calendar-people';
+import { hasPeopleFilter } from '@/lib/family-groups';
+import { calendarPeopleForFamily } from '@/lib/module-props';
+import type { CalendarEntryInfo } from '@/lib/calendar-event-writes';
 
 /**
  * Shared grouping shell for the two calendar config sections. Both modules
@@ -300,6 +306,9 @@ interface TouchConfig<V extends string> {
   addEvents?: boolean;
   wallViews?: V[];
   showOnePerson?: boolean;
+  /** Read only here: which calendars the module shows decides where its new events can go. */
+  sourceFilter?: string[];
+  peopleFilter?: CalendarPeopleFilterValue;
 }
 
 /** The module's views for "Switch views on the wall": its own, all of them in order, and the wall's word for each. */
@@ -346,7 +355,7 @@ export function CalendarTouchGroup<V extends string>({ keyPrefix, config: c, set
           options={tapStyleOptions}
         />
       )}
-      {c.eventTapDetails === true && <AddEventsToggle checked={c.addEvents !== false} onChange={(v) => set({ addEvents: v })} />}
+      {c.eventTapDetails === true && <AddEventsToggle checked={c.addEvents !== false} onChange={(v) => set({ addEvents: v })} sourceFilter={c.sourceFilter} peopleFilter={c.peopleFilter} />}
       {c.eventTapDetails === true && (
         <>
           <WallViewsPicker views={views} picked={c.wallViews} onChange={(next) => set({ wallViews: next })} />
@@ -406,12 +415,25 @@ function WallViewsPicker<V extends string>({ views, picked, onChange }: { views:
  * "Add events from a day" and its help line, for every calendar module that
  * opens a day.
  */
-export function AddEventsToggle({ checked, onChange }: {
+export function AddEventsToggle({ checked, onChange, sourceFilter, peopleFilter }: {
   checked: boolean;
   onChange: (next: boolean) => void;
+  /** The module's Calendars choice and its "Show only these people", which decide where a new event can go. */
+  sourceFilter?: readonly string[];
+  peopleFilter?: CalendarPeopleFilterValue;
 }) {
   const t = useTranslate('editor');
   const tCore = useTranslate('core');
+  const nothingTakesEvents = useNothingTakesEvents(sourceFilter, peopleFilter);
+  if (nothingTakesEvents) {
+    // The switch stays as it was set: ticking another calendar brings Add event back with no second step.
+    return (
+      <div className="flex flex-col gap-0.5">
+        <Toggle label={t(`${KEY}.addEvents`)} checked={checked} onChange={onChange} />
+        <FieldHint tone="warning" data-testid="add-events-none">{t(`${KEY}.addEventsNone`)}</FieldHint>
+      </div>
+    );
+  }
   return (
     <Toggle
       label={t(`${KEY}.addEvents`)}
@@ -420,4 +442,33 @@ export function AddEventsToggle({ checked, onChange }: {
       description={t(`${KEY}.addEventsHelp`, { place: settingsPlaceText(tCore, 'calendar') })}
     />
   );
+}
+
+/**
+ * Whether a module with these choices shows no calendar a new event can go
+ * on, while the household has adding on and some calendar does take events.
+ * The wall then offers no "Add event" from it (`entryForModule`, the same
+ * rule). Goes by the hub's saved settings, read once when the panel opens.
+ */
+function useNothingTakesEvents(sourceFilter: readonly string[] | undefined, peopleFilter: CalendarPeopleFilterValue | undefined): boolean {
+  const roster = useCalendarRoster();
+  const calendar = useEditorStore((s) => s.config?.settings?.calendar);
+  const [entry, setEntry] = useState<CalendarEntryInfo | null>(null);
+  useEffect(() => {
+    let live = true;
+    editorFetch('/api/calendar/entry')
+      .then(async (res) => {
+        if (res.ok && live) setEntry((await res.json()) as CalendarEntryInfo);
+      })
+      .catch(() => { /* no hint without an answer */ });
+    return () => { live = false; };
+  }, []);
+  return useMemo(() => {
+    if (!entry?.enabled || entry.calendars.length === 0) return false;
+    const filtered = hasPeopleFilter(peopleFilter);
+    // Who owns which calendar is not known yet: say nothing rather than the wrong thing.
+    if (filtered && roster.loading) return false;
+    const people = filtered ? peopleSelection(peopleFilter, calendarPeopleForFamily(roster.members, calendar), roster.groups) : null;
+    return entryForModule(entry, { sourceFilter, people }).calendars.length === 0;
+  }, [entry, sourceFilter, peopleFilter, roster.loading, roster.members, roster.groups, calendar]);
 }

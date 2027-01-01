@@ -12,7 +12,7 @@ import type { CalendarEvent } from '@/types/config';
 
 let answers: Array<Response | Error> = [];
 const displayFetch = vi.fn(async (url: string, _init?: RequestInit) => {
-  if (url === '/api/calendar/entry') return json(200, { enabled: true, calendars: [{ id: 'family', name: 'Family' }], timezone: 'America/Chicago' });
+  if (url === '/api/calendar/entry') return json(200, { enabled: true, calendars: [{ id: 'family', name: 'Family' }, { id: 'kids', name: 'Kids' }], defaultCalendarId: 'family', timezone: 'America/Chicago' });
   const next = answers.shift();
   if (!next) throw new TypeError('Load failed');
   if (next instanceof Error) throw next;
@@ -102,5 +102,47 @@ describe('useWallCalendarAdding remove', () => {
     expect(await remove(hook)).toEqual({ ok: false, cancelled: true });
     expect(refresh).not.toHaveBeenCalled();
     unregister();
+  });
+});
+
+describe('useWallCalendarAdding and the calendars its module shows', () => {
+  async function settle() {
+    for (let i = 0; i < 5; i++) await act(async () => {});
+  }
+  const entryReads = () => displayFetch.mock.calls.filter(([url]) => url === '/api/calendar/entry').length;
+
+  it('offers every calendar from a module that shows them all', async () => {
+    const hook = renderHook(() => useWallCalendarAdding(true));
+    await settle();
+    expect(hook.result.current).toMatchObject({ canAdd: true });
+    expect(hook.result.current!.entry.calendars.map((c) => c.id)).toEqual(['family', 'kids']);
+  });
+
+  it('offers only the calendars the module shows, and starts on one of them', async () => {
+    const hook = renderHook(() => useWallCalendarAdding(true, ['kids']));
+    await settle();
+    expect(hook.result.current!.entry.calendars.map((c) => c.id)).toEqual(['kids']);
+    expect(hook.result.current!.entry.defaultCalendarId).toBe('kids');
+    expect(hook.result.current!.canAdd).toBe(true);
+  });
+
+  it('a module that shows nothing taking events cannot add, and still removes', async () => {
+    const hook = renderHook(() => useWallCalendarAdding(true, ['holidays']));
+    await settle();
+    expect(hook.result.current).not.toBeNull();
+    expect(hook.result.current!.canAdd).toBe(false);
+    answers = [json(200, { ok: true })];
+    expect(await remove(hook as Awaited<ReturnType<typeof setup>>)).toEqual({ ok: true });
+  });
+
+  it('a changed choice applies from what was already read, with no second request', async () => {
+    const hook = renderHook(({ filter }: { filter?: string[] }) => useWallCalendarAdding(true, filter), { initialProps: { filter: ['kids'] } });
+    await settle();
+    expect(entryReads()).toBe(1);
+    hook.rerender({ filter: ['family'] });
+    expect(hook.result.current!.entry.calendars.map((c) => c.id)).toEqual(['family']);
+    hook.rerender({ filter: ['holidays'] });
+    expect(hook.result.current!.canAdd).toBe(false);
+    expect(entryReads()).toBe(1);
   });
 });

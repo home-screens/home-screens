@@ -23,7 +23,7 @@ import { WallEventForm } from './WallEventForm';
  */
 export function CalendarTapOverlays({
   daySheet, tapDetails, detailEvent, openDetail, closeDetail, owners, variant, theme, accentColor, colorFor, detailAccentFor,
-  timeFormat, timezone, now, adding,
+  timeFormat, timezone, now, adding, moduleId,
 }: {
   daySheet: ReturnType<typeof useDaySheet>;
   /** "Tap an event for details" is on. */
@@ -45,10 +45,15 @@ export function CalendarTapOverlays({
   now: Date;
   /** Adding events on this wall, or null while it is not offered here. */
   adding: WallCalendarAdding | null;
+  /** This module on a real display, for the phone code of the add form; the editor preview has none. */
+  moduleId?: string;
 }) {
   // The add or change form, opened from the day sheet's Add event or an event's Change.
   const tCore = useTranslate('core');
   const [form, setForm] = useState<{ mode: 'new'; date: string } | { mode: 'change'; event: CalendarEvent } | null>(null);
+  // The module can stop showing any calendar that takes events while the add
+  // form is open (a save in the editor): the form goes, as Add event does.
+  if (form?.mode === 'new' && adding && !adding.canAdd) setForm(null);
   // An event hidden from its sheet a moment ago. It has left the calendar,
   // so the sheet keeps this copy to stay open on, with Undo.
   const mayHide = useWallHideEvents();
@@ -79,7 +84,7 @@ export function CalendarTapOverlays({
           timezone={timezone}
           paused={detailEvent != null || form !== null}
           onOpenEvent={openDetail}
-          {...(adding ? { onAdd: () => setForm({ mode: 'new', date: localISODate(daySheet.day!.date) }) } : {})}
+          {...(adding?.canAdd ? { onAdd: () => setForm({ mode: 'new', date: localISODate(daySheet.day!.date) }) } : {})}
           onClose={daySheet.close}
         />
       )}
@@ -127,6 +132,7 @@ export function CalendarTapOverlays({
           date={form.mode === 'new' ? form.date : form.event.start.slice(0, 10)}
           {...(form.mode === 'change' ? { event: form.event } : {})}
           entry={adding.entry}
+          {...(moduleId ? { fromModule: moduleId } : {})}
           theme={theme}
           accent={accentColor}
           timeFormat={timeFormat}
