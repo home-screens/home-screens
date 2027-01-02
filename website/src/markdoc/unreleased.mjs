@@ -38,6 +38,7 @@ export const PARTS = {
   'the rest of 1.18': { isOut: false, routes: /(?!)/ },
   'painting sizes': { isOut: false, routes: /(?!)/ },
   'events follow the module': { isOut: false, routes: /(?!)/ },
+  'imager list': { isOut: false, routes: /(?!)/ },
   'modules file': { isOut: false, routes: /(?!)/ },
   'first-time setup': { isOut: false, routes: /^\/api\/display\/wifi(\/|$)/ },
 }

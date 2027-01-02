@@ -1,0 +1,3 @@
+# What Raspberry Pi Imager reads to offer Home Screens by name. The release run
+# puts the list on each release, so this never needs changing.
+/imager.json https://github.com/home-screens/home-screens/releases/latest/download/imager.json 302

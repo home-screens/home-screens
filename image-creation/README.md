@@ -76,6 +76,40 @@ by hand with `rebuild_from_tag` and `attach`: it re-cuts the image from the
 release's own tarball and replaces the one on the release. Leave `attach` off to
 try the rebuilt image from the run's artifact first.
 
+### The list Raspberry Pi Imager reads
+
+`scripts/imager-list.mjs make` turns the finished image into `imager.json`, which
+Imager needs to offer Home Screens by name and to ask for the name, WiFi and
+password. The image job puts it on the release beside the image, and
+`https://homescreens.dev/imager.json` (`website/public/_redirects`) forwards to
+the one on the latest stable release. Nothing is updated by hand:
+
+- A new stable release starts out with the list from the one before, since its own
+  image is hours away. The image job then replaces it. If the image build fails,
+  families keep getting the version before.
+- A rebuilt image (`rebuild_from_tag` with `attach`) replaces the list too, since
+  the checksums change with the image.
+- The job ends by reading the public address and fails if it does not offer the new
+  version, or if the image is not the size the list says.
+
+Every release candidate has a list of its own, so an image can be tried the way a
+family gets it before the stable release. Open this in a browser:
+`rpi-imager://open?repo=https://github.com/home-screens/home-screens/releases/download/<tag>/imager.json`
+
+To take back a bad image, put the previous list on the latest release:
+
+```bash
+gh release download <previous tag> --pattern imager.json
+gh release upload <latest tag> imager.json --clobber
+```
+
+### What the image does with Imager's answers
+
+WiFi is read by `wifi-provision.sh`. The name, time zone and login are read by
+`imager-settings.py`, before cloud-init sees the same file. The login always
+belongs to `hs`, whatever username was typed. Both scripts are written by
+`scripts/99-finalize.sh` and tested in `scripts/__tests__/`.
+
 ### Bumping the base OS
 
 Three values at the top of `build-image-ci.sh` move together. Note the release directory is dated a day *after* the image inside it:

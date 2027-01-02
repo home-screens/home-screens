@@ -358,6 +358,12 @@ LOOPDEV=""
 OUT_IMG="${OUT_DIR}/home-screens-${VERSION}.img"
 mv "$WORK_IMG" "$OUT_IMG"
 
+# Raspberry Pi Imager's list names the unpacked image by size and checksum, and
+# this is the last moment it exists unpacked.
+log "Measuring the unpacked image"
+printf '{ "extractSize": %s, "extractSha256": "%s" }\n' \
+    "$(stat -c %s "$OUT_IMG")" "$(sha256sum "$OUT_IMG" | awk '{print $1}')" > "${OUT_IMG}.json"
+
 if [ "$SKIP_XZ" = "true" ]; then
     FINAL="$OUT_IMG"
 else

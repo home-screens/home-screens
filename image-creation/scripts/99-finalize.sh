@@ -527,6 +527,277 @@ EOF
 systemctl enable home-screens-wifi.service
 
 # ============================================================================
+# The name, time zone and login typed into Raspberry Pi Imager: its own unit,
+# which runs before cloud-init reads the same file. Left to cloud-init, the
+# name would be ignored (the image keeps its own, see stage 01), the login
+# would become a second account beside hs, and hs would keep the password every
+# image ships with.
+# ============================================================================
+log_info "Setting up the name, time zone and login from Raspberry Pi Imager"
+cat > /opt/home-screens/bin/imager-settings.py << 'ISEOF'
+#!/usr/bin/env python3
+"""Use what was typed into Raspberry Pi Imager (/boot/firmware/user-data).
+
+Runs before cloud-init on every boot, and leaves at once when the file holds
+none of it. What is used is taken out of the file, so cloud-init does not act
+on it as well and no password hash stays on the card. A line that could not be
+used stays, with the reason in the journal (journalctl -t home-screens-imager).
+
+Imager writes one of two fixed layouts (1.x: `users:`, a list, with bare
+values; 2.x: `user:`, with double-quoted ones). Only those are read, so no YAML
+library is needed.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+# Set by the tests only.
+ROOT = os.environ.get('HS_IMAGER_ROOT', '')
+USER_DATA = ROOT + '/boot/firmware/user-data'
+CONFIG = ROOT + '/opt/home-screens/current/data/config.json'
+ACCOUNT = 'hs'
+
+ESCAPES = {'n': '\n', 'r': '\r', 't': '\t', '0': '\0', 'b': '\b', 'f': '\f', 'e': '\x1b', 'a': '\a', 'v': '\v'}
+
+
+def log(message):
+    print('[Home Screens Imager] ' + message, flush=True)
+    try:
+        subprocess.run(['logger', '-t', 'home-screens-imager', message], check=False)
+    except OSError:
+        pass
+
+
+def run(*command):
+    """Whether the command worked. Its own words go to the journal when not."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as error:
+        log('%s: %s' % (command[0], error))
+        return False
+    if done.returncode != 0:
+        # Never the arguments: one of them can be the password hash.
+        log('%s failed: %s' % (command[0], done.stderr.strip()))
+    return done.returncode == 0
+
+
+def scalar(raw):
+    """The value of one line: double-quoted, single-quoted or bare."""
+    raw = raw.strip()
+    if raw.startswith('"'):
+        inner = re.match(r'"((?:[^"\\]|\\.)*)"', raw)
+        if not inner:
+            return ''
+
+        def plain(found):
+            code = found.group(1)
+            if code[0] in 'xuU' and len(code) > 1:
+                return chr(int(code[1:], 16))
+            return ESCAPES.get(code, code)
+
+        return re.sub(r'\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)', plain, inner.group(1))
+    if raw.startswith("'"):
+        inner = re.match(r"'((?:[^']|'')*)'", raw)
+        return inner.group(1).replace("''", "'") if inner else ''
+    return re.sub(r'(^|\s)#.*$', '', raw).strip()
+
+
+def split_blocks(text):
+    """The file as [key, lines] pairs, in order. What comes before the first key has the key ''."""
+    blocks = [['', []]]
+    for line in text.splitlines(keepends=True):
+        key = re.match(r'([A-Za-z_][\w-]*):(\s|$)', line)
+        if key:
+            blocks.append([key.group(1), []])
+        blocks[-1][1].append(line)
+    return blocks
+
+
+def value_of(blocks, key):
+    for name, lines in blocks:
+        if name == key:
+            return scalar(lines[0].split(':', 1)[1])
+    return ''
+
+
+def read_login(blocks):
+    """The password hash and SSH keys of the account Imager describes, or None when it describes none."""
+    lines = next((lines for name, lines in blocks if name in ('user', 'users')), None)
+    if lines is None:
+        return None
+    password, keys, in_keys = '', [], False
+    for line in lines[1:]:
+        text = line.strip()
+        if in_keys and text.startswith('- '):
+            keys.append(scalar(text[2:]))
+            continue
+        in_keys = text == 'ssh_authorized_keys:'
+        if text.startswith('passwd:'):
+            password = scalar(text.split(':', 1)[1])
+    return password, [key for key in keys if key]
+
+
+def write_file(path, text):
+    with open(path + '.new', 'w', encoding='utf-8', errors='surrogateescape') as out:
+        out.write(text)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(path + '.new', path)
+
+
+def attempt(step, *values):
+    """Whether the step worked. One that breaks must not take the others with it, the password above all."""
+    try:
+        return step(*values)
+    except Exception as error:
+        log('Could not use part of what Raspberry Pi Imager wrote: %s' % error)
+        return False
+
+
+def use_name(name):
+    # The name ends up in an address people type, so it is kept in small letters.
+    name = name.lower()
+    if not re.fullmatch(r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?', name):
+        log('The name from Raspberry Pi Imager cannot be used on a network, keeping the old one')
+        return False
+    write_file(ROOT + '/etc/hostname', name + '\n')
+    hosts = ROOT + '/etc/hosts'
+    text = open(hosts, encoding='utf-8').read() if os.path.exists(hosts) else '127.0.0.1\tlocalhost\n'
+    line = '127.0.1.1\t' + name
+    if re.search(r'^127\.0\.1\.1\b', text, re.M):
+        text = re.sub(r'^127\.0\.1\.1\b.*$', line, text, flags=re.M)
+    else:
+        text = text.rstrip('\n') + '\n' + line + '\n'
+    write_file(hosts, text)
+    # Nothing has asked for the name yet this early, so this boot uses it too.
+    run('hostname', name)
+    log('The name is now ' + name)
+    return True
+
+
+def use_zone(zone):
+    path = '/usr/share/zoneinfo/' + zone
+    if not re.fullmatch(r'[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*', zone) or not os.path.isfile(ROOT + path):
+        log('The time zone from Raspberry Pi Imager is not one this system knows, leaving it')
+        return False
+    link = ROOT + '/etc/localtime'
+    if os.path.lexists(link + '.new'):
+        os.remove(link + '.new')
+    os.symlink(path, link + '.new')
+    os.replace(link + '.new', link)
+    write_file(ROOT + '/etc/timezone', zone + '\n')
+    log('The time zone is now ' + zone)
+    # The household's own setting, unless somebody has chosen one already.
+    try:
+        with open(CONFIG, encoding='utf-8') as source:
+            config = json.load(source)
+        settings = config.setdefault('settings', {})
+        if not settings.get('timezone'):
+            settings['timezone'] = zone
+            text = json.dumps(config, indent=2, ensure_ascii=False) + '\n'
+            # In place, so the file keeps its owner.
+            with open(CONFIG, 'r+', encoding='utf-8') as out:
+                out.write(text)
+                out.truncate()
+    except (OSError, ValueError, AttributeError) as error:
+        log('Could not put the time zone in the settings (%s); it can be chosen in the editor' % error)
+    return True
+
+
+def use_login(password, keys, ssh_wanted):
+    """Whatever account name was typed, the login is for hs: the wall, the app and updates all belong to it."""
+    if password:
+        if not re.fullmatch(r'\$[0-9a-z]+\$[./A-Za-z0-9$=,+-]+', password):
+            log('The password from Raspberry Pi Imager is not in a form this system knows, leaving it')
+            return False
+        if not run('usermod', '-p', password, ACCOUNT):
+            return False
+        log('The login for %s now uses the password from Raspberry Pi Imager' % ACCOUNT)
+    if keys:
+        folder = ROOT + '/home/' + ACCOUNT + '/.ssh'
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        path = folder + '/authorized_keys'
+        with open(path, 'a', encoding='utf-8') as out:
+            out.write(''.join(key + '\n' for key in keys))
+        os.chmod(path, 0o600)
+        if not run('chown', '-R', ACCOUNT + ':' + ACCOUNT, folder):
+            return False
+        # Keys and no password: nobody gets in with the one every image ships with.
+        if not password and not run('usermod', '-L', ACCOUNT):
+            return False
+        log('The login for %s now takes the SSH key from Raspberry Pi Imager' % ACCOUNT)
+    if not ssh_wanted:
+        # Stopping cancels the start this boot has already planned.
+        if not run('systemctl', 'disable', 'ssh.service'):
+            return False
+        run('systemctl', '--no-block', 'stop', 'ssh.service')
+        log('SSH is off, as chosen in Raspberry Pi Imager')
+    return True
+
+
+def main():
+    try:
+        with open(USER_DATA, encoding='utf-8', errors='surrogateescape') as source:
+            text = source.read()
+    except OSError:
+        return
+    blocks = split_blocks(text)
+    used = set()
+
+    name = value_of(blocks, 'hostname')
+    if name and attempt(use_name, name):
+        used |= {'hostname', 'manage_etc_hosts'}
+    zone = value_of(blocks, 'timezone')
+    if zone and attempt(use_zone, zone):
+        used.add('timezone')
+    login = read_login(blocks)
+    if login and (login[0] or login[1]):
+        commands = ''.join(line for key, lines in blocks if key == 'runcmd' for line in lines)
+        ssh_wanted = bool(login[1]) or value_of(blocks, 'ssh_pwauth') == 'true' or bool(re.search(r'\bssh\b', commands))
+        if attempt(use_login, login[0], login[1], ssh_wanted):
+            used |= {'user', 'users'}
+
+    # Imager asks for avahi, which the image has. Looking it up would hold up the first boot.
+    for key, lines in blocks:
+        if key == 'packages' and [line.strip() for line in lines[1:] if line.strip()] == ['- avahi-daemon']:
+            used.add('packages')
+
+    if used:
+        write_file(USER_DATA, ''.join(line for key, lines in blocks if key not in used for line in lines))
+
+
+try:
+    main()
+except Exception as error:  # A wall that starts matters more than any of this.
+    log('Stopped: %s' % error)
+sys.exit(0)
+ISEOF
+chmod +x /opt/home-screens/bin/imager-settings.py
+
+# DefaultDependencies=no because cloud-init starts before the point ordinary
+# units wait for. Both of its names are here: the single process of newer
+# versions, and the stage that reads the card.
+cat > /etc/systemd/system/home-screens-imager.service << EOF
+[Unit]
+Description=Home Screens name, time zone and login from Raspberry Pi Imager
+DefaultDependencies=no
+RequiresMountsFor=/boot/firmware
+After=systemd-remount-fs.service
+Before=cloud-init-main.service cloud-init-local.service systemd-hostnamed.service ssh.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/home-screens/bin/imager-settings.py
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable home-screens-imager.service
+
+# ============================================================================
 # Drop wifi.txt.example on the boot partition so users know the format
 # ============================================================================
 log_info "Creating wifi.txt.example on boot partition"
@@ -683,6 +954,28 @@ if command -v systemd-analyze >/dev/null 2>&1; then
         log_info "systemd-analyze verify home-screens-wifi.service: clean"
     else
         log_warn "Warning: home-screens-wifi.service does not verify: ${WIFI_ANALYZE}"
+        VERIFY_OK=false
+    fi
+fi
+
+# Name, time zone and login from Imager: the same checks. Without this unit a
+# password typed into Imager would not replace the one the image ships with.
+IMAGER_SCRIPT="/opt/home-screens/bin/imager-settings.py"
+if [ -x "${IMAGER_SCRIPT}" ] && python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "${IMAGER_SCRIPT}" 2>/dev/null; then
+    log_info "imager-settings.py present and parses"
+else
+    log_warn "Warning: ${IMAGER_SCRIPT} missing, not executable, or does not parse; the login typed into Raspberry Pi Imager would be ignored"
+    VERIFY_OK=false
+fi
+if [ ! -e /etc/systemd/system/multi-user.target.wants/home-screens-imager.service ]; then
+    log_warn "Warning: home-screens-imager.service not enabled; the login typed into Raspberry Pi Imager would be ignored"
+    VERIFY_OK=false
+fi
+if command -v systemd-analyze >/dev/null 2>&1; then
+    if IMAGER_ANALYZE="$(systemd-analyze verify --man=false home-screens-imager.service 2>&1)"; then
+        log_info "systemd-analyze verify home-screens-imager.service: clean"
+    else
+        log_warn "Warning: home-screens-imager.service does not verify: ${IMAGER_ANALYZE}"
         VERIFY_OK=false
     fi
 fi

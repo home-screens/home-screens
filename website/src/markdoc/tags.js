@@ -1,4 +1,5 @@
 import { Callout } from '@/components/docs/Callout'
+import { ImagerLink } from '@/components/docs/ImagerLink'
 import { LatestImageLink } from '@/components/docs/LatestImageLink'
 import { QuickLink, QuickLinks } from '@/components/docs/QuickLinks'
 import { Screenshot } from '@/components/docs/Screenshot'
@@ -27,6 +28,10 @@ const tags = {
       },
     },
     render: Callout,
+  },
+  'imager-link': {
+    selfClosing: true,
+    render: ImagerLink,
   },
   'latest-image-link': {
     selfClosing: true,

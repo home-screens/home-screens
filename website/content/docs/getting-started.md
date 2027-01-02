@@ -32,8 +32,39 @@ Every release has an image. Once you are running, new versions arrive through th
 - [Raspberry Pi Imager](https://www.raspberrypi.com/software/) on your computer
 - A screen connected over HDMI
 
+<!-- unreleased: imager list -->
+### Flash the card
+
+1. Install [Raspberry Pi Imager](https://www.raspberrypi.com/software/) on your computer, version 2.0.3 or later, and put the card in.
+2. Click this button, and let your browser open Imager:
+
+{% imager-link /%}
+
+3. Imager asks whether to **switch to a custom repository**, and shows the address `homescreens.dev/imager.json`. That is our list. Click **Switch repository**.
+4. Pick your Raspberry Pi model, then **Home Screens**, then your card.
+5. Imager asks a few questions. What you type is used when the Pi first starts:
+
+| Imager asks for | What to type |
+|---|---|
+| **Hostname** | `home-screens`, or any name you like. It becomes the address, like `http://kitchen.local:3000`. Give each Pi its own. |
+| **Time zone** | Where you live. Your screens use it too. |
+| **Username and password** | Any username, and a password you will remember. They are for [the Pi's own login](#the-pis-own-login), not for the editor. |
+| **Wi-Fi** | Your home network and its password. Skip it if the Pi is on a cable. |
+| **SSH** | Leave it off unless you know you want it. |
+
+6. Click **Write** and wait for it to finish. Then go to [First boot](#first-boot).
+
+Imager goes back to its usual list the next time you open it.
+
+### Or download the image yourself
+
+Use this if the button does nothing, or if you have an older Imager.
+
+<!-- /unreleased -->
+<!-- until released: imager list -->
 ### Download and flash
 
+<!-- /until released -->
 1. {% latest-image-link /%}. You do not need to unzip it. Older images are on the [releases page](https://github.com/home-screens/home-screens/releases).
 2. Open **Raspberry Pi Imager**.
 3. Click **Choose Device** and pick your Raspberry Pi model.
@@ -42,7 +73,7 @@ Every release has an image. Once you are running, new versions arrive through th
 6. Click **Next**. Imager skips its **Customisation** step for this image and goes straight to writing the card. That is expected: the image is already set up.
 
 {% callout type="note" title="Imager does not ask for your Wi-Fi" %}
-With other Raspberry Pi systems, Imager lets you type in your Wi-Fi name and password. It does not offer that for this image. Ethernet works with no setup at all; for Wi-Fi, use the `wifi.txt` file described next<!-- unreleased: first-time setup -->, or choose your Wi-Fi on the wall itself after the first boot if it has a touchscreen or a mouse<!-- /unreleased -->. If you have an older Imager that asks whether to apply OS customisation, click **No**.
+<!-- unreleased: imager list -->When you pick a file you downloaded, Imager cannot ask for your Wi-Fi name and password.<!-- /unreleased --><!-- until released: imager list -->With other Raspberry Pi systems, Imager lets you type in your Wi-Fi name and password. It does not offer that for this image.<!-- /until released --> Ethernet works with no setup at all; for Wi-Fi, use the `wifi.txt` file described next<!-- unreleased: first-time setup -->, or choose your Wi-Fi on the wall itself after the first boot if it has a touchscreen or a mouse<!-- /unreleased -->. If you have an older Imager that asks whether to apply OS customisation, click **No**.
 {% /callout %}
 
 ### Wi-Fi setup
@@ -135,6 +166,10 @@ The image switches on SSH, the way to reach the Pi from a terminal, with these d
 | **Password** | `screens` |
 | **Hostname** | `home-screens` |
 
+<!-- unreleased: imager list -->
+If you typed a password into Raspberry Pi Imager, that one is used instead of `screens`, and the username is still `hs`, whatever you typed there. SSH is then on only if you turned it on in Imager. The hostname is the one you typed.
+
+<!-- /unreleased -->
 You will not need it for everyday use; everything is done in the editor. If you do use it, change the password right away with `passwd`, or switch SSH off with `sudo systemctl disable --now ssh`. Until you do, anyone on your network who knows these details can log in to the Pi.
 
 ---

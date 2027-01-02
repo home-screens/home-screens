@@ -88,6 +88,19 @@ jobs:
             echo "path=${NOTES_FILE}" >> "$GITHUB_OUTPUT"
           fi
 
+      # homescreens.dev/imager.json forwards to the list on the latest release,
+      # and this release's own image is hours away. Until the image job replaces
+      # it, the list from the release before keeps Raspberry Pi Imager working,
+      # offering that version. The same holds if the image never gets built.
+      - name: Carry over the last Raspberry Pi Imager list
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          if ! curl -fsSL --retry 3 -o imager.json \
+              "https://github.com/${{ github.repository }}/releases/latest/download/imager.json"; then
+            rm -f imager.json
+            echo "::warning::The release before this one has no Imager list, so there is none until the image is built"
+          fi
+
       # A release candidate is a prerelease on GitHub, which keeps it out of
       # releases/latest; the app's "Early access" choice finds it by its tag.
       - name: Create GitHub Release
@@ -96,6 +109,7 @@ jobs:
           files: |
             home-screens-*.tar.gz
             home-screens-*.tar.gz.sha256
+            imager.json
           body_path: ${{ steps.notes.outputs.path }}
           generate_release_notes: ${{ steps.notes.outputs.path == '' }}
           draft: false
@@ -201,6 +215,20 @@ jobs:
             --tarball "${TARBALL}" \
             --tarball-sha256 "${SHA}"
 
+      # A rebuild keeps the day its release came out.
+      - name: Make the Raspberry Pi Imager list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          REBUILD: ${{ inputs.rebuild_from_tag }}
+        run: |
+          DATE=""
+          if [ -n "${REBUILD}" ]; then
+            DATE="$(gh release view "${REBUILD}" --repo "${{ github.repository }}" --json publishedAt --jq '.publishedAt[:10]')"
+          fi
+          sudo chown -R "$(id -u)" image-creation/out
+          node scripts/imager-list.mjs make "${VERSION}" image-creation/out "${DATE}"
+
       # Kept on the run as well as on the release: a manual run has no release
       # to attach to, and this is where its image is picked up.
       - name: Upload image artifact
@@ -211,6 +239,7 @@ jobs:
             image-creation/out/*.img.xz
             image-creation/out/*.img.xz.sha256
             image-creation/out/*.packages.txt
+            image-creation/out/imager.json
           retention-days: 30
           if-no-files-found: error
 
@@ -226,6 +255,9 @@ jobs:
             image-creation/out/*.img.xz \
             image-creation/out/*.img.xz.sha256 \
             image-creation/out/*.packages.txt \
+            --repo "${{ github.repository }}" --clobber
+          # After the image, so the list never names one that is not there.
+          gh release upload "${GITHUB_REF_NAME}" image-creation/out/imager.json \
             --repo "${{ github.repository }}" --clobber
 
       # A green build proves the filesystem, not the device: two images shipped
@@ -253,6 +285,7 @@ jobs:
             echo "- [ ] Second boot: nothing re-runs, the wall comes back on its own"
             echo "- [ ] Ethernet boot, then Settings > Network lists WiFi networks and joins one"
             echo "- [ ] Fresh flash with wifi.txt joins the network; a wrong password leaves a fixable state (new wifi.txt on the card replaces it)"
+            echo "- [ ] Flashed from Raspberry Pi Imager's list (open \`rpi-imager://open?repo=https://github.com/${{ github.repository }}/releases/download/${VERSION}/imager.json\` in a browser) with a name, WiFi and password typed in: the Pi joins, answers to the name, and \`ssh hs@<name>.local\` takes that password and refuses \`screens\`"
             echo "- [ ] A settings change in the editor survives a reboot"
             echo "- [ ] \`ssh hs@home-screens.local\` with password \`screens\` works; \`sudo -k -n true\` succeeds"
             echo "- [ ] Settings > System: update to the previous release and back to this one"
@@ -264,6 +297,7 @@ jobs:
       # an image that shipped broken. Leave `attach` off to try the rebuilt
       # image from the run's artifact first.
       - name: Attach rebuilt image to its release
+        id: reattach
         if: ${{ (inputs.rebuild_from_tag || '') != '' && inputs.attach }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -273,3 +307,28 @@ jobs:
             image-creation/out/*.img.xz.sha256 \
             image-creation/out/*.packages.txt \
             --repo "${{ github.repository }}" --clobber
+          # After the image, so the list never names one that is not there.
+          gh release upload "${{ inputs.rebuild_from_tag }}" image-creation/out/imager.json \
+            --repo "${{ github.repository }}" --clobber
+
+      # The address families use, read the way Imager reads it. Only for the
+      # latest stable release: the address offers no other. A release older
+      # than the latest can still be the one the latest carries over, and then
+      # a rebuilt image needs its list replaced there too.
+      - name: Check what Raspberry Pi Imager is offered
+        if: ${{ steps.attach.outcome == 'success' || steps.reattach.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          LATEST="$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name)"
+          if [ "${LATEST}" != "${VERSION}" ]; then
+            CARRIED="$(curl -fsSL "https://github.com/${{ github.repository }}/releases/latest/download/imager.json" | jq -r '.os_list[0].url' || true)"
+            if [ "$(basename "$(dirname "${CARRIED}")")" != "${VERSION}" ]; then
+              echo "${VERSION} is not what families are offered, nothing to check"
+              exit 0
+            fi
+            gh release upload "${LATEST}" image-creation/out/imager.json \
+              --repo "${{ github.repository }}" --clobber
+          fi
+          node scripts/imager-list.mjs check "${VERSION}" https://homescreens.dev/imager.json
